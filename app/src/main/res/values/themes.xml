@@ -456,6 +456,26 @@
         <item name="android:navigationBarColor">@android:color/black</item>
     </style>
 
+    <!-- Image viewer window animation: short clean fade over dark backdrop without opacity dip -->
+    <style name="UFM.ImageViewer.WindowAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/ufm_viewer_fade_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/ufm_viewer_hold</item>
+        <item name="android:activityCloseEnterAnimation">@anim/ufm_viewer_hold</item>
+        <item name="android:activityCloseExitAnimation">@anim/ufm_viewer_fade_out</item>
+    </style>
+
+    <!-- Image viewer theme: Always dark #FF0D0D1A background to prevent starting-window flash in Light/Dark mode -->
+    <style name="Theme.UFM.ImageViewer" parent="Theme.UFM.Player">
+        <item name="android:windowBackground">#FF0D0D1A</item>
+        <item name="android:colorBackground">#FF0D0D1A</item>
+        <item name="android:windowIsTranslucent">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+        <item name="android:windowAnimationStyle">@style/UFM.ImageViewer.WindowAnimation</item>
+    </style>
+
     <!--
         AMOLED Black ThemeOverlay — applied on top of the dark theme when the user
         selects AMOLED Black. Overrides Material3 surface / background theme

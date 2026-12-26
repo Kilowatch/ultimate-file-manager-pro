@@ -815,6 +815,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
 
     private var lastIndexIndicatorEnabled: Boolean? = null
     private var lastMetadataSnapshot: Int = -1
+    private var lastSeenIconVersion: Long = -1L
     private var activeFolderWatchHandle: za.kilowatch.ultimatefilemanager.indexing.IndexDirectoryChangeWatcher.ActiveWatchHandle? = null
     private var indexChangesJob: kotlinx.coroutines.Job? = null
     private var indexRefreshDebounceJob: kotlinx.coroutines.Job? = null
@@ -853,6 +854,11 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 fileAdapter.notifyDataSetChanged()
             }
             lastMetadataSnapshot = currentMetadataSnapshot
+            val currentIconVersion = za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.currentIconVersion()
+            if (lastSeenIconVersion != -1L && lastSeenIconVersion != currentIconVersion) {
+                fileAdapter.notifyDataSetChanged()
+            }
+            lastSeenIconVersion = currentIconVersion
         }
         za.kilowatch.ultimatefilemanager.storage.ProtectedFileStagingManager.syncAllPendingAsync(this) { syncedCount ->
             if (syncedCount > 0 && !isFinishing && !isDestroyed) {
@@ -4585,6 +4591,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             onApplied = {
                 fileAdapter.exitSelectionMode()
                 fileAdapter.notifyDataSetChanged()
+                lastSeenIconVersion = za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.currentIconVersion()
             }
         )
     }

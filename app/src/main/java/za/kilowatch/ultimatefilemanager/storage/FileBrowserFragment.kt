@@ -605,6 +605,14 @@ class FileBrowserFragment : Fragment() {
 
     private var lastIndexIndicatorEnabled: Boolean? = null
     private var lastMetadataSnapshot: Int = -1
+    private var lastSeenIconVersion: Long = -1L
+
+    fun refreshVisibleIcons() {
+        lastSeenIconVersion = za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.currentIconVersion()
+        if (::fileAdapter.isInitialized) {
+            fileAdapter.notifyDataSetChanged()
+        }
+    }
     private var activeFolderWatchHandle: za.kilowatch.ultimatefilemanager.indexing.IndexDirectoryChangeWatcher.ActiveWatchHandle? = null
     private var indexChangesJob: kotlinx.coroutines.Job? = null
     private var indexRefreshDebounceJob: kotlinx.coroutines.Job? = null
@@ -639,6 +647,11 @@ class FileBrowserFragment : Fragment() {
                     fileAdapter.notifyDataSetChanged()
                 }
                 lastMetadataSnapshot = currentMetadataSnapshot
+                val currentIconVersion = za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.currentIconVersion()
+                if (lastSeenIconVersion != -1L && lastSeenIconVersion != currentIconVersion) {
+                    fileAdapter.notifyDataSetChanged()
+                }
+                lastSeenIconVersion = currentIconVersion
             }
         }
         applyLeftHandedFabSettings()
@@ -4155,6 +4168,10 @@ class FileBrowserFragment : Fragment() {
                 if (::fileAdapter.isInitialized) {
                     fileAdapter.exitSelectionMode()
                     fileAdapter.notifyDataSetChanged()
+                }
+                lastSeenIconVersion = za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.currentIconVersion()
+                if (isTwinWindow) {
+                    onActionRequested?.invoke("refresh_icons")
                 }
             }
         )

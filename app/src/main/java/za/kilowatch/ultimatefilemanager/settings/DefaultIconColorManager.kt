@@ -179,6 +179,8 @@ object DefaultIconColorManager {
         // reset alongside it so "invalidate everything" leaves no stale key
         // behind for a future caller that checks the key before the value.
         cachedColorblindNight = false
+        CustomFolderIconManager.clearComposedCache()
+        IconCustomizationManager.bumpIconVersion()
     }
 
     // ── Internal helpers ────────────────────────────────────────────────────
@@ -274,6 +276,8 @@ object DefaultIconColorManager {
             ThemeHelper.THEME_DARK   -> cachedDark   = color
             ThemeHelper.THEME_AMOLED -> cachedAmoled = color
         }
+        CustomFolderIconManager.clearComposedCache()
+        IconCustomizationManager.bumpIconVersion()
     }
 
     /**

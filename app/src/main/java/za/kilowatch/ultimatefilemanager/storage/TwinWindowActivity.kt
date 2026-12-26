@@ -1212,6 +1212,13 @@ class TwinWindowActivity : AppCompatActivity() {
     fun onActionRequested(sourceFragment: Fragment, action: String) {
         val targetFragment = if (sourceFragment === getPane1()) getPane2() else getPane1()
         if (targetFragment == null) return
+        if (action == "refresh_icons") {
+            when (targetFragment) {
+                is FileBrowserFragment -> targetFragment.refreshVisibleIcons()
+                is NetworkBrowserFragment -> targetFragment.refreshVisibleIcons()
+            }
+            return
+        }
         if (targetFragment is TwinPaneRootPickerFragment && (action == "copy" || action == "move")) {
             Toast.makeText(this, R.string.twin_root_picker_select_dest_toast, Toast.LENGTH_SHORT).show()
             return

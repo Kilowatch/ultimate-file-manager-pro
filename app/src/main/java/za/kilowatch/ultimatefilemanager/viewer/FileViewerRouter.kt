@@ -331,8 +331,6 @@ object FileViewerRouter {
 
     /**
      * Opens the file directly in the appropriate built-in viewer (no dialog).
-     * If [transitionView] is non-null and the target is [ImageViewerActivity],
-     * launches with a shared element transition for a premium feel.
      */
     fun openInBuiltInViewer(
         context: Context,
@@ -343,7 +341,6 @@ object FileViewerRouter {
         isExternal: Boolean = false
     ) {
         val ext = file.extension.lowercase()
-        val isImage = ext in IMAGE_EXTENSIONS
         val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(context, file)
         val effectiveContentUri = contentUri ?: if (isSaf) {
             (file as? za.kilowatch.ultimatefilemanager.storage.SafFile)?.documentUri ?: za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(context, file.absolutePath)
@@ -397,17 +394,9 @@ object FileViewerRouter {
             intent.putExtra(EXTRA_IS_EXTERNAL_OPEN, true)
         }
 
-        // Shared element transition — only for images and only when a source view is provided
-        if (isImage && transitionView != null && context is android.app.Activity) {
-            val transitionName = transitionView.transitionName
-            if (!transitionName.isNullOrEmpty()) {
-                intent.putExtra(EXTRA_TRANSITION_NAME, transitionName)
-                val options = android.app.ActivityOptions
-                    .makeSceneTransitionAnimation(context, transitionView, transitionName)
-                context.startActivity(intent, options.toBundle())
-                return
-            }
-        }
+        // Launch directly without an unmatched shared-element transition: ImageViewerActivity
+        // does not register a target transitionName, and running makeSceneTransitionAnimation
+        // without one hides the source icon and flashes the window backdrop before the image opens.
         context.startActivity(intent)
     }
 

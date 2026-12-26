@@ -120,6 +120,7 @@ class NetworkBrowserFragment : Fragment() {
     private lateinit var recyclerFiles: RecyclerView
     private lateinit var fileAdapter: NetworkFileAdapter
     private var lastMetadataSnapshot: Int = -1
+    private var lastSeenIconVersion: Long = -1L
     private lateinit var progressBar: ProgressBar
     private var txtTitle: TextView? = null
     private var txtSubtitle: TextView? = null
@@ -406,6 +407,11 @@ class NetworkBrowserFragment : Fragment() {
                 fileAdapter.notifyDataSetChanged()
             }
             lastMetadataSnapshot = currentMetadataSnapshot
+            val currentIconVersion = za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.currentIconVersion()
+            if (lastSeenIconVersion != -1L && lastSeenIconVersion != currentIconVersion) {
+                fileAdapter.notifyDataSetChanged()
+            }
+            lastSeenIconVersion = currentIconVersion
         }
         if (ctx != null && ::share.isInitialized) {
             val updated = NetworkShareRepository.getInstance(ctx).getById(share.id)
@@ -2814,8 +2820,19 @@ class NetworkBrowserFragment : Fragment() {
                     fileAdapter.exitSelectionMode()
                     fileAdapter.notifyDataSetChanged()
                 }
+                lastSeenIconVersion = za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.currentIconVersion()
+                if (isTwinWindow) {
+                    onActionRequested?.invoke("refresh_icons")
+                }
             }
         )
+    }
+
+    fun refreshVisibleIcons() {
+        lastSeenIconVersion = za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.currentIconVersion()
+        if (::fileAdapter.isInitialized) {
+            fileAdapter.notifyDataSetChanged()
+        }
     }
 
     private fun openDeleteRulesForNetworkFolders(folders: List<NetworkFile>) {

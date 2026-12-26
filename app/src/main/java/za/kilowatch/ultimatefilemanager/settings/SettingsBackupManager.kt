@@ -1154,6 +1154,12 @@ object SettingsBackupManager {
                         fixIconPathsInPrefs(context, "icon_customization_prefs", "icon_overrides", "custom_icons")
                     }
                 }
+                if ("icon_customization_prefs" in selectedPrefIds) {
+                    IconCustomizationManager.invalidateCache()
+                }
+                if ("ufm_prefs" in selectedPrefIds) {
+                    DefaultIconColorManager.invalidateCache()
+                }
                 if (CustomFolderIconManager.PREFS_NAME in selectedPrefIds) {
                     CustomFolderIconManager.clearCache()
                 }

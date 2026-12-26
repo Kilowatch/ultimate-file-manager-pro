@@ -12,12 +12,24 @@ import za.kilowatch.ultimatefilemanager.storage.TileIconManager
 import za.kilowatch.ultimatefilemanager.util.FileTypeIconProvider
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.atomic.AtomicLong
 import za.kilowatch.ultimatefilemanager.R
 
 data class IconOverride(
     val customPath: String?,
     val builtinRes: Int
 )
+
+/** Resolved base graphic for folder icons (custom full-color bitmap or built-in drawable). */
+sealed class FolderBaseIcon {
+    abstract val signature: String
+    data class CustomBitmap(val bitmap: Bitmap, override val signature: String) : FolderBaseIcon()
+    data class BuiltinDrawable(
+        val resId: Int,
+        val shouldTint: Boolean,
+        override val signature: String
+    ) : FolderBaseIcon()
+}
 
 /** Comprehensive set of all built-in icons available for selection in the icon picker. */
 val ALL_BUILTIN_ICONS = intArrayOf(
@@ -108,9 +120,17 @@ object IconCustomizationManager {
     private var cachedOverrides: Map<String, IconOverride>? = null
     private val bitmapCache = LruCache<String, Bitmap>(32)
 
+    private val iconVersion = AtomicLong(0L)
+
+    fun currentIconVersion(): Long = iconVersion.get()
+
+    fun bumpIconVersion(): Long = iconVersion.incrementAndGet()
+
     fun invalidateCache() {
         cachedOverrides = null
         bitmapCache.evictAll()
+        CustomFolderIconManager.clearComposedCache()
+        bumpIconVersion()
     }
 
     // ── Read ─────────────────────────────────────────────────────────
@@ -191,22 +211,66 @@ object IconCustomizationManager {
         return false
     }
 
+    private fun resolveFolderIconId(context: Context, isNetwork: Boolean): String {
+        if (isNetwork) {
+            val networkOverride = getOverride(context, "folder_network")
+            if (networkOverride != null && (networkOverride.builtinRes != 0 || !networkOverride.customPath.isNullOrEmpty())) {
+                return "folder_network"
+            }
+        }
+        return "folder_default"
+    }
+
+    /**
+     * Fast metadata-only signature of the active global folder icon (no bitmap decode).
+     * Used by [CustomFolderIconManager] to key its composed folder icon cache.
+     */
+    fun getFolderIconCacheSignature(context: Context, isNetwork: Boolean = false): String {
+        val iconId = resolveFolderIconId(context, isNetwork)
+        val override = getOverride(context, iconId)
+        if (override != null) {
+            if (!override.customPath.isNullOrEmpty()) return "bmp:${override.customPath}"
+            if (override.builtinRes != 0) return "res:${override.builtinRes}"
+        }
+        return "default"
+    }
+
+    /**
+     * Resolves the active global folder base graphic (custom bitmap or built-in drawable)
+     * so composed folder icons preserve the user's global folder icon customization.
+     */
+    fun resolveFolderBaseIcon(context: Context, isNetwork: Boolean = false): FolderBaseIcon {
+        val iconId = resolveFolderIconId(context, isNetwork)
+        val override = getOverride(context, iconId)
+        if (override != null) {
+            if (!override.customPath.isNullOrEmpty()) {
+                val bitmap = loadCustomBitmap(override.customPath)
+                if (bitmap != null) {
+                    return FolderBaseIcon.CustomBitmap(bitmap, "bmp:${override.customPath}")
+                }
+            }
+            if (override.builtinRes != 0) {
+                return FolderBaseIcon.BuiltinDrawable(
+                    resId = override.builtinRes,
+                    shouldTint = BuiltinIconTintPolicy.shouldTintBuiltinIcon(override.builtinRes),
+                    signature = "res:${override.builtinRes}"
+                )
+            }
+        }
+        return FolderBaseIcon.BuiltinDrawable(
+            resId = R.drawable.ic_folder,
+            shouldTint = true,
+            signature = "default"
+        )
+    }
+
     fun applyFolderIcon(
         context: Context,
         view: ImageView,
         isNetwork: Boolean = false,
         defaultTint: Int? = null
     ): Boolean {
-        val iconId = if (isNetwork) {
-            val networkOverride = getOverride(context, "folder_network")
-            if (networkOverride != null && (networkOverride.builtinRes != 0 || !networkOverride.customPath.isNullOrEmpty())) {
-                "folder_network"
-            } else {
-                "folder_default"
-            }
-        } else {
-            "folder_default"
-        }
+        val iconId = resolveFolderIconId(context, isNetwork)
         return applyCustomOrBuiltinIcon(context, view, iconId, R.drawable.ic_folder, defaultTint)
     }
 
@@ -305,6 +369,8 @@ object IconCustomizationManager {
             bitmapCache.remove(path)
         }
         saveAllOverrides(context, entries)
+        CustomFolderIconManager.clearComposedCache()
+        bumpIconVersion()
     }
 
     fun setBuiltinRes(context: Context, iconId: String, res: Int) {
@@ -317,6 +383,8 @@ object IconCustomizationManager {
         }
         deleteCustomIcon(context, iconId)
         saveAllOverrides(context, entries)
+        CustomFolderIconManager.clearComposedCache()
+        bumpIconVersion()
     }
 
     fun clearOverride(context: Context, iconId: String) {
@@ -324,6 +392,8 @@ object IconCustomizationManager {
         entries.remove(iconId)
         deleteCustomIcon(context, iconId)
         saveAllOverrides(context, entries)
+        CustomFolderIconManager.clearComposedCache()
+        bumpIconVersion()
     }
 
     fun clearAll(context: Context) {
@@ -378,7 +448,10 @@ object IconCustomizationManager {
 
     private fun loadCustomBitmap(path: String): Bitmap? {
         val cached = bitmapCache.get(path)
-        if (cached != null) return cached
+        if (cached != null) {
+            if (!cached.isRecycled) return cached
+            bitmapCache.remove(path)
+        }
         val file = File(path)
         if (!file.exists()) return null
         val bm = decodeIconFile(file) ?: decodeBitmapWithBounds(file) ?: BitmapFactory.decodeFile(path)

@@ -28,6 +28,62 @@ class CustomFolderIconManagerTest {
     }
 
     @Test
+    fun isNetworkFolderKey_distinguishesLocalAndNetworkKeys() {
+        assertFalse(FolderIconUtils.isNetworkFolderKey(FolderIconUtils.localFolderKey("/storage/emulated/0/WhatsApp")))
+        assertTrue(FolderIconUtils.isNetworkFolderKey(FolderIconUtils.networkFolderKey("share-1", "/media")))
+        assertFalse(FolderIconUtils.isNetworkFolderKey(""))
+    }
+
+    @Test
+    fun composedCacheKey_differentiatesGlobalBaseNetworkModeTintAndSize() {
+        val defaultLocal = FolderIconUtils.composedCacheKey(
+            fileName = "f_1234567890ab.png",
+            mode = FolderIconMode.OVERLAY_BOTTOM_RIGHT,
+            isNetwork = false,
+            baseSignature = "default",
+            baseFolderTint = 0xFF80D0F5.toInt(),
+            sizePx = 128
+        )
+        val yellowCustomLocal = FolderIconUtils.composedCacheKey(
+            fileName = "f_1234567890ab.png",
+            mode = FolderIconMode.OVERLAY_BOTTOM_RIGHT,
+            isNetwork = false,
+            baseSignature = "bmp:/data/custom_icons/folder_default.png",
+            baseFolderTint = 0xFF80D0F5.toInt(),
+            sizePx = 128
+        )
+        val yellowCustomNetwork = FolderIconUtils.composedCacheKey(
+            fileName = "f_1234567890ab.png",
+            mode = FolderIconMode.OVERLAY_BOTTOM_RIGHT,
+            isNetwork = true,
+            baseSignature = "bmp:/data/custom_icons/folder_default.png",
+            baseFolderTint = 0xFF80D0F5.toInt(),
+            sizePx = 128
+        )
+        val centeredCard = FolderIconUtils.composedCacheKey(
+            fileName = "f_1234567890ab.png",
+            mode = FolderIconMode.CENTERED_CARD,
+            isNetwork = false,
+            baseSignature = "bmp:/data/custom_icons/folder_default.png",
+            baseFolderTint = 0xFF80D0F5.toInt(),
+            sizePx = 128
+        )
+        val differentTint = FolderIconUtils.composedCacheKey(
+            fileName = "f_1234567890ab.png",
+            mode = FolderIconMode.OVERLAY_BOTTOM_RIGHT,
+            isNetwork = false,
+            baseSignature = "default",
+            baseFolderTint = 0xFFFFD54F.toInt(),
+            sizePx = 128
+        )
+
+        assertNotEquals(defaultLocal, yellowCustomLocal)
+        assertNotEquals(yellowCustomLocal, yellowCustomNetwork)
+        assertNotEquals(yellowCustomLocal, centeredCard)
+        assertNotEquals(defaultLocal, differentTint)
+    }
+
+    @Test
     fun folderIconMode_parsesKnownValuesAndDefaultsToCenteredCard() {
         assertEquals(FolderIconMode.REPLACE, FolderIconMode.fromName("REPLACE"))
         assertEquals(FolderIconMode.OVERLAY_BOTTOM_RIGHT, FolderIconMode.fromName("overlay_bottom_right"))

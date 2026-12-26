@@ -744,7 +744,18 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
 
             // 1. Header
             txtFilename.text = getString(R.string.properties_multiple_items_title, count)
-            imgPropertiesIcon.setImageResource(R.drawable.ic_folder)
+            val propsCtx = requireContext()
+            val multiFolderTint = if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(propsCtx)) {
+                za.kilowatch.ultimatefilemanager.settings.DefaultIconColorManager.getTvIconTint(propsCtx)
+            } else {
+                za.kilowatch.ultimatefilemanager.settings.DefaultIconColorManager.getMobileIconTint(propsCtx)
+            }
+            za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.applyFolderIcon(
+                propsCtx,
+                imgPropertiesIcon,
+                isNetwork = isNetwork,
+                defaultTint = multiFolderTint
+            )
             val directBreakdown = String.format(Locale.getDefault(), "%d files, %d folders", directFiles, directFolders)
             txtTypeSubtitle.text = "${getString(R.string.properties_type_multiple)} ($directBreakdown)"
 

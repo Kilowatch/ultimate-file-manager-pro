@@ -1227,6 +1227,7 @@
         <activity
             android:name=".viewer.ImageViewerActivity"
             android:exported="false"
+            android:theme="@style/Theme.UFM.ImageViewer"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|keyboard|keyboardHidden|navigation" />
 
         <activity

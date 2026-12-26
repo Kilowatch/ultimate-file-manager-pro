@@ -1,8 +1,10 @@
 package za.kilowatch.ultimatefilemanager.viewer
 
+import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.drawable.Animatable
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -16,6 +18,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -27,12 +30,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import coil3.asDrawable
-import coil3.gif.AnimatedImageDecoder
-import coil3.gif.GifDecoder
+import coil3.request.Disposable
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
-import coil3.svg.SvgDecoder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -92,25 +94,8 @@ class ImageViewerActivity : AppCompatActivity() {
         }
     }
 
-    private val coilLoaderLazy = lazy {
-        ImageLoader.Builder(this)
-            .components {
-                if (Build.VERSION.SDK_INT >= 28) {
-                    add(AnimatedImageDecoder.Factory())
-                } else {
-                    add(GifDecoder.Factory())
-                }
-                add(AnimatedPngDecoder.Factory())
-                add(AvifDecoder.Factory())
-                add(JxlDecoder.Factory())
-                add(DngDecoder.Factory())
-                add(SvgDecoder.Factory())
-                add(SvgzDecoder.Factory())
-            }
-            .build()
-    }
-
-    private val coilLoader by coilLoaderLazy
+    private val coilLoader: ImageLoader
+        get() = SingletonImageLoader.get(this)
 
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -119,7 +104,12 @@ class ImageViewerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemeHelper.applyTheme(this)
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Always keep the dark viewer backdrop regardless of system Light Mode or TV theme overlays.
+        window.setBackgroundDrawable(ColorDrawable(VIEWER_BG_COLOR))
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         isTv = DeviceUtils.isTvDevice(this)
         setContentView(
             if (isTv) R.layout.activity_image_viewer_tv
@@ -223,6 +213,8 @@ class ImageViewerActivity : AppCompatActivity() {
 
     companion object {
         private const val KEY_IS_EDIT_MODE = "key_is_edit_mode"
+        private const val VIEWER_BG_COLOR = 0xFF0D0D1A.toInt()
+        private const val PROGRESS_DELAY_MS = 150L
         private const val TV_PAN_STEP_PX = 80f
         private const val TV_ZOOM_FACTOR = 1.25f
         private const val TV_ZOOM_HINT_DURATION_MS = 2200L
@@ -246,16 +238,13 @@ class ImageViewerActivity : AppCompatActivity() {
         tvHandler.removeCallbacks(hideControlsRunnable)
         tvHandler.removeCallbacks(hideZoomHintRunnable)
         txtTvZoomHint?.animate()?.cancel()
-        try {
-            // Detaching adapter triggers onViewRecycled for every attached ViewHolder (active + offscreen)
-            viewPager.adapter = null
-        } catch (e: Exception) {
-            GoRoLog.w("ImageViewerActivity", "onDestroy: adapter cleanup failed: ${e.message}")
-        }
-        try {
-            if (coilLoaderLazy.isInitialized()) coilLoader.shutdown()
-        } catch (e: Exception) {
-            GoRoLog.w("ImageViewerActivity", "onDestroy: ImageLoader shutdown failed: ${e.message}")
+        if (::viewPager.isInitialized) {
+            try {
+                // Detaching adapter triggers onViewRecycled for every attached ViewHolder (active + offscreen)
+                viewPager.adapter = null
+            } catch (e: Exception) {
+                GoRoLog.w("ImageViewerActivity", "onDestroy: adapter cleanup failed: ${e.message}")
+            }
         }
         super.onDestroy()
     }
@@ -1071,6 +1060,10 @@ class ImageViewerActivity : AppCompatActivity() {
                     clearActiveEdits()
                     editState.onSaveSucceeded()
                     updateEditControlsVisibility(file.extension.equals("gif", ignoreCase = true))
+                    if (result.replacedOriginal) {
+                        // Evict cached bitmap so in-place rebind or immediate reopen never serves pre-edit pixels.
+                        coilLoader.memoryCache?.clear()
+                    }
                     if (finishAfterSave) {
                         finish()
                     } else if (result.replacedOriginal) {
@@ -1258,33 +1251,56 @@ class ImageViewerActivity : AppCompatActivity() {
             var decodedWidth: Int = 0
             var decodedHeight: Int = 0
             private var loadJob: Job? = null
+            private var coilDisposable: Disposable? = null
             private var boundPath: String? = null
+            private val showProgressRunnable = Runnable {
+                progressBar.visibility = View.VISIBLE
+            }
 
             init {
                 imageView.scaleType = ImageView.ScaleType.MATRIX
                 imageView.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
-                    if ((r - l != or - ol || b - t != ob - ot) && (r - l > 0 && b - t > 0)) {
-                        zoomController?.fitImageToView()
+                    val w = r - l
+                    val h = b - t
+                    if ((w != or - ol || h != ob - ot) && (w > 0 && h > 0)) {
+                        if (imageView.drawable != null && (decodedWidth <= 0 || decodedHeight <= 0)) {
+                            decodedWidth = w
+                            decodedHeight = h
+                            zoomController?.setImageDimensions(decodedWidth, decodedHeight)
+                        } else {
+                            zoomController?.fitImageToView()
+                        }
                     }
                 }
             }
 
-            fun recycle() {
+            private fun cancelPendingLoadAndSpinner() {
+                coilDisposable?.dispose()
+                coilDisposable = null
                 loadJob?.cancel()
                 loadJob = null
+                progressBar.removeCallbacks(showProgressRunnable)
+                progressBar.visibility = View.GONE
+            }
+
+            fun recycle() {
+                cancelPendingLoadAndSpinner()
                 boundPath = null
                 zoomController?.cancelAnimation()
                 (imageView.drawable as? Animatable)?.stop()
                 imageView.setImageDrawable(null)
+                imageView.imageMatrix = Matrix()
                 drawingOverlay.clearDrawing()
             }
 
             fun bind(file: File) {
-                loadJob?.cancel()
-                loadJob = null
+                cancelPendingLoadAndSpinner()
                 boundPath = file.absolutePath
 
                 zoomController?.cancelAnimation()
+                (imageView.drawable as? Animatable)?.stop()
+                imageView.setImageDrawable(null)
+                imageView.imageMatrix = Matrix()
                 drawingOverlay.clearDrawing()
                 drawingOverlay.isDrawingMode = false
                 drawingOverlay.isCropMode = false
@@ -1317,26 +1333,25 @@ class ImageViewerActivity : AppCompatActivity() {
                     else -> file
                 }
 
-                progressBar.visibility = View.VISIBLE
+                // Debounce spinner so fast local / memory-cached loads never flash a 1-frame ProgressBar.
+                progressBar.postDelayed(showProgressRunnable, PROGRESS_DELAY_MS)
                 val expectedPath = file.absolutePath
                 val request = ImageRequest.Builder(ctx)
                     .data(dataToLoad)
                     .allowHardware(false)
                     .target(
-                        onStart = { progressBar.visibility = View.VISIBLE },
+                        onStart = { /* Spinner visibility is debounced via showProgressRunnable */ },
                         onSuccess = { image ->
                             if (boundPath != expectedPath) return@target
+                            progressBar.removeCallbacks(showProgressRunnable)
+                            progressBar.visibility = View.GONE
                             val drawable = image.asDrawable(ctx.resources)
                             decodedWidth = drawable.intrinsicWidth.takeIf { it > 0 } ?: imageView.width
                             decodedHeight = drawable.intrinsicHeight.takeIf { it > 0 } ?: imageView.height
                             imageView.setImageDrawable(drawable)
+                            // Fit synchronously on the same frame to avoid a 1-frame 1:1 identity-matrix flash.
+                            zoomController?.setImageDimensions(decodedWidth, decodedHeight)
                             (drawable as? Animatable)?.start()
-                            progressBar.visibility = View.GONE
-                            imageView.post {
-                                if (boundPath == expectedPath) {
-                                    zoomController?.setImageDimensions(decodedWidth, decodedHeight)
-                                }
-                            }
                             val pos = bindingAdapterPosition
                             if (pos != RecyclerView.NO_POSITION) {
                                 loadJob = scope.launch(Dispatchers.IO) {
@@ -1373,29 +1388,24 @@ class ImageViewerActivity : AppCompatActivity() {
                                         bmp?.recycle()
                                         return@withContext
                                     }
+                                    progressBar.removeCallbacks(showProgressRunnable)
+                                    progressBar.visibility = View.GONE
                                     if (bmp != null) {
                                         decodedWidth = bmp.width
                                         decodedHeight = bmp.height
                                         imageView.setImageBitmap(bmp)
-                                        progressBar.visibility = View.GONE
-                                        imageView.post {
-                                            if (boundPath == expectedPath) {
-                                                zoomController?.setImageDimensions(decodedWidth, decodedHeight)
-                                            }
-                                        }
+                                        zoomController?.setImageDimensions(decodedWidth, decodedHeight)
                                         val pos = bindingAdapterPosition
                                         if (pos != RecyclerView.NO_POSITION) {
                                             onMetadataReady(pos, decodedWidth, decodedHeight, size)
                                         }
-                                    } else {
-                                        progressBar.visibility = View.GONE
                                     }
                                 }
                             }
                         }
                     )
                     .build()
-                coilLoader.enqueue(request)
+                coilDisposable = coilLoader.enqueue(request)
             }
         }
     }

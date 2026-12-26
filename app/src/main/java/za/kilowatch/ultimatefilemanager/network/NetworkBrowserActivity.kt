@@ -407,6 +407,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
     
     private lateinit var fileAdapter: NetworkFileAdapter
     private var lastMetadataSnapshot: Int = -1
+    private var lastSeenIconVersion: Long = -1L
 
     // Pending compress-destination params (set before launching StorageBrowserActivity)
     private var pendingCompressSourceFiles: List<NetworkFile>? = null
@@ -891,6 +892,11 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 fileAdapter.notifyDataSetChanged()
             }
             lastMetadataSnapshot = currentMetadataSnapshot
+            val currentIconVersion = za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.currentIconVersion()
+            if (lastSeenIconVersion != -1L && lastSeenIconVersion != currentIconVersion) {
+                fileAdapter.notifyDataSetChanged()
+            }
+            lastSeenIconVersion = currentIconVersion
         }
         if (::share.isInitialized) {
             val updated = NetworkShareRepository.getInstance(this).getById(share.id)
@@ -5653,6 +5659,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
             onApplied = {
                 fileAdapter.exitSelectionMode()
                 fileAdapter.notifyDataSetChanged()
+                lastSeenIconVersion = za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.currentIconVersion()
             }
         )
     }

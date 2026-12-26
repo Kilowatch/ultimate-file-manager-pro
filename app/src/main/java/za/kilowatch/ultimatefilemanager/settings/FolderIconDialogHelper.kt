@@ -93,6 +93,7 @@ object FolderIconDialogHelper {
             btnChooseImage.text = context.getString(R.string.folder_icon_change_image)
         }
 
+        val isNetwork = folderKeys.firstOrNull()?.let { FolderIconUtils.isNetworkFolderKey(it) } == true
         val baseFolderTint = if (isTv) {
             DefaultIconColorManager.getTvIconTint(context)
         } else {
@@ -137,13 +138,18 @@ object FolderIconDialogHelper {
                     customBitmap = source,
                     mode = selectedMode,
                     baseFolderTint = baseFolderTint,
-                    sizePx = 152
+                    sizePx = 152,
+                    isNetwork = isNetwork
                 )
                 imgPreview.imageTintList = null
                 imgPreview.setImageBitmap(composed)
             } else {
-                imgPreview.setImageResource(R.drawable.ic_folder)
-                imgPreview.imageTintList = ColorStateList.valueOf(baseFolderTint)
+                IconCustomizationManager.applyFolderIcon(
+                    context = context,
+                    view = imgPreview,
+                    isNetwork = isNetwork,
+                    defaultTint = baseFolderTint
+                )
             }
         }
 

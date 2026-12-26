@@ -1007,10 +1007,29 @@ class SearchActivity : AppCompatActivity() {
         txtItemName.text = file.name
         txtItemPath.text = file.parentFile?.absolutePath ?: file.absolutePath
 
-        if (file.isDirectory) {
-            imgItemIcon.setImageResource(R.drawable.ic_folder)
+        // On TV, imgItemIcon sits inside bg_icon_circle_accent (?attr/colorPrimary), so tintable
+        // built-ins must stay white for high contrast (especially in Colorblind Mode).
+        val iconTint = if (isTv) {
+            android.graphics.Color.WHITE
         } else {
-            imgItemIcon.setImageResource(R.drawable.ic_file)
+            za.kilowatch.ultimatefilemanager.settings.DefaultIconColorManager.getMobileIconTint(this)
+        }
+        if (file.isDirectory) {
+            val folderKey = za.kilowatch.ultimatefilemanager.settings.FolderIconUtils.localFolderKey(file.absolutePath)
+            za.kilowatch.ultimatefilemanager.settings.CustomFolderIconManager.applyToImageView(
+                context = this,
+                imageView = imgItemIcon,
+                folderKey = folderKey,
+                baseFolderTint = iconTint
+            ) {
+                za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.applyFolderIcon(
+                    this, imgItemIcon, isNetwork = false, defaultTint = iconTint
+                )
+            }
+        } else {
+            za.kilowatch.ultimatefilemanager.settings.IconCustomizationManager.applyFileIcon(
+                this, imgItemIcon, file, defaultTint = iconTint
+            )
         }
 
         // Open

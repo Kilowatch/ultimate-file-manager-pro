@@ -89,6 +89,17 @@ object FolderIconUtils {
         return "net:$cleanShare:$cleanPath"
     }
 
+    fun isNetworkFolderKey(folderKey: String): Boolean = folderKey.startsWith("net:")
+
+    fun composedCacheKey(
+        fileName: String,
+        mode: FolderIconMode,
+        isNetwork: Boolean,
+        baseSignature: String,
+        baseFolderTint: Int,
+        sizePx: Int
+    ): String = "$fileName|${mode.name}|$isNetwork|$baseSignature|$baseFolderTint|$sizePx"
+
     fun isSupportedExtension(ext: String): Boolean {
         return ext.lowercase().trimStart('.') in SUPPORTED_EXTENSIONS
     }
@@ -289,6 +300,7 @@ object CustomFolderIconManager {
             rawBitmapCache.evictAll()
             composedCache.evictAll()
         }
+        IconCustomizationManager.bumpIconVersion()
     }
 
     fun clearComposedCache() {
@@ -562,6 +574,7 @@ object CustomFolderIconManager {
             composedCache.evictAll()
             referencedSnapshot = map.values.mapTo(mutableSetOf()) { it.fileName }
         }
+        IconCustomizationManager.bumpIconVersion()
         cleanupOrphanedFiles(appCtx, referencedSnapshot)
         true
     }
@@ -575,6 +588,7 @@ object CustomFolderIconManager {
         mode: FolderIconMode
     ): Int {
         if (folderKeys.isEmpty()) return 0
+        val updatedCount: Int
         synchronized(this) {
             val map = loadEntriesLocked(context)
             var updated = 0
@@ -587,8 +601,12 @@ object CustomFolderIconManager {
                 persistEntriesLocked(context, map)
                 composedCache.evictAll()
             }
-            return updated
+            updatedCount = updated
         }
+        if (updatedCount > 0) {
+            IconCustomizationManager.bumpIconVersion()
+        }
+        return updatedCount
     }
 
     /**
@@ -613,6 +631,7 @@ object CustomFolderIconManager {
             }
         }
         if (referencedSnapshot != null) {
+            IconCustomizationManager.bumpIconVersion()
             cleanupOrphanedFiles(appCtx, referencedSnapshot)
         }
     }
@@ -638,14 +657,31 @@ object CustomFolderIconManager {
     }
 
     /**
-     * Composes the final folder icon bitmap for the given [mode] and [baseFolderTint].
+     * Composes the final folder icon bitmap for the given [mode], [baseFolderTint], and [isNetwork].
      */
     fun composeBitmap(
         context: Context,
         customBitmap: Bitmap,
         mode: FolderIconMode,
         baseFolderTint: Int,
-        sizePx: Int = DEFAULT_COMPOSE_PX
+        sizePx: Int = DEFAULT_COMPOSE_PX,
+        isNetwork: Boolean = false
+    ): Bitmap {
+        val baseIcon = if (mode == FolderIconMode.REPLACE) {
+            null
+        } else {
+            IconCustomizationManager.resolveFolderBaseIcon(context, isNetwork)
+        }
+        return composeBitmapWithBase(context, customBitmap, mode, baseFolderTint, sizePx, baseIcon)
+    }
+
+    private fun composeBitmapWithBase(
+        context: Context,
+        customBitmap: Bitmap,
+        mode: FolderIconMode,
+        baseFolderTint: Int,
+        sizePx: Int,
+        baseIcon: FolderBaseIcon?
     ): Bitmap {
         val output = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(output)
@@ -657,7 +693,7 @@ object CustomFolderIconManager {
             }
 
             FolderIconMode.OVERLAY_BOTTOM_RIGHT -> {
-                drawStandardFolder(context, canvas, baseFolderTint, sizePx)
+                drawStandardFolder(context, canvas, baseFolderTint, sizePx, baseIcon, paint)
                 val badgeSize = sizePx * 0.48f
                 val badgeLeft = sizePx - badgeSize - sizePx * 0.02f
                 val badgeTop = sizePx - badgeSize - sizePx * 0.04f
@@ -693,7 +729,7 @@ object CustomFolderIconManager {
             }
 
             FolderIconMode.CENTERED_CARD -> {
-                drawStandardFolder(context, canvas, baseFolderTint, sizePx)
+                drawStandardFolder(context, canvas, baseFolderTint, sizePx, baseIcon, paint)
 
                 // Match images/a.jpeg: centered white front card with an offset, softer backing card
                 // peeking out behind its top-right corner on the folder body.
@@ -752,19 +788,31 @@ object CustomFolderIconManager {
         context: Context,
         canvas: Canvas,
         tintColor: Int,
-        sizePx: Int
+        sizePx: Int,
+        baseIcon: FolderBaseIcon?,
+        paint: Paint
     ) {
-        val raw: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_folder)?.mutate()
-        if (raw == null) return
-        val wrapped = DrawableCompat.wrap(raw)
-        DrawableCompat.setTint(wrapped, tintColor)
-        DrawableCompat.setTintMode(wrapped, PorterDuff.Mode.SRC_IN)
-        wrapped.setBounds(0, 0, sizePx, sizePx)
-        wrapped.draw(canvas)
+        when (val base = baseIcon ?: FolderBaseIcon.BuiltinDrawable(R.drawable.ic_folder, true, "default")) {
+            is FolderBaseIcon.CustomBitmap -> {
+                // Keep full-color custom folder bitmaps (e.g. yellow 3D folder) untinted.
+                drawBitmapFitCenter(canvas, base.bitmap, RectF(0f, 0f, sizePx.toFloat(), sizePx.toFloat()), paint)
+            }
+            is FolderBaseIcon.BuiltinDrawable -> {
+                val raw: Drawable? = ContextCompat.getDrawable(context, base.resId)?.mutate()
+                if (raw == null) return
+                val wrapped = DrawableCompat.wrap(raw)
+                if (base.shouldTint) {
+                    DrawableCompat.setTint(wrapped, tintColor)
+                    DrawableCompat.setTintMode(wrapped, PorterDuff.Mode.SRC_IN)
+                }
+                wrapped.setBounds(0, 0, sizePx, sizePx)
+                wrapped.draw(canvas)
+            }
+        }
     }
 
     private fun drawBitmapFitCenter(canvas: Canvas, bitmap: Bitmap, target: RectF, paint: Paint) {
-        if (bitmap.width <= 0 || bitmap.height <= 0) return
+        if (bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0) return
         val scale = min(target.width() / bitmap.width.toFloat(), target.height() / bitmap.height.toFloat())
         val drawW = bitmap.width * scale
         val drawH = bitmap.height * scale
@@ -776,28 +824,61 @@ object CustomFolderIconManager {
     }
 
     private fun getCachedComposedBitmap(
+        context: Context,
         entry: FolderIconEntry,
         baseFolderTint: Int,
-        sizePx: Int = DEFAULT_COMPOSE_PX
+        sizePx: Int = DEFAULT_COMPOSE_PX,
+        isNetwork: Boolean = false
     ): Bitmap? {
-        val cacheKey = "${entry.fileName}|${entry.mode.name}|$baseFolderTint|$sizePx"
+        val baseSig = if (entry.mode == FolderIconMode.REPLACE) {
+            "replace"
+        } else {
+            IconCustomizationManager.getFolderIconCacheSignature(context, isNetwork)
+        }
+        val cacheKey = FolderIconUtils.composedCacheKey(
+            fileName = entry.fileName,
+            mode = entry.mode,
+            isNetwork = isNetwork,
+            baseSignature = baseSig,
+            baseFolderTint = baseFolderTint,
+            sizePx = sizePx
+        )
         return composedCache.get(cacheKey)?.takeUnless { it.isRecycled }
     }
 
     /**
-     * Gets or builds a composed bitmap for [entry] and [baseFolderTint] (must run on background thread on cache miss).
+     * Gets or builds a composed bitmap for [entry], [baseFolderTint], and [isNetwork]
+     * (must run on background thread on cache miss).
      */
     fun getComposedBitmap(
         context: Context,
         entry: FolderIconEntry,
         baseFolderTint: Int,
-        sizePx: Int = DEFAULT_COMPOSE_PX
+        sizePx: Int = DEFAULT_COMPOSE_PX,
+        isNetwork: Boolean = false
     ): Bitmap? {
-        getCachedComposedBitmap(entry, baseFolderTint, sizePx)?.let { return it }
+        getCachedComposedBitmap(context, entry, baseFolderTint, sizePx, isNetwork)?.let { return it }
+        val versionBefore = IconCustomizationManager.currentIconVersion()
         val raw = loadStoredBitmap(context, entry) ?: return null
-        val composed = composeBitmap(context, raw, entry.mode, baseFolderTint, sizePx)
-        val cacheKey = "${entry.fileName}|${entry.mode.name}|$baseFolderTint|$sizePx"
-        composedCache.put(cacheKey, composed)
+        val baseIcon = if (entry.mode == FolderIconMode.REPLACE) {
+            null
+        } else {
+            IconCustomizationManager.resolveFolderBaseIcon(context, isNetwork)
+        }
+        val composed = composeBitmapWithBase(context, raw, entry.mode, baseFolderTint, sizePx, baseIcon)
+        val actualSig = baseIcon?.signature ?: "replace"
+        val cacheKey = FolderIconUtils.composedCacheKey(
+            fileName = entry.fileName,
+            mode = entry.mode,
+            isNetwork = isNetwork,
+            baseSignature = actualSig,
+            baseFolderTint = baseFolderTint,
+            sizePx = sizePx
+        )
+        // Guard against TOCTOU race: only cache if global/custom icons did not change mid-composition.
+        if (IconCustomizationManager.currentIconVersion() == versionBefore) {
+            composedCache.put(cacheKey, composed)
+        }
         return composed
     }
 
@@ -824,11 +905,13 @@ object CustomFolderIconManager {
             return false
         }
 
+        val isNetwork = FolderIconUtils.isNetworkFolderKey(folderKey)
+        val requestVersion = IconCustomizationManager.currentIconVersion()
         imageView.setTag(R.id.tag_custom_folder_icon, true)
         imageView.setTag(R.id.tag_custom_folder_key, folderKey)
         imageView.setTag(R.id.tag_custom_folder_tint, baseFolderTint)
 
-        val cached = getCachedComposedBitmap(entry, baseFolderTint)
+        val cached = getCachedComposedBitmap(context, entry, baseFolderTint, isNetwork = isNetwork)
         if (cached != null) {
             imageView.imageTintList = null
             imageView.scaleType = ImageView.ScaleType.FIT_CENTER
@@ -840,9 +923,10 @@ object CustomFolderIconManager {
         fallbackApply()
         val appCtx = context.applicationContext
         bgScope.launch {
-            val composed = getComposedBitmap(appCtx, entry, baseFolderTint) ?: return@launch
+            val composed = getComposedBitmap(appCtx, entry, baseFolderTint, isNetwork = isNetwork) ?: return@launch
             withContext(Dispatchers.Main) {
-                if (imageView.getTag(R.id.tag_custom_folder_key) == folderKey &&
+                if (IconCustomizationManager.currentIconVersion() == requestVersion &&
+                    imageView.getTag(R.id.tag_custom_folder_key) == folderKey &&
                     imageView.getTag(R.id.tag_custom_folder_tint) == baseFolderTint
                 ) {
                     imageView.imageTintList = null
@@ -856,7 +940,8 @@ object CustomFolderIconManager {
 
     /**
      * Re-applies the custom folder icon on TV focus changes so the base folder silhouette
-     * uses [focusTint] (dark on yellow focus) while keeping the custom image/card crisp and untinted.
+     * uses [focusTint] (dark on yellow focus) for tintable vectors while keeping full-color
+     * custom folder bitmaps and custom badge images crisp and untinted.
      * For [FolderIconMode.REPLACE], leaves the icon completely untinted.
      */
     fun applyTvFocusState(
@@ -872,9 +957,11 @@ object CustomFolderIconManager {
             imageView.imageTintList = null
             return
         }
+        val isNetwork = FolderIconUtils.isNetworkFolderKey(folderKey)
+        val requestVersion = IconCustomizationManager.currentIconVersion()
         val tint = if (isFocused) focusTint else normalTint
         imageView.setTag(R.id.tag_custom_folder_tint, tint)
-        val cached = getCachedComposedBitmap(entry, tint)
+        val cached = getCachedComposedBitmap(context, entry, tint, isNetwork = isNetwork)
         if (cached != null) {
             imageView.imageTintList = null
             imageView.setImageBitmap(cached)
@@ -882,9 +969,10 @@ object CustomFolderIconManager {
         }
         val appCtx = context.applicationContext
         bgScope.launch {
-            val composed = getComposedBitmap(appCtx, entry, tint) ?: return@launch
+            val composed = getComposedBitmap(appCtx, entry, tint, isNetwork = isNetwork) ?: return@launch
             withContext(Dispatchers.Main) {
-                if (imageView.getTag(R.id.tag_custom_folder_key) == folderKey &&
+                if (IconCustomizationManager.currentIconVersion() == requestVersion &&
+                    imageView.getTag(R.id.tag_custom_folder_key) == folderKey &&
                     imageView.getTag(R.id.tag_custom_folder_tint) == tint
                 ) {
                     imageView.imageTintList = null
