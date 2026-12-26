@@ -239,7 +239,12 @@ class NetworkBrowserActivity : AppCompatActivity() {
     }
 
     private var isPickerMode = false
+    private var isPickerMultiSelect = false
+    private var pickerMaxCount = 0
+    private var isMultiDownloading = false
+    private val multiPickedFiles = LinkedHashMap<String, Pair<NetworkShare, NetworkFile>>()
     private var pickerExtensions: Set<String> = emptySet()
+    private var isToolDestPicker = false
     private var isSyncFolderPickerMode = false
     private var isAdvancedSyncFolderPickerMode = false
     private var isCompressDestPickerMode = false
@@ -676,6 +681,9 @@ class NetworkBrowserActivity : AppCompatActivity() {
 
         // Picker mode
         isPickerMode = intent.getBooleanExtra(FileBrowserActivity.EXTRA_PICKER_MODE, false)
+        isPickerMultiSelect = intent.getBooleanExtra(FileBrowserActivity.EXTRA_PICKER_MULTI_SELECT, false)
+        pickerMaxCount = intent.getIntExtra(FileBrowserActivity.EXTRA_PICKER_MAX_COUNT, 0)
+        isToolDestPicker = intent.getBooleanExtra(FileBrowserActivity.EXTRA_TOOL_DEST_PICKER, false)
         val extString = intent.getStringExtra(FileBrowserActivity.EXTRA_PICKER_EXTENSIONS) ?: ""
         pickerExtensions = extString.split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
         isSyncFolderPickerMode = intent.getBooleanExtra(EXTRA_SYNC_FOLDER_PICKER, false)
@@ -1432,6 +1440,24 @@ class NetworkBrowserActivity : AppCompatActivity() {
                     val nextPath = if (share.type == ShareType.TV || share.type == ShareType.DLNA || share.type == ShareType.SFTP || share.type == ShareType.SCP) file.path else if (currentPath.isEmpty()) file.name else "$currentPath/${file.name}"
                     folderScrollStates.remove(nextPath)
                     loadDirectory(targetPath = nextPath, forceReload = false)
+                } else if (isPickerMode && isPickerMultiSelect) {
+                    val key = "${share.remotePath}|${file.path}"
+                    if (multiPickedFiles.containsKey(key)) {
+                        multiPickedFiles.remove(key)
+                    } else if (pickerMaxCount > 0 && multiPickedFiles.size >= pickerMaxCount) {
+                        Toast.makeText(
+                            this,
+                            getString(R.string.tool_picker_max_limit, pickerMaxCount),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        multiPickedFiles[key] = Pair(share.copy(), file)
+                    }
+                    val currentSharePicked = multiPickedFiles.values
+                        .filter { it.first.remotePath == share.remotePath }
+                        .mapTo(HashSet()) { it.second.path }
+                    fileAdapter.syncPickerSelection(currentSharePicked)
+                    updateMultiPickerFab()
                 } else if (isPickerMode) {
                     downloadAndReturnFile(file)
                 } else {
@@ -1439,7 +1465,9 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 }
             },
             onSelectionChanged = { count ->
-                updateSelectionBar(count)
+                if (!isPickerMode) {
+                    updateSelectionBar(count)
+                }
             },
             onToggleChanged = { file, isChecked ->
                 val deviceId = intent.getStringExtra(EXTRA_PAIRED_DEVICE_ID) ?: ""
@@ -1448,6 +1476,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
         )
 
         recyclerFiles.adapter = fileAdapter
+        fileAdapter.isPickerMode = isPickerMode
         fileAdapter.isGroupedByDate = za.kilowatch.ultimatefilemanager.settings.DateGroupPreferenceManager.isEnabled(this)
 
         if (!isTv) {
@@ -2104,6 +2133,11 @@ class NetworkBrowserActivity : AppCompatActivity() {
      * In sync/compress folder picker mode: re-uses the fabPaste button as a "Use This Folder" action.
      */
     private fun showUseFolderFab() {
+        if (isPickerMode && isPickerMultiSelect) {
+            updateMultiPickerFab()
+            updateFabPositions()
+            return
+        }
         if (share.type == ShareType.SMB && share.isServerMode && currentPath.isEmpty()) {
             fabPaste.visibility = View.GONE
             updateFabPositions()
@@ -2146,6 +2180,17 @@ class NetworkBrowserActivity : AppCompatActivity() {
             fabPaste.setIconResource(R.drawable.ic_scanner)
             fabPaste.visibility = View.VISIBLE
             fabPaste.setOnClickListener { showConfirmScannerNetworkFolderDialog() }
+        } else if (isToolDestPicker) {
+            if (share.type == ShareType.DLNA || share.readOnly) {
+                fabPaste.visibility = View.GONE
+            } else {
+                fabPaste.setText(R.string.tool_dest_picker_fab)
+                fabPaste.setIconResource(R.drawable.ic_folder)
+                fabPaste.visibility = View.VISIBLE
+                fabPaste.setOnClickListener { showConfirmToolDestNetworkFolderDialog() }
+            }
+        } else if (isPickerMode && isPickerMultiSelect) {
+            updateMultiPickerFab()
         } else if (isViewerDestPicker) {
             fabPaste.setText(R.string.viewer_picker_fab_text)
             fabPaste.setIconResource(R.drawable.ic_folder)
@@ -2406,6 +2451,45 @@ class NetworkBrowserActivity : AppCompatActivity() {
         finish()
     }
 
+    private fun showConfirmToolDestNetworkFolderDialog() {
+        val displayPath = "${share.name}/${if (currentPath.isEmpty()) "" else currentPath}"
+        val folderName = if (currentPath.isNotEmpty()) currentPath.substringAfterLast('/') else share.name
+        showFolderConfirmDialog(
+            heroIconRes = R.drawable.ic_tools_hub,
+            title = getString(R.string.tool_dest_picker_confirm_title),
+            subtitle = getString(R.string.tools_hub_title),
+            folderName = folderName,
+            path = displayPath,
+            description = getString(R.string.tool_dest_picker_confirm_message, displayPath),
+            actionText = getString(R.string.tool_dest_picker_confirm_btn),
+            actionIconRes = R.drawable.ic_check
+        ) {
+            val result = Intent().apply {
+                putExtra(RESULT_SELECTED_SHARE_ID, share.id)
+                putExtra(RESULT_SELECTED_NET_PATH, currentPath)
+            }
+            setResult(RESULT_OK, result)
+            finish()
+        }
+    }
+
+    private fun updateMultiPickerFab() {
+        val count = multiPickedFiles.size
+        if (count > 0) {
+            fabPaste.text = getString(R.string.tool_picker_confirm_files, count)
+            fabPaste.setIconResource(R.drawable.ic_check)
+            fabPaste.isEnabled = !isMultiDownloading
+            fabPaste.visibility = View.VISIBLE
+            fabPaste.setOnClickListener {
+                if (!isMultiDownloading) {
+                    downloadAndReturnFiles(multiPickedFiles.values.toList())
+                }
+            }
+        } else {
+            fabPaste.visibility = View.GONE
+        }
+    }
+
     private fun showConfirmScannerNetworkFolderDialog() {
         val displayPath = "${share.name}/${if (currentPath.isEmpty()) "" else currentPath}"
         val folderName = if (currentPath.isNotEmpty()) currentPath.substringAfterLast('/') else share.name
@@ -2588,7 +2672,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
     }
 
     private fun navigateBack() {
-        if (fileAdapter.isSelectionMode) {
+        if (fileAdapter.isSelectionMode && !(isPickerMode && isPickerMultiSelect)) {
             fileAdapter.exitSelectionMode()
             return
         }
@@ -8068,6 +8152,71 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 }
             } catch(e: Exception) {
                 withContext(Dispatchers.Main) {
+                    snack.dismiss()
+                    showPremiumSnackbar(getString(R.string.failed_to_download_file_emessage, e.message ?: "Unknown error"))
+                }
+            }
+        }
+    }
+
+    private fun downloadAndReturnFiles(selected: List<Pair<NetworkShare, NetworkFile>>) {
+        if (selected.isEmpty() || isMultiDownloading) return
+        isMultiDownloading = true
+        fabPaste.isEnabled = false
+        val total = selected.size
+        val snack = Snackbar.make(
+            findViewById(R.id.main),
+            getString(R.string.tool_picker_downloading_files, 1, total),
+            Snackbar.LENGTH_INDEFINITE
+        )
+        snack.show()
+        lifecycleScope.launch(Dispatchers.IO) {
+            val downloaded = ArrayList<String>(total)
+            try {
+                val tempDir = java.io.File(cacheDir, "unified_picker")
+                tempDir.mkdirs()
+                selected.forEachIndexed { index, (itemShare, file) ->
+                    withContext(Dispatchers.Main) {
+                        snack.setText(getString(R.string.tool_picker_downloading_files, index + 1, total))
+                    }
+                    val tempFile = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+                        .uniqueFile(tempDir, file.name)
+                    val inp = when (itemShare.type) {
+                        ShareType.SMB -> SmbShareClient.openInputStream(itemShare, file.path)
+                        ShareType.FTP -> FtpShareClient.openInputStream(itemShare, file.path)
+                        ShareType.TV -> TvShareClient.openInputStream(itemShare, file.path)
+                        ShareType.SFTP, ShareType.SCP -> SshShareClient.openInputStream(itemShare, file.path)
+                        ShareType.ONEDRIVE -> OnedriveShareClient.openInputStream(itemShare, file.path).first
+                        ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.openInputStream(itemShare, file.path).first
+                        ShareType.DROPBOX -> DropboxShareClient.openInputStream(itemShare, file.path).first
+                        ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.openInputStream(itemShare, file.path).first
+                        ShareType.WEBDAV -> WebDavShareClient.openInputStream(itemShare, file.path).first
+                        ShareType.NFS -> NfsShareClient.openInputStream(itemShare, file.path)
+                        ShareType.DLNA -> DlnaShareClient.openInputStream(itemShare, file.path)
+                    }
+                    inp.use { input ->
+                        java.io.FileOutputStream(tempFile).use { out ->
+                            input.copyTo(out)
+                        }
+                    }
+                    downloaded.add(tempFile.absolutePath)
+                }
+                withContext(Dispatchers.Main) {
+                    snack.dismiss()
+                    val resultIntent = android.content.Intent().apply {
+                        putStringArrayListExtra(FileBrowserActivity.RESULT_SELECTED_PATHS, downloaded)
+                    }
+                    setResult(RESULT_OK, resultIntent)
+                    finish()
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                downloaded.forEach { path -> runCatching { java.io.File(path).delete() } }
+                throw e
+            } catch (e: Exception) {
+                downloaded.forEach { path -> runCatching { java.io.File(path).delete() } }
+                withContext(Dispatchers.Main) {
+                    isMultiDownloading = false
+                    fabPaste.isEnabled = true
                     snack.dismiss()
                     showPremiumSnackbar(getString(R.string.failed_to_download_file_emessage, e.message ?: "Unknown error"))
                 }

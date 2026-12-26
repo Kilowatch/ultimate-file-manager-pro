@@ -235,7 +235,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
                 android:layout_marginTop="16dp"
+                android:fontFamily="sans-serif-bold"
                 android:text="@string/tools_hub_clear_search"
+                android:textColor="@android:color/white"
                 app:backgroundTint="?attr/colorPrimary"
                 app:cornerRadius="12dp" />
         </LinearLayout>

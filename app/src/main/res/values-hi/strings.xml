@@ -22466,6 +22466,49 @@ Polaroid
     <string name="tool_password_wrong">
 गलत पीडीएफ पासवर्ड
 </string>
+    <string name="tool_save_location_label">
+में सुरक्षित करें
+</string>
+    <string name="tool_save_location_change">
+परिवर्तन
+</string>
+    <string name="tool_picker_confirm_files">
+फ़ाइलें चुनें (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+आप अधिकतम %1$d फ़ाइलें चुन सकते हैं
+</string>
+    <string name="tool_picker_downloading_files">
+%2$d में से %1$d डाउनलोड हो रहा है…
+</string>
+    <string name="tool_dest_picker_fab">
+इस फ़ोल्डर का उपयोग करें
+</string>
+    <string name="tool_dest_picker_confirm_title">
+इस सहेजें स्थान का उपयोग करें?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+टूल आउटपुट को यहां सहेजें:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+फ़ोल्डर का प्रयोग करें
+</string>
+    <string name="tool_upload_progress">
+गंतव्य पर सहेजा जा रहा है (%1$d/%2$d)…
+</string>
+    <string name="tool_upload_fallback_saved">
+रिमोट अपलोड विफल (%1$s)। %2$s में स्थानीय रूप से सहेजा गया
+</string>
+    <string name="tool_upload_dlna_readonly">
+DLNA मीडिया सर्वर केवल-पढ़ने के लिए हैं
+</string>
+    <string name="tool_prev_page">
+पिछला पृष्ठ
+</string>
+    <string name="tool_next_page">
+अगला पृष्ठ
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

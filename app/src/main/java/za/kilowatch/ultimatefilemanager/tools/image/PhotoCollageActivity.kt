@@ -20,15 +20,21 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
 import za.kilowatch.ultimatefilemanager.tools.model.CollageLayoutTemplates
+import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import java.io.FileOutputStream
 
@@ -36,6 +42,8 @@ class PhotoCollageActivity : AppCompatActivity() {
 
     private var isTv = false
     private val selectedPaths = mutableListOf<String>()
+    private lateinit var outputDestination: ToolOutputDestination
+    private var userChoseDestination = false
     private var templateIndex = 0
     private var spacingPx = 12
     private var radiusPx = 16
@@ -45,13 +53,38 @@ class PhotoCollageActivity : AppCompatActivity() {
     private lateinit var imgCollagePreview: ImageView
     private lateinit var seekSpacing: SeekBar
     private lateinit var seekRadius: SeekBar
+    private lateinit var btnSave: View
 
-    private val pickPhotos = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
-        if (!uris.isNullOrEmpty()) {
-            selectedPaths.clear()
-            selectedPaths.addAll(uris.take(9).map { it.toString() })
-            templateIndex = 0
-            renderPreview()
+    private val pickPhotos = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val picked = ToolPickerHelper.extractPickedPaths(result.data)
+            if (picked.isNotEmpty()) {
+                for (p in picked) {
+                    if (selectedPaths.size >= 9) break
+                    if (p !in selectedPaths) selectedPaths.add(p)
+                }
+                if (!userChoseDestination) {
+                    outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, selectedPaths.firstOrNull())
+                    ToolPickerHelper.updateSaveLocationLabel(this, outputDestination)
+                }
+                templateIndex = 0
+                renderPreview()
+            }
+        }
+    }
+
+    private val pickFolderLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            ToolPickerHelper.extractOutputDestination(this, result.data)?.let { dest ->
+                outputDestination = dest
+                userChoseDestination = true
+                ToolPreferencesManager.saveLastOutputDestination(this, dest)
+                ToolPickerHelper.updateSaveLocationLabel(this, dest)
+            }
         }
     }
 
@@ -77,7 +110,29 @@ class PhotoCollageActivity : AppCompatActivity() {
         seekSpacing = findViewById(R.id.seekSpacing)
         seekRadius = findViewById(R.id.seekRadius)
 
-        findViewById<View>(R.id.btnPickPhotos).setOnClickListener { pickPhotos.launch("image/*") }
+        intent.getStringArrayListExtra(ToolsHubActivity.EXTRA_PRESELECTED_PATHS)?.let {
+            selectedPaths.addAll(it.take(9))
+        }
+        outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, selectedPaths.firstOrNull())
+        ToolPickerHelper.bindSaveLocationCard(this, outputDestination) {
+            pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
+        }
+
+        findViewById<View>(R.id.btnPickPhotos).setOnClickListener {
+            val remaining = 9 - selectedPaths.size
+            if (remaining <= 0) {
+                Toast.makeText(this, getString(R.string.tool_picker_max_limit, 9), Toast.LENGTH_SHORT).show()
+            } else {
+                pickPhotos.launch(
+                    ToolPickerHelper.buildFilePickerIntent(
+                        this,
+                        ToolCatalog.IMAGE_EXTENSIONS,
+                        multiSelect = true,
+                        maxCount = remaining
+                    )
+                )
+            }
+        }
         findViewById<View>(R.id.btnCycleLayout).setOnClickListener {
             if (selectedPaths.size >= 2) {
                 val templates = CollageLayoutTemplates.templatesForCount(selectedPaths.size)
@@ -85,12 +140,14 @@ class PhotoCollageActivity : AppCompatActivity() {
                 renderPreview()
             }
         }
-        findViewById<View>(R.id.btnSave).setOnClickListener { saveCollage() }
+        btnSave = findViewById(R.id.btnSave)
+        btnSave.setOnClickListener { saveCollage() }
 
         val seekListener = object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                 spacingPx = seekSpacing.progress
                 radiusPx = seekRadius.progress
+                if (fromUser && isTv) renderPreview()
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
             override fun onStopTrackingTouch(sb: SeekBar?) { renderPreview() }
@@ -98,10 +155,7 @@ class PhotoCollageActivity : AppCompatActivity() {
         seekSpacing.setOnSeekBarChangeListener(seekListener)
         seekRadius.setOnSeekBarChangeListener(seekListener)
 
-        intent.getStringArrayListExtra(ToolsHubActivity.EXTRA_PRESELECTED_PATHS)?.let {
-            selectedPaths.addAll(it.take(9))
-            if (selectedPaths.size >= 2) renderPreview()
-        }
+        if (selectedPaths.size >= 2) renderPreview()
     }
 
     override fun onDestroy() {
@@ -117,6 +171,10 @@ class PhotoCollageActivity : AppCompatActivity() {
         previewJob?.cancel()
         previewJob = lifecycleScope.launch(Dispatchers.IO) {
             val bmp = buildCollageBitmap(1080)
+            if (!isActive) {
+                bmp?.recycle()
+                return@launch
+            }
             withContext(Dispatchers.Main) {
                 if (bmp != null) {
                     val old = previewBitmap
@@ -133,22 +191,37 @@ class PhotoCollageActivity : AppCompatActivity() {
             Toast.makeText(this, getString(R.string.tool_error_min_files, 2), Toast.LENGTH_SHORT).show()
             return
         }
+        btnSave.isEnabled = false
         lifecycleScope.launch(Dispatchers.IO) {
-            val bmp = buildCollageBitmap(2048) ?: return@launch
+            val bmp = buildCollageBitmap(2048)
+            if (bmp == null) {
+                withContext(Dispatchers.Main) { btnSave.isEnabled = true }
+                return@launch
+            }
+            val tempDir = ToolFileStagingHelper.createSessionTempDir(this@PhotoCollageActivity, "collage")
             try {
-                val outDir = ToolFileStagingHelper.defaultOutputDirectory(this@PhotoCollageActivity, selectedPaths.firstOrNull())
+                val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
+                    this@PhotoCollageActivity, outputDestination, tempDir
+                )
                 val outFile = ToolFileStagingHelper.uniqueFile(outDir, "collage_${System.currentTimeMillis()}.jpg")
                 FileOutputStream(outFile).use { out -> bmp.compress(Bitmap.CompressFormat.JPEG, 92, out) }
-                ToolFileStagingHelper.notifyMediaScanner(this@PhotoCollageActivity, listOf(outFile))
+                val pub = ToolFileStagingHelper.publishOutputFiles(
+                    this@PhotoCollageActivity, listOf(outFile), outputDestination
+                )
+                val msg = ToolPickerHelper.formatPublishMessage(this@PhotoCollageActivity, pub)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@PhotoCollageActivity, getString(R.string.tool_success_saved, outFile.absolutePath), Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@PhotoCollageActivity, msg, Toast.LENGTH_LONG).show()
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@PhotoCollageActivity, getString(R.string.tool_error_generic, e.message ?: ""), Toast.LENGTH_LONG).show()
                 }
             } finally {
+                ToolFileStagingHelper.cleanupDir(tempDir)
                 bmp.recycle()
+                withContext(Dispatchers.Main) { btnSave.isEnabled = true }
             }
         }
     }

@@ -22489,6 +22489,49 @@ PDF 비밀번호를 입력하세요
     <string name="tool_password_wrong">
 잘못된 PDF 비밀번호
 </string>
+    <string name="tool_save_location_label">
+다음에 저장
+</string>
+    <string name="tool_save_location_change">
+변화
+</string>
+    <string name="tool_picker_confirm_files">
+파일 선택(%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+최대 %1$d개의 파일을 선택할 수 있습니다.
+</string>
+    <string name="tool_picker_downloading_files">
+%2$d 중 %1$d 다운로드 중…
+</string>
+    <string name="tool_dest_picker_fab">
+이 폴더 사용
+</string>
+    <string name="tool_dest_picker_confirm_title">
+이 저장 위치를 ​​사용하시겠습니까?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+도구 출력을 다음 위치에 저장:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+폴더 사용
+</string>
+    <string name="tool_upload_progress">
+대상(%1$d/%2$d)에 저장 중…
+</string>
+    <string name="tool_upload_fallback_saved">
+원격 업로드에 실패했습니다(%1$s). %2$s에 로컬로 저장됨
+</string>
+    <string name="tool_upload_dlna_readonly">
+DLNA 미디어 서버는 읽기 전용입니다.
+</string>
+    <string name="tool_prev_page">
+이전 페이지
+</string>
+    <string name="tool_next_page">
+다음 페이지
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

@@ -22489,6 +22489,49 @@ PDF-файл, захищений паролем
     <string name="tool_password_wrong">
 Неправильний пароль PDF
 </string>
+    <string name="tool_save_location_label">
+Зберегти в
+</string>
+    <string name="tool_save_location_change">
+Зміна
+</string>
+    <string name="tool_picker_confirm_files">
+Виберіть файли (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+Ви можете вибрати до %1$d файлів
+</string>
+    <string name="tool_picker_downloading_files">
+Завантаження %1$d з %2$d…
+</string>
+    <string name="tool_dest_picker_fab">
+Використовуйте цю папку
+</string>
+    <string name="tool_dest_picker_confirm_title">
+Використовувати це місце збереження?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+Зберегти результати інструмента в:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+Використовувати папку
+</string>
+    <string name="tool_upload_progress">
+Зберігання в місці призначення (%1$d/%2$d)…
+</string>
+    <string name="tool_upload_fallback_saved">
+Помилка віддаленого завантаження (%1$s). Збережено локально в %2$s
+</string>
+    <string name="tool_upload_dlna_readonly">
+Медіасервери DLNA доступні лише для читання
+</string>
+    <string name="tool_prev_page">
+Попередня сторінка
+</string>
+    <string name="tool_next_page">
+Наступна сторінка
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

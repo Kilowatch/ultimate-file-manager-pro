@@ -10302,6 +10302,49 @@ Wprowadź hasło do pliku PDF
     <string name="tool_password_wrong">
 Nieprawidłowe hasło do pliku PDF
 </string>
+    <string name="tool_save_location_label">
+Zapisz w
+</string>
+    <string name="tool_save_location_change">
+Zmiana
+</string>
+    <string name="tool_picker_confirm_files">
+Wybierz pliki (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+Możesz wybrać maksymalnie %1$d plików
+</string>
+    <string name="tool_picker_downloading_files">
+Pobieram %1$d z %2$d…
+</string>
+    <string name="tool_dest_picker_fab">
+Użyj tego folderu
+</string>
+    <string name="tool_dest_picker_confirm_title">
+Użyć tej zapisanej lokalizacji?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+Zapisz wyniki narzędzia w:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+Użyj folderu
+</string>
+    <string name="tool_upload_progress">
+Zapisuję w miejscu docelowym (%1$d/%2$d)…
+</string>
+    <string name="tool_upload_fallback_saved">
+Przesyłanie zdalne nie powiodło się (%1$s). Zapisano lokalnie w %2$s
+</string>
+    <string name="tool_upload_dlna_readonly">
+Serwery multimediów DLNA są przeznaczone tylko do odczytu
+</string>
+    <string name="tool_prev_page">
+Poprzednia strona
+</string>
+    <string name="tool_next_page">
+Następna strona
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

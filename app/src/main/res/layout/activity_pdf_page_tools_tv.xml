@@ -70,12 +70,15 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/selector_tv_button"
                 android:focusable="true"
+                android:fontFamily="sans-serif-bold"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:paddingHorizontal="20dp"
                 android:text="@string/tool_add_files"
                 android:textColor="@color/tv_button_text_selector"
                 app:backgroundTint="@null" />
+
+            <include layout="@layout/include_tool_save_location_tv" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilParam"
@@ -127,6 +130,7 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/selector_tv_button"
                 android:focusable="true"
+                android:fontFamily="sans-serif-bold"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="@string/tool_cancel_btn"

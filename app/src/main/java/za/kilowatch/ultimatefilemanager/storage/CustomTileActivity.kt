@@ -74,8 +74,11 @@ class CustomTileActivity : AppCompatActivity() {
     private var isQuickTransferPickerMode = false
     private var quickTransferOp: String? = null
     private var isShareDestPickerMode = false
+    private var isPickerMultiSelect = false
+    private var pickerMaxCount = 0
     private var isNotepadFolderPicker = false
     private var isScannerFolderPicker = false
+    private var isToolDestPicker = false
     private var isAutoBackupFolderPicker = false
     private var isKeyfilePickerMode = false
     private var isCertPickerMode = false
@@ -115,7 +118,7 @@ class CustomTileActivity : AppCompatActivity() {
         }
 
     /** True when any folder/file picker mode is active on this activity. */
-    private val isAnyPickerActive: Boolean get() = isPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode || isCompressDestPickerMode || isImageCompressDestPickerMode || isExtractDestPickerMode || isNetworkCachePickerMode || isQuickTransferPickerMode || isShareDestPickerMode || isNotepadFolderPicker || isScannerFolderPicker || isAutoBackupFolderPicker || isKeyfilePickerMode || isCertPickerMode || isLocationPickerMode || isDrivePicker || isSafCopyDestPickerMode
+    private val isAnyPickerActive: Boolean get() = isPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode || isCompressDestPickerMode || isImageCompressDestPickerMode || isExtractDestPickerMode || isNetworkCachePickerMode || isQuickTransferPickerMode || isShareDestPickerMode || isNotepadFolderPicker || isScannerFolderPicker || isToolDestPicker || isAutoBackupFolderPicker || isKeyfilePickerMode || isCertPickerMode || isLocationPickerMode || isDrivePicker || isSafCopyDestPickerMode
 
     // Forwards file-browser picker results back through the activity chain
     private val pickerResultLauncher =
@@ -142,6 +145,8 @@ class CustomTileActivity : AppCompatActivity() {
 
         // Read picker extras propagated from StorageBrowserActivity
         isPickerMode = intent.getBooleanExtra(FileBrowserActivity.EXTRA_PICKER_MODE, false)
+        isPickerMultiSelect = intent.getBooleanExtra(FileBrowserActivity.EXTRA_PICKER_MULTI_SELECT, false)
+        pickerMaxCount = intent.getIntExtra(FileBrowserActivity.EXTRA_PICKER_MAX_COUNT, 0)
         pickerExtensions = intent.getStringExtra(FileBrowserActivity.EXTRA_PICKER_EXTENSIONS)
         isSyncFolderPickerMode = intent.getBooleanExtra(FileBrowserActivity.EXTRA_SYNC_FOLDER_PICKER, false)
         isAdvancedSyncFolderPickerMode = intent.getBooleanExtra(FileBrowserActivity.EXTRA_ADVANCED_SYNC_FOLDER_PICKER, false)
@@ -155,6 +160,7 @@ class CustomTileActivity : AppCompatActivity() {
         isShareDestPickerMode = intent.getBooleanExtra(FileBrowserActivity.EXTRA_SHARE_DEST_PICKER, false)
         isNotepadFolderPicker = intent.getBooleanExtra(FileBrowserActivity.EXTRA_NOTEPAD_FOLDER_PICKER, false)
         isScannerFolderPicker = intent.getBooleanExtra(FileBrowserActivity.EXTRA_SCANNER_FOLDER_PICKER, false)
+        isToolDestPicker = intent.getBooleanExtra(FileBrowserActivity.EXTRA_TOOL_DEST_PICKER, false)
         isAutoBackupFolderPicker = intent.getBooleanExtra(FileBrowserActivity.EXTRA_AUTO_BACKUP_FOLDER_PICKER, false)
         isKeyfilePickerMode = intent.getBooleanExtra(StorageBrowserActivity.EXTRA_KEYFILE_PICKER, false)
         isCertPickerMode = intent.getBooleanExtra(StorageBrowserActivity.EXTRA_CERT_PICKER, false)
@@ -484,6 +490,9 @@ class CustomTileActivity : AppCompatActivity() {
             item.isMediaGalleryTile -> {
                 startActivity(Intent(this, za.kilowatch.ultimatefilemanager.storage.media.MediaGalleryActivity::class.java))
             }
+            item.isToolsTile -> {
+                startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java))
+            }
             item.isExtractsTile -> {
                 // Navigate to file browser for extracts
                 val intent = Intent(this, FileBrowserActivity::class.java).apply {
@@ -716,6 +725,8 @@ class CustomTileActivity : AppCompatActivity() {
         if (isPickerMode) {
             putExtra(FileBrowserActivity.EXTRA_PICKER_MODE, true)
             pickerExtensions?.let { putExtra(FileBrowserActivity.EXTRA_PICKER_EXTENSIONS, it) }
+            if (isPickerMultiSelect) putExtra(FileBrowserActivity.EXTRA_PICKER_MULTI_SELECT, true)
+            if (pickerMaxCount > 0) putExtra(FileBrowserActivity.EXTRA_PICKER_MAX_COUNT, pickerMaxCount)
         }
         if (isSyncFolderPickerMode) putExtra(FileBrowserActivity.EXTRA_SYNC_FOLDER_PICKER, true)
         if (isAdvancedSyncFolderPickerMode) putExtra(FileBrowserActivity.EXTRA_ADVANCED_SYNC_FOLDER_PICKER, true)
@@ -731,6 +742,7 @@ class CustomTileActivity : AppCompatActivity() {
         if (isShareDestPickerMode) putExtra(FileBrowserActivity.EXTRA_SHARE_DEST_PICKER, true)
         if (isNotepadFolderPicker) putExtra(FileBrowserActivity.EXTRA_NOTEPAD_FOLDER_PICKER, true)
         if (isScannerFolderPicker) putExtra(FileBrowserActivity.EXTRA_SCANNER_FOLDER_PICKER, true)
+        if (isToolDestPicker) putExtra(FileBrowserActivity.EXTRA_TOOL_DEST_PICKER, true)
         if (isAutoBackupFolderPicker) putExtra(FileBrowserActivity.EXTRA_AUTO_BACKUP_FOLDER_PICKER, true)
         if (isKeyfilePickerMode) putExtra(StorageBrowserActivity.EXTRA_KEYFILE_PICKER, true)
         if (isCertPickerMode) putExtra(StorageBrowserActivity.EXTRA_CERT_PICKER, true)

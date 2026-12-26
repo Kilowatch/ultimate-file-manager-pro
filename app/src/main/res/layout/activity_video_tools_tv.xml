@@ -70,12 +70,15 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/selector_tv_button"
                 android:focusable="true"
+                android:fontFamily="sans-serif-bold"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:paddingHorizontal="20dp"
                 android:text="@string/tool_add_files"
                 android:textColor="@color/tv_button_text_selector"
                 app:backgroundTint="@null" />
+
+            <include layout="@layout/include_tool_save_location_tv" />
 
             <LinearLayout
                 android:id="@+id/layoutRange"
@@ -141,6 +144,7 @@
                     android:layout_marginEnd="10dp"
                     android:background="@drawable/selector_tv_button"
                     android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:paddingHorizontal="18dp"
@@ -155,6 +159,7 @@
                     android:layout_marginEnd="10dp"
                     android:background="@drawable/selector_tv_button"
                     android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:paddingHorizontal="18dp"
@@ -169,6 +174,7 @@
                     android:layout_marginEnd="10dp"
                     android:background="@drawable/selector_tv_button"
                     android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:paddingHorizontal="18dp"
@@ -182,6 +188,7 @@
                     android:layout_height="44dp"
                     android:background="@drawable/selector_tv_button"
                     android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:paddingHorizontal="18dp"
@@ -189,15 +196,22 @@
                     app:backgroundTint="@null" />
             </LinearLayout>
 
-            <CheckBox
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/chkMuteAudio"
+                style="@style/Widget.Material3.Button"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="44dp"
                 android:layout_marginTop="12dp"
+                android:background="@drawable/selector_tv_button"
                 android:focusable="true"
+                android:fontFamily="sans-serif-bold"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingHorizontal="18dp"
                 android:text="@string/media_mute_audio_opt"
-                android:textColor="@color/tv_text_primary"
-                android:visibility="gone" />
+                android:textColor="@color/tv_button_text_selector"
+                android:visibility="gone"
+                app:backgroundTint="@null" />
 
             <ProgressBar
                 android:id="@+id/progressBar"
@@ -231,6 +245,7 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/selector_tv_button"
                 android:focusable="true"
+                android:fontFamily="sans-serif-bold"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="@string/tool_cancel_btn"

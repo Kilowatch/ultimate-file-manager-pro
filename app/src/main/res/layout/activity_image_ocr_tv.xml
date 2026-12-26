@@ -69,12 +69,15 @@
                 android:layout_height="48dp"
                 android:background="@drawable/selector_tv_button"
                 android:focusable="true"
+                android:fontFamily="sans-serif-bold"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:paddingHorizontal="20dp"
                 android:text="@string/tool_add_file"
                 android:textColor="@color/tv_button_text_selector"
                 app:backgroundTint="@null" />
+
+            <include layout="@layout/include_tool_save_location_tv" />
 
             <ProgressBar
                 android:id="@+id/progressBar"
@@ -118,6 +121,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/selector_tv_button"
                     android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="@string/tool_copy_btn"
@@ -132,6 +136,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/selector_tv_button"
                     android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:text="@string/tool_save_btn"

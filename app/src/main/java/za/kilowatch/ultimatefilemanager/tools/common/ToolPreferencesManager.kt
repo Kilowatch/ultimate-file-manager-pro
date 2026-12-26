@@ -11,6 +11,7 @@ object ToolPreferencesManager {
 
     const val PREFS_NAME = "tools_hub_prefs"
     private const val KEY_RECENT_TOOLS = "recent_tool_ids"
+    private const val KEY_LAST_OUTPUT_DEST = "last_output_destination"
     private const val MAX_RECENT = 6
 
     fun recordToolUsed(context: Context, toolId: String) {
@@ -35,5 +36,18 @@ object ToolPreferencesManager {
         } catch (_: Exception) {
             emptyList()
         }
+    }
+
+    fun saveLastOutputDestination(context: Context, destination: ToolOutputDestination) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_LAST_OUTPUT_DEST, destination.serialize())
+            .apply()
+    }
+
+    fun getLastOutputDestination(context: Context): ToolOutputDestination? {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_LAST_OUTPUT_DEST, null)
+        return ToolOutputDestination.deserialize(raw)
     }
 }

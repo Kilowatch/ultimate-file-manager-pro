@@ -69,12 +69,15 @@
                 android:layout_marginTop="12dp"
                 android:background="@drawable/selector_tv_button"
                 android:focusable="true"
+                android:fontFamily="sans-serif-bold"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:paddingHorizontal="20dp"
                 android:text="@string/tool_add_file"
                 android:textColor="@color/tv_button_text_selector"
                 app:backgroundTint="@null" />
+
+            <include layout="@layout/include_tool_save_location_tv" />
 
             <ImageView
                 android:id="@+id/imgPagePreview"
@@ -101,9 +104,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="44dp"
                     android:background="@drawable/selector_tv_button"
+                    android:contentDescription="@string/tool_prev_page"
                     android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:minWidth="56dp"
+                    android:paddingHorizontal="16dp"
                     android:text="‹"
                     android:textColor="@color/tv_button_text_selector"
                     app:backgroundTint="@null" />
@@ -122,9 +129,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="44dp"
                     android:background="@drawable/selector_tv_button"
+                    android:contentDescription="@string/tool_next_page"
                     android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
+                    android:minWidth="56dp"
+                    android:paddingHorizontal="16dp"
                     android:text="›"
                     android:textColor="@color/tv_button_text_selector"
                     app:backgroundTint="@null" />
@@ -162,6 +173,7 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/selector_tv_button"
                 android:focusable="true"
+                android:fontFamily="sans-serif-bold"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:paddingHorizontal="18dp"

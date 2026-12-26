@@ -14,6 +14,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -22,7 +23,11 @@ import za.kilowatch.ultimatefilemanager.media.FFmpegMediaHelper
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
+import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
@@ -39,6 +44,8 @@ class AudioConvertActivity : AppCompatActivity() {
 
     private var isTv = false
     private var selectedPath: String? = null
+    private lateinit var outputDestination: ToolOutputDestination
+    private var userChoseDestination = false
     private var selectedFormat = "mp3"
     private var selectedBitrate = 192
     private val cancelFlag = AtomicBoolean(false)
@@ -49,11 +56,31 @@ class AudioConvertActivity : AppCompatActivity() {
     private lateinit var btnCancelOp: MaterialButton
 
     private val pickMediaLauncher = registerForActivityResult(
-        ActivityResultContracts.GetContent()
-    ) { uri ->
-        if (uri != null) {
-            selectedPath = uri.toString()
-            txtSelectedFile.text = uri.lastPathSegment ?: uri.toString()
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val picked = ToolPickerHelper.extractPickedPaths(result.data).firstOrNull()
+            if (picked != null) {
+                selectedPath = picked
+                txtSelectedFile.text = ToolFileStagingHelper.displayNameForPath(this, picked)
+                if (!userChoseDestination) {
+                    outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, picked)
+                    ToolPickerHelper.updateSaveLocationLabel(this, outputDestination)
+                }
+            }
+        }
+    }
+
+    private val pickFolderLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            ToolPickerHelper.extractOutputDestination(this, result.data)?.let { dest ->
+                outputDestination = dest
+                userChoseDestination = true
+                ToolPreferencesManager.saveLastOutputDestination(this, dest)
+                ToolPickerHelper.updateSaveLocationLabel(this, dest)
+            }
         }
     }
 
@@ -87,11 +114,25 @@ class AudioConvertActivity : AppCompatActivity() {
 
         intent.getStringArrayListExtra(ToolsHubActivity.EXTRA_PRESELECTED_PATHS)?.firstOrNull()?.let {
             selectedPath = it
-            txtSelectedFile.text = File(it).name
+            txtSelectedFile.text = ToolFileStagingHelper.displayNameForPath(this, it)
         }
 
+        outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, selectedPath)
+        ToolPickerHelper.bindSaveLocationCard(this, outputDestination) {
+            pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
+        }
+
+        val isVideoToMp3 = intent.getStringExtra(EXTRA_TITLE_OVERRIDE) ==
+            getString(R.string.tool_aud_video_to_mp3_title)
+        val allowedExts = if (isVideoToMp3) {
+            ToolCatalog.VIDEO_EXTENSIONS
+        } else {
+            ToolCatalog.AUDIO_EXTENSIONS + ToolCatalog.VIDEO_EXTENSIONS
+        }
         findViewById<View>(R.id.btnPickFile).setOnClickListener {
-            pickMediaLauncher.launch("*/*")
+            pickMediaLauncher.launch(
+                ToolPickerHelper.buildFilePickerIntent(this, allowedExts, multiSelect = false)
+            )
         }
 
         if (isTv) {
@@ -163,7 +204,9 @@ class AudioConvertActivity : AppCompatActivity() {
                     }
                     return@launch
                 }
-                val outDir = ToolFileStagingHelper.defaultOutputDirectory(this@AudioConvertActivity, src)
+                val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
+                    this@AudioConvertActivity, outputDestination, tempDir
+                )
                 val outFile = ToolFileStagingHelper.uniqueFile(
                     outDir,
                     "${staged.localFile.nameWithoutExtension}.$selectedFormat"
@@ -182,9 +225,12 @@ class AudioConvertActivity : AppCompatActivity() {
                     cb
                 )
                 if (ok && !cancelFlag.get() && outFile.exists() && outFile.length() > 0L) {
-                    ToolFileStagingHelper.notifyMediaScanner(this@AudioConvertActivity, listOf(outFile))
+                    val pub = ToolFileStagingHelper.publishOutputFiles(
+                        this@AudioConvertActivity, listOf(outFile), outputDestination
+                    )
+                    val msg = ToolPickerHelper.formatPublishMessage(this@AudioConvertActivity, pub)
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(this@AudioConvertActivity, getString(R.string.tool_success_saved, outFile.absolutePath), Toast.LENGTH_LONG).show()
+                        Toast.makeText(this@AudioConvertActivity, msg, Toast.LENGTH_LONG).show()
                     }
                 } else {
                     outFile.delete()
@@ -192,6 +238,16 @@ class AudioConvertActivity : AppCompatActivity() {
                         val msg = if (cancelFlag.get()) R.string.tool_cancelled else R.string.media_no_audio_stream
                         Toast.makeText(this@AudioConvertActivity, msg, Toast.LENGTH_LONG).show()
                     }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        this@AudioConvertActivity,
+                        getString(R.string.tool_error_generic, e.message ?: ""),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             } finally {
                 ToolFileStagingHelper.cleanupDir(tempDir)

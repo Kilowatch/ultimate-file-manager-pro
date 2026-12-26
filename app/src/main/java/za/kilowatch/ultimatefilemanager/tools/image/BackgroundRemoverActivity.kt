@@ -17,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -24,7 +25,11 @@ import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
+import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import java.io.File
 import java.io.FileOutputStream
@@ -33,6 +38,8 @@ class BackgroundRemoverActivity : AppCompatActivity() {
 
     private var isTv = false
     private var selectedPath: String? = null
+    private lateinit var outputDestination: ToolOutputDestination
+    private var userChoseDestination = false
     private var displayedBitmap: Bitmap? = null
     private var resultBitmap: Bitmap? = null
     private var bgColor: Int? = null
@@ -42,10 +49,32 @@ class BackgroundRemoverActivity : AppCompatActivity() {
     private lateinit var btnProcess: MaterialButton
     private lateinit var btnSave: MaterialButton
 
-    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            selectedPath = uri.toString()
-            loadPreview(uri.toString())
+    private val pickImage = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val picked = ToolPickerHelper.extractPickedPaths(result.data).firstOrNull()
+            if (picked != null) {
+                selectedPath = picked
+                if (!userChoseDestination) {
+                    outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, picked)
+                    ToolPickerHelper.updateSaveLocationLabel(this, outputDestination)
+                }
+                loadPreview(picked)
+            }
+        }
+    }
+
+    private val pickFolderLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            ToolPickerHelper.extractOutputDestination(this, result.data)?.let { dest ->
+                outputDestination = dest
+                userChoseDestination = true
+                ToolPreferencesManager.saveLastOutputDestination(this, dest)
+                ToolPickerHelper.updateSaveLocationLabel(this, dest)
+            }
         }
     }
 
@@ -72,7 +101,17 @@ class BackgroundRemoverActivity : AppCompatActivity() {
         btnProcess = findViewById(R.id.btnProcess)
         btnSave = findViewById(R.id.btnSave)
 
-        findViewById<View>(R.id.btnPickFile).setOnClickListener { pickImage.launch("image/*") }
+        val preselectedFirst = intent.getStringArrayListExtra(ToolsHubActivity.EXTRA_PRESELECTED_PATHS)?.firstOrNull()
+        outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, preselectedFirst)
+        ToolPickerHelper.bindSaveLocationCard(this, outputDestination) {
+            pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
+        }
+
+        findViewById<View>(R.id.btnPickFile).setOnClickListener {
+            pickImage.launch(
+                ToolPickerHelper.buildFilePickerIntent(this, ToolCatalog.IMAGE_EXTENSIONS, multiSelect = false)
+            )
+        }
         if (isTv) {
             val tvBtns = listOf(
                 findViewById<MaterialButton>(R.id.btnTvBgTransparent) to null,
@@ -94,7 +133,7 @@ class BackgroundRemoverActivity : AppCompatActivity() {
         btnProcess.setOnClickListener { runRemoval() }
         btnSave.setOnClickListener { saveResult() }
 
-        intent.getStringArrayListExtra(ToolsHubActivity.EXTRA_PRESELECTED_PATHS)?.firstOrNull()?.let {
+        preselectedFirst?.let {
             selectedPath = it
             loadPreview(it)
         }
@@ -156,6 +195,8 @@ class BackgroundRemoverActivity : AppCompatActivity() {
                     swapPreview(outBmp, isResult = true)
                     btnSave.visibility = View.VISIBLE
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@BackgroundRemoverActivity, getString(R.string.tool_error_generic, e.message ?: ""), Toast.LENGTH_LONG).show()
@@ -173,22 +214,39 @@ class BackgroundRemoverActivity : AppCompatActivity() {
         val src = resultBitmap ?: return
         if (src.isRecycled) return
         val copy = src.copy(Bitmap.Config.ARGB_8888, false) ?: return
+        btnSave.isEnabled = false
+        progressBar.visibility = View.VISIBLE
         lifecycleScope.launch(Dispatchers.IO) {
+            val tempDir = ToolFileStagingHelper.createSessionTempDir(this@BackgroundRemoverActivity, "bg_rm")
             try {
-                val outDir = ToolFileStagingHelper.defaultOutputDirectory(this@BackgroundRemoverActivity, selectedPath)
-                val base = selectedPath?.let { File(it).nameWithoutExtension }?.ifBlank { "cutout" } ?: "cutout"
+                val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
+                    this@BackgroundRemoverActivity, outputDestination, tempDir
+                )
+                val base = selectedPath
+                    ?.let { ToolFileStagingHelper.displayNameForPath(this@BackgroundRemoverActivity, it).substringBeforeLast('.') }
+                    ?.ifBlank { "cutout" } ?: "cutout"
                 val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${base}_nobg.png")
                 FileOutputStream(outFile).use { out -> copy.compress(Bitmap.CompressFormat.PNG, 100, out) }
-                ToolFileStagingHelper.notifyMediaScanner(this@BackgroundRemoverActivity, listOf(outFile))
+                val pub = ToolFileStagingHelper.publishOutputFiles(
+                    this@BackgroundRemoverActivity, listOf(outFile), outputDestination
+                )
+                val msg = ToolPickerHelper.formatPublishMessage(this@BackgroundRemoverActivity, pub)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@BackgroundRemoverActivity, getString(R.string.tool_success_saved, outFile.absolutePath), Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@BackgroundRemoverActivity, msg, Toast.LENGTH_LONG).show()
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@BackgroundRemoverActivity, getString(R.string.tool_error_generic, e.message ?: ""), Toast.LENGTH_LONG).show()
                 }
             } finally {
+                ToolFileStagingHelper.cleanupDir(tempDir)
                 copy.recycle()
+                withContext(Dispatchers.Main) {
+                    progressBar.visibility = View.GONE
+                    btnSave.isEnabled = true
+                }
             }
         }
     }

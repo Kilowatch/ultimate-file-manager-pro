@@ -17,14 +17,20 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.textfield.TextInputEditText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
+import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.tools.ocr.OfflineOcrEngine
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import java.io.File
@@ -33,16 +39,42 @@ class ImageOcrActivity : AppCompatActivity() {
 
     private var isTv = false
     private var selectedPath: String? = null
+    private lateinit var outputDestination: ToolOutputDestination
+    private var userChoseDestination = false
     private var previewBitmap: Bitmap? = null
+    private var ocrJob: Job? = null
 
     private lateinit var imgPreview: ImageView
     private lateinit var edtExtractedText: TextInputEditText
     private lateinit var progressBar: ProgressBar
+    private lateinit var btnSaveTxt: View
 
-    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            selectedPath = uri.toString()
-            runOcr(uri.toString())
+    private val pickImage = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val picked = ToolPickerHelper.extractPickedPaths(result.data).firstOrNull()
+            if (picked != null) {
+                selectedPath = picked
+                if (!userChoseDestination) {
+                    outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, picked)
+                    ToolPickerHelper.updateSaveLocationLabel(this, outputDestination)
+                }
+                runOcr(picked)
+            }
+        }
+    }
+
+    private val pickFolderLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            ToolPickerHelper.extractOutputDestination(this, result.data)?.let { dest ->
+                outputDestination = dest
+                userChoseDestination = true
+                ToolPreferencesManager.saveLastOutputDestination(this, dest)
+                ToolPickerHelper.updateSaveLocationLabel(this, dest)
+            }
         }
     }
 
@@ -67,8 +99,19 @@ class ImageOcrActivity : AppCompatActivity() {
         imgPreview = findViewById(R.id.imgPreview)
         edtExtractedText = findViewById(R.id.edtExtractedText)
         progressBar = findViewById(R.id.progressBar)
+        btnSaveTxt = findViewById(R.id.btnSaveTxt)
 
-        findViewById<View>(R.id.btnPickFile).setOnClickListener { pickImage.launch("image/*") }
+        val preselectedFirst = intent.getStringArrayListExtra(ToolsHubActivity.EXTRA_PRESELECTED_PATHS)?.firstOrNull()
+        outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, preselectedFirst)
+        ToolPickerHelper.bindSaveLocationCard(this, outputDestination) {
+            pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
+        }
+
+        findViewById<View>(R.id.btnPickFile).setOnClickListener {
+            pickImage.launch(
+                ToolPickerHelper.buildFilePickerIntent(this, ToolCatalog.IMAGE_EXTENSIONS, multiSelect = false)
+            )
+        }
         findViewById<View>(R.id.btnCopy).setOnClickListener {
             val txt = edtExtractedText.text?.toString().orEmpty()
             if (txt.isNotBlank()) {
@@ -77,15 +120,16 @@ class ImageOcrActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.ocr_copied_clipboard, Toast.LENGTH_SHORT).show()
             }
         }
-        findViewById<View>(R.id.btnSaveTxt).setOnClickListener { saveText() }
+        btnSaveTxt.setOnClickListener { saveText() }
 
-        intent.getStringArrayListExtra(ToolsHubActivity.EXTRA_PRESELECTED_PATHS)?.firstOrNull()?.let {
+        preselectedFirst?.let {
             selectedPath = it
             runOcr(it)
         }
     }
 
     override fun onDestroy() {
+        ocrJob?.cancel()
         imgPreview.setImageDrawable(null)
         previewBitmap?.recycle()
         previewBitmap = null
@@ -93,8 +137,9 @@ class ImageOcrActivity : AppCompatActivity() {
     }
 
     private fun runOcr(path: String) {
+        ocrJob?.cancel()
         progressBar.visibility = View.VISIBLE
-        lifecycleScope.launch(Dispatchers.IO) {
+        ocrJob = lifecycleScope.launch(Dispatchers.IO) {
             val bmp = decodeBounded(path, 2200)
             if (bmp == null) {
                 withContext(Dispatchers.Main) {
@@ -103,14 +148,17 @@ class ImageOcrActivity : AppCompatActivity() {
                 }
                 return@launch
             }
+            val text = try {
+                OfflineOcrEngine.extractText(this@ImageOcrActivity, bmp)
+            } catch (e: CancellationException) {
+                bmp.recycle()
+                throw e
+            }
             withContext(Dispatchers.Main) {
                 val old = previewBitmap
                 imgPreview.setImageBitmap(bmp)
                 previewBitmap = bmp
                 old?.recycle()
-            }
-            val text = OfflineOcrEngine.extractText(this@ImageOcrActivity, bmp)
-            withContext(Dispatchers.Main) {
                 progressBar.visibility = View.GONE
                 edtExtractedText.setText(text)
                 if (text.isBlank()) {
@@ -123,19 +171,37 @@ class ImageOcrActivity : AppCompatActivity() {
     private fun saveText() {
         val text = edtExtractedText.text?.toString().orEmpty()
         if (text.isBlank()) return
+        btnSaveTxt.isEnabled = false
+        progressBar.visibility = View.VISIBLE
         lifecycleScope.launch(Dispatchers.IO) {
+            val tempDir = ToolFileStagingHelper.createSessionTempDir(this@ImageOcrActivity, "ocr_txt")
             try {
-                val outDir = ToolFileStagingHelper.defaultOutputDirectory(this@ImageOcrActivity, selectedPath)
-                val base = selectedPath?.let { File(it).nameWithoutExtension }?.ifBlank { "ocr" } ?: "ocr"
+                val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
+                    this@ImageOcrActivity, outputDestination, tempDir
+                )
+                val base = selectedPath
+                    ?.let { ToolFileStagingHelper.displayNameForPath(this@ImageOcrActivity, it).substringBeforeLast('.') }
+                    ?.ifBlank { "ocr" } ?: "ocr"
                 val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${base}_ocr.txt")
                 outFile.writeText(text, Charsets.UTF_8)
-                ToolFileStagingHelper.notifyMediaScanner(this@ImageOcrActivity, listOf(outFile))
+                val pub = ToolFileStagingHelper.publishOutputFiles(
+                    this@ImageOcrActivity, listOf(outFile), outputDestination
+                )
+                val msg = ToolPickerHelper.formatPublishMessage(this@ImageOcrActivity, pub)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@ImageOcrActivity, getString(R.string.tool_success_saved, outFile.absolutePath), Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@ImageOcrActivity, msg, Toast.LENGTH_LONG).show()
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@ImageOcrActivity, getString(R.string.tool_error_generic, e.message ?: ""), Toast.LENGTH_LONG).show()
+                }
+            } finally {
+                ToolFileStagingHelper.cleanupDir(tempDir)
+                withContext(Dispatchers.Main) {
+                    progressBar.visibility = View.GONE
+                    btnSaveTxt.isEnabled = true
                 }
             }
         }

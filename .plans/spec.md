@@ -1,90 +1,83 @@
-# Specification: Notification Badges for Favorite Folders (Issue #107)
+# Specification: Tools Hub & Tool Suite Fixes
 
 ## Overview
-Add opt-in **new-file notification badges** for local and SAF favorite folders so users can tell at a glance when new files (such as voicemail recordings, downloads, or incoming documents) have arrived without manually opening each folder. Monitored favorite folders display a numeric count badge on their UFM Main Menu tiles (including inside and aggregated on Custom Tiles), on the Favorites home screen widget, and on Android device Home Screen pinned shortcuts, clearing automatically when the folder is opened or manually marked as seen.
+Address five usability, navigation, and UI compliance issues in the recently added Tools Hub and its integrated file-processing tools. Specifically: relocate the Tools tile to the Utilities section of the Main Menu, replace all system SAF/media pickers with UFM's internal file picker (supporting local and network/cloud storage), fix Android TV D-pad focus navigation back to the Tools Hub category filter bar, add an inline output save-location selector to all file-producing tools, and bring all action buttons across the Tools screens into full compliance with UFMStandard on both Mobile and Android TV.
 
 ## Platform & Flavour Scope
-- **Platforms:** Both Mobile (phones/tablets) and Android TV (full badge display and configuration on both; device Home Screen widget and pinned shortcut badge updates apply to Mobile launchers, while Android TV displays badges on UFM Main Menu tiles, Custom Tiles, and TV channel cards where supported).
-- **Store Flavours:** All — Google Play, Amazon Appstore, and FOSS (F-Droid). Zero proprietary or GMS-dependent services.
-- **Browser Modes (if applicable):** All — Standalone, Tabbed, and Twin Window (opening a monitored favorite folder in any browser mode clears its unseen badge).
+- **Platforms:** Both (Mobile and Android TV)
+- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
+- **Browser Modes (if applicable):** N/A (applies to Main Menu, Tools Hub, individual Tool screens, and internal UFM File/Folder Picker flows)
 
 ## User Stories
-- As a **mobile user** who receives automated recordings (e.g., voicemail/answering machine files) in a specific folder, I want an opt-in badge on that favorite folder's tile and home screen shortcut so I immediately know when new files have arrived even if I missed the recording app's sound.
-- As a **power user** with many favorites, I want badge monitoring to be opt-in per favorite folder so noisy folders (like `Downloads` or `DCIM`) do not clutter my home screen with unwanted badges.
-- As a **user who organizes tiles into Custom Tiles**, I want a Custom Tile containing monitored favorite folders to surface the badge count on the parent Custom Tile as well as on the individual favorite tiles inside it.
-- As a **user checking for new files while UFM is closed**, I want an optional per-folder background monitoring toggle with an Android status-bar notification so I am alerted when new files arrive and my home screen shortcut/widget badges stay up to date.
-- As an **Android TV user**, I want to enable, view, and clear favorite folder badges using only a D-pad remote with clear focus highlights, readable controls, and Colorblind Palette support.
+- As a UFM user, I want the **Tools** tile to appear under **Utilities** instead of **Storage** on the Main Menu so that storage sections only contain actual drives and shares while utilities are grouped together.
+- As a UFM user on Mobile or Android TV, I want every tool inside the Tools Hub to open UFM's internal file picker (supporting local drives, SD/USB, network shares, and online cloud storage) rather than the Android system SAF or media picker so that I have a consistent experience and full access to all my UFM storage locations, including on TV devices where system pickers are broken or unavailable.
+- As an Android TV user browsing the Tools Hub, I want to be able to move D-pad focus back up from the tools grid to the category filter buttons ("All", "PDF Tools", "Image Tools", "Video Tools", "Audio Tools", "Utilities") and search bar at any time so that I never get trapped in the grid.
+- As a UFM user running any tool that outputs a file, I want to see and choose the destination save folder directly on the tool's screen (supporting both local storage and network/cloud shares) so that my output files are saved exactly where I want them.
+- As a UFM user on Mobile and Android TV, I want "Add Files", "Select File", and all primary/secondary action buttons across all Tools screens to follow UFMStandard styling and TV focus/readability rules so the interface looks polished, cohesive, and clearly readable in every state.
 
 ## Functional Requirements
 
-### Per-Favorite Opt-In & Configuration
-- **FR-01 (Opt-In Monitoring Toggle):** Provide a per-favorite-folder toggle (**Notify on new files** / **Show new-file badge**) that is **OFF by default** when adding a new favorite folder or editing an existing favorite folder in Manage Favorites.
-- **FR-02 (Eligible Favorites Scope):** Limit badge monitoring controls to **local storage** and **SAF (Storage Access Framework)** favorite **folders**. Hide or disable the monitoring option (with a brief explanatory label if shown) for individual file favorites, storage-root tiles, and network/cloud favorites.
-- **FR-03 (Optional Per-Folder Background Monitoring & System Notification):** When badge monitoring is enabled for a favorite folder, provide a secondary opt-in toggle (**Background monitoring & notification**) — also **OFF by default** — that enables periodic/background detection while UFM is closed and posts an Android status-bar notification when new files are detected.
-- **FR-04 (Baseline Snapshot on Enable):** Enabling badge monitoring on a favorite folder establishes the folder's current direct child files as the baseline ("seen") state so pre-existing files do not immediately trigger a false badge.
+### 1. Main Menu Placement (Tools Tile)
+- **FR-01:** Move the **Tools** tile from the **Storage** section to the **Utilities** section on the Main Menu on both Mobile and Android TV.
+- **FR-02:** Ensure the Tools tile remains properly categorized as a utility/feature tile across Main Menu ordering, custom tile groups, and picker modes (i.e., suppressed when the Main Menu is opened in file-picker or folder-picker mode so only actual storage volumes are shown).
 
-### New-File Detection & Counting
-- **FR-05 (Direct-Child File Detection):** Count only **new direct child files** added to the monitored folder since the last seen state. Subfolders created inside the folder and files inside nested subfolders are not counted.
-- **FR-06 (Ignore Hidden & Temporary Files):** Ignore hidden files (names starting with `.`, such as `.nomedia`) unless the user has UFM's "Show hidden files" setting enabled, and ignore zero-byte or in-progress temporary files when appropriate so incomplete writes do not create spurious counts.
-- **FR-07 (On-Demand Foreground Refresh):** Whenever the user opens or resumes the UFM Main Menu (or returns from a folder/Custom Tile, or pulls to refresh), scan all monitored favorite folders and update their unseen counts without blocking UI interaction.
-- **FR-08 (Background Detection — When Enabled):** For folders with background monitoring enabled, detect newly added files while UFM is in the background, update the unseen count, refresh pinned home screen shortcuts and the Favorites widget, and post/update a grouped or per-folder Android notification showing the folder name and new file count. Tapping the notification opens that favorite folder directly and clears its badge.
-- **FR-09 (Count Accuracy on Deletion):** If a previously detected unseen file is deleted or moved out of the folder before the user opens it, decrement (or clear) the unseen count on the next scan so the badge never displays a stale count for files that no longer exist.
+### 2. Internal UFM File Picker Across All Tools
+- **FR-03:** Replace every Android system file picker, SAF document picker, and system media picker invocation across all Tools Hub tools with UFM's internal file picker flow.
+- **FR-04:** Support both single-file and multi-file selection modes matching each tool's input requirements (e.g., single file for PDF Split/Lock/OCR/Video Trim/Audio Cut; multiple files for PDF Merge/Images to PDF/Photo Collage/Video Join/Audio Join).
+- **FR-05:** Filter or validate selectable files according to each tool's allowed file extensions (e.g., PDFs, images, videos, audio, Word/Markdown documents) and provide clear feedback if an incompatible file is chosen.
+- **FR-06:** Allow users to pick input files from both local storage (internal storage, SD card, USB drives) and network/cloud shares accessible through UFM. When a remote file is selected, stage it locally before processing and clean up temporary staged files afterward.
+- **FR-07:** When the internal file picker is launched from a tool, the initial storage view must present only storage drives, network shares, and cloud volumes (no feature tiles).
+- **FR-08:** Preserve existing preselected-file launch behavior (e.g., when opening a tool from a file browser selection, the preselected compatible files remain loaded, and the user can still add or change files via the internal UFM file picker).
 
-### Badge Display Surfaces
-- **FR-10 (UFM Main Menu Favorite Tiles):** Display a high-contrast numeric badge pill on the corner of each monitored favorite folder tile on the UFM Main Menu whenever its unseen count is greater than 0. Format counts `1`–`99` as the exact number and `100+` as `99+`. Hide the badge completely when the count is `0`.
-- **FR-11 (Custom Tiles Aggregation & Inner Tiles):** When one or more monitored favorite folders are placed inside a Custom Tile:
-  - Display an aggregated numeric badge (sum of unseen counts across contained monitored favorites, capped at `99+`) on the parent Custom Tile on the UFM Main Menu.
-  - Display each monitored favorite's individual numeric badge inside the Custom Tile view.
-- **FR-12 (Favorites Home Screen Widget):** Display the numeric badge on monitored favorite folder items inside the Android home screen Favorites widget whenever their unseen count is greater than 0, and update the widget whenever counts change or clear.
-- **FR-13 (Device Home Screen Pinned Shortcuts):** When a monitored favorite folder is pinned to the Android device Home Screen (Mobile), reflect its unseen badge on the shortcut (via updated shortcut icon badge overlay and/or launcher-supported notification badge where the launcher supports it) and clear it when the folder is seen.
+### 3. Android TV Focus Navigation in Tools Hub
+- **FR-09:** On Android TV, pressing D-pad Up from the top row of the Tools Hub grid (including when a section header is above the top row) must reliably move focus back to the category filter bar ("All", "PDF Tools", "Image Tools", "Video Tools", "Audio Tools", "Utilities").
+- **FR-10:** From the category filter bar, pressing D-pad Left/Right must navigate cleanly across all category buttons, pressing D-pad Up must reach the Search bar (and from there the Back button), and pressing D-pad Down must move into the first focusable tool card in the grid.
+- **FR-11:** After switching categories or clearing a search query on Android TV, D-pad focus must remain valid and must not become lost or trapped.
 
-### Clearing & Manual Control
-- **FR-14 (Clear on Open):** Opening a monitored favorite folder — whether from the UFM Main Menu tile, a Custom Tile, the Favorites widget, a device Home Screen pinned shortcut, a status-bar notification, or by navigating directly into that folder in Standalone, Tabbed, or Twin Window mode — immediately marks all current direct child files in that folder as seen, clears its badge to `0`, dismisses any associated status-bar notification, and updates all badge surfaces (Main Menu, parent Custom Tile, widget, pinned shortcut).
-- **FR-15 (Manual "Mark as Seen"):** Provide a manual **Mark as seen** action (e.g., via long-press / context menu on a badged favorite tile or in Manage Favorites) that resets the folder's unseen count to `0` and updates its baseline without requiring the user to open the folder.
+### 4. Output Save Location Selector
+- **FR-12:** Every tool that produces one or more output files must display an inline **Save Location** selector directly on the tool screen before execution, showing the currently selected destination path (human-readable local path or network/cloud share path).
+- **FR-13:** By default, the Save Location must initialize to:
+  1. The user's last explicitly chosen save folder for tools, if still accessible, OR
+  2. The source file's parent folder when a local input file is loaded (or a sensible default user-accessible folder such as Documents/Downloads when no local source folder exists).
+- **FR-14:** Tapping/activating the Save Location selector must open UFM's internal folder picker (showing only storage drives, network shares, and cloud volumes — no feature tiles) allowing the user to browse and confirm either a local folder or a network/cloud share folder.
+- **FR-15:** Once confirmed, the chosen save location must be displayed on the tool screen, remembered as the user's preferred last-chosen save folder, and used as the output destination when the tool executes.
+- **FR-16:** If the chosen save location is on a network/cloud share, the tool must write output to a local staging location and upload/copy the completed output file(s) to the selected remote destination, reporting progress and any transfer failure clearly.
+- **FR-17:** Tools that do not produce saved files (e.g., read-only QR scanner or copy-only text OCR when no file is exported, or standalone utilities like Storage Analyzer / Vault / Document Scanner which manage their own flows) do not require a redundant save-location picker unless they export an output file.
 
-### Backup, Permissions & TV Standards
-- **FR-16 (Settings Backup & Restore):** Include each favorite's badge monitoring preferences (monitoring enabled, background monitoring enabled) in UFM's Settings Backup & Restore so configuration transfers cleanly across devices without breaking compatibility with older backups.
-- **FR-17 (Notification Permission Handling):** On Android 13+, request notification permission gracefully only when the user enables background monitoring & notifications for a favorite folder. If denied, keep in-app badges working and inform the user clearly without crashing or repeatedly prompting.
-- **FR-18 (Android TV Focus, Selection & Unfocused Readability):** Every new or updated Android TV control (favorite edit/manage dialogs, monitoring toggles, context menu actions, and badged Main Menu / Custom Tile cards) must comply with UFM's Android TV UI standards:
-  - **Focused State:** Standard yellow focus background highlight (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons.
-  - **Selected / Checked State (Unfocused):** Active toggles/chips visibly highlighted when unfocused using an accent-tinted surface + 2dp bright accent border with crisp white text (respecting Colorblind Palette).
-  - **Unfocused State:** Frosted glass surface/outline with bright white text and icons — never unreadable dark/grey text on dark glass.
-- **FR-19 (Colorblind Palette & Theme Support):** Badge colors must maintain high contrast across Light, Dark, AMOLED, and all Colorblind Palette modes so the badge number is always legible at a glance.
+### 5. UFMStandard Button Styling & TV Readability Audit
+- **FR-18:** Update the "Add Files" button across all tool screens (Mobile and Android TV) so that it no longer appears plain/unstyled and strictly adheres to UFMStandard button styling (rounded primary/tonal glass styling with clear icon/label hierarchy on Mobile; 3-state TV button styling on Android TV).
+- **FR-19:** Audit and update all primary, secondary, file-selection ("Add Files", "Select File", "Change File", "Save Location"), and action/run buttons across all Tools Hub and individual Tool screens on both Mobile and Android TV to strictly conform to UFMStandard.
+- **FR-20:** On Android TV, every focusable button, chip/category toggle, card, and interactive control across the Tools Hub and all Tool screens must comply with the 3-state Android TV Focus & Readability Standard:
+  - **Focused state:** Standard yellow focus fill (respecting the active Colorblind Palette focus fill and leading-edge focus marker when enabled) with high-contrast dark text and icons.
+  - **Selected / Checked state (unfocused):** Accent-tinted surface with a visible 2dp bright accent border and crisp white text/icons (respecting Colorblind Palette) so the active category or mode is always distinguishable from the current D-pad focus.
+  - **Unfocused state:** Visible frosted glass surface with a clear border and crisp bright white text and icons — never plain/borderless controls or low-contrast dark/grey text on dark glass.
 
 ## Non-Functional Requirements
-- **NFR-01 (Zero Idle Battery Overhead by Default):** When no favorite folder has background monitoring enabled, UFM must schedule zero background work and consume zero background battery for badge tracking.
-- **NFR-02 (Responsive Main Menu):** On-demand folder scans on Main Menu open/resume must run asynchronously off the main thread and complete quickly (target < 300 ms for up to 10 monitored local folders) without causing frame drops or ANRs.
-- **NFR-03 (Battery-Friendly Background Checks):** When background monitoring is enabled for one or more folders, background detection must respect Android power management (Doze/App Standby) and avoid holding persistent wake locks or causing excessive battery drain.
-- **NFR-04 (Privacy & Offline Operation):** All folder inspection and baseline tracking must remain 100% on-device with zero external network calls.
-- **NFR-05 (Accessibility):** Badged tiles, widget items, and dialogs must provide descriptive content descriptions (e.g., `"Voicemail, 3 new files"`) for screen readers (TalkBack).
-- **NFR-06 (Localization):** All new UI labels, toggles, menu actions, notification text, and accessibility announcements must be localized through string resources with zero hardcoded English strings.
+- **NFR-01 (Responsiveness & Background Safety):** Staging remote input files and uploading output files to network/cloud shares must run asynchronously without blocking the UI thread, with progress indication and graceful cancellation.
+- **NFR-02 (Accessibility & Colorblind Compliance):** All TV focus highlights, active-selection indicators, and mobile buttons must respect the app's active theme and Colorblind Palette settings.
+- **NFR-03 (Consistency):** File-picker and folder-picker flows must behave consistently with existing UFM picker flows (e.g., Auto Backup / Document Scanner folder picker) and suppress all feature tiles in picker mode.
+- **NFR-04 (Cleanliness):** Temporary files staged from or for network/cloud transfers must be cleaned up after completion, cancellation, or error to avoid leaving orphaned cache files.
+- **NFR-05 (Localization):** Any new user-facing labels (e.g., Save Location selector labels, picker prompts, error messages) must use string resources; if any existing English string is modified, obsolete translations for that key must be removed from non-English string files per project rules.
 
 ## Edge Cases & Error States
-- **Folder deleted, unmounted, or renamed externally:** If a monitored local/SAF folder is missing or its storage volume (e.g., SD card / USB OTG) is unmounted, fail silently without crashing, show no badge (or clear stale badge), and resume monitoring automatically if the folder/volume becomes accessible again.
-- **Revoked SAF permission:** If a monitored SAF folder loses persisted URI permission, skip it gracefully during scans without crashing and show a non-intrusive indicator in Manage Favorites if the user edits it.
-- **Large folders (thousands of files):** Scanning a monitored folder with thousands of files must remain non-blocking, avoid excessive memory usage, and cap the displayed badge at `99+`.
-- **Rapid burst of new files:** If an external app writes multiple files in quick succession (e.g., burst downloads or multiple recordings), coalesce updates so notifications and widget/shortcut refreshes do not spam the user or launcher.
-- **Folder already open when a new file arrives:** If the user is actively viewing the monitored folder in UFM when a new file is written, do not leave a stale unseen badge once the user navigates back to the Main Menu.
-- **Duplicate favorites pointing to the same folder:** If two favorites reference the same folder path, opening the folder clears the badge on all matching entries consistently.
-- **Favorite removed or monitoring turned off:** Removing a favorite or turning off its monitoring toggle immediately clears its stored baseline/unseen state, cancels any pending notification for that folder, and cancels background monitoring if no other folders have it enabled.
-- **Launcher shortcut update limitations:** On third-party Android launchers that ignore or restrict pinned shortcut icon updates or launcher badge dots, UFM must degrade gracefully without errors while continuing to show accurate badges inside UFM and on the Favorites widget.
-- **Device reboot:** If background monitoring is enabled for one or more favorite folders, monitoring resumes automatically after device reboot without requiring the user to manually reopen UFM.
+- **Cancelled picker:** If the user backs out of the internal file picker or save-location folder picker without selecting anything, the tool screen must retain its previous file selection and save location unchanged.
+- **Last-remembered save folder unavailable:** If the remembered save folder was deleted, unmounted (e.g., removed SD card/USB), or belongs to a disconnected/deleted network share, fall back gracefully to the source file's folder (or default local folder) and inform the user if they attempt to save to an unreachable destination.
+- **Read-only / unwritable destination:** If the selected save folder is not writable or lacks storage space, display a clear error message and allow the user to pick another folder without losing their configured tool options.
+- **Network/cloud transfer failure:** If staging a remote input file or uploading an output file to a network/cloud share fails (e.g., offline, auth expired, timeout), surface a clear, actionable error message and preserve the user's current tool state so they can retry or choose a local destination.
+- **Empty category or search results on TV:** When a search returns no results on Android TV, D-pad focus must still be able to reach the "Clear Search" button, category bar, search field, and Back button without getting stuck.
+- **Single-row or scrolled grid on TV:** Moving D-pad Up from the top visible row when scrolled down in the Tools Hub grid must scroll the grid up first, and once at the top of the grid, seamlessly transfer focus to the category filter bar.
+- **Unsupported file type:** Selecting a file whose extension is not supported by the active tool must either be prevented/filtered in the picker or rejected with a clear message explaining the expected file types.
+- **Duplicate filename in save location:** Saving to a folder that already contains a file with the same output name must safely auto-generate a non-colliding filename (e.g., numeric suffix) rather than silently overwriting existing user data.
 
 ## Out of Scope
-- Monitoring **network or cloud** favorite folders (SMB, FTP, SFTP, WebDAV, RClone cloud drives).
-- Monitoring **individual file** favorites or storage-root tiles.
-- Recursive monitoring of **nested subfolders** (only direct child files are counted).
-- Per-file "read/unread" tracking inside the folder (the badge clears for the entire folder upon opening it or marking it as seen).
-- Custom per-folder notification sounds, vibration patterns, or file-type/regex filters (may be considered in a future enhancement).
+- Adding new tools or new processing capabilities to the Tools Hub beyond the existing catalog.
+- Redesigning the underlying processing engines (PDF, Image, Video, Audio, OCR) except where needed to accept staged input paths and write to the selected output destination.
+- Changing the behavior of existing standalone utilities (Document Scanner, Storage Analyzer, Vault) that already manage their own independent flows.
+- Other Main Menu reorganization or additional Tools fixes not listed in this specification (those will be handled in subsequent passes).
 
 ## Success Criteria
-- [ ] Users can toggle **Notify on new files** (and optional **Background monitoring & notification**) per local or SAF favorite folder when adding or editing a favorite; both default to OFF.
-- [ ] Enabling monitoring on a folder with existing files displays no badge until a genuinely new direct child file is added.
-- [ ] Adding `N` new direct child files to a monitored folder displays a badge with `N` (or `99+` when `N > 99`) on the UFM Main Menu favorite tile, on any parent Custom Tile (aggregated), on the Favorites widget, and on the Mobile pinned Home Screen shortcut.
-- [ ] Opening the monitored folder from any entry point (Main Menu, Custom Tile, widget, pinned shortcut, notification, or Standalone/Tabbed/Twin Window browser) immediately clears the badge to `0` across all surfaces and dismisses any active notification.
-- [ ] Using **Mark as seen** clears the badge across all surfaces without opening the folder.
-- [ ] With background monitoring enabled for a folder and UFM closed, adding a new file triggers an Android status-bar notification and updates the widget/shortcut badge; with background monitoring disabled for all folders, zero background work is scheduled.
-- [ ] Missing/unmounted folders, revoked SAF permissions, and deleted unseen files are handled cleanly with zero crashes or stale counts.
-- [ ] All Android TV dialogs, toggles, and badged tiles meet UFM's Focused (yellow highlight + dark text/icons), Selected/Checked (unfocused accent surface + 2dp accent border + white text), and Unfocused (frosted glass + crisp white text/icons) standards, respecting Colorblind Palette.
-- [ ] Monitoring preferences survive Settings Backup & Restore cleanly and remain backward-compatible with older backups.
-- [ ] All new strings are localized and TalkBack announces unseen file counts on badged tiles.
+- [ ] **Main Menu:** The **Tools** tile appears under **Utilities** (not **Storage**) on both Mobile and Android TV, works inside custom tile groups, and is hidden when the Main Menu opens in any file-picker or folder-picker mode.
+- [ ] **Internal File Picker:** Every tool in the Tools Hub that accepts user-selected files uses UFM's internal file picker (zero system SAF/media picker prompts remain), supports both local storage and network/cloud shares, and enforces single/multi-file and file-type rules.
+- [ ] **TV Category Focus:** On Android TV, a user can navigate down from the Tools Hub category bar into the tools grid, scroll through tools, and navigate back up via D-pad to refocus "All", "PDF Tools", "Image Tools", "Video Tools", "Audio Tools", "Utilities", and the Search bar reliably every time.
+- [ ] **Save Location Selector:** Every file-producing tool displays an inline Save Location selector (defaulting to the remembered folder or source file's folder), opens UFM's internal folder picker for local and network/cloud destinations, remembers the chosen location, and writes outputs to the selected destination.
+- [ ] **UFMStandard Buttons & TV Readability:** "Add Files", "Select File", and all primary/secondary action buttons across all Tools screens follow UFMStandard on Mobile and satisfy Focused (yellow fill + dark text, Colorblind Palette aware), Selected/Checked (accent surface + 2dp accent border + white text), and Unfocused (frosted glass + visible border + crisp white text) readability standards on Android TV.

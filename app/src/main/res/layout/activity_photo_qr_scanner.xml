@@ -69,10 +69,16 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnPickFile"
-                style="@style/Widget.Material3Expressive.Button.TextButton"
+                style="@style/Widget.Material3Expressive.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="44dp"
-                android:text="@string/tool_add_file" />
+                android:fontFamily="sans-serif-bold"
+                android:text="@string/tool_add_file"
+                android:textColor="@color/mobile_text_primary"
+                app:backgroundTint="@color/mobile_glass_card"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeWidth="1.5dp" />
 
             <TextView
                 android:id="@+id/txtQrResult"
@@ -98,18 +104,26 @@
                     android:layout_height="48dp"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
+                    android:fontFamily="sans-serif-bold"
                     android:text="@string/tool_copy_btn"
+                    android:textColor="@android:color/white"
                     app:backgroundTint="?attr/colorPrimary"
                     app:cornerRadius="12dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenUrl"
-                    style="@style/Widget.Material3Expressive.Button.TextButton"
+                    style="@style/Widget.Material3Expressive.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="48dp"
                     android:layout_weight="1"
+                    android:fontFamily="sans-serif-bold"
                     android:text="@string/tool_open_url_btn"
-                    android:visibility="gone" />
+                    android:textColor="@color/mobile_text_primary"
+                    android:visibility="gone"
+                    app:backgroundTint="@color/mobile_glass_card"
+                    app:cornerRadius="12dp"
+                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeWidth="1.5dp" />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

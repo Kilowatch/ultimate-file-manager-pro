@@ -22488,6 +22488,49 @@ PDF工具
     <string name="tool_password_wrong">
 PDF 密码不正确
 </string>
+    <string name="tool_save_location_label">
+保存到
+</string>
+    <string name="tool_save_location_change">
+改变
+</string>
+    <string name="tool_picker_confirm_files">
+选择文件 (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+您最多可以选择 %1$d 个文件
+</string>
+    <string name="tool_picker_downloading_files">
+正在下载 %2$d 的 %1$d...
+</string>
+    <string name="tool_dest_picker_fab">
+使用此文件夹
+</string>
+    <string name="tool_dest_picker_confirm_title">
+使用此保存位置？
+</string>
+    <string name="tool_dest_picker_confirm_message">
+将工具输出保存到：\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+使用文件夹
+</string>
+    <string name="tool_upload_progress">
+保存到目的地 (%1$d/%2$d)...
+</string>
+    <string name="tool_upload_fallback_saved">
+远程上传失败 (%1$s)。本地保存到 %2$s
+</string>
+    <string name="tool_upload_dlna_readonly">
+DLNA 媒体服务器是只读的
+</string>
+    <string name="tool_prev_page">
+上一页
+</string>
+    <string name="tool_next_page">
+下一页
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

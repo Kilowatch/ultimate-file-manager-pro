@@ -140,7 +140,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
         item.isTipJarTile || item.isSyncTile || item.isAdvancedSyncTile || item.isTwinWindowTile || item.isShizukuTile || item.isTerminalTile || item.isFileServerTile || item.isSupportTile || item.isAboutTile ||
         item.isNotepadTile || item.isRecycleBinTile || item.isScannerTile ||
         item.isSmartSortTile || item.isOnlineStoragesTile || item.isFavoriteTile ||
-        item.isRecentFilesTile || item.isMediaGalleryTile ||
+        item.isRecentFilesTile || item.isMediaGalleryTile || item.isToolsTile ||
         item.isSettingsTile || item.isCustomTile
 
     fun defaultCategoryForTile(item: StorageItem): String {
@@ -161,7 +161,8 @@ private fun ImageView.safeSetIcon(resId: Int) {
 
             // Category 5: Utilities
             item.isScannerTile || item.isNotepadTile || item.isAppsTile ||
-            item.isExtractsTile || item.isTwinWindowTile || item.isDownloadsTile -> MainMenuViewModeManager.CATEGORY_UTILITIES
+            item.isExtractsTile || item.isTwinWindowTile || item.isDownloadsTile ||
+            item.isToolsTile -> MainMenuViewModeManager.CATEGORY_UTILITIES
 
             // Category 6: Security & Advanced
             item.isVaultTile || item.isTerminalTile || item.isShizukuTile -> MainMenuViewModeManager.CATEGORY_SECURITY
@@ -1649,7 +1650,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
                     item.isSearchTile || item.isAnalyzerTile ||
                     item.isVaultTile  || item.isLegalTile   || item.isRateUsTile || item.isSafTile ||
                     item.isNetworkTile || item.isNetworkRoot || item.isPairedDevicesTile ||
-                    item.isExtractsTile || item.isTipJarTile || item.isSyncTile || item.isAdvancedSyncTile || item.isSettingsTile || item.isFavoriteTile || item.isTwinWindowTile  || item.isRecentFilesTile || item.isMediaGalleryTile || item.isTerminalTile || item.isShizukuTile || item.isOnlineStoragesTile || item.isOnlineStorage || item.isFileServerTile || item.isAboutTile || item.isSupportTile || item.isRecycleBinTile || item.isNotepadTile || item.isScannerTile || item.isSmartSortTile || item.isBookmarkHubTile || item.isCustomTile || item.isAddStorageLocationTile || item.isOtherStorageTile || item.isSafCustomLocation || item.isDocumentProviderTile
+                    item.isExtractsTile || item.isTipJarTile || item.isSyncTile || item.isAdvancedSyncTile || item.isSettingsTile || item.isFavoriteTile || item.isTwinWindowTile  || item.isRecentFilesTile || item.isMediaGalleryTile || item.isToolsTile || item.isTerminalTile || item.isShizukuTile || item.isOnlineStoragesTile || item.isOnlineStorage || item.isFileServerTile || item.isAboutTile || item.isSupportTile || item.isRecycleBinTile || item.isNotepadTile || item.isScannerTile || item.isSmartSortTile || item.isBookmarkHubTile || item.isCustomTile || item.isAddStorageLocationTile || item.isOtherStorageTile || item.isSafCustomLocation || item.isDocumentProviderTile
 
             if (isSpecialTile) {
                 circularProgress?.visibility = View.GONE
@@ -1906,7 +1907,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
                 item.isVaultTile || item.isLegalTile || item.isRateUsTile || item.isSafTile ||
                 item.isNetworkTile || item.isNetworkRoot || item.isPairedDevicesTile ||
                 item.isExtractsTile || item.isTipJarTile || item.isSyncTile || item.isAdvancedSyncTile ||
-                item.isSettingsTile || item.isFavoriteTile || item.isTwinWindowTile || item.isRecentFilesTile || item.isMediaGalleryTile ||
+                item.isSettingsTile || item.isFavoriteTile || item.isTwinWindowTile || item.isRecentFilesTile || item.isMediaGalleryTile || item.isToolsTile ||
                 item.isTerminalTile || item.isShizukuTile || item.isOnlineStoragesTile || item.isOnlineStorage ||
                 item.isFileServerTile || item.isAboutTile || item.isSupportTile || item.isRecycleBinTile ||
                 item.isNotepadTile || item.isScannerTile || item.isSmartSortTile || item.isBookmarkHubTile || item.isCustomTile ||
@@ -1916,6 +1917,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
             when {
                 item.isRecentFilesTile -> item.subtitle ?: context.getString(R.string.recent_files_subtitle)
                 item.isMediaGalleryTile -> item.subtitle ?: context.getString(R.string.media_gallery_subtitle)
+                item.isToolsTile -> item.subtitle ?: context.getString(R.string.tile_tools_hub_subtitle)
                 item.isAddStorageLocationTile -> context.getString(R.string.add_storage_location_subtitle)
                 item.isDocumentProviderTile -> item.subtitle ?: context.getString(R.string.document_provider_tile_subtitle)
                 item.isOtherStorageTile -> item.subtitle ?: context.getString(R.string.other_storage_subtitle)

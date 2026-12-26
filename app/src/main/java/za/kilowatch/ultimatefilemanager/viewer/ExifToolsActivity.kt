@@ -62,14 +62,27 @@ class ExifToolsActivity : AppCompatActivity() {
         const val PRESET_FULL = "full"
     }
 
+    private var pickerTempDir: File? = null
+
+    override fun onDestroy() {
+        za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.cleanupDir(pickerTempDir)
+        super.onDestroy()
+    }
+
     private val addPhotosLauncher = registerForActivityResult(
-        ActivityResultContracts.GetMultipleContents()
-    ) { uris ->
-        if (!uris.isNullOrEmpty()) {
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val picked = if (result.resultCode == RESULT_OK) {
+            za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper.extractPickedPaths(result.data)
+        } else {
+            emptyList()
+        }
+        if (picked.isNotEmpty()) {
             lifecycleScope.launch(Dispatchers.IO) {
                 val tempDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.createSessionTempDir(this@ExifToolsActivity, "exif")
-                val staged = uris.mapNotNull { uri ->
-                    za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.stageToLocalFile(this@ExifToolsActivity, uri.toString(), tempDir)?.localFile
+                pickerTempDir = tempDir
+                val staged = picked.mapNotNull { path ->
+                    za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.stageToLocalFile(this@ExifToolsActivity, path, tempDir)?.localFile
                 }
                 withContext(Dispatchers.Main) {
                     if (staged.isNotEmpty()) {
@@ -250,7 +263,13 @@ class ExifToolsActivity : AppCompatActivity() {
         }
 
         if (files.isEmpty()) {
-            addPhotosLauncher.launch("image/*")
+            addPhotosLauncher.launch(
+                za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper.buildFilePickerIntent(
+                    this,
+                    za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog.IMAGE_EXTENSIONS,
+                    multiSelect = true
+                )
+            )
             return
         }
 

@@ -22488,6 +22488,49 @@ Digite a senha do PDF
     <string name="tool_password_wrong">
 Senha incorreta do PDF
 </string>
+    <string name="tool_save_location_label">
+Salvar em
+</string>
+    <string name="tool_save_location_change">
+Mudar
+</string>
+    <string name="tool_picker_confirm_files">
+Selecione arquivos (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+Você pode selecionar até %1$d arquivos
+</string>
+    <string name="tool_picker_downloading_files">
+Baixando %1$d de %2$d…
+</string>
+    <string name="tool_dest_picker_fab">
+Use esta pasta
+</string>
+    <string name="tool_dest_picker_confirm_title">
+Usar este local para salvar?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+Salve as saídas da ferramenta em:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+Usar pasta
+</string>
+    <string name="tool_upload_progress">
+Salvando no destino (%1$d/%2$d)…
+</string>
+    <string name="tool_upload_fallback_saved">
+Falha no upload remoto (%1$s). Salvo localmente em %2$s
+</string>
+    <string name="tool_upload_dlna_readonly">
+Os servidores de mídia DLNA são somente leitura
+</string>
+    <string name="tool_prev_page">
+Página anterior
+</string>
+    <string name="tool_next_page">
+Próxima página
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

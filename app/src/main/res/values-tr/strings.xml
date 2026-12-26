@@ -22489,6 +22489,49 @@ PDF şifresini girin
     <string name="tool_password_wrong">
 Yanlış PDF şifresi
 </string>
+    <string name="tool_save_location_label">
+Kaydet
+</string>
+    <string name="tool_save_location_change">
+Değiştirmek
+</string>
+    <string name="tool_picker_confirm_files">
+Dosyaları Seçin (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+En fazla %1$d dosya seçebilirsiniz
+</string>
+    <string name="tool_picker_downloading_files">
+%1$d / %2$d indiriliyor…
+</string>
+    <string name="tool_dest_picker_fab">
+Bu Klasörü Kullan
+</string>
+    <string name="tool_dest_picker_confirm_title">
+Bu Kaydetme Konumu Kullanılsın mı?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+Araç çıktılarını şuraya kaydet:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+Klasörü Kullan
+</string>
+    <string name="tool_upload_progress">
+Hedefe kaydediliyor (%1$d/%2$d)…
+</string>
+    <string name="tool_upload_fallback_saved">
+Uzaktan yükleme başarısız oldu (%1$s). Yerel olarak %2$s konumuna kaydedildi
+</string>
+    <string name="tool_upload_dlna_readonly">
+DLNA medya sunucuları salt okunurdur
+</string>
+    <string name="tool_prev_page">
+Önceki sayfa
+</string>
+    <string name="tool_next_page">
+Sonraki sayfa
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

@@ -58,20 +58,33 @@ class GifCreatorActivity : AppCompatActivity() {
     private var isTv = false
     private var sourcePaths = mutableListOf<String>()
 
+    private var pickerTempDir: File? = null
+
+    override fun onDestroy() {
+        za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.cleanupDir(pickerTempDir)
+        super.onDestroy()
+    }
+
     private val addGifImagesLauncher = registerForActivityResult(
-        ActivityResultContracts.GetMultipleContents()
-    ) { uris ->
-        if (!uris.isNullOrEmpty()) {
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val picked = if (result.resultCode == RESULT_OK) {
+            za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper.extractPickedPaths(result.data)
+        } else {
+            emptyList()
+        }
+        if (picked.isNotEmpty()) {
             lifecycleScope.launch(Dispatchers.IO) {
                 val tempDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.createSessionTempDir(this@GifCreatorActivity, "gif")
-                val staged = uris.mapNotNull { uri ->
-                    za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.stageToLocalFile(this@GifCreatorActivity, uri.toString(), tempDir)?.localFile?.absolutePath
+                pickerTempDir = tempDir
+                val staged = picked.mapNotNull { path ->
+                    za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.stageToLocalFile(this@GifCreatorActivity, path, tempDir)?.localFile?.absolutePath
                 }
                 withContext(Dispatchers.Main) {
                     if (staged.isNotEmpty()) {
                         sourcePaths.addAll(staged)
                         if (outputDir == null) {
-                            outputDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.defaultOutputDirectory(this@GifCreatorActivity)
+                            outputDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.defaultOutputDirectory(this@GifCreatorActivity, picked.firstOrNull())
                             txtOutputPath.text = outputDir?.absolutePath ?: ""
                         }
                         txtSubtitle.text = getString(R.string.gif_creator_subtitle, sourcePaths.size)
@@ -154,7 +167,13 @@ class GifCreatorActivity : AppCompatActivity() {
         setupFrameList()
         setupListeners()
         if (sourcePaths.isEmpty()) {
-            addGifImagesLauncher.launch("image/*")
+            addGifImagesLauncher.launch(
+                za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper.buildFilePickerIntent(
+                    this,
+                    FileViewerRouter.IMAGE_EXTENSIONS,
+                    multiSelect = true
+                )
+            )
         }
     }
 

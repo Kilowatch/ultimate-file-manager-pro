@@ -1,63 +1,54 @@
-# Code Review: Notification Badges for Favorite Folders (Issue #107)
+# Code Review: Tools Hub & Tool Suite Fixes
 
 ## Summary
-Three parallel review passes audited the core badge engine/worker/notifier, UI/dialogs/TV/lifecycle, and shortcuts/widget/browser hooks. The overall architecture is clean, pure-Kotlin diffing is isolated from Android APIs, RemoteViews compatibility is solid, and `strings.xml` / flavour overrides are clean. However, the review uncovered 5 Critical defects (a compile error in `SettingsBackupManager.performRestore`, missing `::currentDir.isInitialized` guards in `FileBrowserActivity`/`FileBrowserFragment.onPause()`, missing `EXTRA_MOUNT_PATH` in notification deep-links for SD/USB/SAF, and swallowing `CancellationException` in `FavoriteBadgeWorker`), along with Major concurrency, SAF revocation, UI/DiffUtil, Edit Mode overlap, and TV focus issues. All findings (Critical, Major, Minor, and Suggestions) will be fixed immediately before Polish & Testing.
+Parallel review across the Picker & Staging layer, Tools Hub / Main Menu / 14 Tool Activities, and all 26 Mobile & TV XML layouts found several real Critical and Major defects (most notably: multi-select picker click interception in `FileAdapter` / `NetworkFileAdapter`, folder-navigation selection loss, missing `!isToolDestPicker` guard in `StorageBrowserActivity.navigateToFileBrowser`, uncaught `IOException` in 4 tool activities, `defaultOutputDirectory` picking private `cacheDir/unified_picker` for remote files, `CancellationException` swallowing, SAF overwrite without collision-safe naming, and `.`/`..` path traversal guard in `joinRemotePath`). All XML layouts, TV button 3-state selectors, flavor overrides, and pure-Kotlin `ToolOutputDestination` checks passed cleanly aside from minor spacing/accessibility polish and `btnCancelOp` styling.
 
 ## Findings
 
 ### 🔴 Critical
-1. **[SettingsBackupManager.kt:971]** Unresolved reference `selectedIds` in `performRestore()` (local variable is `selectedPrefIds`). — *Fix: Use `selectedPrefIds.contains("ufm_favorites_prefs")`.*
-2. **[FileBrowserActivity.kt:945-948]** Missing `::currentDir.isInitialized` guard in `onPause()` causes `UninitializedPropertyAccessException` on early pause/finish. — *Fix: Guard with `if (!isCategoryMode && ::currentDir.isInitialized)`.*
-3. **[FileBrowserFragment.kt:726-727]** Missing `::currentDir.isInitialized` guard in `onPause()` causes `UninitializedPropertyAccessException` on off-screen tabs or early teardown. — *Fix: Guard with `if (::currentDir.isInitialized)`.*
-4. **[FavoriteBadgeNotifier.kt:82-88]** Notification `openIntent` omits `FileBrowserActivity.EXTRA_MOUNT_PATH`, breaking deep-links for SD Card, USB, and SAF favorites (falls back to Internal Storage root). — *Fix: Reuse `FavoriteHomeScreenManager.createLaunchIntent(context, favorite)` so local, SD/USB, and SAF mount paths are resolved identically.*
-5. **[FavoriteBadgeWorker.kt:38-41]** `catch (e: Exception)` swallows `kotlinx.coroutines.CancellationException` and returns `Result.retry()`. — *Fix: Rethrow `CancellationException` before `catch (e: Exception)`.*
+1. **[FileBrowserActivity.kt:2549-2568, FileAdapter.kt:1861-1884, NetworkBrowserActivity.kt:1442-1456, NetworkFileAdapter.kt:155-164, 752-770]** Multi-select picker breaks after selecting the 1st file because `isSelectionMode = true` causes both adapters' `itemView.setOnClickListener` to intercept subsequent taps internally instead of calling `onItemClick`. — *Suggested fix: Route `itemView.setOnClickListener` directly to `onItemClick` (and disable long-press selection mutation) whenever `isPickerMode` is true.*
+2. **[FileAdapter.kt:541-552, FileBrowserActivity.kt:2128-2131, NetworkFileAdapter.kt:352-360, NetworkBrowserActivity.kt:2658-2661]** Visual selection highlight is lost/inverted when navigating folders or pressing Back in multi-select picker mode. — *Suggested fix: Add `setPickerSelectedPaths(paths: Set<String>)` to both adapters, sync after `submitList`, and skip `exitSelectionMode()` in `navigateBack()` when `isPickerMode && isPickerMultiSelect`.*
+3. **[StorageBrowserActivity.kt:4050, 4062]** Missing `!isToolDestPicker` guard in `navigateToFileBrowser` redirects users with Twin Window default or saved tabs away from `FileBrowserActivity` during local Save Location picking. — *Suggested fix: Add `!isToolDestPicker` to both branches.*
+4. **[ToolFileStagingHelper.kt:318-334, NetworkBrowserActivity.kt:8193-8199]** `CancellationException` is swallowed by `catch (e: Exception)` in `publishOutputFiles` and `downloadAndReturnFiles`. — *Suggested fix: Rethrow `CancellationException` before `catch (e: Exception)`.*
+5. **[PdfLockUnlockActivity.kt:171-214, VideoToolsActivity.kt:274-391, AudioConvertActivity.kt:196-248, AudioToolsActivity.kt:248-340]** Missing `catch (e: Exception)` around `publishOutputFiles` allows `IOException` (SAF write error / low storage) to crash the activity. — *Suggested fix: Add `catch (e: CancellationException) { throw e }` + `catch (e: Exception)` with error Toast in all 4 activities.*
+6. **[ToolFileStagingHelper.kt:117-125]** `defaultOutputDirectory` returns private `cacheDir/unified_picker` when the source file was downloaded from a Network/Online share. — *Suggested fix: Exclude paths inside `context.cacheDir` in `defaultOutputDirectory`.*
 
 ### 🟠 Major
-6. **[FavoriteBadgeManager.kt:28, 177-415]** Unsynchronized concurrent read-modify-write races across `ioScope`, `FavoriteBadgeWorker`, and synchronous callers can resurrect cleared/disabled state. — *Fix: Serialize all state mutations through a `stateLock` (`ReentrantLock`) / single-threaded dispatcher and re-verify favorite eligibility before saving.*
-7. **[FavoriteBadgeManager.kt:482-504]** `SafTreeManager.hasTreePermissionForPath` does not check `contentResolver.persistedUriPermissions` for `saf://` paths, and `listFiles` swallows `SecurityException`, so SAF revocation is never detected. — *Fix: Check persisted read URI permissions for the resolved tree URI before listing.*
-8. **[FavoriteBadgeDiffEngine.kt:125-140]** `normalizePath` misses `/saf:/`, `/saf:`, `saf:/` forms produced by `File("saf://...").absolutePath` and corrupts `"saf:///"` into `"saf:"`. — *Fix: Mirror `SafFile.cleanSafPath` normalization and preserve `"saf://"`.*
-9. **[SettingsBackupManager.kt:894-901]** `ufm_favorite_badge_state` missing from `blockedDeviceLocalPrefs`. — *Fix: Add `"ufm_favorite_badge_state"` to `blockedDeviceLocalPrefs`.*
-10. **[FavoriteBadgeNotifier.kt:42-44, 90-95]** 15-bit `requestCode` collision risk when `openIntent` has no unique `data` URI. — *Fix: Set unique `data = Uri.fromParts("ufm-fav-badge", favorite.id, null)` on the notification `Intent`.*
-11. **[FavoriteDialogHelper.kt:200-209 & ManageFavoritesActivity.kt:118-121]** `btnMarkSeen` triggers async clear then immediately calls `onUpdated` (stale count + misleading `fav_dest_updated_toast`). — *Fix: Add dedicated `onMarkedSeen` callback invoked after `markFavoriteSeen` completes on `Dispatchers.IO`.*
-12. **[FavoriteDialogHelper.kt:71-83]** `showAddFavoriteDialog` never requests `POST_NOTIFICATIONS` on Android 13+ when enabling background notifications. — *Fix: Add `onRequestNotificationPermission` parameter + `ActivityCompat.requestPermissions` fallback when `activity != null`.*
-13. **[ManageFavoritesAdapter.kt:27-37, 121-125 & ManageFavoritesActivity.kt:153-163]** External `SharedPreferences` JSON parsing per row in `onBindViewHolder` breaks `DiffUtil` and forces `notifyDataSetChanged()` (risking TV focus loss). — *Fix: Submit `FavoriteUiItem(item, unseenCount)` populated from `getAllUnseenCounts()` once per refresh, diffing both fields.*
-14. **[dialog_favorite_destination_tv.xml:372]** Hardcoded `#FF6B6B` breaks ColorblindPalette on TV. — *Fix: Use `?attr/ufmTvErrorRed`.*
-15. **[item_storage_grid.xml, item_storage_grid_tv.xml & StorageAdapter.kt]** `txtFavBadgeCount` (`elevation="6dp"`) overlaps `btnHideTile` (X) in Edit Mode. — *Fix: Pass `if (isEditMode) 0 else item.badgeCount` to `bindFavoriteBadge`.*
-16. **[FavoriteDialogHelper.kt & ManageFavoritesActivity.kt]** Untracked `AlertDialog` risks `WindowLeaked` on configuration change / destruction. — *Fix: Return `AlertDialog?` and track in `ManageFavoritesActivity.activeDialog` (plus lifecycle-aware dismissal when `activity is LifecycleOwner`).*
-17. **[FavoritePosterRenderer.kt:55-65, 77-84]** Unrecycled 640×360 bitmaps in `getPosterUri` / `regeneratePoster`. — *Fix: Recycle bitmap in `finally` after `compress()`.*
-18. **[FavoriteHomeScreenManager.kt:215-221, 308]** `pinShortcutOnTv()` ignores `badgeCount`, and `updatePinnedShortcutBadge` skips TV custom-launcher shortcuts. — *Fix: Pass `badgeCount` in `pinShortcutOnTv()` and update shortcuts whenever `isPinnedMobile || (isPinnedTv && isMobilePinSupported(context))`.*
+7. **[ToolFileStagingHelper.kt:250-260]** SAF write-back in `publishOutputFiles` opens existing documents with `"wt"` (silently overwriting) instead of using collision-safe naming. — *Suggested fix: Check existing SAF entries via `SafTreeManager.listFiles` and use `ToolOutputDestination.uniqueFileName(...)`.*
+8. **[ToolOutputDestination.kt:67-104, ToolFileStagingHelper.kt:392-406]** `joinRemotePath` and `uniqueFileName`/`uniqueFile` allow `"."` / `".."` segments (path traversal risk). — *Suggested fix: Sanitize `"."`/`".."` filenames to `"output"`, strip `".."` segments from `baseDir`, and validate canonical prefix in `uniqueFile`.*
+9. **[ToolFileStagingHelper.kt:343-355, NetworkBrowserActivity.kt:244, 1453, 8165]** SMB server-mode edge cases: uploading to empty/root server path fails with invalid share name; multi-picking across two shares on the same SMB server overwrites `file.path` keys and downloads using the last share's `remotePath`. — *Suggested fix: Require non-empty relative path after `splitSmbServerModePath`; store `Pair<NetworkShare, NetworkFile>` keyed by `"${share.remotePath}|${file.path}"` in `multiPickedFiles`.*
+10. **[StorageBrowserActivity.kt:3466-3476, NetworkBrowserActivity.kt:2173-2177, ToolFileStagingHelper.kt:206-208, 299-303]** DLNA and `readOnly` shares are selectable as Tool Save Locations. — *Suggested fix: Reject DLNA and `readOnly` shares in `StorageBrowserActivity` (`isToolDestPicker`), `NetworkBrowserActivity` (`showUseFolderFab`), `isDestinationAccessible`, and `publishOutputFiles`.*
+11. **[ExifToolsActivity.kt:75, GifCreatorActivity.kt:71, ImageCompressActivity.kt:77]** `sessionTempDir` created in picker result coroutine is never stored or cleaned up in `onDestroy()`. — *Suggested fix: Store `pickerTempDir` as a field and clean up in `onDestroy()`.*
+12. **[ImageOcrActivity.kt:147-155, PhotoQrScannerActivity.kt:124-132]** Bitmap use-after-recycle race between `Dispatchers.Main` preview swap and `Dispatchers.IO` OCR/QR processing. — *Suggested fix: Pass a separate copy or finish IO processing before recycling old preview bitmaps, and guard with job cancellation.*
+13. **[PdfEditSignActivity.kt, PdfMergeSplitActivity.kt, PdfPageToolsActivity.kt, BackgroundRemoverActivity.kt, ImageOcrActivity.kt, PhotoCollageActivity.kt]** `CancellationException` swallowed in `catch (e: Exception)` blocks. — *Suggested fix: Rethrow `CancellationException` in all catch blocks.*
+14. **[PhotoCollageActivity.kt:147-153]** TV D-pad `SeekBar` changes never re-render preview because `renderPreview()` is only called in `onStopTrackingTouch`. — *Suggested fix: Trigger debounced `renderPreview()` on `fromUser` in `onProgressChanged` when `isTv`.*
+15. **[ToolsHubAdapter.kt:39]** Duplicate `DiffUtil` item IDs when a tool appears in both "Recently Used" and its category section. — *Suggested fix: Add `isRecent: Boolean = false` to `ToolsHubRow.ToolCard` and include it in `areItemsTheSame`.*
+16. **[ToolsHubActivity.kt:153-157, 199-203]** Clearing empty search on TV can leave focus lost; switching categories doesn't scroll grid back to top. — *Suggested fix: Call `focusActiveTvCategoryButton()` after clearing empty search on TV and `recyclerTools.scrollToPosition(0)` on category switch.*
+17. **[activity_audio_convert.xml:243, activity_audio_tools.xml:207, activity_pdf_page_tools.xml:140, activity_video_tools.xml:221]** 4 mobile `btnCancelOp` buttons still use plain `TextButton`. — *Suggested fix: Upgrade to UFMStandard `OutlinedButton` with `12dp` corner radius and bold text.*
 
 ### 🟡 Minor
-19. **[FavoriteHomeScreenManager.kt:195-213]** Batch `ShortcutManagerCompat.updateShortcuts()` calls during `refreshAllMonitoredFolders`, and use `item.label.ifBlank { item.path }.take(12)` to prevent `IllegalArgumentException` on blank labels.
-20. **[FavoritePosterRenderer.kt:78-82]** Write regenerated poster atomically via temp file + rename.
-21. **[widget_item_bookmark.xml:25-51]** Add `android:layout_marginStart="6dp"` on `widget_item_badge` so long ellipsized labels don't touch the pill.
-22. **[FavoriteIconComposer.kt & FavoritePosterRenderer.kt]** Remove unused `android.graphics.Rect` imports and rename shadowed `badgeText` in `FavoriteIconComposer.kt:112`.
-23. **[FavoriteBadgeManager.kt:305, 353]** Preserve `null` (`prev?.seenNames`) instead of `emptySet()` when marking seen while unmounted with no prior state.
-24. **[FavoriteBadgeManager.kt:381-415]** Dispatch shortcut/widget/worker cleanup off the main thread in `onFavoriteDisabledOrRemoved` / `clearAllState`.
-25. **[FavoriteBadgeNotifier.kt:116-158]** Set `.setOnlyAlertOnce(true)` + `.setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)` on summary notification, and exclude `sbn.id != notifId` in `cancelNotification`.
-26. **[FavoriteBadgeDiffEngine.kt:101]** Use `lowercase(java.util.Locale.ROOT)` in `isTempFileName`.
-27. **[FavoriteBadgeManager.kt:445-480]** Enforce `FavoritesManager.isSafeLocalFavoritePath(context, path)` before scanning local folders.
-28. **[FavoriteBadgeWorker.kt:38-41]** Cap retries (`if (runAttemptCount < 3) Result.retry() else Result.failure()`).
-29. **[activity_manage_favorites.xml & activity_manage_favorites_tv.xml]** Add `android:scrollbars="vertical"`, `android:fadeScrollbars="true"`, and `android:fillViewport="true"` on `NestedScrollView` (UFMStandard §5).
-30. **[ManageFavoritesAdapter.kt & StorageAdapter.kt]** Set pluralized TalkBack `contentDescription` on the badge `TextView` itself (instead of overwriting `card.contentDescription` which hides tile subtitle).
-31. **[ManageFavoritesActivity.kt:180-191]** Clear child `view.background = null` and set `view.isDuplicateParentStateEnabled = true` on TV Spinner closed-state `getView()`.
-32. **[StorageBrowserActivity.kt, CustomTileActivity.kt, ManageFavoritesActivity.kt]** Track and cancel `badgeRefreshJob` before launching a new `onResume()` scan.
+18. **[NetworkBrowserActivity.kt:2468-2470]** Double-tap race on multi-picker confirm FAB (`downloadAndReturnFiles`). — *Suggested fix: Disable `fabPaste` and guard with `isMultiDownloading` flag.*
+19. **[ToolFileStagingHelper.kt:196-198]** `isDestinationAccessible` for SAF returns `true` without checking `SafTreeManager.hasTreePermissionForPath`. — *Suggested fix: Verify `SafTreeManager.hasTreePermissionForPath(context, dest.dirPath)`.*
+20. **[NetworkBrowserActivity.kt:2131-2135]** SMB server-mode root hides multi-picker confirm FAB even when `multiPickedFiles` is non-empty. — *Suggested fix: Still call `updateMultiPickerFab()` when `isPickerMode && isPickerMultiSelect`.*
+21. **[PdfLockUnlockActivity, PdfMergeSplitActivity, PdfPageToolsActivity, VideoToolsActivity, AudioConvertActivity, AudioToolsActivity, BackgroundRemoverActivity, ImageOcrActivity]** `File(path).name` displays URL-encoded names for `content://` SAF URIs. — *Suggested fix: Add `ToolFileStagingHelper.displayNameForPath(context, path)` helper and use it across tool summaries/base names.*
+22. **[BackgroundRemoverActivity, ImageOcrActivity, PhotoCollageActivity]** Save buttons lack double-tap disable/progress guard during remote upload. — *Suggested fix: Disable Save button while saving and re-enable in `finally`.*
+23. **[PdfMergeSplitActivity.kt:186-195, PdfPageToolsActivity.kt:296-303]** Silent failure paths when `mergePdfs` returns `false` or `finishMulti` receives empty outputs. — *Suggested fix: Show `tool_error_invalid_file` toast.*
+24. **[PdfEditSignActivity.kt:52, PdfPageToolsActivity.kt:296, ToolsHubActivity.kt:127-132]** Unused `selectedPath`, unused `outDir` param, and double `refreshList()` on startup (`onCreate` + `onResume`). — *Suggested fix: Clean up unused vars and run `refreshList()` once.*
+25. **[include_tool_save_location_tv.xml, activity_pdf_edit_sign*.xml, activity_tools_hub_tv.xml]** Add `layout_marginBottom="12dp"` on `include_tool_save_location_tv.xml`, `contentDescription` on `btnPrevPage`/`btnNextPage`, and `android:clickable="true"` on `btnClearSearch`.
 
 ### 🔵 Suggestions
-33. **[BookmarkWidgetFactory.kt:79-83]** Cache `FavoriteBadgeManager.getAllUnseenCounts(context)` once in `loadData()` instead of per-row JSON parsing in `getViewAt()`.
-34. **[FavoriteIconComposer.kt:177-182]** Drop redundant `isFakeBoldText = true` when `Typeface.DEFAULT_BOLD` is already set.
-35. **[FavoriteBadgeDiffEngine.kt:50-73]** Cap `currentFileNames` with the same `capSnapshot()` boundary in `computeDiff()` so >5,000-file folders don't repeatedly re-report tail files as unseen.
-36. **[FavoritesManager.kt:240-243]** Trigger `FavoriteBadgeWorker.syncSchedule(context)` inside `setBadgePollIntervalMinutes` as a safety net.
-37. **[FavoriteDialogHelper.kt:337-342]** Set `ViewCompat.setStateDescription` on badge toggle cards for TalkBack clarity.
-38. **[CustomTileActivity.kt]** Add TV "Mark as seen" option parity for badged favorite tiles inside Custom Tiles (if TV edit options menu exists).
+26. **[ToolFileStagingHelper.kt:321-326]** Check `hasEnoughSpace(fallbackDir, file.length())` before copying fallback files.
+27. **[activity_tools_hub_tv.xml:19, 108]** Add `android:nextFocusDown="@id/edtSearch"` on `btnBack` and `android:nextFocusDown="@id/btnTvCatAll"` on `btnClearSearch`.
+28. **[PdfEditSignActivity.kt:153-176]** Cancel any in-flight preview job before cleaning up `sessionTempDir` on rapid re-pick.
+29. **[PhotoCollageActivity.kt:169-175]** Check `if (!isActive) { bmp?.recycle(); return@launch }` before posting to Main.
+30. **[TV tool layouts `TextInputLayout`]** Add `android:textColorHint="@color/tv_text_secondary"` for crisp unfocused hint contrast.
+31. **[activity_tools_hub.xml:31]** Remove redundant `android:background="?attr/selectableItemBackgroundBorderless"` on non-clickable child `ImageView`.
 
 ## Checklist Coverage
-- Kotlin Correctness: Findings #1, #2, #3, #8, #22, #26
-- Coroutines & Thread Safety: Findings #5, #6, #11, #24, #28, #32
-- XML Views, Layouts & UFMStandard: Findings #14, #15, #21, #29, #30, #31, #37
-- Android Lifecycle & Architecture: Findings #13, #16, #17, #18, #19
-- Security & Backup Hygiene: Findings #4, #7, #9, #10, #27
-- Performance: Findings #13, #17, #19, #33
+- **Kotlin Correctness:** Clean on `!!` and sealed classes; fixed `CancellationException`, missing `catch`, and unused vars.
+- **Coroutines & Lifecycle:** Fixed `sessionTempDir` leaks, bitmap use-after-recycle, and job cancellation races.
+- **XML Views & UFMStandard:** Verified all 26 layouts, 3-state TV buttons, zero flavor overrides; polished `btnCancelOp`, spacing, and hints.
+- **Security:** Fixed `.`/`..` path traversal guard; verified zero hardcoded secrets, zero credential logging, explicit intents.
 
 ## Verdict
-Needs fixes — applying all 38 findings (Critical, Major, Minor, and Suggestions) immediately before Polish & Testing.
+Needs changes before merge — applying all Critical, Major, Minor, and Suggestion findings now (all pre-approved).

@@ -22489,6 +22489,49 @@ Masukkan kata sandi PDF
     <string name="tool_password_wrong">
 Kata sandi PDF salah
 </string>
+    <string name="tool_save_location_label">
+Simpan ke
+</string>
+    <string name="tool_save_location_change">
+Mengubah
+</string>
+    <string name="tool_picker_confirm_files">
+Pilih File (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+Anda dapat memilih hingga %1$d file
+</string>
+    <string name="tool_picker_downloading_files">
+Mengunduh %1$d dari %2$d…
+</string>
+    <string name="tool_dest_picker_fab">
+Gunakan Folder Ini
+</string>
+    <string name="tool_dest_picker_confirm_title">
+Gunakan Lokasi Penyimpanan Ini?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+Simpan keluaran alat ke:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+Gunakan Folder
+</string>
+    <string name="tool_upload_progress">
+Menyimpan ke tujuan (%1$d/%2$d)…
+</string>
+    <string name="tool_upload_fallback_saved">
+Upload jarak jauh gagal (%1$s). Disimpan secara lokal ke %2$s
+</string>
+    <string name="tool_upload_dlna_readonly">
+Server media DLNA bersifat hanya baca
+</string>
+    <string name="tool_prev_page">
+Halaman sebelumnya
+</string>
+    <string name="tool_next_page">
+Halaman selanjutnya
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

@@ -22491,6 +22491,49 @@ PDF، صورة، فيديو وصوت
     <string name="tool_password_wrong">
 كلمة مرور PDF غير صحيحة
 </string>
+    <string name="tool_save_location_label">
+حفظ ل
+</string>
+    <string name="tool_save_location_change">
+يتغير
+</string>
+    <string name="tool_picker_confirm_files">
+تحديد الملفات (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+يمكنك تحديد ما يصل إلى %1$d من الملفات
+</string>
+    <string name="tool_picker_downloading_files">
+جارٍ تنزيل %1$d من %2$d…
+</string>
+    <string name="tool_dest_picker_fab">
+استخدم هذا المجلد
+</string>
+    <string name="tool_dest_picker_confirm_title">
+هل تريد استخدام موقع الحفظ هذا؟
+</string>
+    <string name="tool_dest_picker_confirm_message">
+حفظ مخرجات الأداة في:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+استخدم المجلد
+</string>
+    <string name="tool_upload_progress">
+جارٍ الحفظ في الوجهة (%1$d/%2$d)...
+</string>
+    <string name="tool_upload_fallback_saved">
+فشل التحميل عن بعد (%1$s). تم الحفظ محليًا في %2$s
+</string>
+    <string name="tool_upload_dlna_readonly">
+خوادم وسائط DLNA للقراءة فقط
+</string>
+    <string name="tool_prev_page">
+الصفحة السابقة
+</string>
+    <string name="tool_next_page">
+الصفحة التالية
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

@@ -460,6 +460,11 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         const val EXTRA_PICKER_MODE = "extra_picker_mode"
         const val EXTRA_PICKER_LOCAL_ONLY = "extra_picker_local_only"
         const val EXTRA_PICKER_EXTENSIONS = "extra_picker_extensions" // comma-separated, e.g. "apk" or "xapk,apks"
+        const val EXTRA_PICKER_MULTI_SELECT = "extra_picker_multi_select"
+        const val EXTRA_PICKER_MAX_COUNT = "extra_picker_max_count"
+        const val RESULT_SELECTED_PATHS = "result_selected_paths"
+        /** When true, the user is picking a destination folder for Tools Hub outputs */
+        const val EXTRA_TOOL_DEST_PICKER = "extra_tool_dest_picker"
         const val EXTRA_SYNC_FOLDER_PICKER = "extra_sync_folder_picker"
         /** When true, the user is picking a source folder for Advanced Sync */
         const val EXTRA_ADVANCED_SYNC_FOLDER_PICKER = "extra_advanced_sync_folder_picker"
@@ -536,7 +541,11 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     private val storageReceiver = StorageEventReceiver()
 
     private var isPickerMode = false
+    private var isPickerMultiSelect = false
+    private var pickerMaxCount = 0
+    private val multiPickedPaths = LinkedHashSet<String>()
     private var pickerExtensions: Set<String> = emptySet()
+    private var isToolDestPicker = false
     private var isSyncFolderPickerMode = false
     private var isAdvancedSyncFolderPickerMode = false
     private var isAdvancedSyncDestPickerMode = false
@@ -723,6 +732,9 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
 
         // Picker mode
         isPickerMode = intent.getBooleanExtra(EXTRA_PICKER_MODE, false)
+        isPickerMultiSelect = intent.getBooleanExtra(EXTRA_PICKER_MULTI_SELECT, false)
+        pickerMaxCount = intent.getIntExtra(EXTRA_PICKER_MAX_COUNT, 0)
+        isToolDestPicker = intent.getBooleanExtra(EXTRA_TOOL_DEST_PICKER, false)
         isKeyfilePickerMode = intent.getBooleanExtra(EXTRA_KEYFILE_PICKER, false)
         isCertPickerMode = intent.getBooleanExtra(EXTRA_CERT_PICKER, false)
         val extString = intent.getStringExtra(EXTRA_PICKER_EXTENSIONS) ?: ""
@@ -1599,6 +1611,46 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         }
     }
 
+    private fun showConfirmToolDestDialog() {
+        val path = currentDir.absolutePath
+        val folderName = if (currentDir.name.isNotEmpty()) currentDir.name else path
+        showFolderConfirmDialog(
+            heroIconRes = R.drawable.ic_tools_hub,
+            title = getString(R.string.tool_dest_picker_confirm_title),
+            subtitle = getString(R.string.tools_hub_title),
+            folderName = folderName,
+            path = path,
+            description = getString(R.string.tool_dest_picker_confirm_message, path),
+            actionText = getString(R.string.tool_dest_picker_confirm_btn),
+            actionIconRes = R.drawable.ic_check
+        ) {
+            val result = Intent().apply {
+                putExtra(RESULT_SELECTED_LOCAL_PATH, path)
+                putExtra(RESULT_SELECTED_PATH, path)
+            }
+            setResult(RESULT_OK, result)
+            finish()
+        }
+    }
+
+    private fun updateMultiPickerFab() {
+        val count = multiPickedPaths.size
+        if (count > 0) {
+            fabPaste.text = getString(R.string.tool_picker_confirm_files, count)
+            fabPaste.setIconResource(R.drawable.ic_check)
+            fabPaste.visibility = View.VISIBLE
+            fabPaste.setOnClickListener {
+                val resultIntent = Intent().apply {
+                    putStringArrayListExtra(RESULT_SELECTED_PATHS, ArrayList(multiPickedPaths))
+                }
+                setResult(RESULT_OK, resultIntent)
+                finish()
+            }
+        } else {
+            fabPaste.visibility = View.GONE
+        }
+    }
+
     private fun showConfirmScannerFolderDialog() {
         val path = currentDir.absolutePath
         val folderName = if (currentDir.name.isNotEmpty()) currentDir.name else path
@@ -2072,8 +2124,8 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     }
 
     private fun navigateBack() {
-        // If in selection mode, exit it first
-        if (fileAdapter.isSelectionMode) {
+        // If in selection mode (outside multi-picker), exit it first
+        if (fileAdapter.isSelectionMode && !(isPickerMode && isPickerMultiSelect)) {
             fileAdapter.exitSelectionMode()
             return
         }
@@ -2494,6 +2546,21 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                     // Highlight the selected file
                     fileAdapter.focusedPath = file.absolutePath
                     fileAdapter.notifyDataSetChanged()
+                } else if (isPickerMode && isPickerMultiSelect) {
+                    val path = file.absolutePath
+                    if (path in multiPickedPaths) {
+                        multiPickedPaths.remove(path)
+                    } else if (pickerMaxCount > 0 && multiPickedPaths.size >= pickerMaxCount) {
+                        Toast.makeText(
+                            this,
+                            getString(R.string.tool_picker_max_limit, pickerMaxCount),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    } else {
+                        multiPickedPaths.add(path)
+                    }
+                    fileAdapter.syncPickerSelection(multiPickedPaths)
+                    updateMultiPickerFab()
                 } else if (isPickerMode) {
                     // Return selected file path to caller
                     val resultIntent = Intent().apply {
@@ -2506,7 +2573,9 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 }
             },
             onSelectionChanged = { count ->
-                updateSelectionBar(count)
+                if (!isPickerMode) {
+                    updateSelectionBar(count)
+                }
             }
         )
 
@@ -5374,6 +5443,15 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 fabPaste.setIconResource(R.drawable.ic_scanner)
                 fabPaste.visibility = View.VISIBLE
                 fabPaste.setOnClickListener { showConfirmScannerFolderDialog() }
+            }
+            isToolDestPicker -> {
+                fabPaste.setText(R.string.tool_dest_picker_fab)
+                fabPaste.setIconResource(R.drawable.ic_folder)
+                fabPaste.visibility = View.VISIBLE
+                fabPaste.setOnClickListener { showConfirmToolDestDialog() }
+            }
+            isPickerMode && isPickerMultiSelect -> {
+                updateMultiPickerFab()
             }
             isViewerDestPicker -> {
                 fabPaste.setText(R.string.viewer_picker_fab_text)

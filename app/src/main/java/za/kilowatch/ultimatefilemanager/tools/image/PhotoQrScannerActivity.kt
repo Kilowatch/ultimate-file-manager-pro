@@ -25,14 +25,18 @@ import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.GlobalHistogramBinarizer
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.multi.GenericMultipleBarcodeReader
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
+import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 
 class PhotoQrScannerActivity : AppCompatActivity() {
@@ -40,13 +44,18 @@ class PhotoQrScannerActivity : AppCompatActivity() {
     private var isTv = false
     private var lastDecodedValues: List<String> = emptyList()
     private var previewBitmap: Bitmap? = null
+    private var decodeJob: Job? = null
 
     private lateinit var imgPreview: ImageView
     private lateinit var txtQrResult: TextView
     private lateinit var btnOpenUrl: View
 
-    private val pickImage = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) decodeQr(uri.toString())
+    private val pickImage = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            ToolPickerHelper.extractPickedPaths(result.data).firstOrNull()?.let { decodeQr(it) }
+        }
     }
 
     override fun attachBaseContext(newBase: Context) {
@@ -71,7 +80,11 @@ class PhotoQrScannerActivity : AppCompatActivity() {
         txtQrResult = findViewById(R.id.txtQrResult)
         btnOpenUrl = findViewById(R.id.btnOpenUrl)
 
-        findViewById<View>(R.id.btnPickFile).setOnClickListener { pickImage.launch("image/*") }
+        findViewById<View>(R.id.btnPickFile).setOnClickListener {
+            pickImage.launch(
+                ToolPickerHelper.buildFilePickerIntent(this, ToolCatalog.IMAGE_EXTENSIONS, multiSelect = false)
+            )
+        }
         findViewById<View>(R.id.btnCopy).setOnClickListener {
             val joined = lastDecodedValues.joinToString("\n")
             if (joined.isNotBlank()) {
@@ -96,6 +109,7 @@ class PhotoQrScannerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        decodeJob?.cancel()
         imgPreview.setImageDrawable(null)
         previewBitmap?.recycle()
         previewBitmap = null
@@ -103,19 +117,14 @@ class PhotoQrScannerActivity : AppCompatActivity() {
     }
 
     private fun decodeQr(path: String) {
-        lifecycleScope.launch(Dispatchers.IO) {
+        decodeJob?.cancel()
+        decodeJob = lifecycleScope.launch(Dispatchers.IO) {
             val bmp = decodeBounded(path, 1600)
             if (bmp == null) {
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@PhotoQrScannerActivity, R.string.tool_error_invalid_file, Toast.LENGTH_SHORT).show()
                 }
                 return@launch
-            }
-            withContext(Dispatchers.Main) {
-                val old = previewBitmap
-                imgPreview.setImageBitmap(bmp)
-                previewBitmap = bmp
-                old?.recycle()
             }
 
             val pixels = IntArray(bmp.width * bmp.height)
@@ -129,6 +138,9 @@ class PhotoQrScannerActivity : AppCompatActivity() {
                 val multi = GenericMultipleBarcodeReader(baseReader)
                 multi.decodeMultiple(BinaryBitmap(HybridBinarizer(source)), hints)
                     .forEach { r -> if (!r.text.isNullOrBlank()) decoded.add(r.text) }
+            } catch (e: CancellationException) {
+                bmp.recycle()
+                throw e
             } catch (_: Exception) {
                 try {
                     val single = baseReader.decode(BinaryBitmap(HybridBinarizer(source)), hints)
@@ -144,6 +156,10 @@ class PhotoQrScannerActivity : AppCompatActivity() {
 
             lastDecodedValues = decoded.distinct()
             withContext(Dispatchers.Main) {
+                val old = previewBitmap
+                imgPreview.setImageBitmap(bmp)
+                previewBitmap = bmp
+                old?.recycle()
                 if (lastDecodedValues.isEmpty()) {
                     txtQrResult.text = getString(R.string.qr_no_code_detected)
                     btnOpenUrl.visibility = View.GONE

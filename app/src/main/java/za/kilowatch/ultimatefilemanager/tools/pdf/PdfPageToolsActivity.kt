@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -22,6 +23,9 @@ import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
 import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.tools.model.ToolIds
@@ -44,6 +48,8 @@ class PdfPageToolsActivity : AppCompatActivity() {
     private var isTv = false
     private var toolId: String = ToolIds.PDF_TO_IMAGES
     private val selectedPaths = mutableListOf<String>()
+    private lateinit var outputDestination: ToolOutputDestination
+    private var userChoseDestination = false
     private val cancelFlag = AtomicBoolean(false)
 
     private lateinit var txtFileSummary: TextView
@@ -53,18 +59,37 @@ class PdfPageToolsActivity : AppCompatActivity() {
     private lateinit var btnProcess: MaterialButton
     private lateinit var btnCancelOp: MaterialButton
 
-    private val pickSingle = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            selectedPaths.clear()
-            selectedPaths.add(uri.toString())
-            updateSummary()
+    private val pickFilesLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val picked = ToolPickerHelper.extractPickedPaths(result.data)
+            if (picked.isNotEmpty()) {
+                if (toolId == ToolIds.PDF_IMAGES_TO_PDF) {
+                    picked.forEach { p -> if (p !in selectedPaths) selectedPaths.add(p) }
+                } else {
+                    selectedPaths.clear()
+                    selectedPaths.add(picked.first())
+                }
+                if (!userChoseDestination) {
+                    outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, selectedPaths.firstOrNull())
+                    ToolPickerHelper.updateSaveLocationLabel(this, outputDestination)
+                }
+                updateSummary()
+            }
         }
     }
 
-    private val pickMulti = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
-        if (!uris.isNullOrEmpty()) {
-            selectedPaths.addAll(uris.map { it.toString() })
-            updateSummary()
+    private val pickFolderLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            ToolPickerHelper.extractOutputDestination(this, result.data)?.let { dest ->
+                outputDestination = dest
+                userChoseDestination = true
+                ToolPreferencesManager.saveLastOutputDestination(this, dest)
+                ToolPickerHelper.updateSaveLocationLabel(this, dest)
+            }
         }
     }
 
@@ -116,13 +141,21 @@ class PdfPageToolsActivity : AppCompatActivity() {
             updateSummary()
         }
 
+        outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, selectedPaths.firstOrNull())
+        ToolPickerHelper.bindSaveLocationCard(this, outputDestination) {
+            pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
+        }
+
         findViewById<View>(R.id.btnPickFiles).setOnClickListener {
-            when (toolId) {
-                ToolIds.PDF_IMAGES_TO_PDF -> pickMulti.launch("image/*")
-                ToolIds.WORD_TO_PDF -> pickSingle.launch("*/*")
-                ToolIds.MARKDOWN_TO_PDF -> pickSingle.launch("*/*")
-                else -> pickSingle.launch("application/pdf")
+            val (exts, multi) = when (toolId) {
+                ToolIds.PDF_IMAGES_TO_PDF -> ToolCatalog.IMAGE_EXTENSIONS to true
+                ToolIds.WORD_TO_PDF -> ToolCatalog.WORD_EXTENSIONS to false
+                ToolIds.MARKDOWN_TO_PDF -> ToolCatalog.MARKDOWN_EXTENSIONS to false
+                else -> ToolCatalog.PDF_EXTENSIONS to false
             }
+            pickFilesLauncher.launch(
+                ToolPickerHelper.buildFilePickerIntent(this, exts, multiSelect = multi)
+            )
         }
 
         btnCancelOp.setOnClickListener { cancelFlag.set(true) }
@@ -138,7 +171,7 @@ class PdfPageToolsActivity : AppCompatActivity() {
         txtFileSummary.text = if (selectedPaths.isEmpty()) {
             getString(R.string.tool_error_no_files)
         } else {
-            selectedPaths.joinToString("\n") { "• ${File(it).name}" }
+            selectedPaths.joinToString("\n") { "• ${ToolFileStagingHelper.displayNameForPath(this, it)}" }
         }
     }
 
@@ -165,7 +198,9 @@ class PdfPageToolsActivity : AppCompatActivity() {
                     return@launch
                 }
                 val first = stagedFiles.first()
-                val outDir = ToolFileStagingHelper.defaultOutputDirectory(this@PdfPageToolsActivity, selectedPaths.firstOrNull())
+                val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
+                    this@PdfPageToolsActivity, outputDestination, tempDir
+                )
                 val onProg: (Int) -> Unit = { pct -> runOnUiThread { progressBar.progress = pct } }
                 val isCanc: () -> Boolean = { cancelFlag.get() }
 
@@ -183,7 +218,7 @@ class PdfPageToolsActivity : AppCompatActivity() {
                     }
                     ToolIds.PDF_TO_IMAGES -> {
                         val outs = PdfToolboxEngine.pdfToImages(this@PdfPageToolsActivity, first, outDir, true, 2.0f, null, onProg, isCanc)
-                        finishMulti(outs, outDir)
+                        finishMulti(outs)
                     }
                     ToolIds.PDF_WATERMARK -> {
                         val text = edtParam.text?.toString()?.trim().orEmpty().ifEmpty { getString(R.string.pdf_watermark_default) }
@@ -210,7 +245,7 @@ class PdfPageToolsActivity : AppCompatActivity() {
                     ToolIds.PDF_EXTRACT_IMAGES -> {
                         val outs = PdfToolboxEngine.extractImagesFromPdf(this@PdfPageToolsActivity, first, outDir, null, onProg, isCanc)
                         if (outs.isEmpty()) showToast(getString(R.string.pdf_no_images_found))
-                        else finishMulti(outs, outDir)
+                        else finishMulti(outs)
                     }
                     ToolIds.PDF_TO_WORD -> {
                         val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${first.nameWithoutExtension}.docx")
@@ -233,6 +268,8 @@ class PdfPageToolsActivity : AppCompatActivity() {
                         finishSingle(ok, outFile)
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 showToast(getString(R.string.tool_error_generic, e.message ?: ""))
             } finally {
@@ -248,21 +285,23 @@ class PdfPageToolsActivity : AppCompatActivity() {
 
     private suspend fun finishSingle(ok: Boolean, outFile: File) {
         if (ok && !cancelFlag.get() && outFile.exists()) {
-            ToolFileStagingHelper.notifyMediaScanner(this, listOf(outFile))
-            showToast(getString(R.string.tool_success_saved, outFile.absolutePath))
+            val pub = ToolFileStagingHelper.publishOutputFiles(this, listOf(outFile), outputDestination)
+            showToast(ToolPickerHelper.formatPublishMessage(this, pub))
         } else {
             outFile.delete()
             showToast(getString(if (cancelFlag.get()) R.string.tool_cancelled else R.string.tool_error_invalid_file))
         }
     }
 
-    private suspend fun finishMulti(outputs: List<File>, outDir: File) {
+    private suspend fun finishMulti(outputs: List<File>) {
         if (outputs.isNotEmpty() && !cancelFlag.get()) {
-            ToolFileStagingHelper.notifyMediaScanner(this, outputs)
-            showToast(getString(R.string.tool_success_count, outputs.size, outDir.absolutePath))
+            val pub = ToolFileStagingHelper.publishOutputFiles(this, outputs, outputDestination)
+            showToast(ToolPickerHelper.formatPublishMessage(this, pub))
         } else if (cancelFlag.get()) {
             outputs.forEach { it.delete() }
             showToast(getString(R.string.tool_cancelled))
+        } else {
+            showToast(getString(R.string.tool_error_invalid_file))
         }
     }
 

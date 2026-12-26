@@ -24,14 +24,20 @@ import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
 import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
+import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import java.io.File
 
@@ -42,9 +48,11 @@ import java.io.File
 class PdfEditSignActivity : AppCompatActivity() {
 
     private var isTv = false
-    private var selectedPath: String? = null
+    private lateinit var outputDestination: ToolOutputDestination
+    private var userChoseDestination = false
     private var stagedFile: File? = null
     private var sessionTempDir: File? = null
+    private var previewJob: Job? = null
     private var currentPageIndex = 0
     private var totalPages = 0
     private var previewBitmap: Bitmap? = null
@@ -59,10 +67,26 @@ class PdfEditSignActivity : AppCompatActivity() {
     private lateinit var btnSave: MaterialButton
 
     private val pickPdfLauncher = registerForActivityResult(
-        ActivityResultContracts.GetContent()
-    ) { uri ->
-        if (uri != null) {
-            loadPdfForPreview(uri.toString())
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val picked = ToolPickerHelper.extractPickedPaths(result.data).firstOrNull()
+            if (picked != null) {
+                loadPdfForPreview(picked)
+            }
+        }
+    }
+
+    private val pickFolderLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            ToolPickerHelper.extractOutputDestination(this, result.data)?.let { dest ->
+                outputDestination = dest
+                userChoseDestination = true
+                ToolPreferencesManager.saveLastOutputDestination(this, dest)
+                ToolPickerHelper.updateSaveLocationLabel(this, dest)
+            }
         }
     }
 
@@ -93,7 +117,16 @@ class PdfEditSignActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progressBar)
         btnSave = findViewById(R.id.btnSave)
 
-        findViewById<View>(R.id.btnPickFile).setOnClickListener { pickPdfLauncher.launch("application/pdf") }
+        findViewById<View>(R.id.btnPickFile).setOnClickListener {
+            pickPdfLauncher.launch(
+                ToolPickerHelper.buildFilePickerIntent(this, ToolCatalog.PDF_EXTENSIONS, multiSelect = false)
+            )
+        }
+        val preselectedFirst = intent.getStringArrayListExtra(ToolsHubActivity.EXTRA_PRESELECTED_PATHS)?.firstOrNull()
+        outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, preselectedFirst)
+        ToolPickerHelper.bindSaveLocationCard(this, outputDestination) {
+            pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
+        }
         findViewById<View>(R.id.btnClearSig).setOnClickListener { signaturePad.clear() }
         findViewById<View>(R.id.btnPrevPage).setOnClickListener {
             if (currentPageIndex > 0) {
@@ -109,12 +142,13 @@ class PdfEditSignActivity : AppCompatActivity() {
         }
         btnSave.setOnClickListener { saveSignedPdf() }
 
-        intent.getStringArrayListExtra(ToolsHubActivity.EXTRA_PRESELECTED_PATHS)?.firstOrNull()?.let {
+        preselectedFirst?.let {
             loadPdfForPreview(it)
         }
     }
 
     override fun onDestroy() {
+        previewJob?.cancel()
         imgPagePreview.setImageDrawable(null)
         previewBitmap?.recycle()
         previewBitmap = null
@@ -123,8 +157,12 @@ class PdfEditSignActivity : AppCompatActivity() {
     }
 
     private fun loadPdfForPreview(pathOrUri: String) {
-        selectedPath = pathOrUri
-        lifecycleScope.launch(Dispatchers.IO) {
+        if (!userChoseDestination) {
+            outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, pathOrUri)
+            ToolPickerHelper.updateSaveLocationLabel(this, outputDestination)
+        }
+        previewJob?.cancel()
+        previewJob = lifecycleScope.launch(Dispatchers.IO) {
             ToolFileStagingHelper.cleanupDir(sessionTempDir)
             val tempDir = ToolFileStagingHelper.createSessionTempDir(this@PdfEditSignActivity, "pdf_sign")
             sessionTempDir = tempDir
@@ -171,6 +209,8 @@ class PdfEditSignActivity : AppCompatActivity() {
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@PdfEditSignActivity, R.string.tool_error_invalid_file, Toast.LENGTH_SHORT).show()
@@ -196,9 +236,12 @@ class PdfEditSignActivity : AppCompatActivity() {
         progressBar.visibility = View.VISIBLE
 
         lifecycleScope.launch(Dispatchers.IO) {
+            val saveTempDir = ToolFileStagingHelper.createSessionTempDir(this@PdfEditSignActivity, "pdf_sign_out")
             try {
                 PDFBoxResourceLoader.init(applicationContext)
-                val outDir = ToolFileStagingHelper.defaultOutputDirectory(this@PdfEditSignActivity, selectedPath)
+                val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
+                    this@PdfEditSignActivity, outputDestination, saveTempDir
+                )
                 val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${file.nameWithoutExtension}_signed.pdf")
 
                 PDDocument.load(file).use { doc ->
@@ -226,16 +269,23 @@ class PdfEditSignActivity : AppCompatActivity() {
                     doc.save(outFile)
                 }
                 sigBmp?.recycle()
-                ToolFileStagingHelper.notifyMediaScanner(this@PdfEditSignActivity, listOf(outFile))
+                val pub = ToolFileStagingHelper.publishOutputFiles(
+                    this@PdfEditSignActivity, listOf(outFile), outputDestination
+                )
+                val msg = ToolPickerHelper.formatPublishMessage(this@PdfEditSignActivity, pub)
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@PdfEditSignActivity, getString(R.string.tool_success_saved, outFile.absolutePath), Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@PdfEditSignActivity, msg, Toast.LENGTH_LONG).show()
                 }
+            } catch (e: CancellationException) {
+                sigBmp?.recycle()
+                throw e
             } catch (e: Exception) {
                 sigBmp?.recycle()
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@PdfEditSignActivity, getString(R.string.tool_error_generic, e.message ?: ""), Toast.LENGTH_LONG).show()
                 }
             } finally {
+                ToolFileStagingHelper.cleanupDir(saveTempDir)
                 withContext(Dispatchers.Main) {
                     progressBar.visibility = View.GONE
                     btnSave.isEnabled = true

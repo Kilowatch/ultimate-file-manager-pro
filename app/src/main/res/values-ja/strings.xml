@@ -22490,6 +22490,49 @@ PDFのパスワードを入力してください
     <string name="tool_password_wrong">
 PDF パスワードが正しくありません
 </string>
+    <string name="tool_save_location_label">
+保存先
+</string>
+    <string name="tool_save_location_change">
+変化
+</string>
+    <string name="tool_picker_confirm_files">
+ファイルを選択 (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+最大 %1$d ファイルを選択できます
+</string>
+    <string name="tool_picker_downloading_files">
+%1$d/%2$d をダウンロード中…
+</string>
+    <string name="tool_dest_picker_fab">
+このフォルダを使用する
+</string>
+    <string name="tool_dest_picker_confirm_title">
+この保存場所を使用しますか?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+ツールの出力を次の場所に保存します:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+フォルダーを使用する
+</string>
+    <string name="tool_upload_progress">
+保存先 (%1$d/%2$d) に保存中…
+</string>
+    <string name="tool_upload_fallback_saved">
+リモート アップロードに失敗しました (%1$s)。ローカルに %2$s に保存されました
+</string>
+    <string name="tool_upload_dlna_readonly">
+DLNAメディアサーバーは読み取り専用です
+</string>
+    <string name="tool_prev_page">
+前のページへ
+</string>
+    <string name="tool_next_page">
+次のページ
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

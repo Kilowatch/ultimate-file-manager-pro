@@ -67,6 +67,7 @@ class ToolsHubActivity : AppCompatActivity() {
     private lateinit var btnClearSearch: View
     private lateinit var layoutEmptyState: View
     private lateinit var txtEmptyMessage: TextView
+    private var tvCategoryButtons: List<Pair<MaterialButton, ToolCategory?>> = emptyList()
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -107,7 +108,11 @@ class ToolsHubActivity : AppCompatActivity() {
 
         val spanCount = if (isTv) 3 else 2
         val gridLayoutManager = GridLayoutManager(this, spanCount)
-        adapter = ToolsHubAdapter(isTv) { tool -> launchTool(tool) }
+        adapter = ToolsHubAdapter(
+            isTv = isTv,
+            spanCount = spanCount,
+            onTopRowFocusUp = if (isTv) { { focusActiveTvCategoryButton() } } else null
+        ) { tool -> launchTool(tool) }
         gridLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int {
                 return if (adapter.getItemViewType(position) == ToolsHubAdapter.TYPE_HEADER) spanCount else 1
@@ -118,7 +123,6 @@ class ToolsHubActivity : AppCompatActivity() {
 
         setupSearch()
         setupCategories()
-        refreshList()
     }
 
     override fun onResume() {
@@ -145,9 +149,21 @@ class ToolsHubActivity : AppCompatActivity() {
         val clearAction = View.OnClickListener {
             edtSearch.setText("")
             edtSearch.clearFocus()
+            if (isTv) {
+                focusActiveTvCategoryButton()
+            }
         }
         btnClearSearch.setOnClickListener(clearAction)
         findViewById<View>(R.id.btnEmptyClearSearch).setOnClickListener(clearAction)
+        if (isTv) {
+            findViewById<View>(R.id.btnEmptyClearSearch).setOnKeyListener { _, keyCode, event ->
+                if (event.action == android.view.KeyEvent.ACTION_DOWN && keyCode == android.view.KeyEvent.KEYCODE_DPAD_UP) {
+                    focusActiveTvCategoryButton()
+                } else {
+                    false
+                }
+            }
+        }
 
         if (isTv) {
             val searchCard = findViewById<com.google.android.material.card.MaterialCardView>(R.id.cardTvSearch)
@@ -161,9 +177,17 @@ class ToolsHubActivity : AppCompatActivity() {
         }
     }
 
+    private fun focusActiveTvCategoryButton(): Boolean {
+        if (!isTv || tvCategoryButtons.isEmpty()) return false
+        recyclerTools.scrollToPosition(0)
+        val target = tvCategoryButtons.firstOrNull { it.second == selectedCategory }?.first
+            ?: tvCategoryButtons.first().first
+        return target.requestFocus()
+    }
+
     private fun setupCategories() {
         if (isTv) {
-            val tvButtons = listOf(
+            tvCategoryButtons = listOf(
                 findViewById<MaterialButton>(R.id.btnTvCatAll) to null,
                 findViewById<MaterialButton>(R.id.btnTvCatPdf) to ToolCategory.PDF,
                 findViewById<MaterialButton>(R.id.btnTvCatImage) to ToolCategory.IMAGE,
@@ -172,12 +196,13 @@ class ToolsHubActivity : AppCompatActivity() {
                 findViewById<MaterialButton>(R.id.btnTvCatUtility) to ToolCategory.UTILITY
             )
             fun updateSelectedState() {
-                tvButtons.forEach { (btn, cat) -> btn.isSelected = (cat == selectedCategory) }
+                tvCategoryButtons.forEach { (btn, cat) -> btn.isSelected = (cat == selectedCategory) }
             }
-            tvButtons.forEach { (btn, cat) ->
+            tvCategoryButtons.forEach { (btn, cat) ->
                 btn.setOnClickListener {
                     selectedCategory = cat
                     updateSelectedState()
+                    recyclerTools.scrollToPosition(0)
                     refreshList()
                 }
             }
@@ -219,7 +244,7 @@ class ToolsHubActivity : AppCompatActivity() {
             val recentTools = recentIds.mapNotNull { id -> allSearchableTools.firstOrNull { it.definition.id == id } }
             if (recentTools.isNotEmpty()) {
                 rows.add(ToolsHubRow.SectionHeader(getString(R.string.tools_hub_section_recent)))
-                recentTools.forEach { rows.add(ToolsHubRow.ToolCard(it)) }
+                recentTools.forEach { rows.add(ToolsHubRow.ToolCard(it, isRecent = true)) }
             }
         }
 

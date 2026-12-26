@@ -22460,6 +22460,49 @@ Ange PDF-lösenord
     <string name="tool_password_wrong">
 Felaktigt PDF-lösenord
 </string>
+    <string name="tool_save_location_label">
+Spara till
+</string>
+    <string name="tool_save_location_change">
+Ändra
+</string>
+    <string name="tool_picker_confirm_files">
+Välj filer (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+Du kan välja upp till %1$d filer
+</string>
+    <string name="tool_picker_downloading_files">
+Laddar ned %1$d av %2$d...
+</string>
+    <string name="tool_dest_picker_fab">
+Använd den här mappen
+</string>
+    <string name="tool_dest_picker_confirm_title">
+Använd denna Spara plats?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+Spara verktygsutgångar till:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+Använd mapp
+</string>
+    <string name="tool_upload_progress">
+Sparar till destination (%1$d/%2$d)...
+</string>
+    <string name="tool_upload_fallback_saved">
+Fjärruppladdning misslyckades (%1$s). Sparad lokalt till %2$s
+</string>
+    <string name="tool_upload_dlna_readonly">
+DLNA-mediaservrar är skrivskyddade
+</string>
+    <string name="tool_prev_page">
+Föregående sida
+</string>
+    <string name="tool_next_page">
+Nästa sida
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

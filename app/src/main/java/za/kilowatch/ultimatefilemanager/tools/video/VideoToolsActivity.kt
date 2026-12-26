@@ -17,6 +17,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -25,6 +26,9 @@ import za.kilowatch.ultimatefilemanager.media.FFmpegMediaHelper
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
 import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.tools.model.ToolIds
@@ -45,29 +49,51 @@ class VideoToolsActivity : AppCompatActivity() {
     private var isTv = false
     private var toolId: String = ToolIds.VID_TRIM
     private val selectedPaths = mutableListOf<String>()
+    private lateinit var outputDestination: ToolOutputDestination
+    private var userChoseDestination = false
     private var selectedOptionIndex = 0
+    private var muteAudioOnSpeed = true
     private val cancelFlag = AtomicBoolean(false)
 
     private lateinit var txtFileSummary: TextView
     private lateinit var edtStartSec: TextInputEditText
     private lateinit var edtEndSec: TextInputEditText
-    private lateinit var chkMuteAudio: CheckBox
+    private lateinit var chkMuteAudioView: View
     private lateinit var progressBar: ProgressBar
     private lateinit var btnProcess: MaterialButton
     private lateinit var btnCancelOp: MaterialButton
 
-    private val pickSingle = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) {
-            selectedPaths.clear()
-            selectedPaths.add(uri.toString())
-            updateSummary()
+    private val pickFilesLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val picked = ToolPickerHelper.extractPickedPaths(result.data)
+            if (picked.isNotEmpty()) {
+                if (toolId == ToolIds.VID_JOIN) {
+                    picked.forEach { p -> if (p !in selectedPaths) selectedPaths.add(p) }
+                } else {
+                    selectedPaths.clear()
+                    selectedPaths.add(picked.first())
+                }
+                if (!userChoseDestination) {
+                    outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, selectedPaths.firstOrNull())
+                    ToolPickerHelper.updateSaveLocationLabel(this, outputDestination)
+                }
+                updateSummary()
+            }
         }
     }
 
-    private val pickMulti = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
-        if (!uris.isNullOrEmpty()) {
-            selectedPaths.addAll(uris.map { it.toString() })
-            updateSummary()
+    private val pickFolderLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            ToolPickerHelper.extractOutputDestination(this, result.data)?.let { dest ->
+                outputDestination = dest
+                userChoseDestination = true
+                ToolPreferencesManager.saveLastOutputDestination(this, dest)
+                ToolPickerHelper.updateSaveLocationLabel(this, dest)
+            }
         }
     }
 
@@ -97,7 +123,7 @@ class VideoToolsActivity : AppCompatActivity() {
         txtFileSummary = findViewById(R.id.txtFileSummary)
         edtStartSec = findViewById(R.id.edtStartSec)
         edtEndSec = findViewById(R.id.edtEndSec)
-        chkMuteAudio = findViewById(R.id.chkMuteAudio)
+        chkMuteAudioView = findViewById(R.id.chkMuteAudio)
         progressBar = findViewById(R.id.progressBar)
         btnProcess = findViewById(R.id.btnProcess)
         btnCancelOp = findViewById(R.id.btnCancelOp)
@@ -109,9 +135,19 @@ class VideoToolsActivity : AppCompatActivity() {
             updateSummary()
         }
 
+        outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, selectedPaths.firstOrNull())
+        ToolPickerHelper.bindSaveLocationCard(this, outputDestination) {
+            pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
+        }
+
         findViewById<View>(R.id.btnPickFiles).setOnClickListener {
-            if (toolId == ToolIds.VID_JOIN) pickMulti.launch("video/*")
-            else pickSingle.launch("video/*")
+            pickFilesLauncher.launch(
+                ToolPickerHelper.buildFilePickerIntent(
+                    this,
+                    ToolCatalog.VIDEO_EXTENSIONS,
+                    multiSelect = (toolId == ToolIds.VID_JOIN)
+                )
+            )
         }
         btnCancelOp.setOnClickListener { cancelFlag.set(true) }
         btnProcess.setOnClickListener { runVideoOp() }
@@ -151,8 +187,20 @@ class VideoToolsActivity : AppCompatActivity() {
                 getString(R.string.vid_rot_flip)
             )
             ToolIds.VID_SPEED -> {
-                chkMuteAudio.visibility = View.VISIBLE
-                chkMuteAudio.isChecked = true
+                chkMuteAudioView.visibility = View.VISIBLE
+                when (val v = chkMuteAudioView) {
+                    is CheckBox -> {
+                        v.isChecked = muteAudioOnSpeed
+                        v.setOnCheckedChangeListener { _, checked -> muteAudioOnSpeed = checked }
+                    }
+                    is MaterialButton -> {
+                        v.isSelected = muteAudioOnSpeed
+                        v.setOnClickListener {
+                            muteAudioOnSpeed = !muteAudioOnSpeed
+                            v.isSelected = muteAudioOnSpeed
+                        }
+                    }
+                }
                 listOf(
                     getString(R.string.vid_speed_05),
                     getString(R.string.vid_speed_15),
@@ -204,7 +252,7 @@ class VideoToolsActivity : AppCompatActivity() {
         txtFileSummary.text = if (selectedPaths.isEmpty()) {
             getString(R.string.tool_error_no_files)
         } else {
-            selectedPaths.joinToString("\n") { "• ${File(it).name}" }
+            selectedPaths.joinToString("\n") { "• ${ToolFileStagingHelper.displayNameForPath(this, it)}" }
         }
     }
 
@@ -241,7 +289,9 @@ class VideoToolsActivity : AppCompatActivity() {
                     return@launch
                 }
                 val first = staged.first()
-                val outDir = ToolFileStagingHelper.defaultOutputDirectory(this@VideoToolsActivity, selectedPaths.firstOrNull())
+                val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
+                    this@VideoToolsActivity, outputDestination, tempDir
+                )
                 val cb = object : FFmpegMediaHelper.ProgressCallback {
                     override fun onProgress(percent: Int) {
                         runOnUiThread { progressBar.progress = percent }
@@ -298,7 +348,7 @@ class VideoToolsActivity : AppCompatActivity() {
                             first.absolutePath,
                             outFile.absolutePath,
                             "setpts=${ptsMult}*PTS",
-                            chkMuteAudio.isChecked,
+                            muteAudioOnSpeed,
                             cb
                         )
                     }
@@ -319,9 +369,12 @@ class VideoToolsActivity : AppCompatActivity() {
                 }
 
                 if (ok && !cancelFlag.get() && outFile.exists() && outFile.length() > 0L) {
-                    ToolFileStagingHelper.notifyMediaScanner(this@VideoToolsActivity, listOf(outFile))
+                    val pub = ToolFileStagingHelper.publishOutputFiles(
+                        this@VideoToolsActivity, listOf(outFile), outputDestination
+                    )
+                    val msg = ToolPickerHelper.formatPublishMessage(this@VideoToolsActivity, pub)
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(this@VideoToolsActivity, getString(R.string.tool_success_saved, outFile.absolutePath), Toast.LENGTH_LONG).show()
+                        Toast.makeText(this@VideoToolsActivity, msg, Toast.LENGTH_LONG).show()
                     }
                 } else {
                     outFile.delete()
@@ -329,6 +382,16 @@ class VideoToolsActivity : AppCompatActivity() {
                         val msg = if (cancelFlag.get()) R.string.tool_cancelled else R.string.tool_error_invalid_file
                         Toast.makeText(this@VideoToolsActivity, msg, Toast.LENGTH_LONG).show()
                     }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        this@VideoToolsActivity,
+                        getString(R.string.tool_error_generic, e.message ?: ""),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             } finally {
                 ToolFileStagingHelper.cleanupDir(tempDir)

@@ -22439,6 +22439,49 @@ Inserisci la password del PDF
     <string name="tool_password_wrong">
 Password PDF errata
 </string>
+    <string name="tool_save_location_label">
+Salva in
+</string>
+    <string name="tool_save_location_change">
+Modifica
+</string>
+    <string name="tool_picker_confirm_files">
+Seleziona file (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+Puoi selezionare fino a %1$d file
+</string>
+    <string name="tool_picker_downloading_files">
+Download di %1$d di %2$d…
+</string>
+    <string name="tool_dest_picker_fab">
+Usa questa cartella
+</string>
+    <string name="tool_dest_picker_confirm_title">
+Utilizzare questa posizione di salvataggio?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+Salva gli output dello strumento in:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+Usa cartella
+</string>
+    <string name="tool_upload_progress">
+Salvataggio nella destinazione (%1$d/%2$d)…
+</string>
+    <string name="tool_upload_fallback_saved">
+Caricamento remoto non riuscito (%1$s). Salvato localmente in %2$s
+</string>
+    <string name="tool_upload_dlna_readonly">
+I server multimediali DLNA sono di sola lettura
+</string>
+    <string name="tool_prev_page">
+Pagina precedente
+</string>
+    <string name="tool_next_page">
+Pagina successiva
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

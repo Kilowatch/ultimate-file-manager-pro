@@ -16,6 +16,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -23,7 +24,11 @@ import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
+import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import za.kilowatch.ultimatefilemanager.util.PdfConverter
 import java.io.File
@@ -32,6 +37,8 @@ class PdfLockUnlockActivity : AppCompatActivity() {
 
     private var isTv = false
     private var selectedPath: String? = null
+    private lateinit var outputDestination: ToolOutputDestination
+    private var userChoseDestination = false
     private var lockMode = true
 
     private lateinit var txtSelectedFile: TextView
@@ -42,11 +49,31 @@ class PdfLockUnlockActivity : AppCompatActivity() {
     private lateinit var btnProcess: MaterialButton
 
     private val pickPdfLauncher = registerForActivityResult(
-        ActivityResultContracts.GetContent()
-    ) { uri ->
-        if (uri != null) {
-            selectedPath = uri.toString()
-            txtSelectedFile.text = uri.lastPathSegment ?: uri.toString()
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val picked = ToolPickerHelper.extractPickedPaths(result.data).firstOrNull()
+            if (picked != null) {
+                selectedPath = picked
+                txtSelectedFile.text = ToolFileStagingHelper.displayNameForPath(this, picked)
+                if (!userChoseDestination) {
+                    outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, picked)
+                    ToolPickerHelper.updateSaveLocationLabel(this, outputDestination)
+                }
+            }
+        }
+    }
+
+    private val pickFolderLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            ToolPickerHelper.extractOutputDestination(this, result.data)?.let { dest ->
+                outputDestination = dest
+                userChoseDestination = true
+                ToolPreferencesManager.saveLastOutputDestination(this, dest)
+                ToolPickerHelper.updateSaveLocationLabel(this, dest)
+            }
         }
     }
 
@@ -79,11 +106,18 @@ class PdfLockUnlockActivity : AppCompatActivity() {
         val firstPath = preselected?.firstOrNull()
         if (firstPath != null) {
             selectedPath = firstPath
-            txtSelectedFile.text = File(firstPath).name
+            txtSelectedFile.text = ToolFileStagingHelper.displayNameForPath(this, firstPath)
+        }
+
+        outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, firstPath)
+        ToolPickerHelper.bindSaveLocationCard(this, outputDestination) {
+            pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
         }
 
         findViewById<View>(R.id.btnPickFile).setOnClickListener {
-            pickPdfLauncher.launch("application/pdf")
+            pickPdfLauncher.launch(
+                ToolPickerHelper.buildFilePickerIntent(this, ToolCatalog.PDF_EXTENSIONS, multiSelect = false)
+            )
         }
 
         if (isTv) {
@@ -143,7 +177,9 @@ class PdfLockUnlockActivity : AppCompatActivity() {
                     }
                     return@launch
                 }
-                val outDir = ToolFileStagingHelper.defaultOutputDirectory(this@PdfLockUnlockActivity, src)
+                val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
+                    this@PdfLockUnlockActivity, outputDestination, tempDir
+                )
                 val suffix = if (lockMode) "locked" else "unlocked"
                 val outFile = ToolFileStagingHelper.uniqueFile(outDir, "${staged.localFile.nameWithoutExtension}_$suffix.pdf")
                 val converter = PdfConverter(this@PdfLockUnlockActivity)
@@ -152,14 +188,18 @@ class PdfLockUnlockActivity : AppCompatActivity() {
                 } else {
                     converter.unlockPdf(staged.localFile.absolutePath, outFile.absolutePath, pwd)
                 }
-                if (ok) {
-                    ToolFileStagingHelper.notifyMediaScanner(this@PdfLockUnlockActivity, listOf(outFile))
+                val successMsg = if (ok) {
+                    val pub = ToolFileStagingHelper.publishOutputFiles(
+                        this@PdfLockUnlockActivity, listOf(outFile), outputDestination
+                    )
+                    ToolPickerHelper.formatPublishMessage(this@PdfLockUnlockActivity, pub)
                 } else {
                     outFile.delete()
+                    null
                 }
                 withContext(Dispatchers.Main) {
-                    if (ok) {
-                        Toast.makeText(this@PdfLockUnlockActivity, getString(R.string.tool_success_saved, outFile.absolutePath), Toast.LENGTH_LONG).show()
+                    if (successMsg != null) {
+                        Toast.makeText(this@PdfLockUnlockActivity, successMsg, Toast.LENGTH_LONG).show()
                     } else {
                         Toast.makeText(
                             this@PdfLockUnlockActivity,
@@ -167,6 +207,16 @@ class PdfLockUnlockActivity : AppCompatActivity() {
                             Toast.LENGTH_LONG
                         ).show()
                     }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        this@PdfLockUnlockActivity,
+                        getString(R.string.tool_error_generic, e.message ?: ""),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             } finally {
                 ToolFileStagingHelper.cleanupDir(tempDir)

@@ -129,7 +129,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                 isAdvancedSyncFolderPickerMode || isAdvancedSyncDestPickerMode || isCompressDestPickerMode ||
                 isImageCompressDestPickerMode || isGifCreatorDestPickerMode || isExtractDestPickerMode ||
                 isNetworkCachePickerMode || isLocalCachePickerMode || isQuickTransferPickerMode || isShareDestPickerMode ||
-                isNotepadFolderPicker || isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker ||
+                isNotepadFolderPicker || isScannerFolderPicker || isToolDestPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker ||
                 isSupportAttachmentPicker || isKeyfilePickerMode || isCertPickerMode || isDrivePicker ||
                 isSafCopyDestPickerMode
 
@@ -154,8 +154,11 @@ class StorageBrowserActivity : AppCompatActivity() {
     private var isLocalCachePickerMode = false
     private var isQuickTransferPickerMode = false
     private var isShareDestPickerMode = false
+    private var isPickerMultiSelect = false
+    private var pickerMaxCount = 0
     private var isNotepadFolderPicker = false
     private var isScannerFolderPicker = false
+    private var isToolDestPicker = false
     private var isViewerDestPicker = false
     private var isTorrentDownloadLocationPicker = false
     private var isAutoBackupFolderPicker = false
@@ -1426,6 +1429,8 @@ class StorageBrowserActivity : AppCompatActivity() {
         isKeyfilePickerMode = intent.getBooleanExtra(EXTRA_KEYFILE_PICKER, false)
         isCertPickerMode = intent.getBooleanExtra(EXTRA_CERT_PICKER, false)
         pickerExtensions = intent.getStringExtra(za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity.EXTRA_PICKER_EXTENSIONS)
+        isPickerMultiSelect = intent.getBooleanExtra(FileBrowserActivity.EXTRA_PICKER_MULTI_SELECT, false)
+        pickerMaxCount = intent.getIntExtra(FileBrowserActivity.EXTRA_PICKER_MAX_COUNT, 0)
         isSyncFolderPickerMode = intent.getBooleanExtra(EXTRA_SYNC_FOLDER_PICKER, false)
         isAdvancedSyncFolderPickerMode = intent.getBooleanExtra(EXTRA_ADVANCED_SYNC_FOLDER_PICKER, false)
         isAdvancedSyncDestPickerMode = intent.getBooleanExtra(EXTRA_ADVANCED_SYNC_DEST_PICKER, false)
@@ -1447,6 +1452,7 @@ class StorageBrowserActivity : AppCompatActivity() {
         isShareDestPickerMode = intent.getBooleanExtra(EXTRA_SHARE_DEST_PICKER, false)
         isNotepadFolderPicker = intent.getBooleanExtra(FileBrowserActivity.EXTRA_NOTEPAD_FOLDER_PICKER, false)
         isScannerFolderPicker = intent.getBooleanExtra(FileBrowserActivity.EXTRA_SCANNER_FOLDER_PICKER, false)
+        isToolDestPicker = intent.getBooleanExtra(FileBrowserActivity.EXTRA_TOOL_DEST_PICKER, false)
         isViewerDestPicker = intent.getBooleanExtra(FileBrowserActivity.EXTRA_VIEWER_DEST_PICKER, false)
         isTorrentDownloadLocationPicker = intent.getBooleanExtra(FileBrowserActivity.EXTRA_TORRENT_DOWNLOAD_LOCATION_PICKER, false)
         isAutoBackupFolderPicker = intent.getBooleanExtra(FileBrowserActivity.EXTRA_AUTO_BACKUP_FOLDER_PICKER, false)
@@ -1591,7 +1597,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                 isAdvancedSyncFolderPickerMode || isAdvancedSyncDestPickerMode || isCompressDestPickerMode ||
                 isImageCompressDestPickerMode || isGifCreatorDestPickerMode || isExtractDestPickerMode ||
                 isNetworkCachePickerMode || isLocalCachePickerMode || isQuickTransferPickerMode || isShareDestPickerMode ||
-                isNotepadFolderPicker || isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker ||
+                isNotepadFolderPicker || isScannerFolderPicker || isToolDestPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker ||
                 isSupportAttachmentPicker || isKeyfilePickerMode || isCertPickerMode || isDrivePicker
         if (!isAnyPickerActive && !za.kilowatch.ultimatefilemanager.storage.LastLocationManager.isFromFavoriteShortcut(intent)) {
             za.kilowatch.ultimatefilemanager.storage.LastLocationManager.recordStorageBrowser(this)
@@ -2880,6 +2886,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             item.isTwinWindowTile              -> getString(R.string.twin_window_subtitle)
             item.isRecentFilesTile             -> getString(R.string.recent_files_subtitle)
             item.isMediaGalleryTile            -> getString(R.string.media_gallery_subtitle)
+            item.isToolsTile                   -> getString(R.string.tile_tools_hub_subtitle)
              item.isNotepadTile                 -> getString(R.string.notepad_tile_subtitle)
              item.isScannerTile                 -> getString(R.string.scanner_tile_subtitle)
              item.isDownloadsTile               -> getString(R.string.download_manager_subtitle)
@@ -3039,7 +3046,7 @@ class StorageBrowserActivity : AppCompatActivity() {
              !item.isExtractsTile && !item.isSyncTile && !item.isAdvancedSyncTile && !item.isSettingsTile &&
              !item.isTwinWindowTile && !item.isTerminalTile && !item.isShizukuTile &&
              !item.isFileServerTile && !item.isAboutTile && !item.isSupportTile && !item.isNotepadTile &&
-             !item.isScannerTile && !item.isSmartSortTile && !item.isRecycleBinTile && !item.isMediaGalleryTile &&
+             !item.isScannerTile && !item.isSmartSortTile && !item.isRecycleBinTile && !item.isMediaGalleryTile && !item.isToolsTile &&
              !item.isTvRemoteTile && !item.isRemoteTile &&
              !item.isOnlineStoragesTile && !item.isLegalTile &&
              !item.isRateUsTile && !item.isTipJarTile)
@@ -3066,6 +3073,8 @@ class StorageBrowserActivity : AppCompatActivity() {
                     if (isPickerMode) {
                         putExtra(FileBrowserActivity.EXTRA_PICKER_MODE, true)
                         putExtra(FileBrowserActivity.EXTRA_PICKER_EXTENSIONS, pickerExtensions)
+                        if (isPickerMultiSelect) putExtra(FileBrowserActivity.EXTRA_PICKER_MULTI_SELECT, true)
+                        if (pickerMaxCount > 0) putExtra(FileBrowserActivity.EXTRA_PICKER_MAX_COUNT, pickerMaxCount)
                     }
                     if (isSyncFolderPickerMode) putExtra(FileBrowserActivity.EXTRA_SYNC_FOLDER_PICKER, true)
                     if (isAdvancedSyncFolderPickerMode) putExtra(FileBrowserActivity.EXTRA_ADVANCED_SYNC_FOLDER_PICKER, true)
@@ -3084,6 +3093,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                     if (isShareDestPickerMode) putExtra(FileBrowserActivity.EXTRA_SHARE_DEST_PICKER, true)
                     if (isNotepadFolderPicker) putExtra(FileBrowserActivity.EXTRA_NOTEPAD_FOLDER_PICKER, true)
                     if (isScannerFolderPicker) putExtra(FileBrowserActivity.EXTRA_SCANNER_FOLDER_PICKER, true)
+                    if (isToolDestPicker) putExtra(FileBrowserActivity.EXTRA_TOOL_DEST_PICKER, true)
                     if (isViewerDestPicker) putExtra(FileBrowserActivity.EXTRA_VIEWER_DEST_PICKER, true)
                     if (isTorrentDownloadLocationPicker) putExtra(FileBrowserActivity.EXTRA_TORRENT_DOWNLOAD_LOCATION_PICKER, true)
                     if (isAutoBackupFolderPicker) putExtra(FileBrowserActivity.EXTRA_AUTO_BACKUP_FOLDER_PICKER, true)
@@ -3095,7 +3105,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                     if (isSafCopyDestPickerMode) putExtra(FileBrowserActivity.EXTRA_SAF_COPY_DEST_PICKER, true)
                     if (isSafUploadFilePickerMode) putExtra(EXTRA_SAF_UPLOAD_FILE_PICKER, true)
             }
-                val isAnyPickerActive = isPickerMode || isSafCopyDestPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode || isAdvancedSyncDestPickerMode || isCompressDestPickerMode || isImageCompressDestPickerMode || isGifCreatorDestPickerMode || isExtractDestPickerMode || isNetworkCachePickerMode || isLocalCachePickerMode || isQuickTransferPickerMode || isShareDestPickerMode || isNotepadFolderPicker || isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker || isSupportAttachmentPicker || isKeyfilePickerMode || isCertPickerMode || isLocationPickerMode || isDrivePicker
+                val isAnyPickerActive = isPickerMode || isSafCopyDestPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode || isAdvancedSyncDestPickerMode || isCompressDestPickerMode || isImageCompressDestPickerMode || isGifCreatorDestPickerMode || isExtractDestPickerMode || isNetworkCachePickerMode || isLocalCachePickerMode || isQuickTransferPickerMode || isShareDestPickerMode || isNotepadFolderPicker || isScannerFolderPicker || isToolDestPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker || isSupportAttachmentPicker || isKeyfilePickerMode || isCertPickerMode || isLocationPickerMode || isDrivePicker
                 if (isAnyPickerActive) {
                     pickerLauncher.launch(intent)
                 } else {
@@ -3128,7 +3138,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                         isAdvancedSyncFolderPickerMode || isAdvancedSyncDestPickerMode || isCompressDestPickerMode ||
                         isImageCompressDestPickerMode || isGifCreatorDestPickerMode || isExtractDestPickerMode ||
                         isNetworkCachePickerMode || isLocalCachePickerMode || isQuickTransferPickerMode || isShareDestPickerMode ||
-                        isNotepadFolderPicker || isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker ||
+                        isNotepadFolderPicker || isScannerFolderPicker || isToolDestPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker ||
                         isSupportAttachmentPicker || isKeyfilePickerMode || isCertPickerMode || isSafCopyDestPickerMode
 
                     val intent = Intent(this, FileBrowserActivity::class.java).apply {
@@ -3140,6 +3150,8 @@ class StorageBrowserActivity : AppCompatActivity() {
                         if (isPickerMode) {
                             putExtra(FileBrowserActivity.EXTRA_PICKER_MODE, true)
                             putExtra(FileBrowserActivity.EXTRA_PICKER_EXTENSIONS, pickerExtensions)
+                            if (isPickerMultiSelect) putExtra(FileBrowserActivity.EXTRA_PICKER_MULTI_SELECT, true)
+                            if (pickerMaxCount > 0) putExtra(FileBrowserActivity.EXTRA_PICKER_MAX_COUNT, pickerMaxCount)
                         }
                         if (isLocationPickerMode) putExtra(FileBrowserActivity.EXTRA_LOCATION_PICKER, true)
                         if (isSyncFolderPickerMode) putExtra(FileBrowserActivity.EXTRA_SYNC_FOLDER_PICKER, true)
@@ -3158,6 +3170,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                         if (isShareDestPickerMode) putExtra(FileBrowserActivity.EXTRA_SHARE_DEST_PICKER, true)
                         if (isNotepadFolderPicker) putExtra(FileBrowserActivity.EXTRA_NOTEPAD_FOLDER_PICKER, true)
                         if (isScannerFolderPicker) putExtra(FileBrowserActivity.EXTRA_SCANNER_FOLDER_PICKER, true)
+                    if (isToolDestPicker) putExtra(FileBrowserActivity.EXTRA_TOOL_DEST_PICKER, true)
                         if (isViewerDestPicker) putExtra(FileBrowserActivity.EXTRA_VIEWER_DEST_PICKER, true)
                         if (isTorrentDownloadLocationPicker) putExtra(FileBrowserActivity.EXTRA_TORRENT_DOWNLOAD_LOCATION_PICKER, true)
                         if (isAutoBackupFolderPicker) putExtra(FileBrowserActivity.EXTRA_AUTO_BACKUP_FOLDER_PICKER, true)
@@ -3397,6 +3410,8 @@ class StorageBrowserActivity : AppCompatActivity() {
                             putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, item.label)
                             putExtra(FileBrowserActivity.EXTRA_PICKER_MODE, true)
                             putExtra(FileBrowserActivity.EXTRA_PICKER_EXTENSIONS, pickerExtensions)
+                            if (isPickerMultiSelect) putExtra(FileBrowserActivity.EXTRA_PICKER_MULTI_SELECT, true)
+                            if (pickerMaxCount > 0) putExtra(FileBrowserActivity.EXTRA_PICKER_MAX_COUNT, pickerMaxCount)
                         }
                         pickerLauncher.launch(intent)
                     }
@@ -3448,6 +3463,21 @@ class StorageBrowserActivity : AppCompatActivity() {
                         putExtra(FileBrowserActivity.EXTRA_SCANNER_FOLDER_PICKER, true)
                     }
                     pickerLauncher.launch(intent)
+                } else if (isToolDestPicker) {
+                    if (item.networkShare?.type == za.kilowatch.ultimatefilemanager.network.ShareType.DLNA || item.networkShare?.readOnly == true) {
+                        showPremiumSnackbar(getString(R.string.tool_upload_dlna_readonly))
+                    } else {
+                        val intent = Intent(this, NetworkBrowserActivity::class.java).apply {
+                            if (item.networkShare?.type == za.kilowatch.ultimatefilemanager.network.ShareType.TV) {
+                                putExtra(NetworkBrowserActivity.EXTRA_PAIRED_DEVICE_ID, item.networkShare?.id)
+                            } else {
+                                putExtra(NetworkBrowserActivity.EXTRA_SHARE_ID, item.networkShare?.id)
+                            }
+                            putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, item.label)
+                            putExtra(FileBrowserActivity.EXTRA_TOOL_DEST_PICKER, true)
+                        }
+                        pickerLauncher.launch(intent)
+                    }
                 } else if (isViewerDestPicker) {
                     val intent = Intent(this, NetworkBrowserActivity::class.java).apply {
                         if (item.networkShare?.type == za.kilowatch.ultimatefilemanager.network.ShareType.TV) {
@@ -3617,6 +3647,8 @@ class StorageBrowserActivity : AppCompatActivity() {
                                 putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, "${item.label} - ${storage?.email}")
                                 putExtra(FileBrowserActivity.EXTRA_PICKER_MODE, true)
                                 putExtra(FileBrowserActivity.EXTRA_PICKER_EXTENSIONS, pickerExtensions)
+                                if (isPickerMultiSelect) putExtra(FileBrowserActivity.EXTRA_PICKER_MULTI_SELECT, true)
+                                if (pickerMaxCount > 0) putExtra(FileBrowserActivity.EXTRA_PICKER_MAX_COUNT, pickerMaxCount)
                             }
                             pickerLauncher.launch(intent)
                         }
@@ -3648,6 +3680,16 @@ class StorageBrowserActivity : AppCompatActivity() {
                             putExtra(NetworkBrowserActivity.EXTRA_SHARE_ID, storage?.id)
                             putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, "${item.label} - ${storage?.email}")
                             putExtra(FileBrowserActivity.EXTRA_SCANNER_FOLDER_PICKER, true)
+                        }
+                        pickerLauncher.launch(intent)
+                    }
+                } else if (isToolDestPicker) {
+                    launchWithRCloneInit {
+                        val intent = Intent(this, NetworkBrowserActivity::class.java).apply {
+                            putExtra("isOnlineStorage", true)
+                            putExtra(NetworkBrowserActivity.EXTRA_SHARE_ID, storage?.id)
+                            putExtra(NetworkBrowserActivity.EXTRA_STORAGE_LABEL, "${item.label} - ${storage?.email}")
+                            putExtra(FileBrowserActivity.EXTRA_TOOL_DEST_PICKER, true)
                         }
                         pickerLauncher.launch(intent)
                     }
@@ -4009,7 +4051,7 @@ class StorageBrowserActivity : AppCompatActivity() {
     private fun navigateToFileBrowser(item: StorageItem, storageId: String, storageType: String) {
         val isDefaultTwinWindow = za.kilowatch.ultimatefilemanager.settings.TwinWindowPreferenceManager.isDefaultStartup(this)
         
-        if (isDefaultTwinWindow && !isPickerMode && !isSafCopyDestPickerMode && !isSyncFolderPickerMode && !isAdvancedSyncFolderPickerMode && !isAdvancedSyncDestPickerMode && !isCompressDestPickerMode && !isImageCompressDestPickerMode && !isGifCreatorDestPickerMode && !isExtractDestPickerMode && !isLocationPickerMode && !isNetworkCachePickerMode && !isLocalCachePickerMode && !isQuickTransferPickerMode && !isShareDestPickerMode && !isScannerFolderPicker && !isViewerDestPicker && !isTorrentDownloadLocationPicker && !isAutoBackupFolderPicker && !isSupportAttachmentPicker) {
+        if (isDefaultTwinWindow && !isPickerMode && !isSafCopyDestPickerMode && !isSyncFolderPickerMode && !isAdvancedSyncFolderPickerMode && !isAdvancedSyncDestPickerMode && !isCompressDestPickerMode && !isImageCompressDestPickerMode && !isGifCreatorDestPickerMode && !isExtractDestPickerMode && !isLocationPickerMode && !isNetworkCachePickerMode && !isLocalCachePickerMode && !isQuickTransferPickerMode && !isShareDestPickerMode && !isScannerFolderPicker && !isToolDestPicker && !isViewerDestPicker && !isTorrentDownloadLocationPicker && !isAutoBackupFolderPicker && !isSupportAttachmentPicker) {
             val intent = Intent(this, TwinWindowActivity::class.java).apply {
                 putExtra(TwinWindowActivity.EXTRA_TOP_LOCAL_PATH, item.mountPath)
                 putExtra(TwinWindowActivity.EXTRA_TOP_LOCAL_LABEL, item.label)
@@ -4021,7 +4063,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             return
         }
 
-        if (!isPickerMode && !isSafCopyDestPickerMode && !isSyncFolderPickerMode && !isAdvancedSyncFolderPickerMode && !isAdvancedSyncDestPickerMode && !isCompressDestPickerMode && !isImageCompressDestPickerMode && !isGifCreatorDestPickerMode && !isExtractDestPickerMode && !isLocationPickerMode && !isNetworkCachePickerMode && !isLocalCachePickerMode && !isQuickTransferPickerMode && !isShareDestPickerMode && !isScannerFolderPicker && !isViewerDestPicker && !isTorrentDownloadLocationPicker && !isAutoBackupFolderPicker && !isSupportAttachmentPicker && !DeviceUtils.isTvDevice(this) && za.kilowatch.ultimatefilemanager.tabs.TabSessionManager.hasSavedTabs(this)) {
+        if (!isPickerMode && !isSafCopyDestPickerMode && !isSyncFolderPickerMode && !isAdvancedSyncFolderPickerMode && !isAdvancedSyncDestPickerMode && !isCompressDestPickerMode && !isImageCompressDestPickerMode && !isGifCreatorDestPickerMode && !isExtractDestPickerMode && !isLocationPickerMode && !isNetworkCachePickerMode && !isLocalCachePickerMode && !isQuickTransferPickerMode && !isShareDestPickerMode && !isScannerFolderPicker && !isToolDestPicker && !isViewerDestPicker && !isTorrentDownloadLocationPicker && !isAutoBackupFolderPicker && !isSupportAttachmentPicker && !DeviceUtils.isTvDevice(this) && za.kilowatch.ultimatefilemanager.tabs.TabSessionManager.hasSavedTabs(this)) {
             val intent = Intent(this, za.kilowatch.ultimatefilemanager.tabs.TabbedBrowserActivity::class.java).apply {
                 putExtra(za.kilowatch.ultimatefilemanager.tabs.TabbedBrowserActivity.EXTRA_INITIAL_PATH, item.mountPath)
                 putExtra(za.kilowatch.ultimatefilemanager.tabs.TabbedBrowserActivity.EXTRA_INITIAL_ROOT_PATH, item.mountPath)
@@ -4047,6 +4089,8 @@ class StorageBrowserActivity : AppCompatActivity() {
             if (isPickerMode) {
                 putExtra(FileBrowserActivity.EXTRA_PICKER_MODE, true)
                 putExtra(FileBrowserActivity.EXTRA_PICKER_EXTENSIONS, pickerExtensions)
+                if (isPickerMultiSelect) putExtra(FileBrowserActivity.EXTRA_PICKER_MULTI_SELECT, true)
+                if (pickerMaxCount > 0) putExtra(FileBrowserActivity.EXTRA_PICKER_MAX_COUNT, pickerMaxCount)
             }
             if (isLocationPickerMode) {
                 putExtra(FileBrowserActivity.EXTRA_LOCATION_PICKER, true)
@@ -4092,6 +4136,9 @@ class StorageBrowserActivity : AppCompatActivity() {
             if (isScannerFolderPicker) {
                 putExtra(FileBrowserActivity.EXTRA_SCANNER_FOLDER_PICKER, true)
             }
+            if (isToolDestPicker) {
+                putExtra(FileBrowserActivity.EXTRA_TOOL_DEST_PICKER, true)
+            }
             if (isViewerDestPicker) {
                 putExtra(FileBrowserActivity.EXTRA_VIEWER_DEST_PICKER, true)
             }
@@ -4111,7 +4158,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                 putExtra(EXTRA_SAF_UPLOAD_FILE_PICKER, true)
             }
         }
-        if (isPickerMode || isLocationPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode || isAdvancedSyncDestPickerMode || isCompressDestPickerMode || isImageCompressDestPickerMode || isGifCreatorDestPickerMode || isExtractDestPickerMode || isNetworkCachePickerMode || isLocalCachePickerMode || isQuickTransferPickerMode || isShareDestPickerMode || isNotepadFolderPicker || isScannerFolderPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker || isSupportAttachmentPicker || isSafCopyDestPickerMode) {
+        if (isPickerMode || isLocationPickerMode || isSyncFolderPickerMode || isAdvancedSyncFolderPickerMode || isAdvancedSyncDestPickerMode || isCompressDestPickerMode || isImageCompressDestPickerMode || isGifCreatorDestPickerMode || isExtractDestPickerMode || isNetworkCachePickerMode || isLocalCachePickerMode || isQuickTransferPickerMode || isShareDestPickerMode || isNotepadFolderPicker || isScannerFolderPicker || isToolDestPicker || isViewerDestPicker || isTorrentDownloadLocationPicker || isAutoBackupFolderPicker || isSupportAttachmentPicker || isSafCopyDestPickerMode) {
             pickerLauncher.launch(intent)
         } else {
             za.kilowatch.ultimatefilemanager.util.AnimationHelper.startActivityWithTransition(this, intent)
@@ -5511,6 +5558,7 @@ class StorageBrowserActivity : AppCompatActivity() {
         val capturedIsKeyfilePickerMode = isKeyfilePickerMode
         val capturedIsCertPickerMode = isCertPickerMode
         val capturedIsScannerFolderPicker = isScannerFolderPicker
+        val capturedIsToolDestPicker = isToolDestPicker
         val capturedIsViewerDestPicker = isViewerDestPicker
         val capturedIsTorrentDownloadLocationPicker = isTorrentDownloadLocationPicker
         val capturedIsAutoBackupFolderPicker = isAutoBackupFolderPicker
@@ -5603,7 +5651,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             }
 
             // Composite flag: feature tiles are suppressed in any picker mode
-            val showFeatureTiles = !capturedIsDrivePicker && !capturedIsQuickTransferPickerMode && !capturedIsShareDestPickerMode && !capturedIsNotepadFolderPicker && !capturedIsKeyfilePickerMode && !capturedIsCertPickerMode && !capturedIsScannerFolderPicker && !capturedIsViewerDestPicker && !capturedIsTorrentDownloadLocationPicker && !capturedIsAutoBackupFolderPicker && !capturedIsSupportAttachmentPicker && !capturedIsImageCompressDestPickerMode && !capturedIsGifCreatorDestPickerMode && !capturedIsPickerMode && !capturedIsCompressDestPickerMode && !capturedIsExtractDestPickerMode && !capturedIsLocationPickerMode && !capturedIsSyncFolderPickerMode && !capturedIsAdvancedSyncFolderPickerMode && !capturedIsAdvancedSyncDestPickerMode && !capturedIsNetworkCachePickerMode && !capturedIsLocalCachePickerMode && !capturedIsSearchFolderPicker && !capturedIsSafCopyDestPickerMode
+            val showFeatureTiles = !capturedIsDrivePicker && !capturedIsQuickTransferPickerMode && !capturedIsShareDestPickerMode && !capturedIsNotepadFolderPicker && !capturedIsKeyfilePickerMode && !capturedIsCertPickerMode && !capturedIsScannerFolderPicker && !capturedIsToolDestPicker && !capturedIsViewerDestPicker && !capturedIsTorrentDownloadLocationPicker && !capturedIsAutoBackupFolderPicker && !capturedIsSupportAttachmentPicker && !capturedIsImageCompressDestPickerMode && !capturedIsGifCreatorDestPickerMode && !capturedIsPickerMode && !capturedIsCompressDestPickerMode && !capturedIsExtractDestPickerMode && !capturedIsLocationPickerMode && !capturedIsSyncFolderPickerMode && !capturedIsAdvancedSyncFolderPickerMode && !capturedIsAdvancedSyncDestPickerMode && !capturedIsNetworkCachePickerMode && !capturedIsLocalCachePickerMode && !capturedIsSearchFolderPicker && !capturedIsSafCopyDestPickerMode
 
             // Add Twin Window tile at the very top (first in list)
             if (showFeatureTiles) {
@@ -5848,7 +5896,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             }
 
             // Dest / Folder pickers: show local + network + online storages — no feature/favorites tiles
-            if (capturedIsScannerFolderPicker || capturedIsAutoBackupFolderPicker ||
+            if (capturedIsScannerFolderPicker || capturedIsToolDestPicker || capturedIsAutoBackupFolderPicker ||
                 capturedIsAdvancedSyncDestPickerMode || capturedIsGifCreatorDestPickerMode ||
                 capturedIsCompressDestPickerMode || capturedIsImageCompressDestPickerMode ||
                 capturedIsExtractDestPickerMode || capturedIsSyncFolderPickerMode ||

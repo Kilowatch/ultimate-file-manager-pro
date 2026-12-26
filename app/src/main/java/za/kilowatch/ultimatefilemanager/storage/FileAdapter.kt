@@ -539,7 +539,14 @@ class FileAdapter(
         // empty, isSelectionMode is reset BEFORE constructing newItems so buffer rows are
         // cleanly removed via DiffUtil rather than mutating items directly after diff dispatch.
         val prevSelectionSize = selectedPaths.size
-        if (isSelectionMode) {
+        if (isPickerMode && pickerSelectedSnapshot.isNotEmpty()) {
+            val stillPresent = files.mapTo(HashSet<String>()) { it.absolutePath }
+            selectedPaths.clear()
+            for (p in pickerSelectedSnapshot) {
+                if (p in stillPresent) selectedPaths.add(p)
+            }
+            isSelectionMode = selectedPaths.isNotEmpty()
+        } else if (isSelectionMode) {
             val stillPresent = files.mapTo(HashSet<String>()) { it.absolutePath }
             selectedPaths.retainAll(stillPresent)
             if (selectedPaths.isEmpty()) {
@@ -884,6 +891,19 @@ class FileAdapter(
             }
             // Headers (ListItem.Header) are automatically skipped
         }
+    }
+
+    private var pickerSelectedSnapshot: Set<String> = emptySet()
+
+    fun syncPickerSelection(pickedPaths: Set<String>) {
+        pickerSelectedSnapshot = HashSet(pickedPaths)
+        selectedPaths.clear()
+        val present = files.mapTo(HashSet()) { it.absolutePath }
+        for (p in pickedPaths) {
+            if (p in present) selectedPaths.add(p)
+        }
+        isSelectionMode = selectedPaths.isNotEmpty()
+        notifyDataSetChanged()
     }
 
     fun toggleSelection(file: File) {
@@ -1865,7 +1885,9 @@ class FileAdapter(
                     val item = items[pos]
                     if (item is ListItem.FileEntry) {
                         val currentFile = item.javaFile
-                        if (isSelectionMode) {
+                        if (isPickerMode) {
+                            onItemClick(currentFile, iconContainer)
+                        } else if (isSelectionMode) {
                             val wasSelected = currentFile.absolutePath in selectedPaths
                             toggleSelection(currentFile)
                             if (!wasSelected) {
@@ -1886,6 +1908,7 @@ class FileAdapter(
 
             // Long-press to enter selection mode, set anchor, or do range selection.
             itemView.setOnLongClickListener {
+                if (isPickerMode) return@setOnLongClickListener true
                 val pos = bindingAdapterPosition
                 if (pos != RecyclerView.NO_POSITION) {
                     val item = items[pos]

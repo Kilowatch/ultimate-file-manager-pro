@@ -101,13 +101,21 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnPickFile"
-                        style="@style/Widget.Material3Expressive.Button.TextButton"
+                        style="@style/Widget.Material3Expressive.Button.OutlinedButton"
                         android:layout_width="wrap_content"
                         android:layout_height="44dp"
-                        android:layout_marginTop="8dp"
-                        android:text="@string/tool_add_file" />
+                        android:layout_marginTop="10dp"
+                        android:fontFamily="sans-serif-bold"
+                        android:text="@string/tool_add_file"
+                        android:textColor="@color/mobile_text_primary"
+                        app:backgroundTint="@color/mobile_glass_card"
+                        app:cornerRadius="12dp"
+                        app:strokeColor="@color/mobile_glass_stroke"
+                        app:strokeWidth="1.5dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
+            <include layout="@layout/include_tool_save_location" />
 
             <!-- Mode & Password Card -->
             <com.google.android.material.card.MaterialCardView
@@ -202,7 +210,9 @@
                 style="@style/Widget.Material3Expressive.Button"
                 android:layout_width="match_parent"
                 android:layout_height="50dp"
+                android:fontFamily="sans-serif-bold"
                 android:text="@string/tool_process_btn"
+                android:textColor="@android:color/white"
                 app:backgroundTint="?attr/colorPrimary"
                 app:cornerRadius="12dp" />
         </LinearLayout>

@@ -69,12 +69,15 @@
                 android:layout_height="48dp"
                 android:background="@drawable/selector_tv_button"
                 android:focusable="true"
+                android:fontFamily="sans-serif-bold"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:paddingHorizontal="20dp"
                 android:text="@string/tool_add_file"
                 android:textColor="@color/tv_button_text_selector"
                 app:backgroundTint="@null" />
+
+            <include layout="@layout/include_tool_save_location_tv" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -90,6 +93,7 @@
                     android:layout_marginEnd="10dp"
                     android:background="@drawable/selector_tv_button"
                     android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:paddingHorizontal="16dp"
@@ -105,6 +109,7 @@
                     android:layout_marginEnd="10dp"
                     android:background="@drawable/selector_tv_button"
                     android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:paddingHorizontal="16dp"
@@ -119,6 +124,7 @@
                     android:layout_height="44dp"
                     android:background="@drawable/selector_tv_button"
                     android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:paddingHorizontal="16dp"
@@ -159,6 +165,7 @@
                 android:layout_marginTop="10dp"
                 android:background="@drawable/selector_tv_button"
                 android:focusable="true"
+                android:fontFamily="sans-serif-bold"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:text="@string/tool_save_btn"

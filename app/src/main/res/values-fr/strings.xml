@@ -22465,6 +22465,49 @@ Entrez le mot de passe PDF
     <string name="tool_password_wrong">
 Mot de passe PDF incorrect
 </string>
+    <string name="tool_save_location_label">
+Enregistrer dans
+</string>
+    <string name="tool_save_location_change">
+Changement
+</string>
+    <string name="tool_picker_confirm_files">
+Sélectionnez des fichiers (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+Vous pouvez sélectionner jusqu\'à %1$d fichiers
+</string>
+    <string name="tool_picker_downloading_files">
+Téléchargement de %1$d de %2$d…
+</string>
+    <string name="tool_dest_picker_fab">
+Utiliser ce dossier
+</string>
+    <string name="tool_dest_picker_confirm_title">
+Utiliser cet emplacement de sauvegarde ?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+Enregistrer les résultats de l\'outil dans :\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+Utiliser le dossier
+</string>
+    <string name="tool_upload_progress">
+Enregistrement vers la destination (%1$d/%2$d)…
+</string>
+    <string name="tool_upload_fallback_saved">
+Échec du téléchargement à distance (%1$s). Enregistré localement dans %2$s
+</string>
+    <string name="tool_upload_dlna_readonly">
+Les serveurs multimédias DLNA sont en lecture seule
+</string>
+    <string name="tool_prev_page">
+Page précédente
+</string>
+    <string name="tool_next_page">
+Page suivante
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

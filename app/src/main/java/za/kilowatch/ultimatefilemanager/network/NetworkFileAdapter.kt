@@ -151,6 +151,18 @@ class NetworkFileAdapter(
         private set
 
     var focusedPath: String? = null
+    var isPickerMode: Boolean = false
+    private var pickerSelectedPaths: Set<String> = emptySet()
+
+    fun syncPickerSelection(pickedPaths: Set<String>) {
+        pickerSelectedPaths = HashSet(pickedPaths)
+        selectedFiles.clear()
+        for (f in files) {
+            if (f.path in pickerSelectedPaths) selectedFiles.add(f)
+        }
+        isSelectionMode = selectedFiles.isNotEmpty()
+        notifyDataSetChanged()
+    }
 
     /**
      * Tracks the adapter position of the last long-pressed item for range selection.
@@ -339,13 +351,21 @@ class NetworkFileAdapter(
         // item and must stay selected. If anything is dropped, fire onSelectionChanged
         // so the toolbar reflects the real selection count rather than going stale.
         val prevSelectionSize = selectedFiles.size
-        val presentPaths = files.mapTo(HashSet<String>()) { it.path }
-        selectedFiles.removeAll { it.path !in presentPaths }
-        if (selectedFiles.size != prevSelectionSize) {
-            onSelectionChanged(selectedFiles.size)
-        }
-        if (selectedFiles.isEmpty() && isSelectionMode) {
-            isSelectionMode = false
+        if (isPickerMode && pickerSelectedPaths.isNotEmpty()) {
+            selectedFiles.clear()
+            for (f in files) {
+                if (f.path in pickerSelectedPaths) selectedFiles.add(f)
+            }
+            isSelectionMode = selectedFiles.isNotEmpty()
+        } else {
+            val presentPaths = files.mapTo(HashSet<String>()) { it.path }
+            selectedFiles.removeAll { it.path !in presentPaths }
+            if (selectedFiles.size != prevSelectionSize) {
+                onSelectionChanged(selectedFiles.size)
+            }
+            if (selectedFiles.isEmpty() && isSelectionMode) {
+                isSelectionMode = false
+            }
         }
         longPressAnchorIndex = RecyclerView.NO_POSITION
 
@@ -744,7 +764,9 @@ class NetworkFileAdapter(
                     val item = items[pos]
                     if (item is za.kilowatch.ultimatefilemanager.storage.ListItem.NetworkEntry) {
                         val file = item.file
-                        if (isSelectionMode) {
+                        if (isPickerMode) {
+                            onItemClick(file)
+                        } else if (isSelectionMode) {
                             val wasSelected = file in selectedFiles
                             toggleSelection(file)
                             if (!wasSelected) {
@@ -760,6 +782,7 @@ class NetworkFileAdapter(
             }
             
             itemView.setOnLongClickListener {
+                if (isPickerMode) return@setOnLongClickListener true
                 val pos = bindingAdapterPosition
                 if (pos != RecyclerView.NO_POSITION) {
                     val item = items[pos]

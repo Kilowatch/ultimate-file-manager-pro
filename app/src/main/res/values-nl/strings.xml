@@ -22183,6 +22183,49 @@ Voer het PDF-wachtwoord in
     <string name="tool_password_wrong">
 Onjuist pdf-wachtwoord
 </string>
+    <string name="tool_save_location_label">
+Opslaan naar
+</string>
+    <string name="tool_save_location_change">
+Wijziging
+</string>
+    <string name="tool_picker_confirm_files">
+Selecteer bestanden (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+U kunt maximaal %1$d bestanden selecteren
+</string>
+    <string name="tool_picker_downloading_files">
+%1$d van %2$d downloaden…
+</string>
+    <string name="tool_dest_picker_fab">
+Gebruik deze map
+</string>
+    <string name="tool_dest_picker_confirm_title">
+Deze opslaglocatie gebruiken?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+Gereedschapsuitvoer opslaan in:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+Gebruik map
+</string>
+    <string name="tool_upload_progress">
+Opslaan naar bestemming (%1$d/%2$d)…
+</string>
+    <string name="tool_upload_fallback_saved">
+Extern uploaden mislukt (%1$s). Lokaal opgeslagen op %2$s
+</string>
+    <string name="tool_upload_dlna_readonly">
+DLNA-mediaservers zijn alleen-lezen
+</string>
+    <string name="tool_prev_page">
+Vorige pagina
+</string>
+    <string name="tool_next_page">
+Volgende pagina
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

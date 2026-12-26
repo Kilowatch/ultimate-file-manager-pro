@@ -22472,6 +22472,49 @@ Geben Sie das PDF-Passwort ein
     <string name="tool_password_wrong">
 Falsches PDF-Passwort
 </string>
+    <string name="tool_save_location_label">
+Speichern unter
+</string>
+    <string name="tool_save_location_change">
+Ändern
+</string>
+    <string name="tool_picker_confirm_files">
+Dateien auswählen (%1$d)
+</string>
+    <string name="tool_picker_max_limit">
+Sie können bis zu %1$d Dateien auswählen
+</string>
+    <string name="tool_picker_downloading_files">
+%1$d von %2$d werden heruntergeladen…
+</string>
+    <string name="tool_dest_picker_fab">
+Verwenden Sie diesen Ordner
+</string>
+    <string name="tool_dest_picker_confirm_title">
+Diesen Speicherort verwenden?
+</string>
+    <string name="tool_dest_picker_confirm_message">
+Werkzeugausgaben speichern unter:\n
+%1$s
+</string>
+    <string name="tool_dest_picker_confirm_btn">
+Ordner verwenden
+</string>
+    <string name="tool_upload_progress">
+Speichern am Zielort (%1$d/%2$d)…
+</string>
+    <string name="tool_upload_fallback_saved">
+Remote-Upload fehlgeschlagen (%1$s). Lokal gespeichert in %2$s
+</string>
+    <string name="tool_upload_dlna_readonly">
+DLNA-Medienserver sind schreibgeschützt
+</string>
+    <string name="tool_prev_page">
+Vorherige Seite
+</string>
+    <string name="tool_next_page">
+Nächste Seite
+</string>
 
     <!-- PDF Tools (14) -->
     <string name="tool_pdf_edit_sign_title">

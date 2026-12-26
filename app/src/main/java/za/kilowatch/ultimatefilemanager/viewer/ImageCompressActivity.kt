@@ -64,14 +64,27 @@ class ImageCompressActivity : AppCompatActivity() {
     private var editTargetSize: android.widget.EditText? = null
     private var chkTargetUnitMb: android.widget.CheckBox? = null
 
+    private var pickerTempDir: File? = null
+
+    override fun onDestroy() {
+        za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.cleanupDir(pickerTempDir)
+        super.onDestroy()
+    }
+
     private val addImagesLauncher = registerForActivityResult(
-        ActivityResultContracts.GetMultipleContents()
-    ) { uris ->
-        if (!uris.isNullOrEmpty()) {
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val picked = if (result.resultCode == RESULT_OK) {
+            za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper.extractPickedPaths(result.data)
+        } else {
+            emptyList()
+        }
+        if (picked.isNotEmpty()) {
             lifecycleScope.launch(Dispatchers.IO) {
                 val tempDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.createSessionTempDir(this@ImageCompressActivity, "img_compress")
-                val staged = uris.mapNotNull { uri ->
-                    za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.stageToLocalFile(this@ImageCompressActivity, uri.toString(), tempDir)?.localFile
+                pickerTempDir = tempDir
+                val staged = picked.mapNotNull { path ->
+                    za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.stageToLocalFile(this@ImageCompressActivity, path, tempDir)?.localFile
                 }
                 withContext(Dispatchers.Main) {
                     if (staged.isNotEmpty()) {
@@ -79,7 +92,7 @@ class ImageCompressActivity : AppCompatActivity() {
                         val txtSubtitle = findViewById<TextView>(R.id.txtSubtitle)
                         txtSubtitle?.text = getString(R.string.compress_image_count, originalFiles.size)
                         if (customOutputDir == null) {
-                            customOutputDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.defaultOutputDirectory(this@ImageCompressActivity)
+                            customOutputDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.defaultOutputDirectory(this@ImageCompressActivity, picked.firstOrNull())
                             txtOutputPath.text = customOutputDir?.absolutePath ?: ""
                         }
                         layoutImageList.removeAllViews()
@@ -273,7 +286,13 @@ class ImageCompressActivity : AppCompatActivity() {
         }
 
         if (originalFiles.isEmpty()) {
-            addImagesLauncher.launch("image/*")
+            addImagesLauncher.launch(
+                za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper.buildFilePickerIntent(
+                    this,
+                    imageExtensions,
+                    multiSelect = true
+                )
+            )
             return
         }
 
