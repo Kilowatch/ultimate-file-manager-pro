@@ -23441,6 +23441,247 @@ UFM が閉じている間に新しいファイルをチェックし、Android �
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+スワイプ クリーナー モード (画像ビューア &amp; スライドショー)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+スワイプクリーナーモード
+</string>
+    <string name="swipe_cleaner_menu_on">
+の上
+</string>
+    <string name="swipe_cleaner_menu_off">
+オフ
+</string>
+    <string name="swipe_cleaner_menu_guide">
+スワイプクリーナーガイド
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+スワイプクリーナー
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+ノーマルモード
+</string>
+    <string name="swipe_cleaner_disable_btn">
+出口クリーナー
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+スワイプクリーナーモードを無効にする
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+スワイプ クリーナーの使い方ガイド
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+スワイプ クリーナー モードが有効 - 通常のビューア コントロールは無効になります
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+スワイプクリーナーモードが有効になりました
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+通常モードに戻りました
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+スワイプ クリーナー モードは、読み取り専用ファイルまたは一時ファイルには使用できません
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+保護されたファイルには削除のマークを付けることができません
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+すでに最初の項目で
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+保つ
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+消去
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+スキップ
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+前の
+</string>
+    <string name="swipe_cleaner_action_previous">
+前の
+</string>
+    <string name="swipe_cleaner_action_delete">
+消去
+</string>
+    <string name="swipe_cleaner_action_skip">
+スキップ
+</string>
+    <string name="swipe_cleaner_action_keep">
+保つ
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+削除対象としてマークされた %1$d 個のアイテムを確認します
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+レビュー済みのすべてのアイテム
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+マークしたアイテムをどうするかを選択してください
+</string>
+    <string name="swipe_cleaner_summary_kept">
+保持: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+スキップされました: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+削除対象としてマーク: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+確認して削除 (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+レビューはスキップされました (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+最初からやり直す
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+通常モードに切り替える
+</string>
+    <string name="swipe_cleaner_review_title">
+削除の確認
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d アイテム • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 個のアイテム • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+グリッドビューとリストビューを切り替える
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+マークされた項目をすべてクリアします
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+削除リストから削除
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+削除対象としてマークされたアイテムはありません
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+削除されたアイテムはスワイプデッキに戻りました。
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+%1$d をごみ箱に移動
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+1 をごみ箱に移動
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+%1$d を完全に削除します
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+完全に削除 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+%1$d アイテムを削除
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+ごみ箱に移動しますか?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+アイテムを完全に削除しますか?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+削除の確認
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+%1$d アイテム (%2$s) を UFM ごみ箱に移動しますか?後でごみ箱から復元できます。
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+これらのファイルのごみ箱は無効になっています。 %1$d 個のアイテム (%2$s) を完全に削除しますか?これを元に戻すことはできません。
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d 個のアイテムが UFM ごみ箱に移動され、%2$d 個のアイテムが完全に削除されます (合計 %3$s 個)。
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+削除リストをクリアしますか?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+すべての %1$d アイテムを削除リストから削除し、スワイプ デッキに戻しますか?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+すべてクリア
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+%2$d の %1$d を削除しています…
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+まだ削除対象としてマークされている項目
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+削除対象としてマークされた %1$d 個のアイテムがまだあります。今すぐ確認しますか、それともリストを破棄しますか?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+レビュー (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+廃棄リスト
+</string>
+    <string name="swipe_cleaner_guide_title">
+スワイプ クリーナーの仕組み
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+削除する前に安全なレビューを行い、写真やビデオをすばやく並べ替えます
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+通常のコントロールは無効になります
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+スワイプ クリーナー モードが有効になっている間、通常の画像ビューアとスライドショーの機能 (アイテム間の通常のスワイプ、写真編集、スライドショーの自動再生) は無効になります。写真ではピンチズームとダブルタップズームが引き続き機能します。画面をタップしてコントロールを表示し、[クリーナーの終了] または右上の 3 点メニューを使用すると、いつでも通常モードに戻ることができます。
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+ジェスチャーとコントロール
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+右にスワイプ — そのまま
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+項目を保持して次の項目に進みます。
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+左にスワイプ — 削除のマークを付ける
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+アイテムをまだ削除せずに、削除バッジに安全に追加します。
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+下にスワイプ — 次へスキップ
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+現時点ではこの項目をスキップして、次の項目にジャンプしてください。
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+上にスワイプ — 前に戻る
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+前の項目に戻り、最後のスワイプを元に戻します。
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+シングルタップ - コントロールの表示/非表示
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+自動非表示コントロール、ファイル情報、およびクリーナーの終了ボタンを切り替えます。
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+安全なレビューと独立した設定
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+左にスワイプしても何も削除されません。画面上の赤いカウント バッジをタップして、グリッド ビューまたはリスト ビューでサムネイルを確認し、項目を削除してデッキに戻し、通常の UFM ごみ箱ルールを使用して削除を確認します。画像ビューアとスライドショーはスワイプ クリーナー モードを個別に記憶します。
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+わかった
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

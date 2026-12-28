@@ -23440,6 +23440,247 @@ PDF-файл, защищенный паролем
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+Режим очистки смахивания (просмотр изображений и слайд-шоу)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+Режим очистки смахивания
+</string>
+    <string name="swipe_cleaner_menu_on">
+НА
+</string>
+    <string name="swipe_cleaner_menu_off">
+ВЫКЛЮЧЕННЫЙ
+</string>
+    <string name="swipe_cleaner_menu_guide">
+Руководство по очистке салфеток
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+Проведите очиститель
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+Обычный режим
+</string>
+    <string name="swipe_cleaner_disable_btn">
+Очиститель выхода
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+Отключить режим очистки смахивания
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+Практическое руководство по использованию Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+Активен режим очистки смахивания — обычные элементы управления просмотрщиком отключены.
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+Режим очистки смахивания включен
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+Вернулся в обычный режим
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+Режим очистки с помощью прокрутки недоступен для файлов, доступных только для чтения или временных файлов.
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+Защищенный файл нельзя пометить для удаления
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+Уже в первом пункте
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+ДЕРЖАТЬ
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+УДАЛИТЬ
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+ПРОПУСКАТЬ
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+ПРЕДЫДУЩИЙ
+</string>
+    <string name="swipe_cleaner_action_previous">
+Предыдущий
+</string>
+    <string name="swipe_cleaner_action_delete">
+Удалить
+</string>
+    <string name="swipe_cleaner_action_skip">
+Пропускать
+</string>
+    <string name="swipe_cleaner_action_keep">
+Держать
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+Просмотрите %1$d элементов, отмеченных для удаления
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+Все товары проверены
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+Выберите, что делать с отмеченными элементами
+</string>
+    <string name="swipe_cleaner_summary_kept">
+Сохранено: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+Пропущено: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+Помечено для удаления: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+Посмотреть и удалить (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+Обзор пропущен (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+Начать сначала
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+Переключиться в обычный режим
+</string>
+    <string name="swipe_cleaner_review_title">
+Просмотр удалений
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d объектов • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 предмет • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+Переключение между представлением «Сетка» и «Список»
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+Очистить все отмеченные элементы
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+Удалить из списка удаления
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+Нет элементов, отмеченных для удаления
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+Удаленные элементы были возвращены в вашу колоду смахивания.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+Переместить %1$d в корзину
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+Переместить 1 в корзину
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+Удалить навсегда %1$d
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+Удалить навсегда 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+Удалить %1$d элементов
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+Переместить в корзину?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+Удалить элементы навсегда?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+Подтвердить удаление
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+Переместить элементы %1$d (%2$s) в корзину UFM? Вы можете восстановить их позже из корзины.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+Корзина для этих файлов отключена. Удалить навсегда элементы %1$d (%2$s)? Это невозможно отменить.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+Элементы %1$d будут перемещены в корзину UFM, а элементы %2$d будут удалены без возможности восстановления (всего %3$s).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+Очистить список удалений?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+Удалить все элементы %1$d из списка удаления и вернуть их в салфетку?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+Очистить все
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+Удаление %1$d из %2$d…
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+Элементы, помеченные для удаления
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+У вас еще есть %1$d элементов, отмеченных для удаления. Хотите просмотреть их сейчас или отказаться от списка?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+Обзор (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+Список сброса
+</string>
+    <string name="swipe_cleaner_guide_title">
+Как работает очиститель Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+Быстрая сортировка фотографий и видео с безопасным просмотром перед удалением.
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+Обычные элементы управления отключены
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+Когда включен режим очистки смахивания, обычные функции просмотра изображений и слайд-шоу (обычное перелистывание между объектами, редактирование фотографий и автоматическое воспроизведение слайд-шоу) отключены. Масштабирование пальцами и двойное касание по-прежнему работают с фотографиями. Коснитесь экрана, чтобы отобразить элементы управления, и воспользуйтесь функцией «Очистка выхода» или трехточечным меню в правом верхнем углу, чтобы в любой момент вернуться в обычный режим.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+Жесты и элементы управления
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+Свайп вправо — Сохранить
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+Сохраните предмет и перейдите к следующему.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+Свайп влево — отметить на удаление
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+Безопасно добавляет элемент к значку удаления, не удаляя его.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+Проведите пальцем вниз — перейти к следующему
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+Пропустите этот пункт и перейдите к следующему.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+Смахнуть вверх — вернуться к предыдущему
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+Вернитесь к предыдущему элементу и отмените последнее движение.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+Одиночное касание — показать/скрыть элементы управления
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+Переключите элементы управления автоматическим скрытием, информацию о файле и кнопку «Выход из программы очистки».
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+Безопасный просмотр и независимые настройки
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+При свайпе влево ничего не удаляется. Коснитесь красного значка счетчика на экране, чтобы просмотреть миниатюры в представлении «Сетка» или «Список», удалить любой элемент обратно в колоду и подтвердить удаление, используя обычные правила корзины UFM. Программы просмотра изображений и слайд-шоу запоминают режим очистки смахивания независимо друг от друга.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+Понятно
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

@@ -23439,6 +23439,247 @@ GIF 范围上限为 60 秒
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+滑动清洁模式（图像查看器和幻灯片）
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+滑动清洁模式
+</string>
+    <string name="swipe_cleaner_menu_on">
+在
+</string>
+    <string name="swipe_cleaner_menu_off">
+离开
+</string>
+    <string name="swipe_cleaner_menu_guide">
+刷卡清洁指南
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+刷卡清洁器
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+普通模式
+</string>
+    <string name="swipe_cleaner_disable_btn">
+退出清洁器
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+禁用滑动清洁模式
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+刷卡清洁操作指南
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+滑动清洁模式处于活动状态 - 普通查看器控件被禁用
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+启用滑动清洁模式
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+返回正常模式
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+刷卡清理模式不适用于只读文件或临时文件
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+受保护的文件无法标记为删除
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+已经在第一项
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+保持
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+删除
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+跳过
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+以前的
+</string>
+    <string name="swipe_cleaner_action_previous">
+以前的
+</string>
+    <string name="swipe_cleaner_action_delete">
+删除
+</string>
+    <string name="swipe_cleaner_action_skip">
+跳过
+</string>
+    <string name="swipe_cleaner_action_keep">
+保持
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+查看标记为删除的 %1$d 项
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+已审核的所有项目
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+选择如何处理标记的项目
+</string>
+    <string name="swipe_cleaner_summary_kept">
+保留：%1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+已跳过：%1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+标记为删除：%1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+查看和删除 (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+已跳过审核 (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+重新开始
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+切换到普通模式
+</string>
+    <string name="swipe_cleaner_review_title">
+审查删除
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d 项目 • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 项 • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+在网格视图和列表视图之间切换
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+清除所有标记的项目
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+从删除列表中删除
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+没有标记为删除的项目
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+删除的项目已返回到您的滑动卡组。
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+将 %1$d 移至回收站
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+将 1 移至回收站
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+永久删除 %1$d
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+永久删除 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+删除 %1$d 项
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+移至回收站？
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+永久删除项目？
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+确认删除
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+将 %1$d 项 (%2$s) 移动到 UFM 回收站吗？您可以稍后从回收站恢复它们。
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+这些文件的回收站已禁用。永久删除 %1$d 项 (%2$s) 吗？此操作无法撤消。
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d 个项目将移至 UFM 回收站，并且 %2$d 个项目将被永久删除（总共 %3$s 个）。
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+清除删除列表？
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+从删除列表中删除所有 %1$d 项目并将其返回到您的滑动卡组？
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+全部清除
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+正在删除 %2$d 的 %1$d...
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+仍标记为删除的项目
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+您仍有 %1$d 项标记为删除。您想立即查看它们还是放弃该列表？
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+评论 (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+废弃清单
+</string>
+    <string name="swipe_cleaner_guide_title">
+滑动清洁器的工作原理
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+删除前通过安全审查对照片和视频进行快速排序
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+正常控件被禁用
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+启用“滑动清洁模式”后，将禁用正常的图像查看器和幻灯片功能（项目之间的正常滑动、照片编辑和幻灯片自动播放）。捏合缩放和双击缩放仍然适用于照片。点击屏幕以显示控件，并使用 Exit Cleaner 或右上角的三点菜单随时返回正常模式。
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+手势和控制
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+向右滑动 — 保留
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+保留该项目并移至下一项。
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+向左滑动 — 标记为删除
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+将项目安全地添加到删除标记，但尚未将其删除。
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+向下滑动 — 跳至下一个
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+暂时跳过此项并跳至下一项。
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+向上滑动 — 返回上一个
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+返回上一个项目并撤消上次滑动。
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+单击 — 显示/隐藏控件
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+切换自动隐藏控件、文件信息和退出清理器按钮。
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+安全审查和独立设置
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+向左滑动时不会删除任何内容。点击屏幕上的红色计数徽章可在网格或列表视图中查看缩略图，将任何项目移回面板，并使用正常的 UFM 回收站规则确认删除。图像查看器和幻灯片独立记住滑动清洁模式。
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+知道了
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

@@ -23440,6 +23440,247 @@ Akses folder telah habis masa berlakunya. Pilih kembali folder ini untuk melanju
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+Mode Pembersih Gesek (Penampil Gambar &amp; Tayangan Slide)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+Mode Pembersih Gesek
+</string>
+    <string name="swipe_cleaner_menu_on">
+PADA
+</string>
+    <string name="swipe_cleaner_menu_off">
+MATI
+</string>
+    <string name="swipe_cleaner_menu_guide">
+Panduan Gesek Pembersih
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+Gesek Pembersih
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+Modus Biasa
+</string>
+    <string name="swipe_cleaner_disable_btn">
+Keluar dari Pembersih
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+Nonaktifkan Mode Pembersih Gesek
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+Panduan Cara Pembersih Gesek
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+Mode Swipe Cleaner aktif — kontrol penampil normal dinonaktifkan
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+Mode Pembersih Gesek diaktifkan
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+Kembali ke Mode Normal
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+Mode Swipe Cleaner tidak tersedia untuk file read-only atau file sementara
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+File yang dilindungi tidak dapat ditandai untuk dihapus
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+Sudah di item pertama
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+MENYIMPAN
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+MENGHAPUS
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+MELEWATI
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+SEBELUMNYA
+</string>
+    <string name="swipe_cleaner_action_previous">
+Sebelumnya
+</string>
+    <string name="swipe_cleaner_action_delete">
+Menghapus
+</string>
+    <string name="swipe_cleaner_action_skip">
+Melewati
+</string>
+    <string name="swipe_cleaner_action_keep">
+Menyimpan
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+Tinjau %1$d item yang ditandai untuk dihapus
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+Semua Item Ditinjau
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+Pilih apa yang harus dilakukan dengan item yang Anda tandai
+</string>
+    <string name="swipe_cleaner_summary_kept">
+Disimpan: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+Dilewati: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+Ditandai untuk Dihapus: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+Tinjau &amp; Hapus (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+Tinjauan Dilewatkan (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+Mulai dari awal
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+Beralih ke Mode Normal
+</string>
+    <string name="swipe_cleaner_review_title">
+Tinjau Penghapusan
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d item • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 barang • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+Beralih antara tampilan Grid dan Daftar
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+Hapus semua item yang ditandai
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+Hapus dari daftar penghapusan
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+Tidak ada item yang ditandai untuk dihapus
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+Item yang dihapus telah dikembalikan ke dek gesek Anda.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+Pindahkan %1$d ke Keranjang Sampah
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+Pindahkan 1 ke Keranjang Sampah
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+Hapus Secara Permanen %1$d
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+Hapus Secara Permanen 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+Hapus %1$d Item
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+Pindah ke Keranjang Sampah?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+Hapus Item Secara Permanen?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+Konfirmasi Penghapusan
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+Pindahkan %1$d item (%2$s) ke Keranjang Sampah UFM? Anda dapat memulihkannya nanti dari Recycle Bin.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+Recycle Bin dinonaktifkan untuk file-file ini. Hapus %1$d item (%2$s) secara permanen? Hal ini tidak dapat dibatalkan.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d item akan dipindahkan ke Keranjang Sampah UFM dan %2$d item akan dihapus secara permanen (total %3$s).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+Hapus Daftar Penghapusan?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+Hapus semua %1$d item dari daftar penghapusan dan kembalikan ke dek geser Anda?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+Hapus Semua
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+Menghapus %1$d dari %2$d…
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+Item Masih Ditandai untuk Dihapus
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+Anda masih memiliki %1$d item yang ditandai untuk dihapus. Apakah Anda ingin meninjaunya sekarang atau membuang daftarnya?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+Ulasan (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+Buang Daftar
+</string>
+    <string name="swipe_cleaner_guide_title">
+Cara Kerja Pembersih Gesek
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+Urutkan foto dan video dengan cepat dengan tinjauan aman sebelum dihapus
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+Kontrol Normal Dinonaktifkan
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+Saat Mode Swipe Cleaner diaktifkan, fungsi Penampil Gambar dan Tayangan Slide normal (menggesekkan normal antar item, mengedit foto, dan memutar tayangan slide secara otomatis) dinonaktifkan. Cubit untuk memperbesar dan mengetuk dua kali zoom masih berfungsi pada foto. Ketuk layar untuk menampilkan kontrol dan gunakan Exit Cleaner atau menu 3 titik di kanan atas untuk kembali ke Mode Normal kapan saja.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+Gerakan &amp; Kontrol
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+Geser ke Kanan — Simpan
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+Simpan item tersebut dan lanjutkan ke item berikutnya.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+Geser ke Kiri — Tandai untuk Dihapus
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+Menambahkan item ke lencana penghapusan dengan aman tanpa menghapusnya terlebih dahulu.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+Geser ke Bawah — Lewati ke Berikutnya
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+Lewati item ini untuk saat ini dan lompat ke item berikutnya.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+Geser ke Atas — Kembali ke Sebelumnya
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+Kembali ke item sebelumnya dan batalkan gesekan terakhir Anda.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+Ketukan Tunggal — Tampilkan / Sembunyikan Kontrol
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+Alihkan kontrol penyembunyian otomatis, info file, dan tombol Keluar dari Pembersih.
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+Tinjauan Aman &amp; Pengaturan Independen
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+Tidak ada yang terhapus saat Anda menggeser ke kiri. Ketuk lencana hitungan merah di layar untuk meninjau thumbnail dalam tampilan Grid atau Daftar, menghapus item apa pun kembali ke dek, dan mengonfirmasi penghapusan menggunakan aturan Keranjang Sampah UFM normal Anda. Penampil Gambar dan Tayangan Slide mengingat Mode Swipe Cleaner secara mandiri.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+Mengerti
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

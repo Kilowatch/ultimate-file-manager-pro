@@ -23416,6 +23416,247 @@ L\'accès au dossier a expiré. Resélectionnez ce dossier pour reprendre la sur
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+Mode Swipe Cleaner (Visionneuse d\'images et diaporama)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+Mode nettoyeur par balayage
+</string>
+    <string name="swipe_cleaner_menu_on">
+SUR
+</string>
+    <string name="swipe_cleaner_menu_off">
+DÉSACTIVÉ
+</string>
+    <string name="swipe_cleaner_menu_guide">
+Guide du nettoyeur par balayage
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+Nettoyant par balayage
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+Mode normal
+</string>
+    <string name="swipe_cleaner_disable_btn">
+Quitter le nettoyeur
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+Désactiver le mode Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+Guide pratique du nettoyeur de balayage
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+Mode Swipe Cleaner actif : les commandes normales de la visionneuse sont désactivées
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+Mode Swipe Cleaner activé
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+Revenu en mode normal
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+Le mode Swipe Cleaner n\'est pas disponible pour les fichiers en lecture seule ou temporaires
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+Le fichier protégé ne peut pas être marqué pour suppression
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+Déjà au premier élément
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+GARDER
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+SUPPRIMER
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+SAUTER
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+PRÉCÉDENT
+</string>
+    <string name="swipe_cleaner_action_previous">
+Précédent
+</string>
+    <string name="swipe_cleaner_action_delete">
+Supprimer
+</string>
+    <string name="swipe_cleaner_action_skip">
+Sauter
+</string>
+    <string name="swipe_cleaner_action_keep">
+Garder
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+Examiner %1$d éléments marqués pour suppression
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+Tous les articles examinés
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+Choisissez quoi faire avec vos éléments marqués
+</string>
+    <string name="swipe_cleaner_summary_kept">
+Conservé : %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+Ignoré : %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+Marqué pour suppression : %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+Vérifier et supprimer (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+Révision ignorée (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+Recommencer
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+Passer en mode normal
+</string>
+    <string name="swipe_cleaner_review_title">
+Vérifier les suppressions
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d éléments • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 élément • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+Basculer entre la vue Grille et la vue Liste
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+Effacer tous les éléments marqués
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+Supprimer de la liste de suppression
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+Aucun élément marqué pour suppression
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+Les éléments supprimés ont été renvoyés dans votre swipe deck.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+Déplacer %1$d vers la corbeille
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+Déplacer 1 vers la corbeille
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+Supprimer définitivement %1$d
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+Supprimer définitivement 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+Supprimer %1$d éléments
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+Déplacer vers la corbeille ?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+Supprimer définitivement des éléments ?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+Confirmer la suppression
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+Déplacer %1$d élément(s) (%2$s) vers la corbeille UFM ? Vous pourrez les restaurer ultérieurement à partir de la Corbeille.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+La corbeille est désactivée pour ces fichiers. Supprimer définitivement %1$d élément(s) (%2$s) ? Cela ne peut pas être annulé.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d élément(s) seront déplacés vers la corbeille UFM et %2$d élément(s) seront définitivement supprimés (%3$s au total).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+Effacer la liste de suppression ?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+Supprimer tous les %1$d élément(s) de la liste de suppression et les renvoyer dans votre lecteur ?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+Tout effacer
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+Suppression de %1$d sur %2$d…
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+Éléments toujours marqués pour suppression
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+Il vous reste encore %1$d élément(s) marqué(s) pour suppression. Souhaitez-vous les consulter maintenant ou supprimer la liste ?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+Révision (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+Supprimer la liste
+</string>
+    <string name="swipe_cleaner_guide_title">
+Comment fonctionne le nettoyeur de balayage
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+Triez rapidement les photos et les vidéos avec un examen sécurisé avant de les supprimer
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+Les contrôles normaux sont désactivés
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+Lorsque le mode Swipe Cleaner est activé, les fonctionnalités normales de visionneuse d\'images et de diaporama (balayage normal entre les éléments, retouche photo et lecture automatique du diaporama) sont désactivées. Le pincement pour zoomer et le zoom en appuyant deux fois fonctionnent toujours sur les photos. Appuyez sur l\'écran pour afficher les commandes et utilisez Exit Cleaner ou le menu à 3 points en haut à droite pour revenir au mode normal à tout moment.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+Gestes et contrôles
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+Balayez vers la droite – Conserver
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+Conservez l\'élément et passez au suivant.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+Balayez vers la gauche – Marquer pour suppression
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+Ajoute l\'élément en toute sécurité au badge de suppression sans le supprimer pour l\'instant.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+Faites glisser vers le bas – Passer au suivant
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+Ignorez cet élément pour le moment et passez au suivant.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+Faites glisser votre doigt vers le haut – Revenir au précédent
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+Revenez à l’élément précédent et annulez votre dernier balayage.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+Un seul clic : Afficher/Masquer les commandes
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+Activez les commandes de masquage automatique, les informations sur les fichiers et le bouton Quitter le nettoyeur.
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+Examen sécurisé et paramètres indépendants
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+Rien n\'est supprimé lorsque vous balayez vers la gauche. Appuyez sur le badge de décompte rouge à l\'écran pour consulter les vignettes en mode Grille ou Liste, supprimer n\'importe quel élément du jeu et confirmer la suppression en utilisant vos règles normales de corbeille UFM. La visionneuse d\'images et le diaporama mémorisent indépendamment le mode Swipe Cleaner.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+J\'ai compris
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

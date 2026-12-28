@@ -23423,6 +23423,247 @@ Der Zugriff auf den Ordner ist abgelaufen. Wählen Sie diesen Ordner erneut aus,
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+Swipe Cleaner-Modus (Bildbetrachter und Diashow)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+Swipe Cleaner-Modus
+</string>
+    <string name="swipe_cleaner_menu_on">
+AN
+</string>
+    <string name="swipe_cleaner_menu_off">
+AUS
+</string>
+    <string name="swipe_cleaner_menu_guide">
+Swipe Cleaner-Anleitung
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+Wischreiniger
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+Normaler Modus
+</string>
+    <string name="swipe_cleaner_disable_btn">
+Beenden Sie den Reiniger
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+Deaktivieren Sie den Swipe-Cleaner-Modus
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+Anleitung zum Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+Swipe Cleaner-Modus aktiv – normale Viewer-Steuerelemente sind deaktiviert
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+Swipe Cleaner-Modus aktiviert
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+Zurück zum Normalmodus
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+Der Swipe Cleaner-Modus ist für schreibgeschützte oder temporäre Dateien nicht verfügbar
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+Die geschützte Datei kann nicht zum Löschen markiert werden
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+Schon beim ersten Artikel
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+HALTEN
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+LÖSCHEN
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+ÜBERSPRINGEN
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+VORHERIGE
+</string>
+    <string name="swipe_cleaner_action_previous">
+Vorherige
+</string>
+    <string name="swipe_cleaner_action_delete">
+Löschen
+</string>
+    <string name="swipe_cleaner_action_skip">
+Überspringen
+</string>
+    <string name="swipe_cleaner_action_keep">
+Halten
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+Überprüfen Sie %1$d Elemente, die zum Löschen markiert sind
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+Alle Artikel überprüft
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+Wählen Sie, was mit Ihren markierten Artikeln geschehen soll
+</string>
+    <string name="swipe_cleaner_summary_kept">
+Behalten: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+Übersprungen: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+Zum Löschen markiert: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+Überprüfen und löschen (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+Rezension übersprungen (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+Beginnen Sie von vorne
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+Wechseln Sie in den Normalmodus
+</string>
+    <string name="swipe_cleaner_review_title">
+Überprüfen Sie die Löschungen
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d Elemente • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 Artikel • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+Wechseln Sie zwischen Raster- und Listenansicht
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+Löschen Sie alle markierten Elemente
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+Aus Löschliste entfernen
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+Keine Elemente zum Löschen markiert
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+Entfernte Elemente wurden zu Ihrem Swipe-Deck zurückgebracht.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+Verschieben Sie %1$d in den Papierkorb
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+Verschieben Sie 1 in den Papierkorb
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+%1$d dauerhaft löschen
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+1 endgültig löschen
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+%1$d Elemente löschen
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+In den Papierkorb verschieben?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+Elemente dauerhaft löschen?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+Bestätigen Sie den Löschvorgang
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+%1$d Artikel (%2$s) in den UFM-Papierkorb verschieben? Sie können sie später aus dem Papierkorb wiederherstellen.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+Der Papierkorb ist für diese Dateien deaktiviert. %1$d Artikel (%2$s) dauerhaft löschen? Dies kann nicht rückgängig gemacht werden.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d Artikel werden in den UFM-Papierkorb verschoben und %2$d Artikel werden dauerhaft gelöscht (%3$s insgesamt).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+Löschliste löschen?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+Alle %1$d Elemente aus der Löschliste entfernen und in Ihr Swipe-Deck zurückgeben?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+Alles löschen
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+%1$d von %2$d werden gelöscht…
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+Elemente, die noch zum Löschen markiert sind
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+Sie haben noch %1$d Elemente zum Löschen markiert. Möchten Sie sie jetzt überprüfen oder die Liste verwerfen?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+Rezension (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+Liste verwerfen
+</string>
+    <string name="swipe_cleaner_guide_title">
+So funktioniert Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+Sortieren Sie Fotos und Videos schnell und prüfen Sie sie vor dem Löschen sicher
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+Normale Steuerelemente sind deaktiviert
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+Während der Swipe-Cleaner-Modus aktiviert ist, sind die normalen Bildbetrachter- und Diashow-Funktionen (normales Wischen zwischen Elementen, Fotobearbeitung und automatische Wiedergabe der Diashow) deaktiviert. Pinch-to-Zoom und Double-Tap-Zoom funktionieren bei Fotos weiterhin. Tippen Sie auf den Bildschirm, um die Steuerelemente anzuzeigen, und verwenden Sie Exit Cleaner oder das 3-Punkte-Menü oben rechts, um jederzeit zum Normalmodus zurückzukehren.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+Gesten und Steuerung
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+Nach rechts wischen – Behalten
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+Behalten Sie den Gegenstand und fahren Sie mit dem nächsten fort.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+Nach links wischen – Zum Löschen markieren
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+Fügt das Element sicher zum Löschabzeichen hinzu, ohne es noch zu löschen.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+Nach unten wischen – Weiter mit „Weiter“.
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+Überspringen Sie diesen Punkt vorerst und springen Sie zum nächsten.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+Nach oben wischen – Zurück zum Vorherigen
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+Kehren Sie zum vorherigen Element zurück und machen Sie Ihren letzten Wisch rückgängig.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+Einmaliges Tippen – Steuerelemente ein-/ausblenden
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+Schalten Sie die Steuerelemente zum automatischen Ausblenden, die Dateiinformationen und die Schaltfläche „Reiniger beenden“ um.
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+Sichere Überprüfung und unabhängige Einstellungen
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+Wenn Sie nach links wischen, wird nichts gelöscht. Tippen Sie auf das rote Zählsymbol auf dem Bildschirm, um Miniaturansichten in der Raster- oder Listenansicht zu überprüfen, alle Elemente wieder in den Stapel zu entfernen und das Löschen mit Ihren normalen UFM-Papierkorbregeln zu bestätigen. Bildbetrachter und Diashow erinnern sich unabhängig voneinander an den Swipe Cleaner-Modus.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+Habe es
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

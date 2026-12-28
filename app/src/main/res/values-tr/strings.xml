@@ -23440,6 +23440,247 @@ Klasör erişiminin süresi doldu. İzlemeye devam etmek için bu klasörü yeni
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+Kaydırma Temizleyici Modu (Resim Görüntüleyici ve Slayt Gösterisi)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+Kaydırma Temizleyici Modu
+</string>
+    <string name="swipe_cleaner_menu_on">
+AÇIK
+</string>
+    <string name="swipe_cleaner_menu_off">
+KAPALI
+</string>
+    <string name="swipe_cleaner_menu_guide">
+Kaydırma Temizleyici Kılavuzu
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+Kaydırarak Temizleyici
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+Normal Mod
+</string>
+    <string name="swipe_cleaner_disable_btn">
+Temizleyiciden Çık
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+Kaydırarak Temizleyici Modunu Devre Dışı Bırak
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+Kaydırarak Temizleyici Nasıl Yapılır Kılavuzu
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+Kaydırarak Temizleyici Modu etkin — normal görüntüleyici kontrolleri devre dışı
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+Kaydırarak Temizleyici Modu etkin
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+Normal Moda Dönüldü
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+Kaydırarak Temizleyici Modu salt okunur veya geçici dosyalar için kullanılamaz
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+Korumalı dosya silinmek üzere işaretlenemiyor
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+Zaten ilk öğede
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+KALE
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+SİLMEK
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+ATLAMAK
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+ÖNCESİ
+</string>
+    <string name="swipe_cleaner_action_previous">
+Öncesi
+</string>
+    <string name="swipe_cleaner_action_delete">
+Silmek
+</string>
+    <string name="swipe_cleaner_action_skip">
+Atlamak
+</string>
+    <string name="swipe_cleaner_action_keep">
+Kale
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+Silinmek üzere işaretlenen %1$d öğeyi inceleyin
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+İncelenen Tüm Öğeler
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+İşaretli öğelerinizle ne yapacağınızı seçin
+</string>
+    <string name="swipe_cleaner_summary_kept">
+Tutulan: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+Atlandı: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+Silinmek üzere İşaretlendi: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+İncele ve Sil (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+İnceleme Atlandı (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+Yeniden Başla
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+Normal Moda Geç
+</string>
+    <string name="swipe_cleaner_review_title">
+Silme İşlemlerini İncele
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d öğe • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 öğe • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+Izgara ve Liste görünümü arasında geçiş yapın
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+İşaretli tüm öğeleri temizle
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+Silinme listesinden kaldır
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+Silinmek üzere işaretlenmiş öğe yok
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+Kaldırılan öğeler kaydırma destenize geri gönderildi.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+%1$d dosyasını Geri Dönüşüm Kutusu\'na taşıyın
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+1\'i Geri Dönüşüm Kutusu\'na taşıyın
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+%1$d\'ı Kalıcı Olarak Sil
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+1\'i Kalıcı Olarak Sil
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+%1$d Öğeyi Sil
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+Geri Dönüşüm Kutusu\'na taşınsın mı?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+Öğeler Kalıcı Olarak Silinsin mi?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+Silmeyi Onayla
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+%1$d öğe (%2$s) UFM Geri Dönüşüm Kutusu\'na taşınsın mı? Bunları daha sonra Geri Dönüşüm Kutusu\'ndan geri yükleyebilirsiniz.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+Bu dosyalar için Geri Dönüşüm Kutusu devre dışı bırakıldı. %1$d öğe (%2$s) kalıcı olarak silinsin mi? Bu geri alınamaz.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d öğe UFM Geri Dönüşüm Kutusu\'na taşınacak ve %2$d öğe kalıcı olarak silinecek (toplamda %3$s).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+Silme Listesi Temizlensin mi?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+Tüm %1$d öğe/öğeler silme listesinden kaldırılsın ve kaydırma destenize geri döndürülsün mü?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+Tümünü Temizle
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+%2$d arasından %1$d siliniyor…
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+Hâlâ Silinmek üzere İşaretlenmiş Öğeler
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+Hâlâ silinmek üzere işaretlenmiş %1$d öğeniz var. Bunları şimdi incelemek mi yoksa listeyi silmek mi istiyorsunuz?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+İncele (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+Listeyi Sil
+</string>
+    <string name="swipe_cleaner_guide_title">
+Kaydırarak Temizleyici Nasıl Çalışır?
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+Silmeden önce güvenli incelemeyle fotoğrafları ve videoları hızlı bir şekilde sıralayın
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+Normal Kontroller Devre Dışı Bırakıldı
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+Kaydırarak Temizleyici Modu etkinleştirildiğinde, normal Resim Görüntüleyici ve Slayt Gösterisi işlevi (öğeler arasında normal kaydırma, fotoğraf düzenleme ve slayt gösterisini otomatik oynatma) devre dışı bırakılır. Parmakla yakınlaştırma ve çift dokunmayla yakınlaştırma, fotoğraflar üzerinde çalışmaya devam ediyor. Kontrolleri göstermek için ekrana dokunun ve istediğiniz zaman Normal Moda dönmek için Temizleyiciden Çık\'ı veya sağ üstteki 3 noktalı menüyü kullanın.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+Hareketler ve Kontroller
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+Sağa Kaydırın — Tut
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+Öğeyi saklayın ve bir sonrakine geçin.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+Sola Kaydır — Silinmek İçin İşaretle
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+Öğeyi henüz silmeden, güvenli bir şekilde silme rozetine ekler.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+Aşağı Kaydırın — Sonrakine Geçin
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+Şimdilik bu öğeyi atlayın ve bir sonrakine geçin.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+Yukarı Kaydırın — Öncekine Geri Dönün
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+Önceki öğeye dönün ve son kaydırmanızı geri alın.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+Tek Dokunuş — Kontrolleri Göster / Gizle
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+Otomatik gizleme kontrollerini, dosya bilgilerini ve Temizleyiciden Çık düğmesini değiştirin.
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+Güvenli İnceleme ve Bağımsız Ayarlar
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+Sola kaydırdığınızda hiçbir şey silinmez. Küçük resimleri Izgara veya Liste görünümünde incelemek, herhangi bir öğeyi desteye geri kaldırmak ve normal UFM Geri Dönüşüm Kutusu kurallarınızı kullanarak silme işlemini onaylamak için ekrandaki kırmızı sayım rozetine dokunun. Resim Görüntüleyici ve Slayt Gösterisi, Kaydırarak Temizleyici Modunu bağımsız olarak hatırlar.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+Anladım
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

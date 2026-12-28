@@ -23442,6 +23442,247 @@ PNG بلا فقدان؛ سيتم ترميز الإخراج بتنسيق JPEG ل�
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+وضع المسح السريع (عارض الصور وعرض الشرائح)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+انتقد وضع الأنظف
+</string>
+    <string name="swipe_cleaner_menu_on">
+على
+</string>
+    <string name="swipe_cleaner_menu_off">
+عن
+</string>
+    <string name="swipe_cleaner_menu_guide">
+انتقد دليل الأنظف
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+انتقد نظافة
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+الوضع العادي
+</string>
+    <string name="swipe_cleaner_disable_btn">
+خروج المنظف
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+قم بتعطيل وضع المسح السريع
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+قم بتمرير دليل كيفية التنظيف
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+وضع المسح النشط نشط - يتم تعطيل عناصر التحكم العادية في المشاهد
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+تم تمكين وضع المسح السريع
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+عاد إلى الوضع العادي
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+لا يتوفر وضع Swipe Cleaner للملفات المؤقتة أو للقراءة فقط
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+لا يمكن وضع علامة على الملف المحمي للحذف
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+بالفعل في العنصر الأول
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+يحفظ
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+يمسح
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+يتخطى
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+سابق
+</string>
+    <string name="swipe_cleaner_action_previous">
+سابق
+</string>
+    <string name="swipe_cleaner_action_delete">
+يمسح
+</string>
+    <string name="swipe_cleaner_action_skip">
+يتخطى
+</string>
+    <string name="swipe_cleaner_action_keep">
+يحفظ
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+قم بمراجعة %1$d العناصر المحددة للحذف
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+تمت مراجعة جميع العناصر
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+اختر ما تريد فعله بالعناصر المميزة لديك
+</string>
+    <string name="swipe_cleaner_summary_kept">
+تم الاحتفاظ به: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+تم تخطي: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+تم وضع علامة للحذف: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+المراجعة والحذف (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+تم تخطي المراجعة (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+البدء من جديد
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+التبديل إلى الوضع العادي
+</string>
+    <string name="swipe_cleaner_review_title">
+مراجعة عمليات الحذف
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d العناصر • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+عنصر واحد • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+التبديل بين عرض الشبكة وعرض القائمة
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+مسح كافة العناصر المحددة
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+إزالة من قائمة الحذف
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+لم يتم وضع علامة على أي عناصر للحذف
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+تمت إرجاع العناصر التي تمت إزالتها إلى مجموعة التمرير الخاصة بك.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+انقل %1$d إلى سلة المحذوفات
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+انقل 1 إلى سلة المحذوفات
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+حذف %1$d نهائيًا
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+حذف نهائيا 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+حذف %1$d العناصر
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+هل تريد الانتقال إلى سلة المحذوفات؟
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+هل تريد حذف العناصر نهائيًا؟
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+تأكيد الحذف
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+هل تريد نقل %1$d من العناصر (%2$s) إلى سلة محذوفات UFM؟ ويمكنك استعادتها لاحقًا من سلة المحذوفات.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+تم تعطيل سلة المحذوفات لهذه الملفات. هل تريد حذف %1$d من العناصر (%2$s) نهائيًا؟ لا يمكن التراجع عن هذا.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+سيتم نقل %1$d من العناصر إلى سلة محذوفات UFM وسيتم حذف %2$d من العناصر نهائيًا (إجمالي %3$s).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+هل تريد مسح قائمة الحذف؟
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+هل تريد إزالة جميع العناصر %1$d من قائمة الحذف وإعادتها إلى مجموعة التمرير الخاصة بك؟
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+مسح الكل
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+جارٍ حذف %1$d من %2$d…
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+العناصر التي لا تزال محددة للحذف
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+لا يزال لديك %1$d من العناصر المحددة للحذف. هل ترغب في مراجعتها الآن أم تجاهل القائمة؟
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+المراجعة (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+تجاهل القائمة
+</string>
+    <string name="swipe_cleaner_guide_title">
+كيف يعمل منظف التمرير السريع
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+قم بفرز الصور ومقاطع الفيديو بسرعة مع مراجعة آمنة قبل الحذف
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+تم تعطيل عناصر التحكم العادية
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+أثناء تمكين وضع Swipe Cleaner، يتم تعطيل وظيفة عارض الصور وعرض الشرائح العادية (التمرير العادي بين العناصر، وتحرير الصور، والتشغيل التلقائي لعرض الشرائح). لا تزال ميزة الضغط للتكبير والتصغير والنقر المزدوج تعمل على الصور. اضغط على الشاشة لإظهار عناصر التحكم واستخدم Exit Cleaner أو قائمة النقاط الثلاث العلوية اليمنى للعودة إلى الوضع العادي في أي وقت.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+الإيماءات والضوابط
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+اسحب لليمين - احتفظ
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+احتفظ بالعنصر وانتقل إلى العنصر التالي.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+اسحب لليسار - ضع علامة للحذف
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+يضيف العنصر بأمان إلى شارة الحذف دون حذفه بعد.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+اسحب لأسفل - انتقل إلى التالي
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+تخطي هذا العنصر الآن وانتقل إلى العنصر التالي.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+اسحب لأعلى - العودة إلى السابق
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+ارجع إلى العنصر السابق وقم بالتراجع عن التمرير الأخير.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+نقرة واحدة - إظهار / إخفاء عناصر التحكم
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+قم بتبديل عناصر التحكم في الإخفاء التلقائي ومعلومات الملف وزر الخروج من المنظف.
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+مراجعة آمنة وإعدادات مستقلة
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+لا يتم حذف أي شيء عند التمرير إلى اليسار. اضغط على شارة العد الحمراء التي تظهر على الشاشة لمراجعة الصور المصغرة في عرض الشبكة أو القائمة، وإزالة أي عنصر مرة أخرى إلى المجموعة، وتأكيد الحذف باستخدام قواعد سلة المحذوفات العادية الخاصة بـ UFM. يتذكر عارض الصور وعرض الشرائح وضع Swipe Cleaner بشكل مستقل.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+فهمتها
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

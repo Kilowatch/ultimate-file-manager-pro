@@ -23134,6 +23134,247 @@ Toegang tot de map is verlopen. Selecteer deze map opnieuw om de monitoring te h
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+Swipe Cleaner-modus (Image Viewer en diavoorstelling)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+Veeg schonere modus
+</string>
+    <string name="swipe_cleaner_menu_on">
+OP
+</string>
+    <string name="swipe_cleaner_menu_off">
+UIT
+</string>
+    <string name="swipe_cleaner_menu_guide">
+Handleiding voor veegreiniger
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+Veeg schoner
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+Normale modus
+</string>
+    <string name="swipe_cleaner_disable_btn">
+Sluit Schoonmaker af
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+Schakel de Swipe Cleaner-modus uit
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+Swipe Cleaner-instructiehandleiding
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+Swipe Cleaner-modus actief: normale kijkerbedieningen zijn uitgeschakeld
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+Swipe Cleaner-modus ingeschakeld
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+Teruggekeerd naar de normale modus
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+De Swipe Cleaner-modus is niet beschikbaar voor alleen-lezen of tijdelijke bestanden
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+Een beveiligd bestand kan niet worden gemarkeerd voor verwijdering
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+Al bij het eerste item
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+HOUDEN
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+VERWIJDEREN
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+OVERSLAAN
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+VORIG
+</string>
+    <string name="swipe_cleaner_action_previous">
+Vorig
+</string>
+    <string name="swipe_cleaner_action_delete">
+Verwijderen
+</string>
+    <string name="swipe_cleaner_action_skip">
+Overslaan
+</string>
+    <string name="swipe_cleaner_action_keep">
+Houden
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+Bekijk %1$d items die zijn gemarkeerd voor verwijdering
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+Alle artikelen beoordeeld
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+Kies wat u met uw gemarkeerde items wilt doen
+</string>
+    <string name="swipe_cleaner_summary_kept">
+Bewaarde: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+Overgeslagen: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+Gemarkeerd voor verwijdering: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+Controleren en verwijderen (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+Recensie overgeslagen (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+Begin opnieuw
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+Schakel over naar de normale modus
+</string>
+    <string name="swipe_cleaner_review_title">
+Controleer verwijderingen
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d artikelen • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 artikel • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+Schakelen tussen raster- en lijstweergave
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+Wis alle gemarkeerde items
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+Verwijderen uit de verwijderingslijst
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+Geen items gemarkeerd voor verwijdering
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+Verwijderde items zijn teruggeplaatst in je swipe-deck.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+Verplaats %1$d naar de Prullenbak
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+Verplaats 1 naar de Prullenbak
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+%1$d definitief verwijderen
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+Permanent verwijderen 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+Verwijder %1$d artikelen
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+Verplaatsen naar Prullenbak?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+Items definitief verwijderen?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+Bevestig verwijdering
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+%1$d item(s) (%2$s) naar de UFM-prullenbak verplaatsen? U kunt ze later terugzetten vanuit de Prullenbak.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+De Prullenbak is uitgeschakeld voor deze bestanden. %1$d item(s) (%2$s) definitief verwijderen? Dit kan niet ongedaan worden gemaakt.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d item(s) worden verplaatst naar de UFM-prullenbak en %2$d item(s) worden definitief verwijderd (%3$s totaal).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+Verwijderingslijst wissen?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+Alle %1$d item(s) uit de verwijderingslijst verwijderen en terugplaatsen in uw swipe-deck?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+Alles wissen
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+%1$d van %2$d verwijderen…
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+Items die nog steeds gemarkeerd zijn voor verwijdering
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+Je hebt nog steeds %1$d item(s) gemarkeerd voor verwijdering. Wilt u ze nu bekijken of de lijst weggooien?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+Recensie (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+Lijst weggooien
+</string>
+    <string name="swipe_cleaner_guide_title">
+Hoe Swipe Cleaner werkt
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+Sorteer foto\'s en video\'s snel met veilige beoordeling voordat u ze verwijdert
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+Normale bedieningselementen zijn uitgeschakeld
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+Terwijl de Swipe Cleaner-modus is ingeschakeld, is de normale functionaliteit van Image Viewer en Diavoorstelling (normaal vegen tussen items, fotobewerking en automatisch afspelen van diavoorstellingen) uitgeschakeld. Pinch-to-zoom en dubbeltikken-zoomen werken nog steeds op foto\'s. Tik op het scherm om de bedieningselementen weer te geven en gebruik Exit Cleaner of het menu met drie stippen rechtsboven om op elk gewenst moment terug te keren naar de normale modus.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+Gebaren en bediening
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+Veeg naar rechts – Behouden
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+Bewaar het item en ga naar het volgende.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+Veeg naar links: Markeer voor verwijdering
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+Voegt het item veilig toe aan de verwijderingsbadge zonder het nog te verwijderen.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+Veeg omlaag - ga naar volgende
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+Sla dit item voorlopig over en ga naar het volgende.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+Veeg omhoog: ga terug naar vorige
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+Keer terug naar het vorige item en maak uw laatste veegbeweging ongedaan.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+Eén tik — Bedieningselementen weergeven/verbergen
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+Schakel de knoppen voor automatisch verbergen, bestandsinformatie en de knop Opschonen afsluiten in of uit.
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+Veilige beoordeling en onafhankelijke instellingen
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+Er wordt niets verwijderd als u naar links veegt. Tik op de rode telbadge op het scherm om de miniaturen in de raster- of lijstweergave te bekijken, verwijder elk item terug naar het kaartspel en bevestig de verwijdering met behulp van uw normale UFM-prullenbakregels. Image Viewer en Slideshow onthouden de Swipe Cleaner-modus onafhankelijk van elkaar.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+Ik heb het
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

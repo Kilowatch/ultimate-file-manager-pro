@@ -23439,6 +23439,247 @@ O acesso à pasta expirou. Selecione novamente esta pasta para retomar o monitor
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+Modo Swipe Cleaner (Visualizador de imagens e apresentação de slides)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+Modo de limpeza de deslize
+</string>
+    <string name="swipe_cleaner_menu_on">
+SOBRE
+</string>
+    <string name="swipe_cleaner_menu_off">
+DESLIGADO
+</string>
+    <string name="swipe_cleaner_menu_guide">
+Guia de limpeza de furto
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+Deslizar limpador
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+Modo normal
+</string>
+    <string name="swipe_cleaner_disable_btn">
+Sair do limpador
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+Desative o modo Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+Guia prático do limpador de furto
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+Modo Swipe Cleaner ativo – os controles normais do visualizador estão desativados
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+Modo Swipe Cleaner ativado
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+Retornou ao modo normal
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+O modo Swipe Cleaner não está disponível para arquivos somente leitura ou temporários
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+O arquivo protegido não pode ser marcado para exclusão
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+Já no primeiro item
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+MANTER
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+EXCLUIR
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+PULAR
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+ANTERIOR
+</string>
+    <string name="swipe_cleaner_action_previous">
+Anterior
+</string>
+    <string name="swipe_cleaner_action_delete">
+Excluir
+</string>
+    <string name="swipe_cleaner_action_skip">
+Pular
+</string>
+    <string name="swipe_cleaner_action_keep">
+Manter
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+Revise %1$d itens marcados para exclusão
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+Todos os itens revisados
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+Escolha o que fazer com seus itens marcados
+</string>
+    <string name="swipe_cleaner_summary_kept">
+Mantido: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+Ignorado: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+Marcado para exclusão: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+Revisar e excluir (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+Revisão ignorada (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+Recomeçar
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+Mudar para o modo normal
+</string>
+    <string name="swipe_cleaner_review_title">
+Revisar exclusões
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d itens • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 item • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+Alternar entre visualização em grade e lista
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+Limpar todos os itens marcados
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+Remover da lista de exclusão
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+Nenhum item marcado para exclusão
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+Os itens removidos foram devolvidos ao seu conjunto de furtos.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+Mova %1$d para a Lixeira
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+Mova 1 para a Lixeira
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+Excluir permanentemente %1$d
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+Excluir permanentemente 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+Excluir %1$d itens
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+Mover para a Lixeira?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+Excluir itens permanentemente?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+Confirmar exclusão
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+Mover %1$d item(s) (%2$s) para a Lixeira do UFM? Você pode restaurá-los posteriormente na Lixeira.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+A Lixeira está desabilitada para esses arquivos. Excluir %1$d itens permanentemente (%2$s)? Isto não pode ser desfeito.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d itens serão movidos para a Lixeira do UFM e %2$d itens serão excluídos permanentemente (%3$s total).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+Limpar lista de exclusão?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+Remover todos os %1$d itens da lista de exclusão e devolvê-los à sua plataforma de deslizamento?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+Limpar tudo
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+Excluindo %1$d de %2$d…
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+Itens ainda marcados para exclusão
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+Você ainda tem %1$d itens marcados para exclusão. Gostaria de revisá-los agora ou descartar a lista?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+Revisão (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+Lista de descarte
+</string>
+    <string name="swipe_cleaner_guide_title">
+Como funciona o limpador de furto
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+Classifique fotos e vídeos rapidamente com revisão segura antes de excluir
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+Os controles normais estão desativados
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+Enquanto o modo Swipe Cleaner estiver ativado, a funcionalidade normal do Visualizador de imagens e da apresentação de slides (deslizar normalmente entre itens, edição de fotos e reprodução automática da apresentação de slides) será desativada. Apertar para aplicar zoom e tocar duas vezes no zoom ainda funcionam nas fotos. Toque na tela para mostrar os controles e use Sair do limpador ou o menu de três pontos no canto superior direito para retornar ao modo normal a qualquer momento.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+Gestos e controles
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+Deslize para a direita – Manter
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+Mantenha o item e passe para o próximo.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+Deslize para a esquerda – Marcar para exclusão
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+Adiciona o item com segurança ao selo de exclusão sem excluí-lo ainda.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+Deslize para baixo – pule para o próximo
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+Pule este item por enquanto e pule para o próximo.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+Deslize para cima – volte ao anterior
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+Volte ao item anterior e desfaça o último golpe.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+Toque Único – Mostrar/Ocultar Controles
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+Alterne os controles de ocultação automática, as informações do arquivo e o botão Sair do limpador.
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+Revisão segura e configurações independentes
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+Nada é excluído quando você desliza para a esquerda. Toque no emblema de contagem vermelha na tela para revisar miniaturas na visualização de grade ou lista, remover qualquer item de volta ao deck e confirmar a exclusão usando as regras normais da Lixeira do UFM. O Visualizador de imagens e a apresentação de slides lembram o modo Swipe Cleaner de forma independente.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+Entendi
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

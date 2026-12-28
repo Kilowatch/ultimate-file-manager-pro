@@ -23417,6 +23417,247 @@ UFM बंद होने पर नई फ़ाइलों की जाँ�
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+स्वाइप क्लीनर मोड (छवि दर्शक और स्लाइड शो)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+स्वाइप क्लीनर मोड
+</string>
+    <string name="swipe_cleaner_menu_on">
+पर
+</string>
+    <string name="swipe_cleaner_menu_off">
+बंद
+</string>
+    <string name="swipe_cleaner_menu_guide">
+स्वाइप क्लीनर गाइड
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+स्वाइप क्लीनर
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+सामान्य मोड
+</string>
+    <string name="swipe_cleaner_disable_btn">
+क्लीनर से बाहर निकलें
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+स्वाइप क्लीनर मोड अक्षम करें
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+स्वाइप क्लीनर कैसे करें गाइड
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+स्वाइप क्लीनर मोड सक्रिय - सामान्य दर्शक नियंत्रण अक्षम हैं
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+स्वाइप क्लीनर मोड सक्षम
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+सामान्य मोड पर वापस आ गया
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+स्वाइप क्लीनर मोड केवल पढ़ने योग्य या अस्थायी फ़ाइलों के लिए उपलब्ध नहीं है
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+संरक्षित फ़ाइल को हटाने के लिए चिह्नित नहीं किया जा सकता
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+पहले ही आइटम पर
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+रखना
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+मिटाना
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+छोडना
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+पहले का
+</string>
+    <string name="swipe_cleaner_action_previous">
+पहले का
+</string>
+    <string name="swipe_cleaner_action_delete">
+मिटाना
+</string>
+    <string name="swipe_cleaner_action_skip">
+छोडना
+</string>
+    <string name="swipe_cleaner_action_keep">
+रखना
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+हटाने के लिए चिह्नित %1$d आइटम की समीक्षा करें
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+सभी वस्तुओं की समीक्षा की गई
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+चुनें कि आपके चिह्नित आइटमों के साथ क्या करना है
+</string>
+    <string name="swipe_cleaner_summary_kept">
+रखा गया: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+छोड़ा गया: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+हटाने के लिए चिह्नित: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+समीक्षा करें और हटाएं (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+समीक्षा छोड़ी गई (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+प्रारंभ करें
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+सामान्य मोड पर स्विच करें
+</string>
+    <string name="swipe_cleaner_review_title">
+विलोपन की समीक्षा करें
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d आइटम • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 आइटम • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+ग्रिड और सूची दृश्य के बीच स्विच करें
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+सभी चिह्नित आइटम साफ़ करें
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+विलोपन सूची से हटाएँ
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+हटाने के लिए कोई आइटम चिह्नित नहीं किया गया
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+हटाए गए आइटम आपके स्वाइप डेक पर वापस कर दिए गए हैं।
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+%1$d को रीसायकल बिन में ले जाएँ
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+1 को रीसायकल बिन में ले जाएँ
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+%1$d को हमेशा के लिए मिटाएँ
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+स्थायी रूप से हटाएँ 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+%1$d आइटम हटाएं
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+रीसायकल बिन में ले जाएँ?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+आइटम स्थायी रूप से हटाएँ?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+हटाने की पुष्टि करें
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+%1$d आइटम (%2$s) को UFM रीसायकल बिन में ले जाएं? आप उन्हें बाद में रीसायकल बिन से पुनर्स्थापित कर सकते हैं।
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+इन फ़ाइलों के लिए रीसायकल बिन अक्षम है। %1$d आइटम (%2$s) को स्थायी रूप से हटाएं? इसे असंपादित नहीं किया जा सकता है।
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d आइटम को UFM रीसायकल बिन में ले जाया जाएगा और %2$d आइटम को स्थायी रूप से हटा दिया जाएगा (%3$s कुल)।
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+विलोपन सूची साफ़ करें?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+विलोपन सूची से सभी %1$d आइटम निकालें और उन्हें अपने स्वाइप डेक पर वापस लौटाएँ?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+सभी साफ करें
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+%2$d में से %1$d हटाया जा रहा है...
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+आइटम अभी भी हटाने के लिए चिह्नित हैं
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+आपके पास अभी भी %1$d आइटम हटाने के लिए चिह्नित हैं। क्या आप अभी उनकी समीक्षा करना चाहेंगे या सूची को त्याग देंगे?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+समीक्षा करें (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+सूची त्यागें
+</string>
+    <string name="swipe_cleaner_guide_title">
+स्वाइप क्लीनर कैसे काम करता है
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+हटाने से पहले सुरक्षित समीक्षा के साथ फ़ोटो और वीडियो को तेजी से क्रमबद्ध करें
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+सामान्य नियंत्रण अक्षम हैं
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+जबकि स्वाइप क्लीनर मोड सक्षम है, सामान्य छवि व्यूअर और स्लाइड शो कार्यक्षमता (आइटमों के बीच सामान्य स्वाइपिंग, फोटो संपादन और स्लाइड शो ऑटो-प्ले) अक्षम है। पिंच-टू-ज़ूम और डबल-टैप ज़ूम अभी भी फ़ोटो पर काम करते हैं। नियंत्रण दिखाने के लिए स्क्रीन पर टैप करें और किसी भी समय सामान्य मोड पर लौटने के लिए एक्ज़िट क्लीनर या शीर्ष-दाएं 3-बिंदु मेनू का उपयोग करें।
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+इशारे और नियंत्रण
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+दाएँ स्वाइप करें - रखें
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+आइटम रखें और अगले आइटम पर जाएं।
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+बाईं ओर स्वाइप करें - हटाने के लिए चिह्नित करें
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+आइटम को अभी तक हटाए बिना डिलीट बैज में सुरक्षित रूप से जोड़ता है।
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+नीचे स्वाइप करें - अगले पर जाएं
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+अभी के लिए इस आइटम को छोड़ें और अगले आइटम पर जाएं।
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+ऊपर की ओर स्वाइप करें - पिछले पर वापस जाएं
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+पिछले आइटम पर लौटें और अपना अंतिम स्वाइप पूर्ववत करें।
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+सिंगल टैप - नियंत्रण दिखाएँ / छिपाएँ
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+स्वतः-छिपाने के नियंत्रण, फ़ाइल जानकारी और निकास क्लीनर बटन को टॉगल करें।
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+सुरक्षित समीक्षा एवं स्वतंत्र सेटिंग्स
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+जब आप बाईं ओर स्वाइप करते हैं तो कुछ भी नहीं हटाया जाता है। ग्रिड या सूची दृश्य में थंबनेल की समीक्षा करने के लिए स्क्रीन पर लाल गिनती बैज को टैप करें, किसी भी आइटम को वापस डेक पर हटा दें, और अपने सामान्य यूएफएम रीसायकल बिन नियमों का उपयोग करके हटाने की पुष्टि करें। इमेज व्यूअर और स्लाइड शो स्वाइप क्लीनर मोड को स्वतंत्र रूप से याद रखते हैं।
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+समझ गया
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

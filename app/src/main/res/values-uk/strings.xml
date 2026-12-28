@@ -23440,6 +23440,247 @@ PDF-файл, захищений паролем
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+Режим очищення пальцем (перегляд зображень і слайд-шоу)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+Режим очищення пальцем
+</string>
+    <string name="swipe_cleaner_menu_on">
+УВІМКНЕНО
+</string>
+    <string name="swipe_cleaner_menu_off">
+ВИМКНЕНО
+</string>
+    <string name="swipe_cleaner_menu_guide">
+Посібник з очищення Swipe
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+Нормальний режим
+</string>
+    <string name="swipe_cleaner_disable_btn">
+Вийти з Cleaner
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+Вимкніть режим очищення Swipe
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+Посібник Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+Активний режим очищення Swipe Cleaner — звичайні елементи керування перегляду вимкнено
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+Увімкнуто режим очищення Swipe
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+Повернувся до звичайного режиму
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+Режим очищення Swipe Cleaner недоступний для файлів лише для читання або тимчасових файлів
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+Захищений файл не можна позначити для видалення
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+Вже на першому пункті
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+ЗБЕРІГАЙТЕ
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+ВИДАЛИТИ
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+ПРОПУСТИТИ
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+ПОПЕРЕДНІЙ
+</string>
+    <string name="swipe_cleaner_action_previous">
+Попередній
+</string>
+    <string name="swipe_cleaner_action_delete">
+Видалити
+</string>
+    <string name="swipe_cleaner_action_skip">
+Пропустити
+</string>
+    <string name="swipe_cleaner_action_keep">
+Тримайте
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+Перегляньте %1$d елементи, помічені для видалення
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+Усі позиції переглянуто
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+Виберіть, що робити з позначеними предметами
+</string>
+    <string name="swipe_cleaner_summary_kept">
+Збережено: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+Пропущено: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+Позначено для видалення: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+Переглянути та видалити (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+Перегляд пропущено (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+Почніть спочатку
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+Перейти в звичайний режим
+</string>
+    <string name="swipe_cleaner_review_title">
+Перегляд видалень
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d елементів • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 елемент • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+Перемикання між переглядом сітки та списком
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+Очистити всі позначені елементи
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+Видалити зі списку видалення
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+Немає елементів, позначених для видалення
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+Вилучені предмети повернуто до вашої колоди.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+Перемістити %1$d до кошика
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+Перемістити 1 до кошика
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+Назавжди видалити %1$d
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+Видалити назавжди 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+Видалити %1$d елементи
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+Перемістити до кошика?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+Видалити елементи назавжди?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+Підтвердити видалення
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+Перемістити %1$d елемент(ів) (%2$s) до кошика UFM? Ви можете відновити їх пізніше з кошика.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+Кошик вимкнено для цих файлів. Назавжди видалити %1$d елемент(и) (%2$s)? Це неможливо скасувати.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d елемент(ів) буде переміщено до кошика UFM, а %2$d елемент(ів) буде остаточно видалено (загалом %3$s).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+Очистити список видалення?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+Видалити всі %1$d елементи зі списку видалення та повернути їх до вашої колоди?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+Очистити все
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+Видалення %1$d з %2$d…
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+Елементи, які все ще позначені для видалення
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+У вас ще є %1$d елементи, позначені для видалення. Хочете переглянути їх зараз чи скасувати список?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+Огляд (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+Список відмов
+</string>
+    <string name="swipe_cleaner_guide_title">
+Як працює Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+Швидко сортуйте фотографії та відео за допомогою безпечного перегляду перед видаленням
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+Звичайні елементи керування вимкнено
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+Коли ввімкнено режим очищення Swipe Cleaner, звичайні функції перегляду зображень і слайд-шоу (звичайне переміщення між елементами, редагування фотографій і автоматичне відтворення слайд-шоу) вимкнено. Масштабування зведенням пальців і подвійне торкання все ще працюють на фотографіях. Торкніться екрана, щоб відобразити елементи керування, і скористайтеся Exit Cleaner або меню з трьома крапками вгорі праворуч, щоб будь-коли повернутися до нормального режиму.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+Жести та елементи керування
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+Свайп праворуч — зберегти
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+Зберігайте предмет і переходьте до наступного.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+Проведіть ліворуч — позначка для видалення
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+Безпечно додає елемент до значка видалення, не видаляючи його.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+Проведіть пальцем вниз — перейдіть до наступного
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+Наразі пропустіть цей пункт і перейдіть до наступного.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+Проведіть пальцем угору — повернутися до попереднього
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+Поверніться до попереднього елемента та скасуйте останнє свайпування.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+Один дотик — Показати/Сховати елементи керування
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+Перемикайте елементи керування автоматичним приховуванням, інформацію про файл і кнопку «Вийти з засобу очищення».
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+Безпечний огляд і незалежні налаштування
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+Нічого не видаляється, якщо провести пальцем ліворуч. Торкніться червоного значка лічильника на екрані, щоб переглянути мініатюри в режимі сітки або списку, видалити будь-який елемент назад у колоду та підтвердити видалення за допомогою звичайних правил кошика UFM. Засіб перегляду зображень і слайд-шоу запам’ятовують режим очищення пальцем окремо.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+Зрозуміло
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

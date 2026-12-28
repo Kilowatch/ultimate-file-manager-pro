@@ -23440,6 +23440,247 @@ UFM이 닫혀 있는 동안 새 파일을 확인하고 Android 알림을 게시�
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+스와이프 클리너 모드(이미지 뷰어 및 슬라이드쇼)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+스와이프 클리너 모드
+</string>
+    <string name="swipe_cleaner_menu_on">
+에
+</string>
+    <string name="swipe_cleaner_menu_off">
+끄다
+</string>
+    <string name="swipe_cleaner_menu_guide">
+스와이프 클리너 가이드
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+스와이프 클리너
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+일반 모드
+</string>
+    <string name="swipe_cleaner_disable_btn">
+클리너 종료
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+스와이프 클리너 모드 비활성화
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+스와이프 클리너 사용법 가이드
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+스와이프 클리너 모드 활성화 - 일반 뷰어 컨트롤이 비활성화됩니다.
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+스와이프 클리너 모드 활성화됨
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+일반 모드로 돌아왔습니다
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+읽기 전용 파일이나 임시 파일에는 스와이프 클리너 모드를 사용할 수 없습니다.
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+보호된 파일은 삭제 표시할 수 없습니다.
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+이미 첫 번째 항목에
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+유지하다
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+삭제
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+건너뛰다
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+이전의
+</string>
+    <string name="swipe_cleaner_action_previous">
+이전의
+</string>
+    <string name="swipe_cleaner_action_delete">
+삭제
+</string>
+    <string name="swipe_cleaner_action_skip">
+건너뛰다
+</string>
+    <string name="swipe_cleaner_action_keep">
+유지하다
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+삭제 표시된 %1$d 항목 검토
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+모든 항목을 검토했습니다.
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+표시된 항목을 어떻게 처리할지 선택하세요
+</string>
+    <string name="swipe_cleaner_summary_kept">
+보관됨: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+건너뛴 날짜: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+삭제 표시: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+검토 및 삭제(%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+검토를 건너뛰었습니다(%1$d).
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+다시 시작
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+일반 모드로 전환
+</string>
+    <string name="swipe_cleaner_review_title">
+삭제 검토
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d 항목 • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+항목 1개 • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+그리드 보기와 목록 보기 간 전환
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+표시된 항목 모두 지우기
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+삭제 목록에서 제거
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+삭제 표시된 항목이 없습니다.
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+제거된 아이템은 스와이프 덱으로 반환되었습니다.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+%1$d을(를) 휴지통으로 이동
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+1개를 휴지통으로 이동
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+%1$d 영구 삭제
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+1개 영구 삭제
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+%1$d 항목 삭제
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+휴지통으로 이동하시겠습니까?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+항목을 영구적으로 삭제하시겠습니까?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+삭제 확인
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+%1$d 항목(%2$s)을 UFM 휴지통으로 이동하시겠습니까? 나중에 휴지통에서 복원할 수 있습니다.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+이러한 파일에 대해서는 휴지통이 비활성화되어 있습니다. %1$d개 항목(%2$s)을(를) 영구적으로 삭제하시겠습니까? 이 작업은 취소할 수 없습니다.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d개 항목이 UFM 휴지통으로 이동되고 %2$d개 항목이 영구적으로 삭제됩니다(총 %3$s개).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+삭제 목록을 지우시겠습니까?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+삭제 목록에서 모든 %1$d 항목을 제거하고 스와이프 덱으로 되돌리시겠습니까?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+모두 지우기
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+%2$d 중 %1$d 삭제 중…
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+여전히 삭제 표시가 있는 항목
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+삭제 표시된 항목이 아직 %1$d개 있습니다. 지금 검토하시겠습니까, 아니면 목록을 삭제하시겠습니까?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+검토(%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+폐기 목록
+</string>
+    <string name="swipe_cleaner_guide_title">
+스와이프 클리너 작동 방식
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+삭제하기 전에 안전하게 검토하여 사진과 비디오를 빠르게 정렬하세요.
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+일반 컨트롤이 비활성화됩니다
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+스와이프 클리너 모드가 활성화된 동안 일반 이미지 뷰어 및 슬라이드쇼 기능(항목 간 일반적인 스와이프, 사진 편집 및 슬라이드쇼 자동 재생)은 비활성화됩니다. 손가락으로 확대/축소 및 두 번 탭하여 확대/축소하는 기능은 사진에서 계속 작동합니다. 화면을 탭하여 컨트롤을 표시하고 종료 클리너 또는 오른쪽 상단의 점 3개 메뉴를 사용하여 언제든지 일반 모드로 돌아갈 수 있습니다.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+제스처 및 컨트롤
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+오른쪽으로 스와이프 - 유지
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+해당 항목을 유지하고 다음 항목으로 이동합니다.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+왼쪽으로 스와이프 - 삭제 표시
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+항목을 아직 삭제하지 않고 삭제 배지에 안전하게 추가합니다.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+아래로 스와이프 - 다음으로 건너뛰기
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+지금은 이 항목을 건너뛰고 다음 항목으로 이동하세요.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+위로 스와이프 - 이전으로 돌아가기
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+이전 항목으로 돌아가서 마지막 스와이프를 취소하세요.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+단일 탭 — 컨트롤 표시/숨기기
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+자동 숨기기 컨트롤, 파일 정보 및 클리너 종료 버튼을 전환합니다.
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+안전한 검토 및 독립적인 설정
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+왼쪽으로 스와이프하면 아무것도 삭제되지 않습니다. 화면의 빨간색 카운트 배지를 탭하여 그리드 또는 목록 보기에서 썸네일을 검토하고, 항목을 다시 데크로 제거하고, 일반 UFM 휴지통 규칙을 사용하여 삭제를 확인하세요. 이미지 뷰어와 슬라이드쇼는 스와이프 클리너 모드를 독립적으로 기억합니다.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+알았어요
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

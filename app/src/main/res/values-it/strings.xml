@@ -23390,6 +23390,247 @@ L\'accesso alla cartella è scaduto. Seleziona nuovamente questa cartella per ri
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+Modalità di pulizia dello scorrimento (visualizzatore di immagini e presentazione)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+Modalità pulizia scorrimento
+</string>
+    <string name="swipe_cleaner_menu_on">
+SU
+</string>
+    <string name="swipe_cleaner_menu_off">
+SPENTO
+</string>
+    <string name="swipe_cleaner_menu_guide">
+Guida alla pulizia dello scorrimento
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+Pulisci scorrimento
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+Modalità normale
+</string>
+    <string name="swipe_cleaner_disable_btn">
+Esci da Pulitore
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+Disabilita la modalità Pulizia scorrimento
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+Guida pratica per Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+Modalità Pulizia scorrimento attiva: i normali controlli del visualizzatore sono disabilitati
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+Modalità pulizia scorrimento abilitata
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+Ritornato alla modalità normale
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+La modalità Pulizia scorrimento non è disponibile per i file di sola lettura o temporanei
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+Il file protetto non può essere contrassegnato per l\'eliminazione
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+Già al primo punto
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+MANTENERE
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+ELIMINARE
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+SALTARE
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+PRECEDENTE
+</string>
+    <string name="swipe_cleaner_action_previous">
+Precedente
+</string>
+    <string name="swipe_cleaner_action_delete">
+Eliminare
+</string>
+    <string name="swipe_cleaner_action_skip">
+Saltare
+</string>
+    <string name="swipe_cleaner_action_keep">
+Mantenere
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+Rivedi %1$d elementi contrassegnati per l\'eliminazione
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+Tutti gli articoli recensiti
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+Scegli cosa fare con gli articoli contrassegnati
+</string>
+    <string name="swipe_cleaner_summary_kept">
+Mantenuto: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+Saltato: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+Contrassegnato per l\'eliminazione: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+Rivedi ed elimina (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+Revisione saltata (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+Ricominciare
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+Passa alla modalità normale
+</string>
+    <string name="swipe_cleaner_review_title">
+Rivedi le eliminazioni
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d elementi • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 elemento • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+Passa dalla visualizzazione Griglia a quella Elenco
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+Cancella tutti gli elementi contrassegnati
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+Rimuovi dall\'elenco di eliminazione
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+Nessun elemento contrassegnato per l\'eliminazione
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+Gli oggetti rimossi sono stati rimessi nel tuo mazzo a scorrimento.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+Sposta %1$d nel Cestino
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+Sposta 1 nel Cestino
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+Elimina definitivamente %1$d
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+Elimina definitivamente 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+Elimina %1$d elementi
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+Spostare nel cestino?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+Eliminare definitivamente gli elementi?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+Conferma l\'eliminazione
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+Vuoi spostare %1$d elemento/i (%2$s) nel Cestino UFM? Puoi ripristinarli in seguito dal Cestino.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+Il Cestino è disabilitato per questi file. Eliminare definitivamente %1$d elemento/i (%2$s)? Questa operazione non può essere annullata.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d elementi verranno spostati nel Cestino UFM e %2$d elementi verranno eliminati definitivamente (%3$s totale).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+Cancellare l\'elenco delle eliminazioni?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+Rimuovere tutti gli %1$d elementi dall\'elenco di eliminazione e restituirli allo swipe deck?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+Cancella tutto
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+Eliminazione di %1$d di %2$d...
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+Elementi ancora contrassegnati per l\'eliminazione
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+Hai ancora %1$d elementi contrassegnati per l\'eliminazione. Desideri rivederli adesso o eliminare l\'elenco?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+Revisione (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+Elenco scarti
+</string>
+    <string name="swipe_cleaner_guide_title">
+Come funziona Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+Ordina velocemente foto e video con la revisione sicura prima dell\'eliminazione
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+I controlli normali sono disabilitati
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+Mentre la modalità Pulizia scorrimento è abilitata, la normale funzionalità del visualizzatore di immagini e della presentazione (scorrimento normale tra gli elementi, editing di foto e riproduzione automatica della presentazione) è disabilitata. Lo zoom con le dita per zoomare e lo zoom con doppio tocco funzionano ancora sulle foto. Tocca lo schermo per mostrare i controlli e utilizza Esci da Cleaner o il menu a 3 punti in alto a destra per tornare alla modalità normale in qualsiasi momento.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+Gesti e controlli
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+Scorri verso destra: Mantieni
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+Conserva l\'elemento e passa a quello successivo.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+Scorri verso sinistra: seleziona per l\'eliminazione
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+Aggiunge in modo sicuro l\'elemento al badge di eliminazione senza ancora eliminarlo.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+Scorri verso il basso: passa a successivo
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+Salta questo elemento per ora e passa a quello successivo.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+Scorri verso l\'alto: torna al precedente
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+Torna all\'elemento precedente e annulla l\'ultimo scorrimento.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+Tocco singolo: mostra/nascondi controlli
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+Attiva/disattiva i controlli per nascondere automaticamente, le informazioni sui file e il pulsante Esci da Cleaner.
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+Revisione sicura e impostazioni indipendenti
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+Non viene eliminato nulla quando scorri verso sinistra. Tocca il badge rosso del conteggio sullo schermo per rivedere le miniature nella visualizzazione Griglia o Elenco, rimuovere eventuali elementi dal mazzo e confermare l\'eliminazione utilizzando le normali regole del Cestino UFM. Il Visualizzatore immagini e la Presentazione ricordano la modalità Pulizia scorrimento in modo indipendente.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+Fatto
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

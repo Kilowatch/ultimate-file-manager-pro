@@ -23411,6 +23411,247 @@ Mappåtkomst upphörde. Välj den här mappen igen för att återuppta övervakn
         <item quantity="one">%1$d new file added</item>
         <item quantity="other">%1$d new files added</item>
     </plurals>
+
+    <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
+    <string name="backup_pref_swipe_cleaner">
+Sveprensningsläge (bildvisare och bildspel)
+</string>
+    <string name="swipe_cleaner_menu_toggle">
+Svep rengöringsläge
+</string>
+    <string name="swipe_cleaner_menu_on">
+PÅ
+</string>
+    <string name="swipe_cleaner_menu_off">
+AV
+</string>
+    <string name="swipe_cleaner_menu_guide">
+Swipe Cleaner Guide
+</string>
+    <string name="swipe_cleaner_mode_badge_active">
+Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_mode_badge_normal">
+Normalläge
+</string>
+    <string name="swipe_cleaner_disable_btn">
+Avsluta Cleaner
+</string>
+    <string name="swipe_cleaner_cd_disable_btn">
+Inaktivera Swipe Cleaner Mode
+</string>
+    <string name="swipe_cleaner_cd_guide_btn">
+Hur-to-guide för Swipe Cleaner
+</string>
+    <string name="swipe_cleaner_opened_active_toast">
+Swipe Cleaner-läge aktivt — normala visningskontroller är inaktiverade
+</string>
+    <string name="swipe_cleaner_enabled_toast">
+Swipe Cleaner-läge aktiverat
+</string>
+    <string name="swipe_cleaner_disabled_toast">
+Återgick till normalt läge
+</string>
+    <string name="swipe_cleaner_ineligible_toast">
+Swipe Cleaner Mode är inte tillgängligt för skrivskyddade eller temporära filer
+</string>
+    <string name="swipe_cleaner_protected_blocked_toast">
+Skyddad fil kan inte markeras för radering
+</string>
+    <string name="swipe_cleaner_at_start_toast">
+Redan vid första föremålet
+</string>
+    <string name="swipe_cleaner_stamp_keep">
+HÅLLA
+</string>
+    <string name="swipe_cleaner_stamp_delete">
+RADERA
+</string>
+    <string name="swipe_cleaner_stamp_skip">
+HOPPA
+</string>
+    <string name="swipe_cleaner_stamp_previous">
+TIDIGARE
+</string>
+    <string name="swipe_cleaner_action_previous">
+Tidigare
+</string>
+    <string name="swipe_cleaner_action_delete">
+Radera
+</string>
+    <string name="swipe_cleaner_action_skip">
+Hoppa
+</string>
+    <string name="swipe_cleaner_action_keep">
+Hålla
+</string>
+    <string name="swipe_cleaner_cd_delete_badge">
+Granska %1$d objekt markerade för radering
+</string>
+    <string name="swipe_cleaner_progress_counter">%1$d / %2$d</string>
+    <string name="swipe_cleaner_summary_title">
+Alla föremål granskade
+</string>
+    <string name="swipe_cleaner_summary_subtitle">
+Välj vad du ska göra med dina markerade föremål
+</string>
+    <string name="swipe_cleaner_summary_kept">
+Behöll: %1$d
+</string>
+    <string name="swipe_cleaner_summary_skipped">
+Hoppade över: %1$d
+</string>
+    <string name="swipe_cleaner_summary_queued">
+Markerad för radering: %1$d (%2$s)
+</string>
+    <string name="swipe_cleaner_summary_review_btn">
+Granska och ta bort (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_skipped_btn">
+Recensionen hoppade över (%1$d)
+</string>
+    <string name="swipe_cleaner_summary_restart_all_btn">
+Börja om från början
+</string>
+    <string name="swipe_cleaner_summary_exit_mode_btn">
+Växla till normalt läge
+</string>
+    <string name="swipe_cleaner_review_title">
+Granska raderingar
+</string>
+    <string name="swipe_cleaner_review_subtitle">
+%1$d objekt • %2$s
+</string>
+    <string name="swipe_cleaner_review_subtitle_one">
+1 objekt • %1$s
+</string>
+    <string name="swipe_cleaner_review_cd_toggle_view">
+Växla mellan rutnäts- och listvy
+</string>
+    <string name="swipe_cleaner_review_cd_clear_all">
+Rensa alla markerade objekt
+</string>
+    <string name="swipe_cleaner_review_cd_remove_item">
+Ta bort från raderingslistan
+</string>
+    <string name="swipe_cleaner_review_empty_title">
+Inga objekt markerade för radering
+</string>
+    <string name="swipe_cleaner_review_empty_subtitle">
+Borttagna föremål har returnerats till ditt svepkort.
+</string>
+    <string name="swipe_cleaner_review_btn_trash">
+Flytta %1$d till papperskorgen
+</string>
+    <string name="swipe_cleaner_review_btn_trash_one">
+Flytta 1 till papperskorgen
+</string>
+    <string name="swipe_cleaner_review_btn_permanent">
+Ta bort %1$d permanent
+</string>
+    <string name="swipe_cleaner_review_btn_permanent_one">
+Ta bort permanent 1
+</string>
+    <string name="swipe_cleaner_review_btn_mixed">
+Ta bort %1$d objekt
+</string>
+    <string name="swipe_cleaner_confirm_title_trash">
+Flytta till papperskorgen?
+</string>
+    <string name="swipe_cleaner_confirm_title_permanent">
+Ta bort objekt permanent?
+</string>
+    <string name="swipe_cleaner_confirm_title_mixed">
+Bekräfta borttagning
+</string>
+    <string name="swipe_cleaner_confirm_msg_trash">
+Flytta %1$d föremål (%2$s) till UFM papperskorgen? Du kan återställa dem senare från papperskorgen.
+</string>
+    <string name="swipe_cleaner_confirm_msg_permanent">
+Papperskorgen är inaktiverad för dessa filer. Vill du ta bort %1$d objekt (%2$s) permanent? Detta kan inte ångras.
+</string>
+    <string name="swipe_cleaner_confirm_msg_mixed">
+%1$d objekt(er) kommer att flyttas till UFM papperskorgen och %2$d objekt(er) kommer att raderas permanent (%3$s totalt).
+</string>
+    <string name="swipe_cleaner_confirm_clear_title">
+Rensa raderingslistan?
+</string>
+    <string name="swipe_cleaner_confirm_clear_msg">
+Vill du ta bort alla %1$d objekt från raderingslistan och återföra dem till ditt svepkort?
+</string>
+    <string name="swipe_cleaner_confirm_clear_btn">
+Rensa alla
+</string>
+    <string name="swipe_cleaner_deleting_progress">
+Tar bort %1$d av %2$d...
+</string>
+    <string name="swipe_cleaner_exit_guard_title">
+Objekt som fortfarande är markerade för radering
+</string>
+    <string name="swipe_cleaner_exit_guard_msg">
+Du har fortfarande %1$d objekt markerade för radering. Vill du granska dem nu eller slänga listan?
+</string>
+    <string name="swipe_cleaner_exit_guard_review">
+Recension (%1$d)
+</string>
+    <string name="swipe_cleaner_exit_guard_discard">
+Släng lista
+</string>
+    <string name="swipe_cleaner_guide_title">
+Hur Swipe Cleaner fungerar
+</string>
+    <string name="swipe_cleaner_guide_subtitle">
+Sortera foton och videor snabbt med säker granskning innan du raderar dem
+</string>
+    <string name="swipe_cleaner_guide_warning_title">
+Normala kontroller är inaktiverade
+</string>
+    <string name="swipe_cleaner_guide_warning_body">
+Medan läget Swipe Cleaner är aktiverat är normal bildvisare och bildspelsfunktionalitet (normal svepning mellan objekt, fotoredigering och automatisk uppspelning av bildspel) inaktiverad. Nyp för att zooma och dubbeltryckszoom fungerar fortfarande på foton. Tryck på skärmen för att visa kontroller och använd Exit Cleaner eller den övre högra menyn med tre punkter för att återgå till normalt läge när som helst.
+</string>
+    <string name="swipe_cleaner_guide_gestures_title">
+Gester och kontroller
+</string>
+    <string name="swipe_cleaner_guide_right_label">
+Svep åt höger — Behåll
+</string>
+    <string name="swipe_cleaner_guide_right_desc">
+Behåll objektet och flytta till nästa.
+</string>
+    <string name="swipe_cleaner_guide_left_label">
+Svep åt vänster — Markera för radering
+</string>
+    <string name="swipe_cleaner_guide_left_desc">
+Lägger till objektet på ett säkert sätt i raderingsmärket utan att ta bort det ännu.
+</string>
+    <string name="swipe_cleaner_guide_down_label">
+Svep nedåt — Hoppa till nästa
+</string>
+    <string name="swipe_cleaner_guide_down_desc">
+Hoppa över det här objektet för nu och hoppa till nästa.
+</string>
+    <string name="swipe_cleaner_guide_up_label">
+Svep uppåt — Gå tillbaka till föregående
+</string>
+    <string name="swipe_cleaner_guide_up_desc">
+Gå tillbaka till föregående objekt och ångra ditt senaste svep.
+</string>
+    <string name="swipe_cleaner_guide_tap_label">
+Enkeltryck — Visa/dölj kontroller
+</string>
+    <string name="swipe_cleaner_guide_tap_desc">
+Växla mellan kontrollerna för automatiskt döljande, filinformation och Avsluta Cleaner-knappen.
+</string>
+    <string name="swipe_cleaner_guide_review_title">
+Säker granskning och oberoende inställningar
+</string>
+    <string name="swipe_cleaner_guide_review_body">
+Ingenting raderas när du sveper åt vänster. Tryck på det röda räknemärket på skärmen för att granska miniatyrer i rutnäts- eller listvyn, ta bort alla föremål tillbaka till leken och bekräfta borttagningen med dina normala UFM-papperskorgsregler. Image Viewer och Slideshow minns Swipe Cleaner Mode oberoende av varandra.
+</string>
+    <string name="swipe_cleaner_guide_got_it">
+Jag förstår
+</string>
+    <string name="swipe_cleaner_video_badge">VIDEO</string>
 </resources>
 
 

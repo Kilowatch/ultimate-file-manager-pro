@@ -134,18 +134,25 @@ android {
         // (like 'tv') introduced by local folders or third-party libraries.
         resourceConfigurations += setOf("en", "ar", "de", "es", "fr", "hi", "id", "in", "it", "ja", "ko", "nl", "pl", "pt", "ru", "sv", "tr", "uk", "zh")
         
+        val allSupportedAbis = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
         val devAbi = (project.findProperty("devAbi") as? String)?.trim()?.takeIf { it.isNotEmpty() }
         val isBundleTask = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+        val requestedSplitAbis = (project.findProperty("splitAbis") as? String)
+            ?.split(Regex("[,+;|]"))
+            ?.map { it.trim() }
+            ?.filter { it in allSupportedAbis }
+            ?: allSupportedAbis
+        val includeUniversalApk = project.findProperty("includeUniversalApk")?.toString()?.toBoolean() ?: true
         val enableAbiSplits = (project.findProperty("enableAbiSplits")?.toString()?.toBoolean() ?: !isBundleTask) &&
-            devAbi == null && !isBundleTask
+            devAbi == null && !isBundleTask && requestedSplitAbis.isNotEmpty()
 
         if (!enableAbiSplits) {
             ndk {
                 if (devAbi != null) {
                     abiFilters.add(devAbi)
                 } else {
-                    // Combined AAB / non-split builds include all 4 ABIs
-                    abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86"))
+                    // Combined AAB or Universal-only APK includes all 4 ABIs
+                    abiFilters.addAll(allSupportedAbis)
                 }
             }
         }
@@ -153,17 +160,26 @@ android {
     }
 
     // ── Per-ABI Split APKs + Universal Combined APK (APK builds only; AAB stays combined) ──
+    val allAbisForSplits = listOf("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
     val devAbiForSplits = (project.findProperty("devAbi") as? String)?.trim()?.takeIf { it.isNotEmpty() }
     val isBundleTaskForSplits = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+    val splitAbisForBlock = (project.findProperty("splitAbis") as? String)
+        ?.split(Regex("[,+;|]"))
+        ?.map { it.trim() }
+        ?.filter { it in allAbisForSplits }
+        ?: allAbisForSplits
+    val includeUniversalForBlock = project.findProperty("includeUniversalApk")?.toString()?.toBoolean() ?: true
     val enableAbiSplitsBlock = (project.findProperty("enableAbiSplits")?.toString()?.toBoolean() ?: !isBundleTaskForSplits) &&
-        devAbiForSplits == null && !isBundleTaskForSplits
+        devAbiForSplits == null && !isBundleTaskForSplits && splitAbisForBlock.isNotEmpty()
 
     splits {
         abi {
             isEnable = enableAbiSplitsBlock
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
-            isUniversalApk = true
+            if (splitAbisForBlock.isNotEmpty()) {
+                include(*splitAbisForBlock.toTypedArray())
+            }
+            isUniversalApk = includeUniversalForBlock
         }
     }
 
