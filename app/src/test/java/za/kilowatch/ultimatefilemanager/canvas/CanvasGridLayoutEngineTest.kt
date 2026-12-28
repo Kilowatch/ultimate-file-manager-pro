@@ -88,15 +88,20 @@ class CanvasGridLayoutEngineTest {
     }
 
     @Test
-    fun recentFilesCardType_supportsOnly2x2And4x2AndPacksWithoutOverlap() {
+    fun recentFilesCardType_supports2x2_4x2_4x4_4x6AndPacksWithoutOverlap() {
         assertEquals(CanvasCardSize.S4x2, CanvasCardType.RECENT_FILES.defaultSize())
-        assertEquals(listOf(CanvasCardSize.S2x2, CanvasCardSize.S4x2), CanvasCardType.RECENT_FILES.allowedSizes())
+        assertEquals(
+            listOf(CanvasCardSize.S2x2, CanvasCardSize.S4x2, CanvasCardSize.S4x4, CanvasCardSize.S4x6),
+            CanvasCardType.RECENT_FILES.allowedSizes()
+        )
         assertEquals(CanvasCardSize.S2x2, CanvasCardType.RECENT_FILES.clampSize(1, 1))
         assertEquals(CanvasCardSize.S4x2, CanvasCardType.RECENT_FILES.clampSize(4, 1))
+        assertEquals(CanvasCardSize.S4x4, CanvasCardType.RECENT_FILES.clampSize(4, 4))
+        assertEquals(CanvasCardSize.S4x6, CanvasCardType.RECENT_FILES.clampSize(4, 6))
 
         val cards = listOf(
             CanvasCard("s1", CanvasCardType.STORAGE_BAR, "Internal", orderIndex = 0, spanX = 4, spanY = 1),
-            CanvasCard("recent_files_card", CanvasCardType.RECENT_FILES, "Recent Files", orderIndex = 1, spanX = 4, spanY = 2),
+            CanvasCard("recent_files_card", CanvasCardType.RECENT_FILES, "Recent Files", orderIndex = 1, spanX = 4, spanY = 6),
             CanvasCard("t1", CanvasCardType.MAIN_MENU_TILE, "Downloads", orderIndex = 2, spanX = 2, spanY = 1)
         )
         val packed = CanvasGridLayoutEngine.pack(cards, columns = 4)
@@ -105,6 +110,6 @@ class CanvasGridLayoutEngineTest {
         assertEquals(1, recentPlaced.row)
         assertEquals(0, recentPlaced.col)
         assertEquals(4, recentPlaced.spanX)
-        assertEquals(2, recentPlaced.spanY)
+        assertEquals(6, recentPlaced.spanY)
     }
 }

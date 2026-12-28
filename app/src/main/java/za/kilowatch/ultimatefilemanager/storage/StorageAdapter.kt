@@ -899,6 +899,9 @@ private fun ImageView.safeSetIcon(resId: Int) {
                         val transition = android.transition.AutoTransition().apply {
                             duration = 200
                             interpolator = DecelerateInterpolator()
+                            if (isHomeRecentsCat) {
+                                excludeChildren(layoutCategoryItems, true)
+                            }
                         }
                         android.transition.TransitionManager.beginDelayedTransition(parentView, transition)
                     }

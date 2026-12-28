@@ -373,7 +373,8 @@ class CustomCanvasView @JvmOverloads constructor(
                     val colDelta = kotlin.math.round(effDx / (cellWidthPx + gapPx).toFloat()).toInt()
                     val rowDelta = kotlin.math.round(effDy / (cellHeightPx + gapPx).toFloat()).toInt()
                     val targetSpanX = (placed.spanX + colDelta).coerceIn(1, lastColumns)
-                    val targetSpanY = (placed.spanY + rowDelta).coerceIn(1, 2)
+                    val maxSpanY = card.type.allowedSizes().maxOfOrNull { it.spanY } ?: 2
+                    val targetSpanY = (placed.spanY + rowDelta).coerceIn(1, maxSpanY)
                     val nextSize = card.type.clampSize(targetSpanX, targetSpanY)
                     if (nextSize != previewSize) {
                         previewSize = nextSize

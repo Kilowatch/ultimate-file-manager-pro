@@ -47,13 +47,27 @@
                 app:strokeWidth="1dp"
                 app:strokeColor="@color/mobile_glass_stroke">
 
-                <ImageView
-                    android:id="@+id/imgRecentThumb"
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="@null"
-                    android:scaleType="fitCenter"
-                    tools:src="@drawable/ic_file" />
+                    android:layout_height="match_parent">
+
+                    <ImageView
+                        android:id="@+id/imgRecentFallbackIcon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:scaleType="fitCenter"
+                        tools:src="@drawable/ic_file" />
+
+                    <ImageView
+                        android:id="@+id/imgRecentThumb"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="@null"
+                        android:scaleType="centerCrop"
+                        android:visibility="invisible" />
+                </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
 
             <!-- File name and compact metadata -->

@@ -8,8 +8,8 @@ import android.net.Uri
 import android.os.Build
 import android.util.LruCache
 import android.util.Size
+import android.view.View
 import android.widget.ImageView
-import coil3.asImage
 import coil3.load
 import coil3.request.Disposable
 import coil3.request.allowHardware
@@ -42,8 +42,12 @@ import java.lang.ref.WeakReference
 import java.util.Locale
 
 /**
- * Loads downsampled thumbnails asynchronously off the main thread for home page recent file rows,
- * with immediate file-type fallback icons and automatic cancellation on rebind/recycle.
+ * Loads downsampled thumbnails asynchronously off the main thread for home page recent file rows.
+ *
+ * Uses a dedicated full-bleed `imgRecentThumb` (always 0dp padding, `CENTER_CROP`, measured at full
+ * 44dp bounds via `View.INVISIBLE` while idle) separate from `imgRecentFallbackIcon` (centered 24dp)
+ * so collapsing/expanding Modern Categorized cards under `TransitionManager` never leaves a stale
+ * padding/scaleType matrix on thumbnails.
  */
 object HomeRecentThumbnailLoader {
 
@@ -77,19 +81,21 @@ object HomeRecentThumbnailLoader {
     }
 
     /**
-     * Binds a fallback file-type icon immediately, then asynchronously loads a preview thumbnail
-     * when [scope] is non-null, global thumbnails are enabled, and the file type supports previews.
+     * Binds a fallback file-type icon immediately on [fallbackIconView], then asynchronously loads
+     * a preview thumbnail into [imageView] when [scope] is non-null, global thumbnails are enabled,
+     * and the file type supports previews.
      */
     fun load(
         context: Context,
         imageView: ImageView,
+        fallbackIconView: ImageView?,
         item: RecentFileItem,
         scope: CoroutineScope?
     ) {
         cancel(imageView)
 
         val ext = extractExtension(item.displayName)
-        applyFallbackIcon(context, imageView, ext)
+        showFallbackIcon(context, imageView, fallbackIconView, ext)
 
         if (scope == null || !ThumbnailPreferenceManager.isEnabled(context)) return
 
@@ -106,13 +112,14 @@ object HomeRecentThumbnailLoader {
         val appContext = context.applicationContext
         val fileObj = toFileRepresentation(item)
         val safUri = if (item.source == RecentFileSource.SAF) Uri.parse(item.uriOrPath) else null
-        val viewRef = WeakReference(imageView)
+        val thumbRef = WeakReference(imageView)
+        val fallbackRef = WeakReference(fallbackIconView)
 
         when {
-            isImage -> loadImagePreview(appContext, viewRef, handle, item, fileObj, safUri, ext, scope)
-            isVideo -> loadVideoPreview(appContext, viewRef, handle, item, fileObj, safUri, ext, scope)
-            isAudio -> loadAudioPreview(appContext, viewRef, handle, item, fileObj, ext, scope)
-            isApk -> loadApkPreview(appContext, viewRef, handle, fileObj, ext, scope)
+            isImage -> loadImagePreview(appContext, thumbRef, fallbackRef, handle, item, fileObj, safUri, ext, scope)
+            isVideo -> loadVideoPreview(appContext, thumbRef, fallbackRef, handle, item, fileObj, safUri, ext, scope)
+            isAudio -> loadAudioPreview(appContext, thumbRef, fallbackRef, handle, item, fileObj, ext, scope)
+            isApk -> loadApkPreview(appContext, thumbRef, fallbackRef, handle, fileObj, ext, scope)
         }
     }
 
@@ -145,25 +152,42 @@ object HomeRecentThumbnailLoader {
         }
     }
 
-    private fun applyFallbackIcon(context: Context, imageView: ImageView, ext: String) {
-        val padPx = (10f * context.resources.displayMetrics.density).toInt()
-        imageView.setPadding(padPx, padPx, padPx, padPx)
-        imageView.scaleType = ImageView.ScaleType.FIT_CENTER
+    private fun showFallbackIcon(
+        context: Context,
+        thumbView: ImageView,
+        fallbackView: ImageView?,
+        ext: String
+    ) {
         val defaultTint = DefaultIconColorManager.getMobileIconTint(context)
-        IconCustomizationManager.applyFileExtensionIcon(context, imageView, ext, defaultTint = defaultTint)
+        if (fallbackView != null) {
+            thumbView.setImageDrawable(null)
+            thumbView.visibility = View.INVISIBLE
+            fallbackView.visibility = View.VISIBLE
+            IconCustomizationManager.applyFileExtensionIcon(context, fallbackView, ext, defaultTint = defaultTint)
+        } else {
+            val padPx = (10f * context.resources.displayMetrics.density).toInt()
+            thumbView.setPadding(padPx, padPx, padPx, padPx)
+            thumbView.scaleType = ImageView.ScaleType.FIT_CENTER
+            thumbView.visibility = View.VISIBLE
+            IconCustomizationManager.applyFileExtensionIcon(context, thumbView, ext, defaultTint = defaultTint)
+        }
     }
 
-    private fun applyPhotoPreviewStyle(imageView: ImageView) {
-        imageView.setPadding(0, 0, 0, 0)
-        imageView.imageTintList = null
-        imageView.scaleType = ImageView.ScaleType.CENTER_CROP
+    private fun revealPhotoPreview(thumbView: ImageView, fallbackView: ImageView?) {
+        thumbView.setPadding(0, 0, 0, 0)
+        thumbView.imageTintList = null
+        thumbView.scaleType = ImageView.ScaleType.CENTER_CROP
+        thumbView.visibility = View.VISIBLE
+        fallbackView?.visibility = View.GONE
     }
 
-    private fun applyApkPreviewStyle(context: Context, imageView: ImageView) {
+    private fun revealApkPreview(context: Context, thumbView: ImageView, fallbackView: ImageView?) {
         val padPx = (6f * context.resources.displayMetrics.density).toInt()
-        imageView.setPadding(padPx, padPx, padPx, padPx)
-        imageView.imageTintList = null
-        imageView.scaleType = ImageView.ScaleType.FIT_CENTER
+        thumbView.setPadding(padPx, padPx, padPx, padPx)
+        thumbView.imageTintList = null
+        thumbView.scaleType = ImageView.ScaleType.FIT_CENTER
+        thumbView.visibility = View.VISIBLE
+        fallbackView?.visibility = View.GONE
     }
 
     private fun isStillBound(imageView: ImageView, handle: ViewLoadHandle): Boolean {
@@ -182,7 +206,8 @@ object HomeRecentThumbnailLoader {
 
     private fun loadImagePreview(
         appContext: Context,
-        viewRef: WeakReference<ImageView>,
+        thumbRef: WeakReference<ImageView>,
+        fallbackRef: WeakReference<ImageView?>,
         handle: ViewLoadHandle,
         item: RecentFileItem,
         fileObj: File,
@@ -199,25 +224,26 @@ object HomeRecentThumbnailLoader {
                 else -> File(item.uriOrPath)
             }
             withContext(Dispatchers.Main) {
-                val view = viewRef.get() ?: return@withContext
+                val view = thumbRef.get() ?: return@withContext
                 if (!isStillBound(view, handle)) return@withContext
-                val fallbackPlaceholder = view.drawable?.asImage()
+                view.setPadding(0, 0, 0, 0)
+                view.imageTintList = null
+                view.scaleType = ImageView.ScaleType.CENTER_CROP
                 handle.disposable = view.load(target) {
                     size(THUMB_SIZE_PX, THUMB_SIZE_PX)
                     precision(Precision.INEXACT)
                     scale(Scale.FILL)
                     crossfade(false)
                     allowHardware(true)
-                    if (fallbackPlaceholder != null) placeholder(fallbackPlaceholder)
                     listener(
                         onSuccess = { _, _ ->
                             if (isStillBound(view, handle)) {
-                                applyPhotoPreviewStyle(view)
+                                revealPhotoPreview(view, fallbackRef.get())
                             }
                         },
                         onError = { _, _ ->
                             if (isStillBound(view, handle)) {
-                                applyFallbackIcon(view.context, view, ext)
+                                showFallbackIcon(view.context, view, fallbackRef.get(), ext)
                             }
                         }
                     )
@@ -228,7 +254,8 @@ object HomeRecentThumbnailLoader {
 
     private fun loadVideoPreview(
         appContext: Context,
-        viewRef: WeakReference<ImageView>,
+        thumbRef: WeakReference<ImageView>,
+        fallbackRef: WeakReference<ImageView?>,
         handle: ViewLoadHandle,
         item: RecentFileItem,
         fileObj: File,
@@ -239,8 +266,8 @@ object HomeRecentThumbnailLoader {
         val cacheKey = "${item.uriOrPath}_${item.lastModified}"
         val cachedBmp = videoFrameCache.get(cacheKey)
         if (cachedBmp != null && !cachedBmp.isRecycled) {
-            val view = viewRef.get() ?: return
-            applyPhotoPreviewStyle(view)
+            val view = thumbRef.get() ?: return
+            revealPhotoPreview(view, fallbackRef.get())
             view.setImageBitmap(cachedBmp)
             return
         }
@@ -250,25 +277,26 @@ object HomeRecentThumbnailLoader {
             currentCoroutineContext().ensureActive()
             if (cachedThumbPath != null && File(cachedThumbPath).exists()) {
                 withContext(Dispatchers.Main) {
-                    val view = viewRef.get() ?: return@withContext
+                    val view = thumbRef.get() ?: return@withContext
                     if (!isStillBound(view, handle)) return@withContext
-                    val fallbackPlaceholder = view.drawable?.asImage()
+                    view.setPadding(0, 0, 0, 0)
+                    view.imageTintList = null
+                    view.scaleType = ImageView.ScaleType.CENTER_CROP
                     handle.disposable = view.load(File(cachedThumbPath)) {
                         size(THUMB_SIZE_PX, THUMB_SIZE_PX)
                         precision(Precision.INEXACT)
                         scale(Scale.FILL)
                         crossfade(false)
                         allowHardware(true)
-                        if (fallbackPlaceholder != null) placeholder(fallbackPlaceholder)
                         listener(
                             onSuccess = { _, _ ->
                                 if (isStillBound(view, handle)) {
-                                    applyPhotoPreviewStyle(view)
+                                    revealPhotoPreview(view, fallbackRef.get())
                                 }
                             },
                             onError = { _, _ ->
                                 if (isStillBound(view, handle)) {
-                                    applyFallbackIcon(view.context, view, ext)
+                                    showFallbackIcon(view.context, view, fallbackRef.get(), ext)
                                 }
                             }
                         )
@@ -282,9 +310,9 @@ object HomeRecentThumbnailLoader {
             if (bitmap != null && !bitmap.isRecycled) {
                 videoFrameCache.put(cacheKey, bitmap)
                 withContext(Dispatchers.Main) {
-                    val view = viewRef.get() ?: return@withContext
+                    val view = thumbRef.get() ?: return@withContext
                     if (isStillBound(view, handle) && !bitmap.isRecycled) {
-                        applyPhotoPreviewStyle(view)
+                        revealPhotoPreview(view, fallbackRef.get())
                         view.setImageBitmap(bitmap)
                     }
                 }
@@ -348,7 +376,8 @@ object HomeRecentThumbnailLoader {
 
     private fun loadAudioPreview(
         appContext: Context,
-        viewRef: WeakReference<ImageView>,
+        thumbRef: WeakReference<ImageView>,
+        fallbackRef: WeakReference<ImageView?>,
         handle: ViewLoadHandle,
         item: RecentFileItem,
         fileObj: File,
@@ -357,8 +386,8 @@ object HomeRecentThumbnailLoader {
     ) {
         val cached = AudioCoverHelper.getCachedArt(item.uriOrPath)
         if (cached != null && !cached.isRecycled) {
-            val view = viewRef.get() ?: return
-            applyPhotoPreviewStyle(view)
+            val view = thumbRef.get() ?: return
+            revealPhotoPreview(view, fallbackRef.get())
             view.setImageBitmap(cached)
             return
         }
@@ -369,25 +398,26 @@ object HomeRecentThumbnailLoader {
             currentCoroutineContext().ensureActive()
             if (cachedThumbPath != null && File(cachedThumbPath).exists()) {
                 withContext(Dispatchers.Main) {
-                    val view = viewRef.get() ?: return@withContext
+                    val view = thumbRef.get() ?: return@withContext
                     if (!isStillBound(view, handle)) return@withContext
-                    val fallbackPlaceholder = view.drawable?.asImage()
+                    view.setPadding(0, 0, 0, 0)
+                    view.imageTintList = null
+                    view.scaleType = ImageView.ScaleType.CENTER_CROP
                     handle.disposable = view.load(File(cachedThumbPath)) {
                         size(THUMB_SIZE_PX, THUMB_SIZE_PX)
                         precision(Precision.INEXACT)
                         scale(Scale.FILL)
                         crossfade(false)
                         allowHardware(true)
-                        if (fallbackPlaceholder != null) placeholder(fallbackPlaceholder)
                         listener(
                             onSuccess = { _, _ ->
                                 if (isStillBound(view, handle)) {
-                                    applyPhotoPreviewStyle(view)
+                                    revealPhotoPreview(view, fallbackRef.get())
                                 }
                             },
                             onError = { _, _ ->
                                 if (isStillBound(view, handle)) {
-                                    applyFallbackIcon(view.context, view, ext)
+                                    showFallbackIcon(view.context, view, fallbackRef.get(), ext)
                                 }
                             }
                         )
@@ -406,9 +436,9 @@ object HomeRecentThumbnailLoader {
             }
             if (bmp != null && !bmp.isRecycled) {
                 withContext(Dispatchers.Main) {
-                    val view = viewRef.get() ?: return@withContext
+                    val view = thumbRef.get() ?: return@withContext
                     if (isStillBound(view, handle) && !bmp.isRecycled) {
-                        applyPhotoPreviewStyle(view)
+                        revealPhotoPreview(view, fallbackRef.get())
                         view.setImageBitmap(bmp)
                     }
                 }
@@ -418,7 +448,8 @@ object HomeRecentThumbnailLoader {
 
     private fun loadApkPreview(
         appContext: Context,
-        viewRef: WeakReference<ImageView>,
+        thumbRef: WeakReference<ImageView>,
+        fallbackRef: WeakReference<ImageView?>,
         handle: ViewLoadHandle,
         fileObj: File,
         ext: String,
@@ -429,23 +460,25 @@ object HomeRecentThumbnailLoader {
             currentCoroutineContext().ensureActive()
             if (cachedThumbPath != null && File(cachedThumbPath).exists()) {
                 withContext(Dispatchers.Main) {
-                    val view = viewRef.get() ?: return@withContext
+                    val view = thumbRef.get() ?: return@withContext
                     if (!isStillBound(view, handle)) return@withContext
-                    val fallbackPlaceholder = view.drawable?.asImage()
+                    val padPx = (6f * view.context.resources.displayMetrics.density).toInt()
+                    view.setPadding(padPx, padPx, padPx, padPx)
+                    view.imageTintList = null
+                    view.scaleType = ImageView.ScaleType.FIT_CENTER
                     handle.disposable = view.load(File(cachedThumbPath)) {
                         size(THUMB_SIZE_PX, THUMB_SIZE_PX)
                         crossfade(false)
                         allowHardware(true)
-                        if (fallbackPlaceholder != null) placeholder(fallbackPlaceholder)
                         listener(
                             onSuccess = { _, _ ->
                                 if (isStillBound(view, handle)) {
-                                    applyApkPreviewStyle(view.context, view)
+                                    revealApkPreview(view.context, view, fallbackRef.get())
                                 }
                             },
                             onError = { _, _ ->
                                 if (isStillBound(view, handle)) {
-                                    applyFallbackIcon(view.context, view, ext)
+                                    showFallbackIcon(view.context, view, fallbackRef.get(), ext)
                                 }
                             }
                         )
@@ -464,9 +497,9 @@ object HomeRecentThumbnailLoader {
             }
             if (drawable != null) {
                 withContext(Dispatchers.Main) {
-                    val view = viewRef.get() ?: return@withContext
+                    val view = thumbRef.get() ?: return@withContext
                     if (isStillBound(view, handle)) {
-                        applyApkPreviewStyle(view.context, view)
+                        revealApkPreview(view.context, view, fallbackRef.get())
                         view.setImageDrawable(drawable)
                     }
                 }

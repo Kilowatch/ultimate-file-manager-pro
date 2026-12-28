@@ -37,7 +37,7 @@ It lets you jump straight back into your latest files with a single tap instead 
 * Both the toggle and the file count setting only appear in Settings when your Main Menu Layout is set to Modern Categorized or Custom Canvas.
 * If you use Classic List or Classic Grid, the settings stay out of the way without erasing your saved preference if you switch back later.
 * In Modern Categorized mode, the category starts expanded by default, and you can collapse, expand, or reorder it just like your other categories.
-* In Custom Canvas mode, the card defaults to full width at 4 by 2, can be resized to 2 by 2, moved anywhere on your grid, styled with your canvas theme and colors, and undone or redone in Edit Mode.
+* In Custom Canvas mode, the card defaults to full width at 4 by 2, can be resized to 2 by 2, 4 by 4, or 4 by 6, moved anywhere on your grid, styled with your canvas theme and colors, and undone or redone in Edit Mode.
 * Removing the Recent Files card in Custom Canvas Edit Mode only removes it from your canvas while leaving your Modern Categorized setting untouched.
 * Every time you return to the Main Menu while the feature is enabled, the list refreshes automatically so newly added, edited, or deleted files stay up to date.
 * If you set a larger custom count, the list scrolls smoothly inside the card so your home page stays fast and responsive.

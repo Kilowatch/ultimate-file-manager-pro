@@ -24,7 +24,9 @@ enum class CanvasCardType {
         )
         RECENT_FILES -> listOf(
             CanvasCardSize.S2x2,
-            CanvasCardSize.S4x2
+            CanvasCardSize.S4x2,
+            CanvasCardSize.S4x4,
+            CanvasCardSize.S4x6
         )
         PINNED_FOLDER,
         PINNED_FILE,
@@ -68,7 +70,9 @@ enum class CanvasCardSize(val spanX: Int, val spanY: Int) {
     S1x2(1, 2),
     S2x2(2, 2),
     S4x1(4, 1),
-    S4x2(4, 2);
+    S4x2(4, 2),
+    S4x4(4, 4),
+    S4x6(4, 6);
 
     companion object {
         fun fromSpans(spanX: Int, spanY: Int): CanvasCardSize {

@@ -34,6 +34,7 @@ fun bindHomeRecentFileViews(
     context: Context,
     divider: View?,
     imgThumb: ImageView?,
+    imgFallbackIcon: ImageView?,
     txtName: TextView?,
     txtMeta: TextView?,
     item: RecentFileItem,
@@ -61,7 +62,7 @@ fun bindHomeRecentFileViews(
     }
 
     if (imgThumb != null) {
-        HomeRecentThumbnailLoader.load(context, imgThumb, item, scope)
+        HomeRecentThumbnailLoader.load(context, imgThumb, imgFallbackIcon, item, scope)
     }
 }
 
@@ -76,10 +77,12 @@ fun bindHomeRecentFileRow(
     onClick: ((RecentFileItem, View?) -> Unit)?
 ) {
     val imgThumb = rowView.findViewById<ImageView?>(R.id.imgRecentThumb)
+    val imgFallback = rowView.findViewById<ImageView?>(R.id.imgRecentFallbackIcon)
     bindHomeRecentFileViews(
         context = rowView.context,
         divider = rowView.findViewById(R.id.dividerRecentRow),
         imgThumb = imgThumb,
+        imgFallbackIcon = imgFallback,
         txtName = rowView.findViewById(R.id.txtRecentFileName),
         txtMeta = rowView.findViewById(R.id.txtRecentFileMeta),
         item = item,
@@ -158,6 +161,7 @@ class HomeRecentFilesListAdapter(
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val divider: View? = itemView.findViewById(R.id.dividerRecentRow)
         val imgThumb: ImageView? = itemView.findViewById(R.id.imgRecentThumb)
+        val imgFallbackIcon: ImageView? = itemView.findViewById(R.id.imgRecentFallbackIcon)
         val txtName: TextView? = itemView.findViewById(R.id.txtRecentFileName)
         val txtMeta: TextView? = itemView.findViewById(R.id.txtRecentFileMeta)
         val imgChevron: ImageView? = itemView.findViewById(R.id.imgRecentChevron)
@@ -187,6 +191,7 @@ class HomeRecentFilesListAdapter(
             context = holder.itemView.context,
             divider = holder.divider,
             imgThumb = holder.imgThumb,
+            imgFallbackIcon = holder.imgFallbackIcon,
             txtName = holder.txtName,
             txtMeta = holder.txtMeta,
             item = item,
