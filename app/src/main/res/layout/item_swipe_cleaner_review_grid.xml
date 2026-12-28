@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="4dp"
+    android:background="@drawable/bg_reindex_option_card"
+    android:clipToOutline="true">
+
+    <!-- Square Thumbnail -->
+    <ImageView
+        android:id="@+id/imgThumb"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        app:layout_constraintDimensionRatio="1:1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Video Indicator -->
+    <ImageView
+        android:id="@+id/imgVideoBadge"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_margin="6dp"
+        android:background="#B3000000"
+        android:importantForAccessibility="no"
+        android:padding="4dp"
+        android:src="@drawable/ic_play"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="@id/imgThumb"
+        app:layout_constraintTop_toTopOf="@id/imgThumb"
+        app:tint="@android:color/white" />
+
+    <!-- Top-Right Remove / Rescue Button -->
+    <FrameLayout
+        android:id="@+id/btnRemove"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_margin="4dp"
+        android:background="#B3000000"
+        android:clickable="true"
+        android:contentDescription="@string/swipe_cleaner_review_cd_remove_item"
+        android:focusable="true"
+        app:layout_constraintEnd_toEndOf="@id/imgThumb"
+        app:layout_constraintTop_toTopOf="@id/imgThumb">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_close"
+            app:tint="@android:color/white" />
+    </FrameLayout>
+
+    <!-- Bottom Metadata Scrim -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="#B3000000"
+        android:orientation="vertical"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="4dp"
+        app:layout_constraintBottom_toBottomOf="@id/imgThumb"
+        app:layout_constraintEnd_toEndOf="@id/imgThumb"
+        app:layout_constraintStart_toStartOf="@id/imgThumb">
+
+        <TextView
+            android:id="@+id/txtName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="middle"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textColor="@android:color/white"
+            android:textSize="11sp"
+            tools:text="IMG_2026.jpg" />
+
+        <TextView
+            android:id="@+id/txtSize"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textColor="#CCFFFFFF"
+            android:textSize="10sp"
+            tools:text="2.4 MB" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

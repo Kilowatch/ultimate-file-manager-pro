@@ -12,6 +12,7 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.PopupWindow
 import android.widget.ProgressBar
@@ -42,13 +43,21 @@ import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.ControlsTimeoutManager
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
+import za.kilowatch.ultimatefilemanager.settings.ProtectedFilesManager
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.storage.SafFile
 import za.kilowatch.ultimatefilemanager.storage.SafTreeManager
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import za.kilowatch.ultimatefilemanager.util.GoRoLog
 import za.kilowatch.ultimatefilemanager.util.NaturalSort
+import za.kilowatch.ultimatefilemanager.viewer.swipecleaner.SwipeCleanerGuideDialog
+import za.kilowatch.ultimatefilemanager.viewer.swipecleaner.SwipeCleanerItem
+import za.kilowatch.ultimatefilemanager.viewer.swipecleaner.SwipeCleanerOverlayController
+import za.kilowatch.ultimatefilemanager.viewer.swipecleaner.SwipeCleanerPreferences
+import za.kilowatch.ultimatefilemanager.viewer.swipecleaner.SwipeCleanerReviewActivity
+import za.kilowatch.ultimatefilemanager.viewer.swipecleaner.SwipeCleanerReviewCache
 import java.io.File
+import java.util.WeakHashMap
 
 class ImageViewerActivity : AppCompatActivity() {
 
@@ -83,6 +92,66 @@ class ImageViewerActivity : AppCompatActivity() {
     private val imageList = ArrayList<File>()
     private lateinit var pagerAdapter: ImagePagerAdapter
     private var initialContentUri: Uri? = null
+
+    // Mobile Swipe Cleaner Mode state
+    private enum class PendingSwipeCleanerAction { NONE, DISABLE_MODE, FINISH_ACTIVITY }
+    private var swipeCleanerContainer: FrameLayout? = null
+    private var txtModeBadge: TextView? = null
+    private var btnDisableSwipeCleaner: View? = null
+    private var btnSwipeCleanerGuide: View? = null
+    private var swipeCleanerController: SwipeCleanerOverlayController? = null
+    private var lastBottomInsetPx: Int = 0
+    private var isSwipeCleanerDialogOpen: Boolean = false
+    private var pendingSwipeCleanerAction: PendingSwipeCleanerAction = PendingSwipeCleanerAction.NONE
+    private val swipeCleanerCardDisposables = WeakHashMap<ImageView, Disposable>()
+    private val swipeCleanerCardJobs = WeakHashMap<ImageView, Job>()
+    private val swipeCleanerCardItemIds = WeakHashMap<ImageView, String>()
+
+    private val swipeCleanerReviewLauncher = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val token = result.data?.getStringExtra(SwipeCleanerReviewActivity.EXTRA_SESSION_TOKEN)
+            if (!token.isNullOrEmpty()) {
+                val reviewResult = SwipeCleanerReviewCache.consumeResult(token)
+                if (reviewResult != null) {
+                    if (reviewResult.deletedIds.isNotEmpty()) {
+                        var removedAny = false
+                        val iter = imageList.iterator()
+                        while (iter.hasNext()) {
+                            if (iter.next().absolutePath in reviewResult.deletedIds) {
+                                iter.remove()
+                                removedAny = true
+                            }
+                        }
+                        if (removedAny) {
+                            pagerAdapter.notifyDataSetChanged()
+                        }
+                    }
+                    if (imageList.isEmpty()) {
+                        pendingSwipeCleanerAction = PendingSwipeCleanerAction.NONE
+                        finish()
+                        return@registerForActivityResult
+                    }
+                    swipeCleanerController?.applyReviewResult(
+                        reviewResult.remainingQueuedIds,
+                        reviewResult.deletedIds
+                    )
+                }
+            }
+            val pending = pendingSwipeCleanerAction
+            pendingSwipeCleanerAction = PendingSwipeCleanerAction.NONE
+            if (pending != PendingSwipeCleanerAction.NONE && (swipeCleanerController?.getQueuedCount() ?: 0) == 0) {
+                when (pending) {
+                    PendingSwipeCleanerAction.DISABLE_MODE -> disableSwipeCleanerMode(showToast = true)
+                    PendingSwipeCleanerAction.FINISH_ACTIVITY -> finish()
+                    PendingSwipeCleanerAction.NONE -> Unit
+                }
+            }
+        } else {
+            pendingSwipeCleanerAction = PendingSwipeCleanerAction.NONE
+        }
+    }
 
     private val destPickerLauncher = registerForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
@@ -125,6 +194,8 @@ class ImageViewerActivity : AppCompatActivity() {
             findViewById<View>(R.id.layoutTvHeader)?.setPadding(padL, sb.top, padR, 0)
             findViewById<View>(R.id.layoutPhotoActions)?.setPadding(sb.left, 12, sb.right, sb.bottom + 12)
             findViewById<View>(R.id.tvControlBar)?.setPadding(padL, 12, padR, sb.bottom + 12)
+            lastBottomInsetPx = sb.bottom
+            swipeCleanerController?.applyBottomInsets(sb.bottom)
             WindowInsetsCompat.CONSUMED
         }
 
@@ -134,14 +205,26 @@ class ImageViewerActivity : AppCompatActivity() {
         layoutTvHeader = findViewById(R.id.layoutTvHeader)
         layoutTvBottomOverlay = findViewById(R.id.layoutTvBottomOverlay)
         txtTvZoomHint = findViewById(R.id.txtTvZoomHint)
+        swipeCleanerContainer = findViewById(R.id.swipeCleanerContainer)
+        txtModeBadge = findViewById(R.id.txtModeBadge)
+        btnDisableSwipeCleaner = findViewById(R.id.btnDisableSwipeCleaner)
+        btnSwipeCleanerGuide = findViewById(R.id.btnSwipeCleanerGuide)
 
         findViewById<View>(R.id.btnBack)?.setOnClickListener {
             if (isTv) resetHideTimer()
-            if (editState.isEditMode) {
+            if (editState.isEditMode || isSwipeCleanerActive()) {
                 handleBackRequest()
             } else {
                 finish()
             }
+        }
+        btnDisableSwipeCleaner?.setOnClickListener {
+            resetHideTimer()
+            requestDisableSwipeCleanerMode()
+        }
+        btnSwipeCleanerGuide?.setOnClickListener {
+            resetHideTimer()
+            showSwipeCleanerGuide()
         }
         findViewById<View>(R.id.btnInfo)?.setOnClickListener {
             resetHideTimer()
@@ -199,7 +282,7 @@ class ImageViewerActivity : AppCompatActivity() {
         setupViewer()
         if (isFinishing) return
         val savedEditMode = savedInstanceState?.getBoolean(KEY_IS_EDIT_MODE, false) ?: false
-        if (savedEditMode) {
+        if (savedEditMode && !isSwipeCleanerActive()) {
             val isGif = getCurrentFile()?.extension.equals("gif", ignoreCase = true)
             editState.restore(savedEditMode = true, isImage = true, isGif = isGif)
             updateEditControlsVisibility(isGif)
@@ -238,6 +321,11 @@ class ImageViewerActivity : AppCompatActivity() {
         tvHandler.removeCallbacks(hideControlsRunnable)
         tvHandler.removeCallbacks(hideZoomHintRunnable)
         txtTvZoomHint?.animate()?.cancel()
+        swipeCleanerCardDisposables.values.forEach { it.dispose() }
+        swipeCleanerCardDisposables.clear()
+        swipeCleanerCardJobs.values.forEach { it.cancel() }
+        swipeCleanerCardJobs.clear()
+        swipeCleanerCardItemIds.clear()
         if (::viewPager.isInitialized) {
             try {
                 // Detaching adapter triggers onViewRecycled for every attached ViewHolder (active + offscreen)
@@ -278,6 +366,32 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun handleBackRequest() {
+        if (isSwipeCleanerActive()) {
+            val queuedCount = swipeCleanerController?.getQueuedCount() ?: 0
+            if (queuedCount > 0) {
+                pauseAutoHideForDialog()
+                SwipeCleanerGuideDialog.showPendingDeleteGuardDialog(
+                    context = this,
+                    queuedCount = queuedCount,
+                    onReview = {
+                        resumeAutoHideAfterDialog()
+                        pendingSwipeCleanerAction = PendingSwipeCleanerAction.FINISH_ACTIVITY
+                        launchSwipeCleanerReview(swipeCleanerController?.getQueuedItems().orEmpty())
+                    },
+                    onDiscard = {
+                        resumeAutoHideAfterDialog()
+                        swipeCleanerController?.clearQueue()
+                        finish()
+                    },
+                    onCancel = {
+                        resumeAutoHideAfterDialog()
+                    }
+                )
+                return
+            }
+            finish()
+            return
+        }
         if (isTv && !editState.isEditMode) {
             when (TvImageKeyPolicy.resolveBackAction(tvViewMode, controlsVisible, isEditMode = false)) {
                 TvImageKeyPolicy.TvKeyAction.HIDE_CONTROLS -> {
@@ -587,7 +701,12 @@ class ImageViewerActivity : AppCompatActivity() {
             layoutTvBottomOverlay?.visibility = View.VISIBLE
         } else {
             findViewById<View>(R.id.toolbar)?.visibility = View.VISIBLE
-            findViewById<View>(R.id.layoutPhotoActions)?.visibility = View.VISIBLE
+            if (isSwipeCleanerActive()) {
+                findViewById<View>(R.id.layoutPhotoActions)?.visibility = View.GONE
+                swipeCleanerController?.setControlsVisible(true, animate = true)
+            } else {
+                findViewById<View>(R.id.layoutPhotoActions)?.visibility = View.VISIBLE
+            }
         }
         WindowCompat.getInsetsController(window, window.decorView)
             .show(WindowInsetsCompat.Type.systemBars())
@@ -608,7 +727,7 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun hideControls() {
-        if (editState.isEditMode) return
+        if (editState.isEditMode || isSwipeCleanerDialogOpen) return
         tvHandler.removeCallbacks(hideControlsRunnable)
         controlsVisible = false
         if (isTv) {
@@ -619,7 +738,11 @@ class ImageViewerActivity : AppCompatActivity() {
             layoutTvBottomOverlay?.visibility = View.GONE
         } else {
             findViewById<View>(R.id.toolbar)?.visibility = View.GONE
-            findViewById<View>(R.id.layoutPhotoActions)?.visibility = View.GONE
+            if (isSwipeCleanerActive()) {
+                swipeCleanerController?.setControlsVisible(false, animate = true)
+            } else {
+                findViewById<View>(R.id.layoutPhotoActions)?.visibility = View.GONE
+            }
         }
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -628,9 +751,19 @@ class ImageViewerActivity : AppCompatActivity() {
 
     private fun resetHideTimer() {
         tvHandler.removeCallbacks(hideControlsRunnable)
-        if (!controlsVisible || editState.isEditMode) return
+        if (!controlsVisible || editState.isEditMode || isSwipeCleanerDialogOpen) return
         val delayMs = ControlsTimeoutManager.loadDurationMs(this)
         tvHandler.postDelayed(hideControlsRunnable, delayMs)
+    }
+
+    private fun pauseAutoHideForDialog() {
+        isSwipeCleanerDialogOpen = true
+        tvHandler.removeCallbacks(hideControlsRunnable)
+    }
+
+    private fun resumeAutoHideAfterDialog() {
+        isSwipeCleanerDialogOpen = false
+        resetHideTimer()
     }
 
     private fun showZoomHint(textRes: Int) {
@@ -770,7 +903,7 @@ class ImageViewerActivity : AppCompatActivity() {
             initialFilePath = filePath,
             initialContentUri = initialContentUri,
             onMetadataReady = { position, width, height, fileSize ->
-                if (position == viewPager.currentItem) {
+                if (!isSwipeCleanerActive() && position == viewPager.currentItem) {
                     val file = imageList.getOrNull(position)
                     val extLower = file?.extension?.lowercase().orEmpty()
                     val badge = if (DngDecodeHelper.isRawExtension(extLower)) "  \u2022  ${extLower.uppercase()}" else ""
@@ -802,10 +935,21 @@ class ImageViewerActivity : AppCompatActivity() {
         })
 
         updateHeaderForPosition(0)
+        if (!isTv) {
+            updateSwipeCleanerModeBadge()
+            if (SwipeCleanerPreferences.isImageViewerEnabled(this)) {
+                if (isSwipeCleanerEligible()) {
+                    enterSwipeCleanerMode(persistPreference = false, showOpenedToast = true)
+                } else {
+                    Toast.makeText(this, R.string.swipe_cleaner_ineligible_toast, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
         discoverSiblingImages(initialFile)
     }
 
     private fun updateHeaderForPosition(position: Int) {
+        if (isSwipeCleanerActive()) return
         val file = imageList.getOrNull(position) ?: return
         txtTitle.text = file.name
         val isNewPage = lastSelectedPath != null && lastSelectedPath != file.absolutePath
@@ -866,6 +1010,9 @@ class ImageViewerActivity : AppCompatActivity() {
                     pagerAdapter.notifyItemRangeInserted(insertPos, after.size)
                 }
                 viewPager.setCurrentItem(targetIdx, false)
+                if (isSwipeCleanerActive()) {
+                    swipeCleanerController?.reconcileItems(buildSwipeCleanerItems())
+                }
             }
         }
     }
@@ -1088,19 +1235,21 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun showImageInfo() {
-        val file = getCurrentFile() ?: return
+        val file = getActiveImageFile() ?: return
         val uriOverride = if (file.absolutePath == intent.getStringExtra(FileViewerRouter.EXTRA_FILE_PATH)) {
             initialContentUri
         } else null
         val isNetwork = file.absolutePath.startsWith(cacheDir.absolutePath)
-        val holder = getActiveHolder()
+        val holder = if (isSwipeCleanerActive()) null else getActiveHolder()
+        pauseAutoHideForDialog()
         ImageInfoDialog.show(
             activity = this,
             file = file,
             contentUriOverride = uriOverride,
             isNetwork = isNetwork,
             fallbackWidth = holder?.decodedWidth ?: 0,
-            fallbackHeight = holder?.decodedHeight ?: 0
+            fallbackHeight = holder?.decodedHeight ?: 0,
+            onDismiss = { resumeAutoHideAfterDialog() }
         )
     }
 
@@ -1131,17 +1280,18 @@ class ImageViewerActivity : AppCompatActivity() {
     }
 
     private fun showOverflowMenu(anchor: View) {
-        val file = getCurrentFile() ?: return
+        val file = getActiveImageFile() ?: getCurrentFile() ?: imageList.firstOrNull() ?: return
         val isNetwork = file.absolutePath.startsWith(cacheDir.absolutePath)
         val isGif = file.extension.equals("gif", ignoreCase = true)
         val uriOverride = if (file.absolutePath == intent.getStringExtra(FileViewerRouter.EXTRA_FILE_PATH)) {
             initialContentUri
         } else null
+        val showSwipeCleanerMenu = !isTv && isSwipeCleanerEligible()
 
         val popupView = LayoutInflater.from(this).inflate(R.layout.popup_viewer_options_menu, null)
         ViewerFileActionsHelper.applyTvPopupMenuStyling(this, popupView, isTv)
 
-        val popupWidth = (220 * resources.displayMetrics.density).toInt()
+        val popupWidth = ((if (showSwipeCleanerMenu) 252 else 220) * resources.displayMetrics.density).toInt()
         val popupWindow = PopupWindow(
             popupView,
             popupWidth,
@@ -1151,6 +1301,8 @@ class ImageViewerActivity : AppCompatActivity() {
             elevation = 16f
             isOutsideTouchable = true
         }
+        pauseAutoHideForDialog()
+        popupWindow.setOnDismissListener { resumeAutoHideAfterDialog() }
 
         val itemShare = popupView.findViewById<View>(R.id.menuItemShare)
         val itemPdf = popupView.findViewById<View>(R.id.menuItemConvertToPdf)
@@ -1160,6 +1312,38 @@ class ImageViewerActivity : AppCompatActivity() {
         if (isNetwork || isGif) {
             itemPdf.visibility = View.GONE
             dividerPdf.visibility = View.GONE
+        }
+
+        if (showSwipeCleanerMenu) {
+            val dividerSwipeCleaner = popupView.findViewById<View>(R.id.dividerSwipeCleaner)
+            val itemSwipeToggle = popupView.findViewById<View>(R.id.menuItemSwipeCleanerToggle)
+            val txtSwipeStatus = popupView.findViewById<TextView>(R.id.txtSwipeCleanerMenuStatus)
+            val itemSwipeGuide = popupView.findViewById<View>(R.id.menuItemSwipeCleanerGuide)
+
+            dividerSwipeCleaner?.visibility = View.VISIBLE
+            itemSwipeToggle?.visibility = View.VISIBLE
+            itemSwipeGuide?.visibility = View.VISIBLE
+
+            val active = isSwipeCleanerActive()
+            txtSwipeStatus?.setText(
+                if (active) R.string.swipe_cleaner_menu_on else R.string.swipe_cleaner_menu_off
+            )
+            txtSwipeStatus?.setBackgroundResource(
+                if (active) R.drawable.bg_swipe_mode_pill_active else R.drawable.bg_swipe_mode_pill_normal
+            )
+
+            itemSwipeToggle?.setOnClickListener {
+                popupWindow.dismiss()
+                if (isSwipeCleanerActive()) {
+                    requestDisableSwipeCleanerMode()
+                } else {
+                    enterSwipeCleanerMode(persistPreference = true, showOpenedToast = false)
+                }
+            }
+            itemSwipeGuide?.setOnClickListener {
+                popupWindow.dismiss()
+                showSwipeCleanerGuide()
+            }
         }
 
         itemShare.setOnClickListener {
@@ -1181,14 +1365,34 @@ class ImageViewerActivity : AppCompatActivity() {
                     onConvertToPdf = { showConvertToPdfDialog() },
                     onTransfer = { showTransferDialog() },
                     onFileRenamed = { newFile ->
-                        val pos = viewPager.currentItem
+                        val pos = imageList.indexOfFirst { it.absolutePath == file.absolutePath }
+                            .takeIf { it >= 0 } ?: viewPager.currentItem
                         if (pos in imageList.indices) {
                             imageList[pos] = newFile
                             pagerAdapter.notifyItemChanged(pos)
-                            updateHeaderForPosition(pos)
+                            if (isSwipeCleanerActive()) {
+                                swipeCleanerController?.reconcileItems(buildSwipeCleanerItems())
+                            } else {
+                                updateHeaderForPosition(pos)
+                            }
                         }
                     },
-                    onFileDeleted = { onCurrentFileRemoved() },
+                    onFileDeleted = {
+                        if (isSwipeCleanerActive()) {
+                            val idx = imageList.indexOfFirst { it.absolutePath == file.absolutePath }
+                            if (idx in imageList.indices) {
+                                imageList.removeAt(idx)
+                                pagerAdapter.notifyItemRemoved(idx)
+                            }
+                            if (imageList.isEmpty()) {
+                                finish()
+                            } else {
+                                swipeCleanerController?.reconcileItems(buildSwipeCleanerItems())
+                            }
+                        } else {
+                            onCurrentFileRemoved()
+                        }
+                    },
                     onDismissReturnFocus = { findViewById<View>(R.id.btnMore)?.requestFocus() }
                 )
             )
@@ -1211,6 +1415,303 @@ class ImageViewerActivity : AppCompatActivity() {
             viewPager.setCurrentItem(next, false)
             updateHeaderForPosition(next)
         }
+    }
+
+    // ── Mobile Swipe Cleaner Mode ──
+
+    private fun isSwipeCleanerActive(): Boolean = !isTv && swipeCleanerController?.isActive() == true
+
+    private fun isSwipeCleanerEligible(): Boolean {
+        if (isTv || imageList.isEmpty()) return false
+        val currentFile = getCurrentFile() ?: imageList.firstOrNull() ?: return false
+        val isNetwork = currentFile.absolutePath.startsWith(cacheDir.absolutePath)
+        if (isNetwork) return false
+        if (initialContentUri != null && !SafTreeManager.isSaf(this, currentFile)) return false
+        return true
+    }
+
+    private fun getActiveImageFile(): File? {
+        if (isSwipeCleanerActive()) {
+            val currentId = swipeCleanerController?.getCurrentItem()?.id ?: return null
+            return imageList.firstOrNull { it.absolutePath == currentId }
+        }
+        return getCurrentFile()
+    }
+
+    private fun updateSwipeCleanerModeBadge() {
+        if (isTv) return
+        val badge = txtModeBadge ?: return
+        badge.visibility = View.VISIBLE
+        if (isSwipeCleanerActive()) {
+            badge.setText(R.string.swipe_cleaner_mode_badge_active)
+            badge.setBackgroundResource(R.drawable.bg_swipe_mode_pill_active)
+        } else {
+            badge.setText(R.string.swipe_cleaner_mode_badge_normal)
+            badge.setBackgroundResource(R.drawable.bg_swipe_mode_pill_normal)
+        }
+    }
+
+    private fun buildSwipeCleanerItems(): List<SwipeCleanerItem> {
+        return imageList.map { file ->
+            val isSaf = SafTreeManager.isSaf(this, file)
+            val sizeBytes = try {
+                if (isSaf) SafTreeManager.getFileSize(this, file.absolutePath).coerceAtLeast(0L)
+                else file.length().coerceAtLeast(0L)
+            } catch (_: Throwable) {
+                0L
+            }
+            val isProtected = ProtectedFilesManager.isOrContainsProtected(this, file.absolutePath)
+            SwipeCleanerItem(
+                id = file.absolutePath,
+                displayName = file.name,
+                sizeBytes = sizeBytes,
+                isVideo = false,
+                isLocal = true,
+                isSaf = isSaf,
+                isProtected = isProtected
+            )
+        }
+    }
+
+    private fun enterSwipeCleanerMode(persistPreference: Boolean, showOpenedToast: Boolean) {
+        if (isTv) return
+        if (!isSwipeCleanerEligible()) {
+            Toast.makeText(this, R.string.swipe_cleaner_ineligible_toast, Toast.LENGTH_SHORT).show()
+            updateSwipeCleanerModeBadge()
+            return
+        }
+
+        if (editState.isEditMode) {
+            if (hasUnsavedEdits() || hasUncommittedToolChanges()) {
+                pauseAutoHideForDialog()
+                ImageSaveDialog.showUnsavedChangesDialog(
+                    activity = this,
+                    onSave = {
+                        resumeAutoHideAfterDialog()
+                        promptSaveImage(finishAfterSave = false)
+                    },
+                    onDiscard = {
+                        resumeAutoHideAfterDialog()
+                        clearActiveEdits()
+                        exitEditMode()
+                        enterSwipeCleanerMode(persistPreference, showOpenedToast)
+                    }
+                )
+                return
+            } else {
+                clearActiveEdits()
+                exitEditMode()
+            }
+        }
+
+        if (persistPreference) {
+            SwipeCleanerPreferences.setImageViewerEnabled(this, true)
+        }
+
+        val container = swipeCleanerContainer ?: return
+        if (swipeCleanerController == null) {
+            swipeCleanerController = SwipeCleanerOverlayController(
+                context = this,
+                container = container,
+                callbacks = object : SwipeCleanerOverlayController.HostCallbacks {
+                    override fun onToggleControls() {
+                        toggleControls()
+                    }
+
+                    override fun onControlsInteraction() {
+                        resetHideTimer()
+                    }
+
+                    override fun onDisableModeRequested() {
+                        requestDisableSwipeCleanerMode()
+                    }
+
+                    override fun onOpenReviewRequested(queuedItems: List<SwipeCleanerItem>) {
+                        launchSwipeCleanerReview(queuedItems)
+                    }
+
+                    override fun onCurrentItemChanged(item: SwipeCleanerItem?, index: Int, total: Int) {
+                        if (item != null) {
+                            txtTitle.text = item.displayName
+                            val counter = getString(R.string.swipe_cleaner_progress_counter, index + 1, total)
+                            val sizeText = ImageInfoFormatter.formatFileSize(item.sizeBytes)
+                            txtInfo.text = if (!sizeText.isNullOrBlank()) "$counter  \u2022  $sizeText" else counter
+                            txtInfo.visibility = View.VISIBLE
+                        } else {
+                            txtTitle.text = getString(R.string.swipe_cleaner_summary_title)
+                            txtInfo.visibility = View.GONE
+                        }
+                    }
+
+                    override fun onLoadCardPreview(imageView: ImageView, item: SwipeCleanerItem) {
+                        loadSwipeCleanerCardPreview(imageView, item)
+                    }
+
+                    override fun onProtectedFileBlocked(item: SwipeCleanerItem) {
+                        Toast.makeText(
+                            this@ImageViewerActivity,
+                            R.string.swipe_cleaner_protected_blocked_toast,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            )
+        }
+
+        viewPager.isUserInputEnabled = false
+        viewPager.visibility = View.INVISIBLE
+        findViewById<View>(R.id.layoutPhotoActions)?.visibility = View.GONE
+        drawStyleBarController.hide()
+        textStyleBarController.hide()
+        btnDisableSwipeCleaner?.visibility = View.VISIBLE
+        btnSwipeCleanerGuide?.visibility = View.VISIBLE
+
+        swipeCleanerController?.show(buildSwipeCleanerItems(), viewPager.currentItem)
+        swipeCleanerController?.applyBottomInsets(lastBottomInsetPx)
+        swipeCleanerController?.setControlsVisible(controlsVisible, animate = false)
+        updateSwipeCleanerModeBadge()
+
+        if (showOpenedToast) {
+            Toast.makeText(this, R.string.swipe_cleaner_opened_active_toast, Toast.LENGTH_SHORT).show()
+        } else if (persistPreference) {
+            Toast.makeText(this, R.string.swipe_cleaner_enabled_toast, Toast.LENGTH_SHORT).show()
+        }
+
+        if (!SwipeCleanerPreferences.hasSeenGuide(this)) {
+            SwipeCleanerPreferences.markGuideSeen(this)
+            showSwipeCleanerGuide()
+        } else {
+            resetHideTimer()
+        }
+    }
+
+    private fun requestDisableSwipeCleanerMode() {
+        if (!isSwipeCleanerActive()) return
+        val queuedCount = swipeCleanerController?.getQueuedCount() ?: 0
+        if (queuedCount > 0) {
+            pauseAutoHideForDialog()
+            SwipeCleanerGuideDialog.showPendingDeleteGuardDialog(
+                context = this,
+                queuedCount = queuedCount,
+                onReview = {
+                    resumeAutoHideAfterDialog()
+                    pendingSwipeCleanerAction = PendingSwipeCleanerAction.DISABLE_MODE
+                    launchSwipeCleanerReview(swipeCleanerController?.getQueuedItems().orEmpty())
+                },
+                onDiscard = {
+                    resumeAutoHideAfterDialog()
+                    swipeCleanerController?.clearQueue()
+                    disableSwipeCleanerMode(showToast = true)
+                },
+                onCancel = {
+                    resumeAutoHideAfterDialog()
+                }
+            )
+        } else {
+            disableSwipeCleanerMode(showToast = true)
+        }
+    }
+
+    private fun disableSwipeCleanerMode(showToast: Boolean) {
+        val currentId = swipeCleanerController?.getCurrentItemId()
+        SwipeCleanerPreferences.setImageViewerEnabled(this, false)
+        swipeCleanerController?.hide()
+        btnDisableSwipeCleaner?.visibility = View.GONE
+        btnSwipeCleanerGuide?.visibility = View.GONE
+        viewPager.visibility = View.VISIBLE
+        viewPager.isUserInputEnabled = true
+
+        if (imageList.isNotEmpty()) {
+            val targetIndex = if (currentId != null) {
+                imageList.indexOfFirst { it.absolutePath == currentId }.takeIf { it >= 0 }
+                    ?: viewPager.currentItem.coerceIn(0, imageList.lastIndex)
+            } else {
+                viewPager.currentItem.coerceIn(0, imageList.lastIndex)
+            }
+            viewPager.setCurrentItem(targetIndex, false)
+            updateHeaderForPosition(targetIndex)
+        }
+
+        if (controlsVisible) {
+            findViewById<View>(R.id.layoutPhotoActions)?.visibility = View.VISIBLE
+        }
+        updateSwipeCleanerModeBadge()
+        if (showToast) {
+            Toast.makeText(this, R.string.swipe_cleaner_disabled_toast, Toast.LENGTH_SHORT).show()
+        }
+        resetHideTimer()
+    }
+
+    private fun launchSwipeCleanerReview(queuedItems: List<SwipeCleanerItem>) {
+        if (queuedItems.isEmpty()) return
+        val token = SwipeCleanerReviewCache.putSession(queuedItems)
+        swipeCleanerReviewLauncher.launch(SwipeCleanerReviewActivity.createIntent(this, token))
+    }
+
+    private fun showSwipeCleanerGuide() {
+        pauseAutoHideForDialog()
+        SwipeCleanerGuideDialog.showGuide(this) {
+            resumeAutoHideAfterDialog()
+        }
+    }
+
+    private fun loadSwipeCleanerCardPreview(imageView: ImageView, item: SwipeCleanerItem) {
+        swipeCleanerCardDisposables.remove(imageView)?.dispose()
+        swipeCleanerCardJobs.remove(imageView)?.cancel()
+        swipeCleanerCardItemIds[imageView] = item.id
+        (imageView.drawable as? Animatable)?.stop()
+        imageView.setImageDrawable(null)
+
+        val file = imageList.firstOrNull { it.absolutePath == item.id }
+            ?: if (item.isSaf) SafFile(item.id) else File(item.id)
+        val dataToLoad: Any = if (item.isSaf) {
+            (file as? SafFile)?.documentUri
+                ?: SafTreeManager.getDocumentUriForPath(this, file.absolutePath)
+                ?: file
+        } else {
+            file
+        }
+
+        val expectedId = item.id
+        val request = ImageRequest.Builder(this)
+            .data(dataToLoad)
+            .allowHardware(false)
+            .target(
+                onSuccess = { image ->
+                    if (swipeCleanerCardItemIds[imageView] != expectedId) return@target
+                    val drawable = image.asDrawable(resources)
+                    imageView.setImageDrawable(drawable)
+                    (drawable as? Animatable)?.start()
+                },
+                onError = {
+                    if (swipeCleanerCardItemIds[imageView] != expectedId) return@target
+                    val resolvedUri = dataToLoad as? Uri
+                    val job = lifecycleScope.launch(Dispatchers.IO) {
+                        val bmp = try {
+                            DngDecodeHelper.decodeForViewer(
+                                this@ImageViewerActivity,
+                                if (resolvedUri == null) file else null,
+                                resolvedUri,
+                                2048
+                            )
+                        } catch (_: Throwable) {
+                            null
+                        }
+                        withContext(Dispatchers.Main) {
+                            if (isFinishing || isDestroyed || swipeCleanerCardItemIds[imageView] != expectedId) {
+                                bmp?.recycle()
+                                return@withContext
+                            }
+                            if (bmp != null) {
+                                imageView.setImageBitmap(bmp)
+                            }
+                        }
+                    }
+                    swipeCleanerCardJobs[imageView] = job
+                }
+            )
+            .build()
+        swipeCleanerCardDisposables[imageView] = coilLoader.enqueue(request)
     }
 
     // ── ViewPager2 Image Adapter ──

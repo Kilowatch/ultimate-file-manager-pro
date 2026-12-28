@@ -358,6 +358,10 @@ object SettingsBackupManager {
             add("root_preferences",          context.getString(R.string.backup_pref_root))
             add("floating_bar_prefs",        context.getString(R.string.backup_pref_floating_bar))
             add("viewer_transfer_prefs",     context.getString(R.string.backup_pref_viewer_transfer))
+            add(
+                za.kilowatch.ultimatefilemanager.viewer.swipecleaner.SwipeCleanerPreferences.PREFS_NAME,
+                context.getString(R.string.backup_pref_swipe_cleaner)
+            )
             add("custom_canvas_prefs",       context.getString(R.string.canvas_backup_label))
         }
         if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(context)) {
@@ -800,6 +804,7 @@ object SettingsBackupManager {
                 "prefs_duplicate_retention" to R.string.backup_pref_duplicate_retention,
                 EmptyFolderCleanerPreferenceManager.PREFS_NAME to R.string.backup_pref_empty_folder_cleaner,
                 "viewer_transfer_prefs"     to R.string.backup_pref_viewer_transfer,
+                za.kilowatch.ultimatefilemanager.viewer.swipecleaner.SwipeCleanerPreferences.PREFS_NAME to R.string.backup_pref_swipe_cleaner,
                 za.kilowatch.ultimatefilemanager.download.DownloadPreferencesManager.PREFS_NAME to R.string.backup_pref_download_manager,
                 ElevatedAccessPreferenceManager.PREFS_NAME to R.string.backup_pref_elevated_access,
                 CustomFolderIconManager.PREFS_NAME to R.string.backup_pref_custom_folder_icons,

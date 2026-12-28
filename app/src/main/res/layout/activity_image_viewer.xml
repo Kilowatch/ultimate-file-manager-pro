@@ -20,6 +20,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Full-screen Swipe Cleaner Mode Overlay Container (above ViewPager2, below Toolbar) -->
+    <FrameLayout
+        android:id="@+id/swipeCleanerContainer"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Glass Header Bar (Back, Title/Info, Info, 3-dot More) -->
     <LinearLayout
         android:id="@+id/toolbar"
@@ -83,7 +94,77 @@
                 android:singleLine="true"
                 android:visibility="gone"
                 tools:text="3840 × 2160  •  2.4 MB" />
+
+            <TextView
+                android:id="@+id/txtModeBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/bg_swipe_mode_pill_normal"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:textColor="#FFFFFFFF"
+                android:textSize="10sp"
+                android:fontFamily="sans-serif-bold"
+                android:singleLine="true"
+                android:visibility="gone"
+                tools:text="Normal Mode"
+                tools:visibility="visible" />
         </LinearLayout>
+
+        <!-- Exit Swipe Cleaner Pill -->
+        <LinearLayout
+            android:id="@+id/btnDisableSwipeCleaner"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:paddingHorizontal="10dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_swipe_mode_pill_active"
+            android:contentDescription="@string/swipe_cleaner_cd_disable_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:src="@drawable/ic_close"
+                android:importantForAccessibility="no"
+                app:tint="@android:color/white" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="@string/swipe_cleaner_disable_btn"
+                android:textColor="#FFFFFFFF"
+                android:textSize="11sp"
+                android:fontFamily="sans-serif-bold"
+                android:singleLine="true" />
+        </LinearLayout>
+
+        <!-- Swipe Cleaner Guide -->
+        <FrameLayout
+            android:id="@+id/btnSwipeCleanerGuide"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_icon_circle"
+            android:contentDescription="@string/swipe_cleaner_cd_guide_btn"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_help"
+                android:importantForAccessibility="no"
+                app:tint="@color/mobile_icon_tint" />
+        </FrameLayout>
 
         <!-- Image Info -->
         <FrameLayout

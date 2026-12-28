@@ -1,23 +1,22 @@
-# Clarifications: Reliable Recent Files Refresh Fix & Custom Canvas Mode Support (Mobile)
+# Clarifications: Mobile Swipe Cleaner Mode for Image Viewer & Slideshow
 
 ## Status
 Answers received — ready for `/tasks`
 
 ## Questions and Answers
 
-### Custom Canvas — Edit Mode Removal
-**Q1.** If the user deletes the Recent Files card inside Custom Canvas Edit Mode, what should happen to the Settings toggle?
-**A:** Remove from Custom Canvas only (`recents_canvas_card_removed = true`, keeping the Settings toggle ON for Modern Categorized; the user can re-add it via Custom Canvas **Add Card** or re-toggle the setting ON in Settings).
+### UI and Layout
+**Q1.** What should the default layout be the first time a user opens the Swipe Cleaner Review Activity?
+**A:** Grid view (shows more photo/video thumbnails at a glance, with List toggle in toolbar).
 
-### Custom Canvas — Allowed Card Sizes
-**Q2.** Which card sizes should be allowed when resizing the Recent Files card in Custom Canvas?
-**A:** `4×2` (default) and `2×2` only (2-row minimum height so the header and scrollable file list always have comfortable space).
+### Navigation and Post-Delete Flow
+**Q2.** After confirming deletion in the Review Activity, what should happen once the items are deleted?
+**A:** Show a brief summary toast and automatically return to Image Viewer / Slideshow (or close the viewer if 0 items remain).
 
-*(All prior clarifications from the initial Issue #100 pass — vertical compact rows, `1–200` custom count with default `5`, compact "View all" action, independent toggle with helper note when Track Recent Files is OFF, and respecting global Show Thumbnails — remain in effect.)*
+**Q3.** When the user finishes swiping the last item in the folder and has items marked for deletion, what should happen?
+**A:** Show the Deck Summary card (Kept / Skipped / Marked for Delete counts) with a primary button to open the Review Activity.
 
-## Spec / Plan Impact
-- **Q1:** Matches `plan.md` (`recents_canvas_card_removed` in `RecentsSettingsManager`). No architectural change required.
-- **Q2:** Updated [spec.md](file:///F:/Share/UFM/.plans/spec.md) (`FR-10a`) and [plan.md](file:///F:/Share/UFM/.plans/plan.md) (`CanvasCardType.RECENT_FILES.allowedSizes() = listOf(S2x2, S4x2)`).
-
-## Confirmed — Ready for `/tasks`
-All clarification questions are answered and both `spec.md` and `plan.md` are fully aligned. No open ambiguities remain; ready to proceed to `/tasks`.
+### Data and State
+**Q4.** When the user removes (rescues) an item from the Review Activity list and returns to the viewer, what should happen to that item?
+**A:** Re-insert it back into the remaining swipe deck so the user can swipe it again.
+  - *Implementation impact:* In `SwipeCleanerStateMachine.applyReviewResult(remainingQueuedIds, deletedIds)`, any item that was previously in `queuedDeleteIds` and is no longer in `remainingQueuedIds` and not in `deletedIds` (i.e., rescued/removed in Review Activity) is removed from `queuedDeleteIds`, pruned from `historyStack` for that delete entry, and re-inserted into the upcoming swipe deck (starting at `currentIndex`, un-completing the deck if the user was on the Deck Summary screen) so the user can swipe it again immediately upon returning.
