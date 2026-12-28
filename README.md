@@ -50,10 +50,18 @@ This repository contains the official **Free and Open Source Software (FOSS)** e
 
 Pre-compiled production binaries for all supported platforms are published on every [GitHub Release](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest).
 
-| Target Platform | Asset File Name | Description | Type |
+| Target Platform | Asset File Name | Architecture / Description | Approx. Size |
 |---|---|---|---|
-| 📱 **Android Mobile** | [`mobile-foss-release.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/mobile-foss-release.apk) | Phones & Tablets build | APK Package |
-| 📺 **Android TV / Fire TV** | [`tv-foss-release.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/tv-foss-release.apk) | D-pad remote optimized TV build | APK Package |
+| 📱 **Android Mobile (Recommended)** | [`mobile-foss-release-arm64-v8a.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/mobile-foss-release-arm64-v8a.apk) | **ARM64 (64-bit)** — Modern phones & tablets | ~175 MB |
+| 📱 **Android Mobile (32-bit)** | [`mobile-foss-release-armeabi-v7a.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/mobile-foss-release-armeabi-v7a.apk) | **ARMv7 (32-bit)** — Older / budget Android phones | ~152 MB |
+| 📱 **Android Mobile (64-bit Intel/AMD)** | [`mobile-foss-release-x86_64.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/mobile-foss-release-x86_64.apk) | **x86_64** — Chromebooks, WSA & 64-bit PCs | ~158 MB |
+| 📱 **Android Mobile (32-bit Intel)** | [`mobile-foss-release-x86.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/mobile-foss-release-x86.apk) | **x86** — Legacy Intel tablets & 32-bit emulators | ~154 MB |
+| 📱 **Android Mobile (Universal)** | [`mobile-foss-release.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/mobile-foss-release.apk) | **All 4 ABIs combined** — Works on any device | ~523 MB |
+| 📺 **Android TV / Fire TV (64-bit)** | [`tv-foss-release-arm64-v8a.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/tv-foss-release-arm64-v8a.apk) | **ARM64 (64-bit)** — Nvidia Shield, Google TV Streamer, Fire TV Cube Gen 3 | ~175 MB |
+| 📺 **Android TV / Fire TV (32-bit)** | [`tv-foss-release-armeabi-v7a.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/tv-foss-release-armeabi-v7a.apk) | **ARMv7 (32-bit)** — Fire TV Stick, Mi Box 4/S, budget TV boxes | ~152 MB |
+| 📺 **Android TV (64-bit Intel/AMD)** | [`tv-foss-release-x86_64.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/tv-foss-release-x86_64.apk) | **x86_64** — 64-bit Android TV emulators / x86 boxes | ~158 MB |
+| 📺 **Android TV (32-bit Intel)** | [`tv-foss-release-x86.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/tv-foss-release-x86.apk) | **x86** — 32-bit Intel TV emulators | ~154 MB |
+| 📺 **Android TV / Fire TV (Universal)** | [`tv-foss-release.apk`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/tv-foss-release.apk) | **All 4 ABIs combined** — Works on any TV box or stick | ~523 MB |
 | 💻 **Windows Desktop** | [`ufm-windows-portable.exe`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/ufm-windows-portable.exe) | Single-file portable companion (No installation required) | Standalone EXE |
 | 💻 **Windows Desktop** | [`UltimateFileManagerProCompanion_x64-setup.exe`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/UltimateFileManagerProCompanion_x64-setup.exe) | 64-bit Windows Setup Installer | Setup EXE |
 | 💻 **Windows Desktop** | [`UltimateFileManagerProCompanion_x64_en-US.msi`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/UltimateFileManagerProCompanion_x64_en-US.msi) | 64-bit Windows MSI Package Installer | MSI Installer |
@@ -62,6 +70,26 @@ Pre-compiled production binaries for all supported platforms are published on ev
 | 🐧 **Linux Desktop** | [`ufm-companion-x86_64.rpm`](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest/download/ufm-companion-x86_64.rpm) | Fedora / RHEL / openSUSE 64-bit package installer | RPM Package |
 | 🐧 **Linux Desktop** | [`ufm-companion-bin (AUR)`](https://aur.archlinux.org/packages/ufm-companion-bin) | Arch Linux AUR package (wraps the official AppImage) | AUR |
 | 📦 **Source Code** | [GitHub Releases](https://github.com/Kilowatch/ultimate-file-manager-pro/releases/latest) | Complete source code archives | Zip / Tarball |
+
+### 🧭 Which APK Should I Download?
+
+Choosing the architecture-specific APK cuts your download size by **~65–70%** (from **~523 MB** down to **~152–175 MB**) with identical features:
+
+1. **`arm64-v8a` (Most phones, tablets & newer TV boxes — Recommended):**
+   - Pick `mobile-foss-release-arm64-v8a.apk` for almost any Android phone or tablet made after 2017 (Samsung Galaxy, Google Pixel, OnePlus, Xiaomi, Sony, Motorola, modern tablets).
+   - Pick `tv-foss-release-arm64-v8a.apk` for 64-bit Android TV devices (Nvidia Shield TV Pro, Google TV Streamer, Fire TV Cube Gen 3).
+2. **`armeabi-v7a` (32-bit TV sticks, older boxes & budget phones):**
+   - Pick `tv-foss-release-armeabi-v7a.apk` for **Fire TV Stick** (Lite / HD / 4K / 4K Max Gen 1), **Xiaomi Mi Box 4 / Mi Box S**, **Chromecast with Google TV** (32-bit OS), **onn. 4K** boxes running 32-bit Android TV, and older budget Android TV boxes.
+   - Pick `mobile-foss-release-armeabi-v7a.apk` for older or entry-level 32-bit Android phones.
+3. **`x86_64` (Chromebooks, Windows WSA & 64-bit PCs):**
+   - Pick `*-x86_64.apk` if you are running Android on an Intel/AMD Chromebook, Windows Subsystem for Android (WSA), or a 64-bit Android-x86 PC/emulator.
+4. **`x86` (Legacy 32-bit Intel devices):**
+   - Pick `*-x86.apk` only for older 32-bit Intel Android tablets or 32-bit x86 emulators.
+5. **Universal (`mobile-foss-release.apk` / `tv-foss-release.apk`):**
+   - Contains all four architectures combined in a single file (**~523 MB**). Choose this if you are unsure which CPU your device has or want one APK that installs on any device.
+
+> [!NOTE]
+> **How to check your device's CPU:** If you aren't sure, try **`arm64-v8a`** first on phones/tablets (or **`armeabi-v7a`** on TV sticks/boxes). If an APK does not match your device's CPU, Android safely stops with *"App not installed"* — simply install the **`armeabi-v7a`** or **Universal** APK instead. You can also check with `adb shell getprop ro.product.cpu.abi`.
 
 > [!TIP]
 > **Quick Installation on Android TV / Fire TV:**
@@ -128,21 +156,33 @@ To comply with open-source software guidelines and maximize privacy, the **FOSS 
 
 ## 📦 App Size & Storage Footprint
 
-The standalone FOSS release is packaged as a universal, all-in-one APK (**~300 MB**) that includes native support for all 4 major Android CPU architectures (**ARM64**, **ARMv7**, **x86_64**, and **x86**). When installed on a device, only the device's specific architecture is used, resulting in an installed device footprint of **~120–210 MB**.
+The standalone FOSS release is packaged as a universal, all-in-one APK (**~523 MB**, exact: `523.45 MB`) that includes native support for all 4 major Android CPU architectures (**ARM64**, **ARMv7**, **x86_64**, and **x86**) plus pre-bundled offline AI/OCR models. When installed on a device, only the device's specific architecture is used, resulting in an installed device footprint of **~180–280 MB** (Google Play AAB delivers a device-tailored **~135–155 MB** download; local unminified Debug APKs are **~565 MB**).
 
 Instead of a barebones file explorer that offloads file operations to external cloud servers or requires 3rd-party companion apps, UFM is a **complete, 100% offline, privacy-first standalone workstation**:
 
-| Component / Layer | Download Size | Installed Footprint | What It Does |
+| Component / Engine | Download Size (FOSS Release) | Installed Footprint (ARM64) | What It Does |
 | :--- | :---: | :---: | :--- |
-| ☁️ **Native Go Cloud & SMB Engine** | **~97 MB** *(All 4 ABIs)* | **~24 MB** | High-performance Go runtime, Rclone cloud sync & pure Go SMB2/3 |
-| 📥 **Native BitTorrent Engine** | **~59 MB** *(All 4 ABIs)* | **~13–15 MB** | High-performance C++ `libtorrent` engine with zero-seeding compliance |
-| 🎬 **FFmpeg Video Thumbnailer** | **~42 MB** *(ARM ABIs)* | **~22 MB** | Built-in offline MKV, MP4, AVI, FLV thumbnail generator |
-| 🖼️ **Modern Image Decoders (JXL & AVIF)** | **~75 MB** *(All 4 ABIs)* | **~17 MB** | Native JPEG XL and AVIF image decoding engines |
-| 🗜️ **Archives, NFS & Network Engine** | **~4 MB** *(All 4 ABIs)* | **~1 MB** | High-speed ZSTD compression, native NFS v2/v3/v4 mounts |
-| ⚡ **App Core, UI & Translations** | **~25 MB** | **~35–80 MB** *(with ART cache)* | 18 full language translations, PDF/Office viewers, Wi-Fi PC server |
-| **TOTAL FOOTPRINT** | **~300 MB** *(Universal APK)* | **~120–210 MB** *(Device)* | **Saves 350 MB+ compared to installing 6+ separate apps** |
+| 🧠 **ONNX Runtime 1.32 AI Engine** (`libonnxruntime.so`) | **143.43 MB** *(All 4 ABIs)* | **34.63 MB** | 16 KB-aligned offline neural network inference for Background Remover |
+| ☁️ **Go Cloud & SMB2/3 Engine** (`libgojni.so`) | **98.40 MB** *(All 4 ABIs)* | **24.50 MB** | Go runtime, Rclone cloud backends & native SMB2/3 transfers |
+| 📥 **BitTorrent 2.0 Engine** (`libtorrent4j.so`) | **59.31 MB** *(All 4 ABIs)* | **15.11 MB** | Native C++ `libtorrent` engine with zero-seeding compliance |
+| 🖼️ **AVIF / AV1 Image Decoders** (`libaom`, `libdav1d`, `libcoder`, `libheif`) | **41.75 MB** *(All 4 ABIs)* | **8.60 MB** | Offline AVIF, AV1 & HEIF image decoding |
+| 🎬 **FFmpeg 8.1.2 Media Engine** (`libavcodec`, `libavfilter`, `libavformat`, `libswscale`, `libavutil`) | **38.93 MB** *(ARM64 + ARMv7)* | **20.46 MB** | Offline Video/Audio Tools (Trim, Join, Crop, Rotate, Speed, GIF, Convert) & thumbnails |
+| 🌈 **JPEG XL & HEVC Image Decoders** (`libjxl`, `libjxlcoder`, `libx265`, `libde265`, `libbrotlienc`, `libjxl_cms`, `libjxl_threads`) | **33.00 MB** *(All 4 ABIs)* | **7.81 MB** | Offline JPEG XL (`.jxl`) & HEVC/HEIC image decoding |
+| 🔍 **Tesseract 5 & Leptonica OCR** (`libtesseract.so`, `libleptonica.so`) | **25.71 MB** *(All 4 ABIs)* | **6.71 MB** | Offline optical character recognition for Image OCR & Searchable PDFs |
+| ▶️ **Built-in `mpv` Video Player** (`libmpv.so`) | **16.25 MB** *(ARM64 + ARMv7)* | **9.41 MB** | Hardware/software video playback with HDR & Anime4K shader support |
+| 🔐 **Conscrypt TLS 1.3 Provider** (`libconscrypt_jni.so`) | **10.08 MB** *(All 4 ABIs)* | **2.70 MB** | Modern BoringSSL TLS 1.3 security for network & cloud connections |
+| 📷 **Camera RAW Decoder** (`libraw.so`) | **5.32 MB** *(All 4 ABIs)* | **1.38 MB** | Offline camera RAW photo viewing & conversion (DNG, CR2, CR3, NEF, ARW, RAF) |
+| 💬 **ASS/SSA Subtitle Renderer** (`libass.so`) | **3.79 MB** *(ARM64 + ARMv7)* | **1.93 MB** | Styled anime/movie subtitle rendering inside the built-in player |
+| 🎙️ **LAME MP3, RNNoise & Native Bridges** (`libmp3lame`, `libffmpeg_jni`, `libswresample`, `libspake2`, etc.) | **2.59 MB** *(All 4 ABIs)* | **1.10 MB** | Offline MP3 encoding, neural Voice Cleaner (RNNoise), pairing & JNI bridges |
+| 🗜️ **Zstandard Compression** (`libzstd-jni`) | **1.85 MB** *(All 4 ABIs)* | **0.45 MB** | High-speed `.zst` / `.tar.zst` archive compression & extraction |
+| 🎨 **Native JPEG & PNG Codecs** (`libjpeg.so`, `libpngx.so`) | **1.76 MB** *(All 4 ABIs)* | **0.45 MB** | Hardware-independent JPEG & PNG codec acceleration |
+| 🌐 **Native NFS Client** (`libnfs_jni.so`) | **1.38 MB** *(All 4 ABIs)* | **0.38 MB** | Native NFS v2/v3/v4 network share browsing & transfers |
+| 📦 **Pre-Bundled AI/OCR Models & Assets** (`u2netp.onnx`, `eng.traineddata`, shaders, Web UI) | **7.83 MB** | **~8.5 MB** | Offline U²-Net-P cutout model, English OCR LSTM data, Anime4K shaders & remote UI |
+| 🖌️ **UI Layouts, Icons & 18 Languages** (`res/` & `resources.arsc`) | **16.31 MB** | **16.31 MB** | Mobile + Android TV layouts, custom icon sets & 18 full translations |
+| ⚡ **App Logic & Packaging** (`classes.dex` & `META-INF`) | **14.34 MB** *(R8-optimized)* | **~45–85 MB** *(with ART cache)* | 40-tool suite, dual-pane browser, PDF/Office viewers, Vault & Wi-Fi server |
+| **TOTAL FOOTPRINT** | **523.45 MB** *(Universal FOSS APK)* | **~180–280 MB** *(Device)* | **Replaces 8+ separate apps (1 GB+ combined) completely offline** |
 
-> 📖 *For a detailed non-technical and technical cross-architecture breakdown, see [`size.md`](size.md).*
+> 📖 *For a detailed non-technical and technical cross-architecture breakdown (including Debug vs. Release sizes), see [`size.md`](size.md).*
 
 ---
 
