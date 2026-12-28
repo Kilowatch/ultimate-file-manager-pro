@@ -15021,6 +15021,9 @@ Google Play पर अपना अनुभव साझा करें
     <string name="main_menu_category_storage">
 स्टोरेज
 </string>
+    <string name="main_menu_category_recent_files">
+हाल की फ़ाइलें
+</string>
     <string name="main_menu_category_connect">
 कनेक्ट करें
 </string>
@@ -16683,6 +16686,66 @@ RAR संग्रह दूषित या असमर्थित है
 </string>
     <string name="recent_refresh_complete">
 हाल की फ़ाइलें अद्यतित हैं
+</string>
+    <string name="settings_home_recent_files_title">
+होम पेज पर हाल की फ़ाइलें दिखाएँ
+</string>
+    <string name="settings_home_recent_files_subtitle">
+मुख्य मेनू पर एक समर्पित श्रेणी में हाल की फ़ाइलें प्रदर्शित करें (आधुनिक वर्गीकृत मोड)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+स्टोरेज इंडेक्सर सेटिंग्स में ट्रैक हालिया फ़ाइलों को सक्षम करने की आवश्यकता है
+</string>
+    <string name="settings_home_recent_count_title">
+हाल की फ़ाइलों की संख्या
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+1 नवीनतम फ़ाइल तक दिखाएँ
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+%1$d तक नवीनतम फ़ाइलें दिखाएँ
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+प्रदर्शित करने के लिए हाल की फ़ाइलें
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+%1$d और %2$d के बीच एक संख्या दर्ज करें (डिफ़ॉल्ट: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+फ़ाइलों की संख्या (1-200)
+</string>
+    <string name="settings_home_recent_count_error">
+%1$d और %2$d के बीच कोई संख्या दर्ज करें
+</string>
+    <string name="home_recent_empty_message">
+अभी तक कोई नवीनतम फ़ाइल नहीं
+</string>
+    <string name="home_recent_permission_desc">
+अपनी हाल की फ़ाइलें यहां दिखाने के लिए संग्रहण पहुंच प्रदान करें
+</string>
+    <string name="home_recent_grant_access">
+अनुदान पहुँच
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+सेटिंग्स में हाल की फ़ाइलों की ट्रैकिंग बंद है
+</string>
+    <string name="home_recent_open_settings">
+खुली सेटिंग
+</string>
+    <string name="home_recent_file_missing">
+यह फाइल अब उपलब्ध नहीं
+</string>
+    <string name="home_recent_loading">
+हाल की फ़ाइलें लोड हो रही हैं...
+</string>
+    <string name="home_recent_view_all">
+सभी को देखें
+</string>
+    <string name="home_recent_count_single">
+1 फ़ाइल
+</string>
+    <string name="home_recent_count_plural">
+%1$d फ़ाइलें
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

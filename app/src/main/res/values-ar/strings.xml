@@ -15024,6 +15024,9 @@ support@kilowatch.co.za
     <string name="main_menu_category_storage">
 التخزين
 </string>
+    <string name="main_menu_category_recent_files">
+الملفات الأخيرة
+</string>
     <string name="main_menu_category_connect">
 الاتصال
 </string>
@@ -16686,6 +16689,66 @@ MD5
 </string>
     <string name="recent_refresh_complete">
 الملفات الحديثة محدثة
+</string>
+    <string name="settings_home_recent_files_title">
+عرض الملفات الأخيرة على الصفحة الرئيسية
+</string>
+    <string name="settings_home_recent_files_subtitle">
+عرض الملفات الحديثة في فئة مخصصة في القائمة الرئيسية (الوضع المصنف الحديث)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+يتطلب تمكين تتبع الملفات الأخيرة في إعدادات مفهرس التخزين
+</string>
+    <string name="settings_home_recent_count_title">
+عدد الملفات الحديثة
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+إظهار ما يصل إلى ملف واحد حديث
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+عرض ما يصل إلى %1$d من الملفات الحديثة
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+الملفات الأخيرة للعرض
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+أدخل رقمًا بين %1$d و%2$d (الافتراضي: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+عدد الملفات (1-200)
+</string>
+    <string name="settings_home_recent_count_error">
+أدخل رقمًا بين %1$d و%2$d
+</string>
+    <string name="home_recent_empty_message">
+لا توجد ملفات حديثة حتى الآن
+</string>
+    <string name="home_recent_permission_desc">
+امنح حق الوصول إلى مساحة التخزين لإظهار ملفاتك الحديثة هنا
+</string>
+    <string name="home_recent_grant_access">
+منح الوصول
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+تم إيقاف تشغيل تتبع الملفات الحديثة في الإعدادات
+</string>
+    <string name="home_recent_open_settings">
+افتح الإعدادات
+</string>
+    <string name="home_recent_file_missing">
+هذا الملف لم يعد متوفرا
+</string>
+    <string name="home_recent_loading">
+جارٍ تحميل الملفات الأخيرة...
+</string>
+    <string name="home_recent_view_all">
+عرض الكل
+</string>
+    <string name="home_recent_count_single">
+1 ملف
+</string>
+    <string name="home_recent_count_plural">
+%1$d ملفات
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

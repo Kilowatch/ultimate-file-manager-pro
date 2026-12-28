@@ -15010,6 +15010,9 @@ E-mail de support copié dans le presse-papiers
     <string name="main_menu_category_storage">
 Stockage
 </string>
+    <string name="main_menu_category_recent_files">
+Fichiers récents
+</string>
     <string name="main_menu_category_connect">
 Connecter
 </string>
@@ -16660,6 +16663,66 @@ Presque terminé…
 </string>
     <string name="recent_refresh_complete">
 Fichiers récents à jour
+</string>
+    <string name="settings_home_recent_files_title">
+Afficher les fichiers récents sur la page d\'accueil
+</string>
+    <string name="settings_home_recent_files_subtitle">
+Afficher les fichiers récents dans une catégorie dédiée dans le menu principal (mode catégorisé moderne)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+Nécessite que le suivi des fichiers récents soit activé dans les paramètres de l\'indexeur de stockage
+</string>
+    <string name="settings_home_recent_count_title">
+Nombre de fichiers récents
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+Afficher jusqu\'à 1 fichier récent
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+Afficher jusqu\'à %1$d fichiers récents
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+Fichiers récents à afficher
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+Saisissez un nombre compris entre %1$d et %2$d (par défaut : %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+Nombre de fichiers (1 à 200)
+</string>
+    <string name="settings_home_recent_count_error">
+Saisissez un nombre compris entre %1$d et %2$d
+</string>
+    <string name="home_recent_empty_message">
+Pas encore de fichiers récents
+</string>
+    <string name="home_recent_permission_desc">
+Accordez l\'accès au stockage pour afficher vos fichiers récents ici
+</string>
+    <string name="home_recent_grant_access">
+Accorder l\'accès
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+Le suivi des fichiers récents est désactivé dans les paramètres
+</string>
+    <string name="home_recent_open_settings">
+Ouvrir les paramètres
+</string>
+    <string name="home_recent_file_missing">
+Ce fichier n\'est plus disponible
+</string>
+    <string name="home_recent_loading">
+Chargement des fichiers récents…
+</string>
+    <string name="home_recent_view_all">
+Voir tout
+</string>
+    <string name="home_recent_count_single">
+1 fichier
+</string>
+    <string name="home_recent_count_plural">
+%1$d fichiers
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

@@ -13,13 +13,14 @@ object MainMenuViewModeManager {
     private const val KEY_ITEM_SIZE = "main_menu_item_size"
     private const val PREF_PREFIX_EXPANDED = "category_expanded_"
 
-    const val CATEGORY_STORAGE   = "category_storage"
-    const val CATEGORY_CONNECT   = "category_connect"
-    const val CATEGORY_SYNC      = "category_sync"
-    const val CATEGORY_ORGANIZE  = "category_organize"
-    const val CATEGORY_UTILITIES = "category_utilities"
-    const val CATEGORY_SECURITY  = "category_security"
-    const val CATEGORY_SETTINGS  = "category_settings"
+    const val CATEGORY_STORAGE      = "category_storage"
+    const val CATEGORY_RECENT_FILES = "category_recent_files"
+    const val CATEGORY_CONNECT      = "category_connect"
+    const val CATEGORY_SYNC         = "category_sync"
+    const val CATEGORY_ORGANIZE     = "category_organize"
+    const val CATEGORY_UTILITIES    = "category_utilities"
+    const val CATEGORY_SECURITY     = "category_security"
+    const val CATEGORY_SETTINGS     = "category_settings"
 
     enum class ViewMode {
         LIST,               // Classic single-column list (Default on TV)
@@ -104,7 +105,7 @@ object MainMenuViewModeManager {
     private const val KEY_CUSTOM_CATEGORIES = "main_menu_tile_categories"
 
     fun isCategoryExpanded(context: Context, categoryId: String): Boolean {
-        val defaultExpanded = (categoryId == CATEGORY_STORAGE)
+        val defaultExpanded = (categoryId == CATEGORY_STORAGE || categoryId == CATEGORY_RECENT_FILES)
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(PREF_PREFIX_EXPANDED + categoryId, defaultExpanded)
     }
@@ -158,6 +159,7 @@ object MainMenuViewModeManager {
 
     val DEFAULT_CATEGORY_ORDER: List<String> = listOf(
         CATEGORY_STORAGE,
+        CATEGORY_RECENT_FILES,
         CATEGORY_CONNECT,
         CATEGORY_SYNC,
         CATEGORY_ORGANIZE,
@@ -165,6 +167,53 @@ object MainMenuViewModeManager {
         CATEGORY_SECURITY,
         CATEGORY_SETTINGS
     )
+
+    /**
+     * Pure helper that merges [saved] category IDs with [defaults], inserting a missing
+     * [CATEGORY_RECENT_FILES] immediately below [CATEGORY_STORAGE] (or at index 0 if Storage
+     * is absent) and appending any other missing defaults at the end.
+     */
+    fun mergeCategoryOrder(
+        saved: List<String>,
+        defaults: List<String> = DEFAULT_CATEGORY_ORDER
+    ): List<String> {
+        val list = saved.filter { it.isNotBlank() }.distinct().toMutableList()
+        var needsRecentFiles = false
+        for (def in defaults) {
+            if (def.isBlank() || def in list) continue
+            if (def == CATEGORY_RECENT_FILES) {
+                needsRecentFiles = true
+            } else {
+                list.add(def)
+            }
+        }
+        if (needsRecentFiles && CATEGORY_RECENT_FILES !in list) {
+            val storageIdx = list.indexOf(CATEGORY_STORAGE)
+            val insertIdx = if (storageIdx >= 0) storageIdx + 1 else 0
+            list.add(insertIdx, CATEGORY_RECENT_FILES)
+        }
+        return list
+    }
+
+    /**
+     * Pure helper that preserves hidden categories from [previousOrder] at their prior slots
+     * when saving a newly dragged [visibleOrder].
+     */
+    fun mergeVisibleCategoryOrder(
+        previousOrder: List<String>,
+        visibleOrder: List<String>
+    ): List<String> {
+        val visibleUnique = visibleOrder.distinct()
+        val visibleSet = visibleUnique.toHashSet()
+        val result = visibleUnique.toMutableList()
+        previousOrder.distinct().forEachIndexed { oldIndex, catId ->
+            if (catId !in visibleSet) {
+                val targetIndex = oldIndex.coerceIn(0, result.size)
+                result.add(targetIndex, catId)
+            }
+        }
+        return result
+    }
 
     fun loadCategoryOrder(context: Context): List<String> {
         val json = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -175,10 +224,7 @@ object MainMenuViewModeManager {
             for (i in 0 until arr.length()) {
                 list.add(arr.getString(i))
             }
-            for (def in DEFAULT_CATEGORY_ORDER) {
-                if (def !in list) list.add(def)
-            }
-            list
+            mergeCategoryOrder(list)
         } catch (_: Exception) {
             DEFAULT_CATEGORY_ORDER
         }
@@ -193,6 +239,11 @@ object MainMenuViewModeManager {
             .edit()
             .putString(KEY_CATEGORY_ORDER, arr.toString())
             .apply()
+    }
+
+    fun saveCategoryOrderPreservingHidden(context: Context, visibleOrder: List<String>) {
+        val merged = mergeVisibleCategoryOrder(loadCategoryOrder(context), visibleOrder)
+        saveCategoryOrder(context, merged)
     }
 
     private const val KEY_CUSTOM_HEADER_DEFS = "main_menu_custom_header_defs"

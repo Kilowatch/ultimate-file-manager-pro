@@ -5302,6 +5302,7 @@
 
     <!-- Main Menu Categorized Modernization -->
     <string name="main_menu_category_storage">Storage</string>
+    <string name="main_menu_category_recent_files">Recent Files</string>
     <string name="main_menu_category_connect">Connect</string>
     <string name="main_menu_category_sync">Folder Sync</string>
     <string name="main_menu_category_organize">Organize</string>
@@ -5885,6 +5886,26 @@
     <string name="recent_refreshing_eta">~%1$ds left</string>
     <string name="recent_refreshing_eta_finishing">Almost done…</string>
     <string name="recent_refresh_complete">Recent files up to date</string>
+    <string name="settings_home_recent_files_title">Show recent files on home page</string>
+    <string name="settings_home_recent_files_subtitle">Display recent files in a dedicated category on the Main Menu (Modern Categorized mode)</string>
+    <string name="settings_home_recent_files_tracking_off_note">Requires Track Recent Files to be enabled in Storage Indexer settings</string>
+    <string name="settings_home_recent_count_title">Number of recent files</string>
+    <string name="settings_home_recent_count_subtitle_one">Show up to 1 recent file</string>
+    <string name="settings_home_recent_count_subtitle_other">Show up to %1$d recent files</string>
+    <string name="settings_home_recent_count_dialog_title">Recent files to display</string>
+    <string name="settings_home_recent_count_dialog_desc">Enter a number between %1$d and %2$d (default: %3$d)</string>
+    <string name="settings_home_recent_count_hint">Number of files (1–200)</string>
+    <string name="settings_home_recent_count_error">Enter a number between %1$d and %2$d</string>
+    <string name="home_recent_empty_message">No recent files yet</string>
+    <string name="home_recent_permission_desc">Grant storage access to show your recent files here</string>
+    <string name="home_recent_grant_access">Grant access</string>
+    <string name="home_recent_tracking_disabled_desc">Recent files tracking is turned off in Settings</string>
+    <string name="home_recent_open_settings">Open settings</string>
+    <string name="home_recent_file_missing">This file is no longer available</string>
+    <string name="home_recent_loading">Loading recent files…</string>
+    <string name="home_recent_view_all">View all</string>
+    <string name="home_recent_count_single">1 file</string>
+    <string name="home_recent_count_plural">%1$d files</string>
 
     <!-- Customizable View Appearance (List & Grid) -->
     <string name="view_appearance_title">View Appearance (List &amp; Grid)</string>

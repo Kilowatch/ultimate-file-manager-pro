@@ -15007,6 +15007,9 @@ Support-E-Mail in die Zwischenablage kopiert
     <string name="main_menu_category_storage">
 Speicher
 </string>
+    <string name="main_menu_category_recent_files">
+Aktuelle Dateien
+</string>
     <string name="main_menu_category_connect">
 Verbinden
 </string>
@@ -16669,6 +16672,66 @@ Fast fertig…
 </string>
     <string name="recent_refresh_complete">
 Neueste Dateien sind aktuell
+</string>
+    <string name="settings_home_recent_files_title">
+Aktuelle Dateien auf der Startseite anzeigen
+</string>
+    <string name="settings_home_recent_files_subtitle">
+Aktuelle Dateien in einer speziellen Kategorie im Hauptmenü anzeigen (moderner kategorisierter Modus)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+Erfordert die Aktivierung von „Zuletzt verwendete Dateien verfolgen“ in den Speicherindexer-Einstellungen
+</string>
+    <string name="settings_home_recent_count_title">
+Anzahl der letzten Dateien
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+Zeigt bis zu 1 aktuelle Datei an
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+Bis zu %1$d aktuelle Dateien anzeigen
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+Zuletzt angezeigte Dateien
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+Geben Sie eine Zahl zwischen %1$d und %2$d ein (Standard: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+Anzahl der Dateien (1–200)
+</string>
+    <string name="settings_home_recent_count_error">
+Geben Sie eine Zahl zwischen %1$d und %2$d ein.
+</string>
+    <string name="home_recent_empty_message">
+Noch keine aktuellen Dateien
+</string>
+    <string name="home_recent_permission_desc">
+Gewähren Sie Speicherzugriff, um hier Ihre letzten Dateien anzuzeigen
+</string>
+    <string name="home_recent_grant_access">
+Zugriff gewähren
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+Die Nachverfolgung aktueller Dateien ist in den Einstellungen deaktiviert
+</string>
+    <string name="home_recent_open_settings">
+Einstellungen öffnen
+</string>
+    <string name="home_recent_file_missing">
+Diese Datei ist nicht mehr verfügbar
+</string>
+    <string name="home_recent_loading">
+Aktuelle Dateien werden geladen…
+</string>
+    <string name="home_recent_view_all">
+Alle anzeigen
+</string>
+    <string name="home_recent_count_single">
+1 Datei
+</string>
+    <string name="home_recent_count_plural">
+%1$d Dateien
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

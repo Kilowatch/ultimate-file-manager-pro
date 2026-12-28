@@ -14986,6 +14986,9 @@ E-mail di supporto copiata negli appunti
     <string name="main_menu_category_storage">
 Archiviazione
 </string>
+    <string name="main_menu_category_recent_files">
+File recenti
+</string>
     <string name="main_menu_category_connect">
 Connetti
 </string>
@@ -16640,6 +16643,66 @@ Quasi finito…
 </string>
     <string name="recent_refresh_complete">
 File recenti aggiornati
+</string>
+    <string name="settings_home_recent_files_title">
+Mostra i file recenti sulla home page
+</string>
+    <string name="settings_home_recent_files_subtitle">
+Visualizza i file recenti in una categoria dedicata nel menu principale (modalità categorizzata moderna)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+Richiede l\'abilitazione di Traccia file recenti nelle impostazioni dell\'indicizzatore di archiviazione
+</string>
+    <string name="settings_home_recent_count_title">
+Numero di file recenti
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+Mostra fino a 1 file recente
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+Mostra fino a %1$d file recenti
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+File recenti da visualizzare
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+Inserisci un numero compreso tra %1$d e %2$d (predefinito: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+Numero di file (1–200)
+</string>
+    <string name="settings_home_recent_count_error">
+Inserisci un numero compreso tra %1$d e %2$d
+</string>
+    <string name="home_recent_empty_message">
+Nessun file recente ancora
+</string>
+    <string name="home_recent_permission_desc">
+Concedi l\'accesso allo spazio di archiviazione per mostrare qui i tuoi file recenti
+</string>
+    <string name="home_recent_grant_access">
+Concedi l\'accesso
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+Il monitoraggio dei file recenti è disattivato nelle Impostazioni
+</string>
+    <string name="home_recent_open_settings">
+Apri le impostazioni
+</string>
+    <string name="home_recent_file_missing">
+Questo file non è più disponibile
+</string>
+    <string name="home_recent_loading">
+Caricamento file recenti…
+</string>
+    <string name="home_recent_view_all">
+Visualizza tutto
+</string>
+    <string name="home_recent_count_single">
+1 fascicolo
+</string>
+    <string name="home_recent_count_plural">
+%1$d file
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

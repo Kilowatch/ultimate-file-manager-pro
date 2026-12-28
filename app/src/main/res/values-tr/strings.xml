@@ -15022,6 +15022,9 @@ Destek e-postası panoya kopyalandı
     <string name="main_menu_category_storage">
 Depolama
 </string>
+    <string name="main_menu_category_recent_files">
+Son Dosyalar
+</string>
     <string name="main_menu_category_connect">
 Bağlan
 </string>
@@ -16684,6 +16687,66 @@ Neredeyse bitti…
 </string>
     <string name="recent_refresh_complete">
 Son dosyalar güncel
+</string>
+    <string name="settings_home_recent_files_title">
+Son dosyaları ana sayfada göster
+</string>
+    <string name="settings_home_recent_files_subtitle">
+En son dosyaları Ana Menüde özel bir kategoride görüntüleyin (Modern Kategorilere ayrılmış mod)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+Storage Indexer ayarlarında Son Kullanılan Dosyaları İzle seçeneğinin etkinleştirilmesini gerektirir
+</string>
+    <string name="settings_home_recent_count_title">
+Son dosyaların sayısı
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+En fazla 1 yeni dosyayı göster
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+En fazla %1$d yeni dosyayı göster
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+Görüntülenecek son dosyalar
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+%1$d ile %2$d arasında bir sayı girin (varsayılan: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+Dosya sayısı (1–200)
+</string>
+    <string name="settings_home_recent_count_error">
+%1$d ile %2$d arasında bir sayı girin
+</string>
+    <string name="home_recent_empty_message">
+Henüz yeni dosya yok
+</string>
+    <string name="home_recent_permission_desc">
+Son dosyalarınızı burada göstermek için depolama alanına erişim izni verin
+</string>
+    <string name="home_recent_grant_access">
+Erişim ver
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+Son dosyaların takibi Ayarlar\'da kapatıldı
+</string>
+    <string name="home_recent_open_settings">
+Ayarları aç
+</string>
+    <string name="home_recent_file_missing">
+Bu dosya artık mevcut değil
+</string>
+    <string name="home_recent_loading">
+Son dosyalar yükleniyor…
+</string>
+    <string name="home_recent_view_all">
+Tümünü görüntüle
+</string>
+    <string name="home_recent_count_single">
+1 dosya
+</string>
+    <string name="home_recent_count_plural">
+%1$d dosya
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

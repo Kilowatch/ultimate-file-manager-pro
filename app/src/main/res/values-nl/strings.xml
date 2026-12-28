@@ -14752,6 +14752,9 @@ Ondersteunings-e-mail gekopieerd naar klembord
     <string name="main_menu_category_storage">
 Opslag
 </string>
+    <string name="main_menu_category_recent_files">
+Recente bestanden
+</string>
     <string name="main_menu_category_connect">
 Verbinden
 </string>
@@ -16380,6 +16383,66 @@ Bijna klaar…
 </string>
     <string name="recent_refresh_complete">
 Recente bestanden zijn up-to-date
+</string>
+    <string name="settings_home_recent_files_title">
+Toon recente bestanden op de startpagina
+</string>
+    <string name="settings_home_recent_files_subtitle">
+Geef recente bestanden weer in een speciale categorie in het hoofdmenu (Modern Categorized-modus)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+Vereist dat Recente bestanden bijhouden is ingeschakeld in de Storage Indexer-instellingen
+</string>
+    <string name="settings_home_recent_count_title">
+Aantal recente bestanden
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+Toon maximaal 1 recent bestand
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+Toon maximaal %1$d recente bestanden
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+Recente bestanden om weer te geven
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+Voer een getal in tussen %1$d en %2$d (standaard: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+Aantal bestanden (1–200)
+</string>
+    <string name="settings_home_recent_count_error">
+Voer een getal in tussen %1$d en %2$d
+</string>
+    <string name="home_recent_empty_message">
+Nog geen recente bestanden
+</string>
+    <string name="home_recent_permission_desc">
+Verleen opslagtoegang om hier uw recente bestanden weer te geven
+</string>
+    <string name="home_recent_grant_access">
+Toegang verlenen
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+Het bijhouden van recente bestanden is uitgeschakeld in Instellingen
+</string>
+    <string name="home_recent_open_settings">
+Instellingen openen
+</string>
+    <string name="home_recent_file_missing">
+Dit bestand is niet langer beschikbaar
+</string>
+    <string name="home_recent_loading">
+Recente bestanden laden…
+</string>
+    <string name="home_recent_view_all">
+Bekijk alles
+</string>
+    <string name="home_recent_count_single">
+1 bestand
+</string>
+    <string name="home_recent_count_plural">
+%1$d bestanden
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

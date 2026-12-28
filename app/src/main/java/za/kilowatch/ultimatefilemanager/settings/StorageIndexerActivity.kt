@@ -46,6 +46,7 @@ class StorageIndexerActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var txtSubtitle: TextView
     private lateinit var switchRecents: MaterialSwitch
+    private var homeRecentCountDialog: androidx.appcompat.app.AlertDialog? = null
 
     // Persisted through recreate() to prevent looping when restartPending is still true.
     private var handledFontChange = false
@@ -103,10 +104,17 @@ class StorageIndexerActivity : AppCompatActivity() {
         switchRecents.isChecked = RecentsSettingsManager.isEnabled(this)
         switchRecents.setOnCheckedChangeListener { _, isChecked ->
             RecentsSettingsManager.setEnabled(this, isChecked)
+            if (!isTv) {
+                refreshHomeRecentFilesIndexerUi()
+            }
         }
 
         rowRecentsToggle?.setOnClickListener {
             switchRecents.toggle()
+        }
+
+        if (!isTv) {
+            setupHomeRecentFilesIndexerRows()
         }
 
         btnClearRecents.setOnClickListener {
@@ -139,15 +147,80 @@ class StorageIndexerActivity : AppCompatActivity() {
             return
         }
         if (::switchRecents.isInitialized) {
-            switchRecents.isChecked = RecentsSettingsManager.isEnabled(this)
+            val enabled = RecentsSettingsManager.isEnabled(this)
+            if (switchRecents.isChecked != enabled) {
+                switchRecents.isChecked = enabled
+            }
+        }
+        if (!isTv) {
+            refreshHomeRecentFilesIndexerUi()
         }
         loadStorages()
+    }
+
+    override fun onDestroy() {
+        homeRecentCountDialog.safeDismiss(this)
+        homeRecentCountDialog = null
+        super.onDestroy()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putBoolean("font_handled", handledFontChange)
         outState.putBoolean("locale_handled", handledLocaleChange)
+    }
+
+    private fun setupHomeRecentFilesIndexerRows() {
+        val rowToggle = findViewById<View?>(R.id.rowHomeRecentFilesToggle)
+        val rowCount = findViewById<View?>(R.id.rowHomeRecentFilesCount)
+
+        refreshHomeRecentFilesIndexerUi()
+
+        rowToggle?.setOnClickListener {
+            val newState = !RecentsSettingsManager.isShowOnHomePageEnabled(this)
+            RecentsSettingsManager.setShowOnHomePageEnabled(this, newState)
+            refreshHomeRecentFilesIndexerUi()
+        }
+
+        rowCount?.setOnClickListener {
+            if (homeRecentCountDialog?.isShowing == true) return@setOnClickListener
+            val current = RecentsSettingsManager.getHomePageCount(this)
+            homeRecentCountDialog = HomeRecentCountDialog.show(this, current) {
+                refreshHomeRecentFilesIndexerUi()
+            }?.also { dialog ->
+                dialog.setOnDismissListener {
+                    if (homeRecentCountDialog === dialog) {
+                        homeRecentCountDialog = null
+                    }
+                }
+            }
+        }
+    }
+
+    private fun refreshHomeRecentFilesIndexerUi() {
+        val switchHome = findViewById<MaterialSwitch?>(R.id.switchHomeRecentFiles) ?: return
+        val rowToggle = findViewById<View?>(R.id.rowHomeRecentFilesToggle)
+        val txtSubtitle = findViewById<TextView?>(R.id.txtHomeRecentFilesIndexerSubtitle)
+        val dividerCount = findViewById<View?>(R.id.dividerHomeRecentFilesCountIndexer)
+        val rowCount = findViewById<View?>(R.id.rowHomeRecentFilesCount)
+        val txtCountValue = findViewById<TextView?>(R.id.txtHomeRecentFilesCountIndexerValue)
+
+        val showOnHome = RecentsSettingsManager.isShowOnHomePageEnabled(this)
+        val trackingEnabled = RecentsSettingsManager.isEnabled(this)
+        val count = RecentsSettingsManager.getHomePageCount(this)
+
+        switchHome.isChecked = showOnHome
+        rowToggle?.alpha = if (trackingEnabled) 1f else 0.7f
+        txtSubtitle?.setText(
+            if (trackingEnabled) R.string.settings_home_recent_files_subtitle
+            else R.string.settings_home_recent_files_tracking_off_note
+        )
+        txtCountValue?.text = HomeRecentCountDialog.formatCountSubtitle(this, count)
+
+        val countVisibility = if (showOnHome) View.VISIBLE else View.GONE
+        dividerCount?.visibility = countVisibility
+        rowCount?.visibility = countVisibility
+        rowCount?.alpha = if (trackingEnabled) 1f else 0.7f
     }
 
     private fun loadStorages() {

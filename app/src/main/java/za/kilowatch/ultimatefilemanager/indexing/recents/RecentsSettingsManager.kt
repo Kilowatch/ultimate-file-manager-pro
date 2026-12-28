@@ -2,6 +2,8 @@ package za.kilowatch.ultimatefilemanager.indexing.recents
 
 import android.content.Context
 import android.content.SharedPreferences
+import za.kilowatch.ultimatefilemanager.storage.recents.HOME_RECENTS_DEFAULT_COUNT
+import za.kilowatch.ultimatefilemanager.storage.recents.clampHomeRecentsCount
 
 /**
  * Manages user preferences for the Recent Files feature.
@@ -12,6 +14,8 @@ object RecentsSettingsManager {
     const val PREFS_NAME = "ufm_recents_prefs"
     private const val KEY_ENABLED = "recents_enabled"
     private const val KEY_VIEW_MODE = "recents_view_mode" // 0: list, 1: grid
+    private const val KEY_SHOW_ON_HOME_PAGE = "recents_show_on_home_page"
+    private const val KEY_HOME_PAGE_COUNT = "recents_home_page_count"
 
     private fun getPrefs(context: Context): SharedPreferences {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -23,6 +27,50 @@ object RecentsSettingsManager {
 
     fun setEnabled(context: Context, enabled: Boolean) {
         getPrefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
+    }
+
+    /**
+     * Mobile-only toggle controlling whether the dedicated Recent Files category appears
+     * on the Main Menu (Modern Categorized mode). Disabled by default.
+     */
+    fun isShowOnHomePageEnabled(context: Context): Boolean {
+        val prefs = getPrefs(context)
+        return try {
+            prefs.getBoolean(KEY_SHOW_ON_HOME_PAGE, false)
+        } catch (_: ClassCastException) {
+            false
+        }
+    }
+
+    fun setShowOnHomePageEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_SHOW_ON_HOME_PAGE, enabled).apply()
+    }
+
+    /**
+     * Maximum number of recent files displayed in the mobile home page Recent Files category.
+     * Defaults to 5, safely clamped to 1..200 even if restored from an edited backup.
+     */
+    fun getHomePageCount(context: Context): Int {
+        val prefs = getPrefs(context)
+        return try {
+            clampHomeRecentsCount(prefs.getInt(KEY_HOME_PAGE_COUNT, HOME_RECENTS_DEFAULT_COUNT))
+        } catch (_: ClassCastException) {
+            val raw = prefs.all[KEY_HOME_PAGE_COUNT]
+            val parsed = when (raw) {
+                is Number -> raw.toLong().coerceIn(
+                    za.kilowatch.ultimatefilemanager.storage.recents.HOME_RECENTS_MIN_COUNT.toLong(),
+                    za.kilowatch.ultimatefilemanager.storage.recents.HOME_RECENTS_MAX_COUNT.toLong()
+                ).toInt()
+                is String -> za.kilowatch.ultimatefilemanager.storage.recents.parseHomeRecentsCountInput(raw)
+                    ?: HOME_RECENTS_DEFAULT_COUNT
+                else -> HOME_RECENTS_DEFAULT_COUNT
+            }
+            clampHomeRecentsCount(parsed)
+        }
+    }
+
+    fun setHomePageCount(context: Context, count: Int) {
+        getPrefs(context).edit().putInt(KEY_HOME_PAGE_COUNT, clampHomeRecentsCount(count)).apply()
     }
 
     fun isGridView(context: Context): Boolean {

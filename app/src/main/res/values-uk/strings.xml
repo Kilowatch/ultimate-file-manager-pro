@@ -15022,6 +15022,9 @@ support@kilowatch.co.za
     <string name="main_menu_category_storage">
 Сховище
 </string>
+    <string name="main_menu_category_recent_files">
+Останні файли
+</string>
     <string name="main_menu_category_connect">
 Підключення
 </string>
@@ -16684,6 +16687,66 @@ SHA-256
 </string>
     <string name="recent_refresh_complete">
 Список останніх файлів оновлено
+</string>
+    <string name="settings_home_recent_files_title">
+Показати останні файли на домашній сторінці
+</string>
+    <string name="settings_home_recent_files_subtitle">
+Відображення останніх файлів у спеціальній категорії в головному меню (сучасний категоризований режим)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+Потрібно ввімкнути функцію відстеження останніх файлів у налаштуваннях індексатора зберігання
+</string>
+    <string name="settings_home_recent_count_title">
+Кількість останніх файлів
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+Показати до 1 нещодавнього файлу
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+Показати до %1$d останніх файлів
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+Останні файли для відображення
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+Введіть число від %1$d до %2$d (за умовчанням: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+Кількість файлів (1–200)
+</string>
+    <string name="settings_home_recent_count_error">
+Введіть число від %1$d до %2$d
+</string>
+    <string name="home_recent_empty_message">
+Останніх файлів ще немає
+</string>
+    <string name="home_recent_permission_desc">
+Надайте доступ до пам’яті, щоб тут відображалися ваші останні файли
+</string>
+    <string name="home_recent_grant_access">
+Надати доступ
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+Відстеження останніх файлів вимкнено в налаштуваннях
+</string>
+    <string name="home_recent_open_settings">
+Відкрийте налаштування
+</string>
+    <string name="home_recent_file_missing">
+Цей файл більше не доступний
+</string>
+    <string name="home_recent_loading">
+Завантаження останніх файлів…
+</string>
+    <string name="home_recent_view_all">
+Переглянути всі
+</string>
+    <string name="home_recent_count_single">
+1 файл
+</string>
+    <string name="home_recent_count_plural">
+%1$d файлів
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

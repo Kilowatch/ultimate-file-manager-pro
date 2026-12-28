@@ -15022,6 +15022,9 @@ DLNA渲染器
     <string name="main_menu_category_storage">
 存储
 </string>
+    <string name="main_menu_category_recent_files">
+最近的文件
+</string>
     <string name="main_menu_category_connect">
 连接
 </string>
@@ -16683,6 +16686,66 @@ RAR 存档已损坏或不受支持
 </string>
     <string name="recent_refresh_complete">
 最近文件已是最新
+</string>
+    <string name="settings_home_recent_files_title">
+在主页上显示最近的文件
+</string>
+    <string name="settings_home_recent_files_subtitle">
+在主菜单上的专用类别中显示最近的文件（现代分类模式）
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+需要在存储索引器设置中启用跟踪最近的文件
+</string>
+    <string name="settings_home_recent_count_title">
+最近的文件数
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+最多显示 1 个最近文件
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+显示最多 %1$d 个最近的文件
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+最近要显示的文件
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+输入 %1$d 和 %2$d 之间的数字（默认值：%3$d）
+</string>
+    <string name="settings_home_recent_count_hint">
+文件数量 (1–200)
+</string>
+    <string name="settings_home_recent_count_error">
+输入 %1$d 和 %2$d 之间的数字
+</string>
+    <string name="home_recent_empty_message">
+还没有最近的文件
+</string>
+    <string name="home_recent_permission_desc">
+授予存储访问权限以在此处显示您最近的文件
+</string>
+    <string name="home_recent_grant_access">
+授予访问权限
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+在“设置”中关闭最近的文件跟踪
+</string>
+    <string name="home_recent_open_settings">
+打开设置
+</string>
+    <string name="home_recent_file_missing">
+该文件不再可用
+</string>
+    <string name="home_recent_loading">
+正在加载最近的文件...
+</string>
+    <string name="home_recent_view_all">
+查看全部
+</string>
+    <string name="home_recent_count_single">
+1 个文件
+</string>
+    <string name="home_recent_count_plural">
+%1$d 文件
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

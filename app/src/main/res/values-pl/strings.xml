@@ -5778,6 +5778,9 @@ support@kilowatch.co.za
 
     <!-- Main Menu Categorized Modernization -->
     <string name="main_menu_category_storage">Pamięć</string>
+    <string name="main_menu_category_recent_files">
+Najnowsze pliki
+</string>
     <string name="main_menu_category_connect">Połącz</string>
     <string name="main_menu_category_sync">Synchronizacja folderów</string>
     <string name="main_menu_category_organize">Organizuj</string>
@@ -6425,6 +6428,66 @@ Ustawienia gracza
     <string name="recent_refreshing_eta">Pozostało ~%1$ds</string>
     <string name="recent_refreshing_eta_finishing">Prawie gotowe…</string>
     <string name="recent_refresh_complete">Lista ostatnich plików jest aktualna</string>
+    <string name="settings_home_recent_files_title">
+Pokaż najnowsze pliki na stronie głównej
+</string>
+    <string name="settings_home_recent_files_subtitle">
+Wyświetl najnowsze pliki w dedykowanej kategorii w menu głównym (tryb nowoczesnej kategorii)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+Wymaga włączenia opcji Śledź najnowsze pliki w ustawieniach narzędzia Storage Indexer
+</string>
+    <string name="settings_home_recent_count_title">
+Liczba ostatnich plików
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+Pokaż maksymalnie 1 najnowszy plik
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+Pokaż maksymalnie %1$d ostatnich plików
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+Najnowsze pliki do wyświetlenia
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+Wpisz liczbę z zakresu od %1$d do %2$d (domyślnie: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+Liczba plików (1–200)
+</string>
+    <string name="settings_home_recent_count_error">
+Wpisz liczbę z zakresu od %1$d do %2$d
+</string>
+    <string name="home_recent_empty_message">
+Nie ma jeszcze żadnych najnowszych plików
+</string>
+    <string name="home_recent_permission_desc">
+Przyznaj dostęp do pamięci, aby wyświetlić tutaj swoje ostatnie pliki
+</string>
+    <string name="home_recent_grant_access">
+Przyznaj dostęp
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+Śledzenie ostatnich plików jest wyłączone w Ustawieniach
+</string>
+    <string name="home_recent_open_settings">
+Otwórz ustawienia
+</string>
+    <string name="home_recent_file_missing">
+Ten plik nie jest już dostępny
+</string>
+    <string name="home_recent_loading">
+Ładowanie ostatnich plików…
+</string>
+    <string name="home_recent_view_all">
+Zobacz wszystkie
+</string>
+    <string name="home_recent_count_single">
+1 plik
+</string>
+    <string name="home_recent_count_plural">
+%1$d plików
+</string>
 
     <!-- Customizable View Appearance (List & Grid) -->
     <string name="view_appearance_title">Wygląd widoku (lista i siatka)</string>

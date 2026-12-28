@@ -27,4 +27,6 @@
     <item name="tag_custom_folder_icon" type="id"/>
     <item name="tag_custom_folder_key" type="id"/>
     <item name="tag_custom_folder_tint" type="id"/>
+    <!-- Keyed tag for async thumbnail handles in home page recent files rows. -->
+    <item name="tag_home_recent_thumb_handle" type="id"/>
 </resources>

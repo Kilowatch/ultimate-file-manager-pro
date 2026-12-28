@@ -1,4 +1,4 @@
-# Clarifications: Image Viewer Flash Fix & Custom Folder Icon Color Preservation
+# Clarifications: Show Configurable Recent Files on Home Page (Mobile)
 
 ## Status
 Answers received — ready for `/tasks`
@@ -6,21 +6,27 @@ Answers received — ready for `/tasks`
 ## Questions and Answers
 
 ### UI and Layout
-**Q1.** What window transition style should `ImageViewerActivity` use when opening and closing?
-**A:** Short, clean dark fade-in/out (~120ms) over the `#FF0D0D1A` backdrop.
+**Q1.** How should the recent files be laid out inside the new Recent Files category card?
+**A:** Vertical compact rows (44dp rounded thumbnail/icon on left, file name + size/time metadata, trailing chevron — matching other Modern Categorized nested rows).
 
-### TV-Specific
-**Q2.** On Android TV focus (yellow highlight), how should badged folders render when the global folder icon is a full-color custom bitmap?
-**A:** Keep full-color custom folder bitmaps untinted on TV focus (matching plain custom-bitmap folders), and apply dark focus tint to tintable vector folder icons.
+**Q2.** What upper limit (`xx`) and scrolling behavior should apply to the custom recent files count?
+**A:** `1` to `200` (matching UFM's `RecentsRepository.MAX_RECENTS_LIMIT` history cap), with direct inline rows when displaying `<= 10` items (including default `5`) and a bounded-height scrollable inner `RecyclerView` with fading vertical scrollbars inside the category card when `> 10` items are displayed.
 
-### Scope — Additional Raw `ic_folder` Usages
-**Q3.** Should we keep the folder icon fix scoped strictly to browsers and the folder icon dialog, or also update two minor dialog icons (`FilePropertiesBottomSheet` and `SearchActivity`)?
-**A:** Include both: fix all file browsers (Local/Network, Standalone/Tabbed/Twin Window) and the folder icon customization dialog, **and** also update the raw `ic_folder` usages in `FilePropertiesBottomSheet` and `SearchActivity` dialogs to use `IconCustomizationManager.applyFolderIcon(...)`.
+### Navigation and Entry Points
+**Q3.** Should the new Recent Files category also include a quick *"View all"* action to open the full Recent Files screen?
+**A:** Yes — include a compact *"View all"* footer button at the bottom of the expanded Recent Files category card to open `RecentFilesActivity`, while leaving the existing Recent Files tile in the Storage category untouched.
+
+### Business Logic and Edge Cases
+**Q4.** How should the home-page toggle behave if *"Track Recent Files"* is currently turned OFF?
+**A:** Keep the toggle independent: display a helper note in Settings communicating the dependency, and display an actionable *"Recent files tracking is turned off — Open settings"* state inside the Main Menu category when enabled while tracking is OFF.
+
+### Media & Thumbnails
+**Q5.** Should thumbnail previews in the home-page Recent Files category respect UFM's global *"Show Thumbnails"* setting?
+**A:** Yes — respect `ThumbnailPreferenceManager.isEnabled(context)`, showing the file-type fallback icon whenever global thumbnails are disabled.
 
 ## Spec / Plan Impact
-- **Q1:** Confirmed `@style/UFM.ImageViewer.WindowAnimation` will use a ~120ms fade-in/fade-out animation over the `#FF0D0D1A` window background. Plan updated accordingly.
-- **Q2:** Matches `plan.md` (`drawStandardFolder` keeps `FolderBaseIcon.CustomBitmap` untinted and applies `tintColor` / `focusTint` only to tintable `BuiltinDrawable` vectors). No plan change required.
-- **Q3:** Added `FilePropertiesBottomSheet.kt` (line 747) and `SearchActivity.kt` (line 1011) to `plan.md` so those raw `R.drawable.ic_folder` calls also respect `IconCustomizationManager.applyFolderIcon(...)`.
+- **Q1, Q2, Q4, Q5:** Already aligned with `spec.md` and `plan.md`; explicitly confirmed and documented in FR-14 / FR-14b.
+- **Q3:** Added **FR-14a** to [spec.md](file:///F:/Share/UFM/.plans/spec.md) and added `item_home_recent_footer.xml`, `onHomeRecentViewAllClick`, and `home_recent_view_all` string to [plan.md](file:///F:/Share/UFM/.plans/plan.md).
 
 ## Confirmed — Ready for `/tasks`
-All questions are answered and `plan.md` has been updated to match. No open ambiguities remain; ready to proceed to `/tasks`.
+All clarification questions have been answered, and both `spec.md` and `plan.md` are fully aligned. No open ambiguities remain; ready to proceed to `/tasks`.

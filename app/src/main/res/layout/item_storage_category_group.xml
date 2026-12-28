@@ -94,6 +94,8 @@
                         android:textColor="@color/mobile_card_text_secondary"
                         android:textSize="13sp"
                         android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:ellipsize="end"
                         tools:text="7 items" />
                 </LinearLayout>
 

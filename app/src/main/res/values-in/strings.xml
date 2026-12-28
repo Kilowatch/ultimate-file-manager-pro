@@ -15022,6 +15022,9 @@ Email dukungan disalin ke papan klip
     <string name="main_menu_category_storage">
 Penyimpanan
 </string>
+    <string name="main_menu_category_recent_files">
+File Terbaru
+</string>
     <string name="main_menu_category_connect">
 Koneksi
 </string>
@@ -16684,6 +16687,66 @@ Hampir selesai…
 </string>
     <string name="recent_refresh_complete">
 File terbaru sudah diperbarui
+</string>
+    <string name="settings_home_recent_files_title">
+Tampilkan file terbaru di halaman beranda
+</string>
+    <string name="settings_home_recent_files_subtitle">
+Menampilkan file terbaru dalam kategori khusus di Menu Utama (mode Dikategorikan Modern)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+Memerlukan Lacak File Terbaru untuk diaktifkan di pengaturan Pengindeks Penyimpanan
+</string>
+    <string name="settings_home_recent_count_title">
+Jumlah file terbaru
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+Tampilkan hingga 1 file terbaru
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+Tampilkan hingga %1$d file terbaru
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+File terbaru untuk ditampilkan
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+Masukkan nomor antara %1$d dan %2$d (default: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+Jumlah file (1–200)
+</string>
+    <string name="settings_home_recent_count_error">
+Masukkan nomor antara %1$d dan %2$d
+</string>
+    <string name="home_recent_empty_message">
+Belum ada file terbaru
+</string>
+    <string name="home_recent_permission_desc">
+Berikan akses penyimpanan untuk menampilkan file terbaru Anda di sini
+</string>
+    <string name="home_recent_grant_access">
+Berikan akses
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+Pelacakan file terbaru dimatikan di Pengaturan
+</string>
+    <string name="home_recent_open_settings">
+Buka pengaturan
+</string>
+    <string name="home_recent_file_missing">
+Berkas ini tidak lagi tersedia
+</string>
+    <string name="home_recent_loading">
+Memuat file terbaru…
+</string>
+    <string name="home_recent_view_all">
+Lihat semuanya
+</string>
+    <string name="home_recent_count_single">
+1 berkas
+</string>
+    <string name="home_recent_count_plural">
+%1$d file
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

@@ -84,6 +84,7 @@ import za.kilowatch.ultimatefilemanager.settings.FavoritesManager
 import za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager
 import za.kilowatch.ultimatefilemanager.util.DialogInputHelper
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import android.widget.RadioButton
 import com.google.android.material.card.MaterialCardView
 import za.kilowatch.ultimatefilemanager.util.TvFocusHelper
@@ -794,6 +795,29 @@ class StorageBrowserActivity : AppCompatActivity() {
         registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
             if (uri != null) {
                 handleSafLocationPickerResult(uri)
+            }
+        }
+
+    private val homeRecentsReadPermissionLauncher =
+        registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                pendingHomeRecentsForceRefresh = true
+                if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+                    syncHomeRecentFilesLifecycle()
+                }
+            } else if (!androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(
+                    this,
+                    android.Manifest.permission.READ_EXTERNAL_STORAGE
+                )
+            ) {
+                try {
+                    startActivity(
+                        Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:$packageName")
+                        )
+                    )
+                } catch (_: Exception) {}
             }
         }
 
@@ -1550,6 +1574,7 @@ class StorageBrowserActivity : AppCompatActivity() {
     override fun onPause() {
         super.onPause()
         captureCurrentScrollAndFocus()
+        stopHomeRecentFilesSync()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -1590,6 +1615,16 @@ class StorageBrowserActivity : AppCompatActivity() {
     }
 
     private var favoriteBadgeRefreshJob: kotlinx.coroutines.Job? = null
+    private var homeRecentsObserveJob: kotlinx.coroutines.Job? = null
+    private var homeRecentsRefreshJob: kotlinx.coroutines.Job? = null
+    private var homeRecentOpenJob: kotlinx.coroutines.Job? = null
+    private var homeRecentsWatcher: za.kilowatch.ultimatefilemanager.indexing.recents.RecentsChangeWatcher? = null
+    private var homeRecentsWatcherStarted: Boolean = false
+    private var homeRecentsObservedCount: Int = -1
+    private var homeRecentsIsInitialLoading: Boolean = false
+    private var homeRecentsHasEmittedForJob: Boolean = false
+    private var pendingHomeRecentsForceRefresh: Boolean = false
+    private var homeRecentsLastObservedItems: List<za.kilowatch.ultimatefilemanager.indexing.recents.RecentFileItem> = emptyList()
 
     override fun onResume() {
         super.onResume()
@@ -2131,6 +2166,17 @@ class StorageBrowserActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        stopHomeRecentFilesSync()
+        homeRecentOpenJob?.cancel()
+        homeRecentOpenJob = null
+        homeRecentsWatcher = null
+        if (::storageAdapter.isInitialized) {
+            storageAdapter.homeRecentCoroutineScope = null
+            storageAdapter.onHomeRecentFileClick = null
+            storageAdapter.onHomeRecentViewAllClick = null
+            storageAdapter.onHomeRecentGrantPermissionClick = null
+            storageAdapter.onHomeRecentOpenSettingsClick = null
+        }
         dockAutoHideController?.detach()
         lensFloatingBar?.detach()
         handler.removeCallbacksAndMessages(null)
@@ -2492,10 +2538,23 @@ class StorageBrowserActivity : AppCompatActivity() {
                     showPremiumSnackbar(getString(R.string.tile_color_title_select))
                 }
             }
+            homeRecentCoroutineScope = lifecycleScope
+            onHomeRecentFileClick = { item, transitionView ->
+                openHomeRecentFile(item, transitionView)
+            }
+            onHomeRecentViewAllClick = {
+                startActivity(Intent(this@StorageBrowserActivity, za.kilowatch.ultimatefilemanager.storage.recents.RecentFilesActivity::class.java))
+            }
+            onHomeRecentGrantPermissionClick = {
+                requestHomeRecentStorageAccess()
+            }
+            onHomeRecentOpenSettingsClick = {
+                startActivity(Intent(this@StorageBrowserActivity, za.kilowatch.ultimatefilemanager.settings.StorageIndexerActivity::class.java))
+            }
         }
 
-        applyViewMode(animate = false)
         recyclerStorage.adapter = storageAdapter
+        applyViewMode(animate = false)
 
         // Load custom tile colors and icons
         val colors = TileColorManager.loadTileColors(this)
@@ -7104,6 +7163,7 @@ class StorageBrowserActivity : AppCompatActivity() {
 
                 updateToggleVisuals()
             }
+            syncHomeRecentFilesLifecycle()
         }
 
         if (animate && ::recyclerStorage.isInitialized) {
@@ -7422,6 +7482,330 @@ class StorageBrowserActivity : AppCompatActivity() {
 
 
 
+
+    private fun shouldShowHomeRecentFiles(): Boolean {
+        if (isTv || isAnyPickerMode) return false
+        if (MainMenuViewModeManager.loadViewMode(this) != MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED) {
+            return false
+        }
+        return za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager.isShowOnHomePageEnabled(this)
+    }
+
+    private fun hasHomeRecentsAccess(): Boolean {
+        val tier = za.kilowatch.ultimatefilemanager.indexing.recents.AccessTierDetector.currentTier(this)
+        if (tier == za.kilowatch.ultimatefilemanager.indexing.recents.AccessTier.FULL) return true
+        return contentResolver.persistedUriPermissions.any { it.isReadPermission }
+    }
+
+    private fun stopHomeRecentFilesSync() {
+        homeRecentsObserveJob?.cancel()
+        homeRecentsObserveJob = null
+        homeRecentsRefreshJob?.cancel()
+        homeRecentsRefreshJob = null
+        if (homeRecentsWatcherStarted) {
+            homeRecentsWatcher?.stop()
+            homeRecentsWatcherStarted = false
+        }
+        homeRecentsObservedCount = -1
+        homeRecentsIsInitialLoading = false
+        homeRecentsHasEmittedForJob = false
+    }
+
+    private fun syncHomeRecentFilesLifecycle(forceRefresh: Boolean = false) {
+        if (!::storageAdapter.isInitialized) return
+
+        val featureEnabled = !isTv &&
+            !isAnyPickerMode &&
+            za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager.isShowOnHomePageEnabled(this)
+
+        if (!featureEnabled) {
+            stopHomeRecentFilesSync()
+            homeRecentsLastObservedItems = emptyList()
+            storageAdapter.updateHomeRecentFilesState(
+                za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.Loading
+            )
+            storageAdapter.showHomeRecentFilesCategory = false
+            return
+        }
+
+        storageAdapter.showHomeRecentFilesCategory = true
+
+        if (!shouldShowHomeRecentFiles()) {
+            stopHomeRecentFilesSync()
+            return
+        }
+
+        val trackingEnabled = za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager.isEnabled(this)
+        if (!trackingEnabled) {
+            stopHomeRecentFilesSync()
+            homeRecentsLastObservedItems = emptyList()
+            storageAdapter.updateHomeRecentFilesState(
+                za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.TrackingDisabled
+            )
+            return
+        }
+
+        if (!hasHomeRecentsAccess()) {
+            stopHomeRecentFilesSync()
+            homeRecentsLastObservedItems = emptyList()
+            storageAdapter.updateHomeRecentFilesState(
+                za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.PermissionRequired
+            )
+            return
+        }
+
+        // Never start Room observation, IO refresh, or watchers while not RESUMED
+        // (e.g. cold-start setupViews or animated applyViewMode completing after onPause).
+        if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+            return
+        }
+
+        val targetCount = za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager.getHomePageCount(this)
+
+        // Immediately trim displayed items when user lowers the configured count so extra items never flash.
+        val currentState = storageAdapter.homeRecentFilesState
+        if (currentState is za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.Ready &&
+            currentState.items.size > targetCount
+        ) {
+            storageAdapter.updateHomeRecentFilesState(
+                za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.Ready(
+                    currentState.items.take(targetCount)
+                )
+            )
+        }
+
+        if (homeRecentsObserveJob?.isActive != true || homeRecentsObservedCount != targetCount) {
+            homeRecentsObserveJob?.cancel()
+            homeRecentsObservedCount = targetCount
+            homeRecentsHasEmittedForJob = false
+            homeRecentsIsInitialLoading =
+                storageAdapter.homeRecentFilesState !is za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.Ready
+            if (homeRecentsIsInitialLoading) {
+                storageAdapter.updateHomeRecentFilesState(
+                    za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.Loading
+                )
+            }
+            val queryLimit = za.kilowatch.ultimatefilemanager.storage.recents.computeHomeRecentsQueryLimit(targetCount)
+            homeRecentsObserveJob = lifecycleScope.launch {
+                lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+                    za.kilowatch.ultimatefilemanager.indexing.recents.RecentsRepository
+                        .getInstance(applicationContext)
+                        .observeRecentFiles(limit = queryLimit)
+                        .collect { items ->
+                            homeRecentsHasEmittedForJob = true
+                            homeRecentsLastObservedItems = items
+                            val state = za.kilowatch.ultimatefilemanager.storage.recents.resolveHomeRecentFilesState(
+                                isTrackingEnabled = za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager.isEnabled(
+                                    this@StorageBrowserActivity
+                                ),
+                                hasAccess = hasHomeRecentsAccess(),
+                                isLoading = homeRecentsIsInitialLoading,
+                                items = items,
+                                maxCount = targetCount
+                            )
+                            storageAdapter.updateHomeRecentFilesState(state)
+                        }
+                }
+            }
+        }
+
+        val shouldForce = forceRefresh || pendingHomeRecentsForceRefresh
+        pendingHomeRecentsForceRefresh = false
+        triggerHomeRecentsRefresh(forceFullScan = shouldForce)
+
+        if (!homeRecentsWatcherStarted) {
+            if (homeRecentsWatcher == null) {
+                homeRecentsWatcher = za.kilowatch.ultimatefilemanager.indexing.recents.RecentsChangeWatcher(applicationContext) {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed &&
+                            lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) &&
+                            shouldShowHomeRecentFiles()
+                        ) {
+                            triggerHomeRecentsRefresh(forceFullScan = false)
+                        }
+                    }
+                }
+            }
+            homeRecentsWatcher?.start()
+            homeRecentsWatcherStarted = true
+        }
+    }
+
+    private fun triggerHomeRecentsRefresh(forceFullScan: Boolean) {
+        homeRecentsRefreshJob?.cancel()
+        homeRecentsRefreshJob = lifecycleScope.launch(Dispatchers.IO) {
+            val activeJob = coroutineContext[kotlinx.coroutines.Job]
+            try {
+                za.kilowatch.ultimatefilemanager.indexing.recents.RecentsRepository
+                    .getInstance(applicationContext)
+                    .refresh(forceFullScan = forceFullScan)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Home recent files refresh skipped: ${e.message}")
+            } finally {
+                withContext(Dispatchers.Main) {
+                    if (homeRecentsRefreshJob !== activeJob) return@withContext
+                    if (!isFinishing && !isDestroyed &&
+                        lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) &&
+                        shouldShowHomeRecentFiles()
+                    ) {
+                        homeRecentsIsInitialLoading = false
+                        if (homeRecentsHasEmittedForJob) {
+                            val targetCount =
+                                za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager.getHomePageCount(
+                                    this@StorageBrowserActivity
+                                )
+                            val settled = za.kilowatch.ultimatefilemanager.storage.recents.resolveHomeRecentFilesState(
+                                isTrackingEnabled = za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager.isEnabled(
+                                    this@StorageBrowserActivity
+                                ),
+                                hasAccess = hasHomeRecentsAccess(),
+                                isLoading = false,
+                                items = homeRecentsLastObservedItems,
+                                maxCount = targetCount
+                            )
+                            storageAdapter.updateHomeRecentFilesState(settled)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun requestHomeRecentStorageAccess() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            try {
+                val intent = Intent(
+                    android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:$packageName")
+                )
+                startActivity(intent)
+                return
+            } catch (_: Exception) {
+                // Fall back to SAF tree picker if settings intent is unavailable
+            }
+            try {
+                addStorageLocationLauncher.launch(null)
+            } catch (_: Exception) {}
+        } else {
+            homeRecentsReadPermissionLauncher.launch(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+    }
+
+    private fun openHomeRecentFile(
+        item: za.kilowatch.ultimatefilemanager.indexing.recents.RecentFileItem,
+        transitionView: View?
+    ) {
+        if (homeRecentOpenJob?.isActive == true) return
+        homeRecentOpenJob = lifecycleScope.launch {
+            val exists = withContext(Dispatchers.IO) {
+                if (item.source == za.kilowatch.ultimatefilemanager.indexing.recents.RecentFileSource.SAF) {
+                    try {
+                        androidx.documentfile.provider.DocumentFile
+                            .fromSingleUri(applicationContext, Uri.parse(item.uriOrPath))
+                            ?.exists() == true
+                    } catch (_: Exception) {
+                        false
+                    }
+                } else {
+                    val diskFile = java.io.File(item.uriOrPath)
+                    diskFile.exists() && diskFile.isFile
+                }
+            }
+
+            if (isFinishing || isDestroyed ||
+                !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) ||
+                supportFragmentManager.isStateSaved
+            ) {
+                return@launch
+            }
+
+            if (!exists) {
+                withContext(Dispatchers.IO) {
+                    za.kilowatch.ultimatefilemanager.indexing.recents.RecentsRepository
+                        .getInstance(applicationContext)
+                        .removePath(item.uriOrPath)
+                }
+                if (isFinishing || isDestroyed ||
+                    !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+                ) {
+                    return@launch
+                }
+                showPremiumSnackbar(getString(R.string.home_recent_file_missing))
+                triggerHomeRecentsRefresh(forceFullScan = false)
+                return@launch
+            }
+
+            val fileObj: java.io.File =
+                if (item.source == za.kilowatch.ultimatefilemanager.indexing.recents.RecentFileSource.SAF) {
+                    SafFile(
+                        parentPath = item.uriOrPath.substringBeforeLast('/'),
+                        docName = item.displayName,
+                        isDir = false,
+                        docLength = item.sizeBytes,
+                        docLastModified = item.lastModified,
+                        documentUri = Uri.parse(item.uriOrPath)
+                    )
+                } else {
+                    za.kilowatch.ultimatefilemanager.storage.recents.RecentLocalFile(
+                        pathname = item.uriOrPath,
+                        isDir = false,
+                        fileLength = item.sizeBytes,
+                        fileLastModified = item.lastModified
+                    )
+                }
+
+            if (za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.openFile(
+                    this@StorageBrowserActivity,
+                    fileObj,
+                    transitionView
+                )
+            ) {
+                return@launch
+            }
+
+            try {
+                val ext = item.displayName.substringAfterLast('.', "").lowercase(java.util.Locale.ROOT)
+                val mimeType = item.mimeType?.takeIf { it.isNotBlank() }
+                    ?: android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+                    ?: "*/*"
+                val uri = if (fileObj is SafFile && fileObj.documentUri != null) {
+                    fileObj.documentUri
+                } else {
+                    androidx.core.content.FileProvider.getUriForFile(
+                        this@StorageBrowserActivity,
+                        "${packageName}.fileprovider",
+                        java.io.File(item.uriOrPath)
+                    )
+                }
+                val viewIntent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, mimeType)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(
+                        this,
+                        item.displayName,
+                        item.sizeBytes,
+                        mimeType
+                    )
+                }
+                startActivity(viewIntent)
+            } catch (_: android.content.ActivityNotFoundException) {
+                android.widget.Toast.makeText(
+                    this@StorageBrowserActivity,
+                    R.string.no_app_found_to_open_this_file_type,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to open home recent file: ${e.message}")
+                android.widget.Toast.makeText(
+                    this@StorageBrowserActivity,
+                    R.string.no_app_found_to_open_this_file_type,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
 
     /**
      * Custom SnapHelper to snap tiles to the top boundary automatically.

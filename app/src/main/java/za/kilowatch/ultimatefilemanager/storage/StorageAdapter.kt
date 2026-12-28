@@ -24,14 +24,23 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import kotlinx.coroutines.CoroutineScope
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.indexing.recents.RecentFileItem
 import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
 import za.kilowatch.ultimatefilemanager.settings.DefaultIconColorManager
 import za.kilowatch.ultimatefilemanager.settings.LongPressDurationManager
+import za.kilowatch.ultimatefilemanager.storage.recents.HOME_RECENTS_INLINE_THRESHOLD
+import za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesListAdapter
+import za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState
+import za.kilowatch.ultimatefilemanager.storage.recents.bindHomeRecentFileRow
+import za.kilowatch.ultimatefilemanager.storage.recents.cancelHomeRecentThumbnailsIn
 import za.kilowatch.ultimatefilemanager.ui.CircularProgressView
 import za.kilowatch.ultimatefilemanager.network.ShareType
 
@@ -76,6 +85,67 @@ private fun ImageView.safeSetIcon(resId: Int) {
     }
 
     var onTileFocused: ((StorageItem) -> Unit)? = null
+
+    /**
+     * Explicit opt-in for the mobile-only Home Page Recent Files category.
+     * Kept false by default so CustomTileActivity, picker modes, and Android TV never display it.
+     */
+    var showHomeRecentFilesCategory: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (viewMode != MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED || isTv) return
+            refreshDisplayedList()
+            safeNotifyDataSetChanged()
+        }
+
+    var homeRecentFilesState: HomeRecentFilesState = HomeRecentFilesState.Loading
+        private set
+
+    var homeRecentCoroutineScope: CoroutineScope? = null
+    var onHomeRecentFileClick: ((RecentFileItem, View?) -> Unit)? = null
+    var onHomeRecentViewAllClick: (() -> Unit)? = null
+    var onHomeRecentGrantPermissionClick: (() -> Unit)? = null
+    var onHomeRecentOpenSettingsClick: (() -> Unit)? = null
+
+    fun updateHomeRecentFilesState(newState: HomeRecentFilesState) {
+        if (homeRecentFilesState == newState) return
+        homeRecentFilesState = newState
+        if (viewMode != MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED || isTv || !showHomeRecentFilesCategory) {
+            return
+        }
+        // If a full notifyDataSetChanged is already queued on the next frame, let it bind the new state.
+        if (notifyScheduled) return
+
+        val dispatchChange = {
+            if (!notifyScheduled) {
+                val currentIdx = items.indexOfFirst {
+                    it.isCategoryHeader && it.categoryId == MainMenuViewModeManager.CATEGORY_RECENT_FILES
+                }
+                if (currentIdx >= 0) {
+                    try {
+                        notifyItemChanged(currentIdx, PAYLOAD_HOME_RECENTS_STATE)
+                    } catch (_: IllegalStateException) {}
+                }
+            }
+        }
+
+        val rv = attachedRecyclerView
+        if (rv != null && (rv.isComputingLayout || rv.isLayoutRequested)) {
+            rv.post { dispatchChange() }
+        } else {
+            val idx = items.indexOfFirst {
+                it.isCategoryHeader && it.categoryId == MainMenuViewModeManager.CATEGORY_RECENT_FILES
+            }
+            if (idx >= 0) {
+                try {
+                    notifyItemChanged(idx, PAYLOAD_HOME_RECENTS_STATE)
+                } catch (_: IllegalStateException) {
+                    rv?.post { dispatchChange() }
+                }
+            }
+        }
+    }
 
     private val rawItems = mutableListOf<StorageItem>()
     private val items = mutableListOf<StorageItem>()
@@ -180,7 +250,9 @@ private fun ImageView.safeSetIcon(resId: Int) {
         val ctx = context ?: adapterContext
         if (ctx != null) {
             val customCat = MainMenuViewModeManager.loadTileCategory(ctx, item.id)
-            if (customCat != null) return customCat
+            if (customCat != null && customCat != MainMenuViewModeManager.CATEGORY_RECENT_FILES) {
+                return customCat
+            }
         }
         return defaultCategoryForTile(item)
     }
@@ -297,6 +369,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
 
             val allCategoriesInfo = mapOf(
                 MainMenuViewModeManager.CATEGORY_STORAGE to Pair(R.string.main_menu_category_storage, R.drawable.ic_storage_internal),
+                MainMenuViewModeManager.CATEGORY_RECENT_FILES to Pair(R.string.main_menu_category_recent_files, R.drawable.ic_history),
                 MainMenuViewModeManager.CATEGORY_CONNECT to Pair(R.string.main_menu_category_connect, R.drawable.ic_network),
                 MainMenuViewModeManager.CATEGORY_SYNC to Pair(R.string.main_menu_category_sync, R.drawable.ic_sync),
                 MainMenuViewModeManager.CATEGORY_ORGANIZE to Pair(R.string.main_menu_category_organize, R.drawable.ic_folder_special),
@@ -309,6 +382,9 @@ private fun ImageView.safeSetIcon(resId: Int) {
             val savedCatOrder = if (ctx != null) MainMenuViewModeManager.loadCategoryOrder(ctx) else MainMenuViewModeManager.DEFAULT_CATEGORY_ORDER
 
             for (catId in savedCatOrder) {
+                val isHomeRecentsCat = (catId == MainMenuViewModeManager.CATEGORY_RECENT_FILES)
+                if (isHomeRecentsCat && !showHomeRecentFilesCategory) continue
+
                 val isBuiltin = allCategoriesInfo.containsKey(catId)
                 val isCustom = customCats.containsKey(catId)
                 if (!isBuiltin && !isCustom) continue
@@ -328,9 +404,13 @@ private fun ImageView.safeSetIcon(resId: Int) {
                     R.drawable.ic_category_header
                 }
 
-                val groupItems = rawItems.filter { categoryForTile(it, ctx) == catId }
-                if (groupItems.isNotEmpty() || isCustom) {
-                    val expanded = if (ctx != null) MainMenuViewModeManager.isCategoryExpanded(ctx, catId) else (catId == MainMenuViewModeManager.CATEGORY_STORAGE)
+                val groupItems = if (isHomeRecentsCat) emptyList() else rawItems.filter { categoryForTile(it, ctx) == catId }
+                if (groupItems.isNotEmpty() || isCustom || isHomeRecentsCat) {
+                    val expanded = if (ctx != null) {
+                        MainMenuViewModeManager.isCategoryExpanded(ctx, catId)
+                    } else {
+                        catId == MainMenuViewModeManager.CATEGORY_STORAGE || isHomeRecentsCat
+                    }
                     val header = StorageItem(
                         id = "header_$catId",
                         label = titleStr,
@@ -442,10 +522,10 @@ private fun ImageView.safeSetIcon(resId: Int) {
     fun onDragFinished(context: android.content.Context? = null, draggedItem: StorageItem? = null) {
         val ctx = context ?: adapterContext
         if (viewMode == MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED && !isTv && ctx != null) {
-            // 1. Extract and save new category header order
+            // 1. Extract and save new category header order while preserving hidden categories
             val newCatOrder = items.filter { it.isCategoryHeader }.mapNotNull { it.categoryId }.distinct()
             if (newCatOrder.isNotEmpty()) {
-                MainMenuViewModeManager.saveCategoryOrder(ctx, newCatOrder)
+                MainMenuViewModeManager.saveCategoryOrderPreservingHidden(ctx, newCatOrder)
             }
 
             // 2. Persist rawItems order to TileOrderManager
@@ -473,6 +553,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
     }
 
     fun reorderTile(context: Context, draggedItemId: String, targetCatId: String, targetIndex: Int) {
+        if (targetCatId == MainMenuViewModeManager.CATEGORY_RECENT_FILES) return
         val draggedItem = rawItems.find { it.id == draggedItemId } ?: return
 
         // 1. Remove from current position in rawItems
@@ -542,6 +623,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
         const val VIEW_TYPE_STORAGE = 0
         const val VIEW_TYPE_GRID = 1
         const val VIEW_TYPE_CATEGORY_HEADER = 2
+        private const val PAYLOAD_HOME_RECENTS_STATE = "payload_home_recents_state"
     }
 
     var viewMode = MainMenuViewModeManager.ViewMode.LIST
@@ -631,6 +713,21 @@ private fun ImageView.safeSetIcon(resId: Int) {
         }
     }
 
+    override fun onBindViewHolder(
+        holder: RecyclerView.ViewHolder,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (holder is CategoryGroupViewHolder && payloads.contains(PAYLOAD_HOME_RECENTS_STATE)) {
+            val item = items.getOrNull(position) ?: return
+            if (item.categoryId == MainMenuViewModeManager.CATEGORY_RECENT_FILES) {
+                holder.bindHomeRecentsStateUpdate(item)
+                return
+            }
+        }
+        super.onBindViewHolder(holder, position, payloads)
+    }
+
     override fun getItemCount(): Int = items.size
 
     override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
@@ -642,7 +739,10 @@ private fun ImageView.safeSetIcon(resId: Int) {
         holder.itemView.translationY = 0f
         holder.itemView.elevation = 0f
         if (holder is CategoryGroupViewHolder) {
-            holder.itemView.findViewById<LinearLayout>(R.id.layoutCategoryItems)?.removeAllViews()
+            holder.itemView.findViewById<LinearLayout>(R.id.layoutCategoryItems)?.let { container ->
+                cancelHomeRecentThumbnailsIn(container)
+                container.removeAllViews()
+            }
         }
         if (holder is StorageViewHolder) {
             holder.itemView.findViewById<View>(R.id.cardStorage)?.let { card ->
@@ -685,45 +785,58 @@ private fun ImageView.safeSetIcon(resId: Int) {
             txtCategoryTitle.text = item.label
 
             val catId = item.categoryId ?: ""
+            val isHomeRecentsCat = (catId == MainMenuViewModeManager.CATEGORY_RECENT_FILES)
             val isExpanded = item.isCategoryExpanded
             val groupItems = item.categoryGroupItems
             val count = groupItems.size
 
-            val countText = if (count == 1) {
+            val countText = if (isHomeRecentsCat) {
+                formatHomeRecentsHeaderSubtitle(context, homeRecentFilesState)
+            } else if (count == 1) {
                 context.getString(R.string.main_menu_section_item_count_single)
             } else {
                 context.getString(R.string.main_menu_section_items_count, count)
             }
 
-            // Enable layout transition for smooth child tile sliding animations
-            val layoutTransition = LayoutTransition().apply {
-                enableTransitionType(LayoutTransition.CHANGING)
-                disableTransitionType(LayoutTransition.APPEARING)
-                disableTransitionType(LayoutTransition.DISAPPEARING)
-                disableTransitionType(LayoutTransition.CHANGE_APPEARING)
-                disableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
-                setDuration(LayoutTransition.CHANGING, 180)
-                setInterpolator(LayoutTransition.CHANGING, DecelerateInterpolator())
+            // Enable layout transition for smooth child tile sliding animations (disabled for recent files widget)
+            if (isHomeRecentsCat) {
+                layoutCategoryItems.layoutTransition = null
+            } else {
+                val layoutTransition = LayoutTransition().apply {
+                    enableTransitionType(LayoutTransition.CHANGING)
+                    disableTransitionType(LayoutTransition.APPEARING)
+                    disableTransitionType(LayoutTransition.DISAPPEARING)
+                    disableTransitionType(LayoutTransition.CHANGE_APPEARING)
+                    disableTransitionType(LayoutTransition.CHANGE_DISAPPEARING)
+                    setDuration(LayoutTransition.CHANGING, 180)
+                    setInterpolator(LayoutTransition.CHANGING, DecelerateInterpolator())
+                }
+                layoutCategoryItems.layoutTransition = layoutTransition
             }
-            layoutCategoryItems.layoutTransition = layoutTransition
 
             if (isExpanded) {
                 // Header highlighted when expanded
                 layoutCategoryHeader.setBackgroundResource(R.drawable.bg_category_header_highlight)
                 txtCategoryInlineCount?.visibility = View.GONE
-                txtCategorySubtitle.visibility = View.VISIBLE
+                txtCategorySubtitle.visibility = if (countText.isNotEmpty()) View.VISIBLE else View.GONE
                 txtCategorySubtitle.text = countText
                 txtCategoryCountPill?.visibility = View.GONE
                 progressCategoryStorage?.visibility = View.GONE
                 imgCategoryChevron.setImageResource(R.drawable.ic_expand_less)
                 layoutCategoryItems.visibility = View.VISIBLE
-                populateChildItems(context, groupItems, catId)
+                if (isHomeRecentsCat) {
+                    populateHomeRecentFilesBody(context, homeRecentFilesState)
+                } else {
+                    cancelHomeRecentThumbnailsIn(layoutCategoryItems)
+                    populateChildItems(context, groupItems, catId)
+                }
             } else {
                 // Header NOT highlighted when collapsed
                 layoutCategoryHeader.background = null
                 txtCategoryCountPill?.visibility = View.GONE
                 imgCategoryChevron.setImageResource(R.drawable.ic_chevron_right)
                 layoutCategoryItems.visibility = View.GONE
+                cancelHomeRecentThumbnailsIn(layoutCategoryItems)
                 layoutCategoryItems.removeAllViews()
 
                 if (catId == MainMenuViewModeManager.CATEGORY_STORAGE) {
@@ -749,7 +862,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
                         progressCategoryStorage?.visibility = View.GONE
                     }
                 } else {
-                    txtCategoryInlineCount?.visibility = View.VISIBLE
+                    txtCategoryInlineCount?.visibility = if (countText.isNotEmpty()) View.VISIBLE else View.GONE
                     txtCategoryInlineCount?.text = countText
                     txtCategorySubtitle.visibility = View.GONE
                     progressCategoryStorage?.visibility = View.GONE
@@ -798,6 +911,14 @@ private fun ImageView.safeSetIcon(resId: Int) {
                     onLongPress.invoke(item, this@CategoryGroupViewHolder)
                     true
                 }
+            }
+
+            // Outer card & nested container drag listeners: disabled completely for CATEGORY_RECENT_FILES
+            // so recycled ViewHolders cannot accept child-tile drops during auto-scroll.
+            if (isHomeRecentsCat) {
+                cardCategoryGroup.setOnDragListener(null)
+                layoutCategoryItems.setOnDragListener(null)
+                return
             }
 
             // Outer card drag listener: handles hover border and auto-expanding collapsed categories
@@ -944,6 +1065,171 @@ private fun ImageView.safeSetIcon(resId: Int) {
                         true
                     }
                     else -> false
+                }
+            }
+        }
+
+        fun bindHomeRecentsStateUpdate(item: StorageItem) {
+            val context = itemView.context
+            val countText = formatHomeRecentsHeaderSubtitle(context, homeRecentFilesState)
+            if (item.isCategoryExpanded) {
+                txtCategoryInlineCount?.visibility = View.GONE
+                txtCategorySubtitle.visibility = if (countText.isNotEmpty()) View.VISIBLE else View.GONE
+                txtCategorySubtitle.text = countText
+                layoutCategoryItems.visibility = View.VISIBLE
+                populateHomeRecentFilesBody(context, homeRecentFilesState)
+            } else {
+                txtCategoryInlineCount?.visibility = if (countText.isNotEmpty()) View.VISIBLE else View.GONE
+                txtCategoryInlineCount?.text = countText
+                txtCategorySubtitle.visibility = View.GONE
+            }
+        }
+
+        private fun formatHomeRecentsHeaderSubtitle(
+            context: Context,
+            state: HomeRecentFilesState
+        ): String {
+            return when (state) {
+                is HomeRecentFilesState.Ready -> {
+                    if (state.items.size == 1) {
+                        context.getString(R.string.home_recent_count_single)
+                    } else {
+                        context.getString(R.string.home_recent_count_plural, state.items.size)
+                    }
+                }
+                HomeRecentFilesState.Loading -> context.getString(R.string.home_recent_loading)
+                HomeRecentFilesState.Empty -> context.getString(R.string.home_recent_empty_message)
+                HomeRecentFilesState.PermissionRequired -> context.getString(R.string.home_recent_grant_access)
+                HomeRecentFilesState.TrackingDisabled -> context.getString(R.string.home_recent_tracking_disabled_desc)
+            }
+        }
+
+        private fun populateHomeRecentFilesBody(context: Context, state: HomeRecentFilesState) {
+            val inflater = LayoutInflater.from(context)
+
+            if (state is HomeRecentFilesState.Ready && state.items.size > HOME_RECENTS_INLINE_THRESHOLD) {
+                val existingRv = layoutCategoryItems.findViewById<RecyclerView?>(R.id.recyclerHomeRecentFiles)
+                val existingAdapter = existingRv?.adapter as? HomeRecentFilesListAdapter
+                if (existingRv != null && existingAdapter != null) {
+                    existingAdapter.scope = homeRecentCoroutineScope
+                    existingAdapter.onItemClick = onHomeRecentFileClick
+                    existingAdapter.submitList(state.items)
+                    layoutCategoryItems.findViewById<View?>(R.id.btnHomeRecentViewAll)?.setOnClickListener {
+                        onHomeRecentViewAllClick?.invoke()
+                    }
+                    return
+                }
+            }
+
+            cancelHomeRecentThumbnailsIn(layoutCategoryItems)
+            layoutCategoryItems.removeAllViews()
+
+            when (state) {
+                is HomeRecentFilesState.Ready -> {
+                    val itemsList = state.items
+                    if (itemsList.size <= HOME_RECENTS_INLINE_THRESHOLD) {
+                        itemsList.forEachIndexed { index, recentItem ->
+                            val rowView = inflater.inflate(R.layout.item_home_recent_file, layoutCategoryItems, false)
+                            bindHomeRecentFileRow(
+                                rowView = rowView,
+                                item = recentItem,
+                                showTopDivider = index > 0,
+                                scope = homeRecentCoroutineScope,
+                                onClick = onHomeRecentFileClick
+                            )
+                            layoutCategoryItems.addView(rowView)
+                        }
+                    } else {
+                        val containerView = inflater.inflate(
+                            R.layout.item_home_recent_list_container,
+                            layoutCategoryItems,
+                            false
+                        )
+                        val innerRv = containerView.findViewById<RecyclerView>(R.id.recyclerHomeRecentFiles)
+                        innerRv.layoutManager = LinearLayoutManager(context)
+                        val listAdapter = HomeRecentFilesListAdapter(
+                            scope = homeRecentCoroutineScope,
+                            onItemClick = onHomeRecentFileClick
+                        )
+                        innerRv.adapter = listAdapter
+                        listAdapter.submitList(itemsList)
+                        innerRv.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+                            private var lastY = 0f
+                            override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                                when (e.actionMasked) {
+                                    MotionEvent.ACTION_DOWN -> {
+                                        lastY = e.y
+                                        if (rv.canScrollVertically(1) || rv.canScrollVertically(-1)) {
+                                            rv.parent?.requestDisallowInterceptTouchEvent(true)
+                                        }
+                                    }
+                                    MotionEvent.ACTION_MOVE -> {
+                                        val dy = e.y - lastY
+                                        lastY = e.y
+                                        val canScrollInDirection = if (dy > 0f) {
+                                            rv.canScrollVertically(-1)
+                                        } else if (dy < 0f) {
+                                            rv.canScrollVertically(1)
+                                        } else {
+                                            true
+                                        }
+                                        rv.parent?.requestDisallowInterceptTouchEvent(canScrollInDirection)
+                                    }
+                                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                                        rv.parent?.requestDisallowInterceptTouchEvent(false)
+                                    }
+                                }
+                                return false
+                            }
+                        })
+                        layoutCategoryItems.addView(containerView)
+                    }
+
+                    val footerView = inflater.inflate(R.layout.item_home_recent_footer, layoutCategoryItems, false)
+                    footerView.findViewById<View>(R.id.btnHomeRecentViewAll)?.setOnClickListener {
+                        onHomeRecentViewAllClick?.invoke()
+                    }
+                    layoutCategoryItems.addView(footerView)
+                }
+                HomeRecentFilesState.Loading -> {
+                    val statusView = inflater.inflate(R.layout.item_home_recent_status, layoutCategoryItems, false)
+                    statusView.findViewById<ProgressBar>(R.id.progressHomeRecents)?.visibility = View.VISIBLE
+                    statusView.findViewById<TextView>(R.id.txtHomeRecentStatusMessage)?.text =
+                        context.getString(R.string.home_recent_loading)
+                    statusView.findViewById<MaterialButton>(R.id.btnHomeRecentAction)?.visibility = View.GONE
+                    layoutCategoryItems.addView(statusView)
+                }
+                HomeRecentFilesState.Empty -> {
+                    val statusView = inflater.inflate(R.layout.item_home_recent_status, layoutCategoryItems, false)
+                    statusView.findViewById<ProgressBar>(R.id.progressHomeRecents)?.visibility = View.GONE
+                    statusView.findViewById<TextView>(R.id.txtHomeRecentStatusMessage)?.text =
+                        context.getString(R.string.home_recent_empty_message)
+                    statusView.findViewById<MaterialButton>(R.id.btnHomeRecentAction)?.visibility = View.GONE
+                    layoutCategoryItems.addView(statusView)
+                }
+                HomeRecentFilesState.PermissionRequired -> {
+                    val statusView = inflater.inflate(R.layout.item_home_recent_status, layoutCategoryItems, false)
+                    statusView.findViewById<ProgressBar>(R.id.progressHomeRecents)?.visibility = View.GONE
+                    statusView.findViewById<TextView>(R.id.txtHomeRecentStatusMessage)?.text =
+                        context.getString(R.string.home_recent_permission_desc)
+                    statusView.findViewById<MaterialButton>(R.id.btnHomeRecentAction)?.apply {
+                        visibility = View.VISIBLE
+                        text = context.getString(R.string.home_recent_grant_access)
+                        setOnClickListener { onHomeRecentGrantPermissionClick?.invoke() }
+                    }
+                    layoutCategoryItems.addView(statusView)
+                }
+                HomeRecentFilesState.TrackingDisabled -> {
+                    val statusView = inflater.inflate(R.layout.item_home_recent_status, layoutCategoryItems, false)
+                    statusView.findViewById<ProgressBar>(R.id.progressHomeRecents)?.visibility = View.GONE
+                    statusView.findViewById<TextView>(R.id.txtHomeRecentStatusMessage)?.text =
+                        context.getString(R.string.home_recent_tracking_disabled_desc)
+                    statusView.findViewById<MaterialButton>(R.id.btnHomeRecentAction)?.apply {
+                        visibility = View.VISIBLE
+                        text = context.getString(R.string.home_recent_open_settings)
+                        setOnClickListener { onHomeRecentOpenSettingsClick?.invoke() }
+                    }
+                    layoutCategoryItems.addView(statusView)
                 }
             }
         }

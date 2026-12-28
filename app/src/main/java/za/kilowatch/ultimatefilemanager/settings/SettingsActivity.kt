@@ -14,6 +14,7 @@ import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -24,6 +25,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.switchmaterial.SwitchMaterial
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager
 import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
 import za.kilowatch.ultimatefilemanager.security.AppSecurityManager
 import za.kilowatch.ultimatefilemanager.security.SecurityDialogHelper
@@ -31,6 +33,7 @@ import za.kilowatch.ultimatefilemanager.security.SecurityMode
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import za.kilowatch.ultimatefilemanager.util.SafeActivityLauncher
 import za.kilowatch.ultimatefilemanager.util.TvFocusHelper
+import za.kilowatch.ultimatefilemanager.util.safeDismiss
 import za.kilowatch.ultimatefilemanager.util.startActivitySafely
 import za.kilowatch.ultimatefilemanager.storage.ViewModeManager
 import za.kilowatch.ultimatefilemanager.storage.ViewModeManager.ViewMode
@@ -887,6 +890,9 @@ class SettingsActivity : AppCompatActivity() {
             startActivitySafely(Intent(this, MainMenuViewModeActivity::class.java))
         }
 
+        // Home Page Recent Files settings (Mobile Only - completely hidden on TV)
+        setupHomeRecentFilesSettings()
+
         // Default Start Screen row
         val cardDefaultStartScreen = findViewById<View>(R.id.cardDefaultStartScreen)
         cardDefaultStartScreen?.setOnClickListener {
@@ -1288,6 +1294,11 @@ class SettingsActivity : AppCompatActivity() {
         } else {
             val cols = za.kilowatch.ultimatefilemanager.storage.MainMenuViewModeManager.loadColumnCount(this)
             getString(R.string.layout_grid) + " ($cols ${getString(R.string.column_count).lowercase()})"
+        }
+
+        // Refresh Home Page Recent Files rows (Mobile only)
+        if (!isTv) {
+            refreshHomeRecentFilesSettingsUi(updateOriginalVisibilities = true)
         }
 
         // Refresh Default Start Screen subtitle
@@ -3765,6 +3776,83 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.txtGridTextPositionSubtitle)?.setText(
             if (isBelow) R.string.settings_grid_text_position_below else R.string.settings_grid_text_position_overlay
         )
+    }
+
+    private var homeRecentCountDialog: AlertDialog? = null
+
+    override fun onDestroy() {
+        homeRecentCountDialog.safeDismiss(this)
+        homeRecentCountDialog = null
+        super.onDestroy()
+    }
+
+    private fun setupHomeRecentFilesSettings() {
+        val dividerToggle = findViewById<View?>(R.id.dividerHomeRecentFiles)
+        val cardToggle = findViewById<View?>(R.id.cardHomeRecentFiles)
+        val dividerCount = findViewById<View?>(R.id.dividerHomeRecentFilesCount)
+        val cardCount = findViewById<View?>(R.id.cardHomeRecentFilesCount)
+
+        if (isTv) {
+            dividerToggle?.visibility = View.GONE
+            cardToggle?.visibility = View.GONE
+            dividerCount?.visibility = View.GONE
+            cardCount?.visibility = View.GONE
+            return
+        }
+
+        refreshHomeRecentFilesSettingsUi(updateOriginalVisibilities = false)
+
+        cardToggle?.setOnClickListener {
+            val newState = !RecentsSettingsManager.isShowOnHomePageEnabled(this)
+            RecentsSettingsManager.setShowOnHomePageEnabled(this, newState)
+            refreshHomeRecentFilesSettingsUi(updateOriginalVisibilities = true)
+        }
+
+        cardCount?.setOnClickListener {
+            if (homeRecentCountDialog?.isShowing == true) return@setOnClickListener
+            val current = RecentsSettingsManager.getHomePageCount(this)
+            homeRecentCountDialog = HomeRecentCountDialog.show(this, current) {
+                refreshHomeRecentFilesSettingsUi(updateOriginalVisibilities = true)
+            }?.also { dialog ->
+                dialog.setOnDismissListener {
+                    if (homeRecentCountDialog === dialog) {
+                        homeRecentCountDialog = null
+                    }
+                }
+            }
+        }
+    }
+
+    private fun refreshHomeRecentFilesSettingsUi(updateOriginalVisibilities: Boolean) {
+        val switchToggle = findViewById<SwitchMaterial?>(R.id.switchHomeRecentFiles) ?: return
+        val txtSubtitle = findViewById<TextView?>(R.id.txtHomeRecentFilesSubtitle)
+        val dividerCount = findViewById<View?>(R.id.dividerHomeRecentFilesCount)
+        val cardCount = findViewById<View?>(R.id.cardHomeRecentFilesCount)
+        val txtCountSubtitle = findViewById<TextView?>(R.id.txtHomeRecentFilesCountSubtitle)
+
+        val showOnHome = RecentsSettingsManager.isShowOnHomePageEnabled(this)
+        val trackingEnabled = RecentsSettingsManager.isEnabled(this)
+        val count = RecentsSettingsManager.getHomePageCount(this)
+
+        switchToggle.isChecked = showOnHome
+        txtSubtitle?.setText(
+            if (trackingEnabled) R.string.settings_home_recent_files_subtitle
+            else R.string.settings_home_recent_files_tracking_off_note
+        )
+        txtCountSubtitle?.text = HomeRecentCountDialog.formatCountSubtitle(this, count)
+
+        val countVisibility = if (showOnHome) View.VISIBLE else View.GONE
+        if (updateOriginalVisibilities) {
+            if (dividerCount != null) originalVisibilities[dividerCount] = countVisibility
+            if (cardCount != null) originalVisibilities[cardCount] = countVisibility
+            val activeQuery = edtSettingsSearch?.text?.toString()?.trim().orEmpty()
+            if (activeQuery.isNotEmpty()) {
+                filterSettings(activeQuery)
+                return
+            }
+        }
+        dividerCount?.visibility = countVisibility
+        cardCount?.visibility = countVisibility
     }
 }
 

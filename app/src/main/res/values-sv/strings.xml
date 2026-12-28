@@ -14999,6 +14999,9 @@ Support e-post kopierad till urklipp
     <string name="main_menu_category_storage">
 Lagring
 </string>
+    <string name="main_menu_category_recent_files">
+Senaste filer
+</string>
     <string name="main_menu_category_connect">
 Anslut
 </string>
@@ -16661,6 +16664,66 @@ Nästan klart…
 </string>
     <string name="recent_refresh_complete">
 Senaste filerna är uppdaterade
+</string>
+    <string name="settings_home_recent_files_title">
+Visa de senaste filerna på hemsidan
+</string>
+    <string name="settings_home_recent_files_subtitle">
+Visa senaste filer i en dedikerad kategori på huvudmenyn (modernt kategoriserat läge)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+Kräver att spåra senaste filer är aktiverat i inställningarna för Storage Indexer
+</string>
+    <string name="settings_home_recent_count_title">
+Antal senaste filer
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+Visa upp till 1 senaste fil
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+Visa upp till %1$d senaste filer
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+Senaste filerna att visa
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+Ange ett nummer mellan %1$d och %2$d (standard: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+Antal filer (1–200)
+</string>
+    <string name="settings_home_recent_count_error">
+Ange ett nummer mellan %1$d och %2$d
+</string>
+    <string name="home_recent_empty_message">
+Inga nya filer ännu
+</string>
+    <string name="home_recent_permission_desc">
+Ge lagringsåtkomst för att visa dina senaste filer här
+</string>
+    <string name="home_recent_grant_access">
+Bevilja åtkomst
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+Spårning av senaste filer är avstängd i Inställningar
+</string>
+    <string name="home_recent_open_settings">
+Öppna inställningar
+</string>
+    <string name="home_recent_file_missing">
+Den här filen är inte längre tillgänglig
+</string>
+    <string name="home_recent_loading">
+Laddar senaste filer...
+</string>
+    <string name="home_recent_view_all">
+Visa alla
+</string>
+    <string name="home_recent_count_single">
+1 fil
+</string>
+    <string name="home_recent_count_plural">
+%1$d filer
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

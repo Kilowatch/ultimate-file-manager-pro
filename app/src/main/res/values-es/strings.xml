@@ -15034,6 +15034,9 @@ Correo de soporte copiado al portapapeles
     <string name="main_menu_category_storage">
 Almacenamiento
 </string>
+    <string name="main_menu_category_recent_files">
+Archivos recientes
+</string>
     <string name="main_menu_category_connect">
 Conectar
 </string>
@@ -16696,6 +16699,66 @@ Casi terminado…
 </string>
     <string name="recent_refresh_complete">
 Archivos recientes actualizados
+</string>
+    <string name="settings_home_recent_files_title">
+Mostrar archivos recientes en la página de inicio
+</string>
+    <string name="settings_home_recent_files_subtitle">
+Mostrar archivos recientes en una categoría dedicada en el menú principal (modo categorizado moderno)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+Requiere que el seguimiento de archivos recientes esté habilitado en la configuración del indexador de almacenamiento
+</string>
+    <string name="settings_home_recent_count_title">
+Número de archivos recientes
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+Mostrar hasta 1 archivo reciente
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+Mostrar hasta %1$d archivos recientes
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+Archivos recientes para mostrar
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+Ingrese un número entre %1$d y %2$d (predeterminado: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+Número de archivos (1–200)
+</string>
+    <string name="settings_home_recent_count_error">
+Ingresa un número entre %1$d y %2$d
+</string>
+    <string name="home_recent_empty_message">
+Aún no hay archivos recientes
+</string>
+    <string name="home_recent_permission_desc">
+Otorgue acceso al almacenamiento para mostrar sus archivos recientes aquí
+</string>
+    <string name="home_recent_grant_access">
+Conceder acceso
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+El seguimiento de archivos recientes está desactivado en Configuración
+</string>
+    <string name="home_recent_open_settings">
+Abrir configuración
+</string>
+    <string name="home_recent_file_missing">
+Este archivo ya no está disponible
+</string>
+    <string name="home_recent_loading">
+Cargando archivos recientes…
+</string>
+    <string name="home_recent_view_all">
+Ver todo
+</string>
+    <string name="home_recent_count_single">
+1 archivo
+</string>
+    <string name="home_recent_count_plural">
+%1$d archivos
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

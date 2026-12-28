@@ -15022,6 +15022,9 @@ Google Play에서 경험을 공유하세요
     <string name="main_menu_category_storage">
 저장소
 </string>
+    <string name="main_menu_category_recent_files">
+최근 파일
+</string>
     <string name="main_menu_category_connect">
 연결
 </string>
@@ -16684,6 +16687,66 @@ RAR 아카이브가 손상되었거나 지원되지 않습니다
 </string>
     <string name="recent_refresh_complete">
 최근 파일 최신 상태
+</string>
+    <string name="settings_home_recent_files_title">
+홈 페이지에 최근 파일 표시
+</string>
+    <string name="settings_home_recent_files_subtitle">
+메인 메뉴의 전용 카테고리에 최근 파일 표시(최신 분류 모드)
+</string>
+    <string name="settings_home_recent_files_tracking_off_note">
+Storage Indexer 설정에서 최근 파일 추적을 활성화해야 합니다.
+</string>
+    <string name="settings_home_recent_count_title">
+최근 파일 수
+</string>
+    <string name="settings_home_recent_count_subtitle_one">
+최근 파일을 1개까지 표시
+</string>
+    <string name="settings_home_recent_count_subtitle_other">
+최대 %1$d개의 최근 파일 표시
+</string>
+    <string name="settings_home_recent_count_dialog_title">
+표시할 최근 파일
+</string>
+    <string name="settings_home_recent_count_dialog_desc">
+%1$d과 %2$d 사이의 숫자를 입력하세요. (기본값: %3$d)
+</string>
+    <string name="settings_home_recent_count_hint">
+파일 수(1~200)
+</string>
+    <string name="settings_home_recent_count_error">
+%1$d에서 %2$d 사이의 숫자를 입력하세요.
+</string>
+    <string name="home_recent_empty_message">
+아직 최근 파일이 없습니다.
+</string>
+    <string name="home_recent_permission_desc">
+여기에 최근 파일을 표시하려면 저장소 액세스 권한을 부여하세요.
+</string>
+    <string name="home_recent_grant_access">
+액세스 권한 부여
+</string>
+    <string name="home_recent_tracking_disabled_desc">
+설정에서 최근 파일 추적이 꺼져 있습니다.
+</string>
+    <string name="home_recent_open_settings">
+설정 열기
+</string>
+    <string name="home_recent_file_missing">
+이 파일은 더 이상 사용할 수 없습니다.
+</string>
+    <string name="home_recent_loading">
+최근 파일 로드 중…
+</string>
+    <string name="home_recent_view_all">
+모두 보기
+</string>
+    <string name="home_recent_count_single">
+파일 1개
+</string>
+    <string name="home_recent_count_plural">
+%1$d 파일
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->
