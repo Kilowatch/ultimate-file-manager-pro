@@ -5,9 +5,9 @@ import android.content.Context
 /**
  * Manages the "Show media thumbnails in list view" preference.
  *
- * Default: disabled — shows the normal icon-in-circle.
- * Enabled: shows the actual image/video frame cropped to a rounded square
+ * Default: enabled — shows the actual image/video frame cropped to a rounded square
  *          (no blue circle background), matching the Android Files reference UX.
+ * Disabled: shows the normal icon-in-circle.
  *
  * Coil is used for thumbnail loading so that all fetched bitmaps are automatically
  * stored in Coil's LRU memory cache and its disk cache, preventing redundant decodes
@@ -17,6 +17,7 @@ object ThumbnailPreferenceManager {
 
     private const val PREFS_NAME = "thumbnail_prefs"
     private const val KEY_ENABLED = "show_media_thumbnails"
+    private const val KEY_DOCUMENT_THUMBNAILS = "show_document_thumbnails"
     private const val KEY_CACHE_LIMIT_MB = "local_thumbnails_limit_mb"
     private const val KEY_CACHE_PATH = "local_thumbnails_cache_path"
 
@@ -30,6 +31,21 @@ object ThumbnailPreferenceManager {
     /** Persists the enabled state. */
     fun setEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
+    }
+
+    /** Returns true when the user has enabled first-page document thumbnail previews. */
+    fun isDocumentThumbnailsEnabled(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_DOCUMENT_THUMBNAILS, true) // default ON
+    }
+
+    /** Persists the document thumbnails enabled state. */
+    fun setDocumentThumbnailsEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_DOCUMENT_THUMBNAILS, enabled).apply()
+    }
+
+    /** True only when both master local thumbnails and document thumbnails are enabled. */
+    fun isDocumentThumbnailsActive(context: Context): Boolean {
+        return isEnabled(context) && isDocumentThumbnailsEnabled(context)
     }
 
     /** Cache limit in Megabytes. Default 500MB if not set. */
@@ -49,8 +65,8 @@ object ThumbnailPreferenceManager {
         val savedPath = prefs(context).getString(KEY_CACHE_PATH, "") ?: ""
         if (savedPath.isNotEmpty()) return savedPath
 
-        // Default to external cache dir (internal SD card area)
-        val defaultDir = java.io.File(context.externalCacheDir, "local_thumbnails")
+        // Default to external cache dir (internal SD card area), falling back to internal cache dir
+        val defaultDir = java.io.File(context.externalCacheDir ?: context.cacheDir, "local_thumbnails")
         if (!defaultDir.exists()) {
             defaultDir.mkdirs()
         }

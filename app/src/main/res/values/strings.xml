@@ -2175,6 +2175,8 @@
     <string name="settings_network_thumbnails_subtitle">Persistent caching for cloud &amp; network storage</string>
     <string name="nt_enable_title">Enable Remote Thumbnails</string>
     <string name="nt_enable_desc">Generate and cache thumbnails for files on Network Shares, Google Drive and OneDrive.</string>
+    <string name="nt_doc_thumbnails_title">Document Thumbnails</string>
+    <string name="nt_doc_thumbnails_desc">Show first-page previews for PDF, Office, EPUB, and text/code files on network shares.</string>
     <string name="nt_cache_limit_title">Cache Size Limit</string>
     <string name="nt_cache_limit_desc">Maximum storage space to use for thumbnail caching.</string>
     <string name="nt_cache_folder_title">Cache Directory</string>
@@ -2197,6 +2199,8 @@
     <string name="settings_local_thumbnails_subtitle">Persistent caching for local media &amp; storage</string>
     <string name="lt_enable_title">Enable Media Thumbnails</string>
     <string name="lt_enable_desc">Generate and cache thumbnails for local videos, audio covers, APKs, and camera images.</string>
+    <string name="lt_doc_thumbnails_title">Document Thumbnails</string>
+    <string name="lt_doc_thumbnails_desc">Show first-page previews for PDF, Word, Excel, PowerPoint, EPUB, and text/code files.</string>
     <string name="lt_cache_limit_title">Cache Size Limit</string>
     <string name="lt_cache_limit_desc">Maximum storage space to use for local thumbnail caching.</string>
     <string name="lt_cache_folder_title">Cache Directory</string>

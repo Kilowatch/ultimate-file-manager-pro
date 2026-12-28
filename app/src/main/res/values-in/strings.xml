@@ -6145,6 +6145,12 @@ Aktifkan Gambar Mini Jarak Jauh
     <string name="nt_enable_desc">
 Hasilkan dan cache gambar mini untuk file di Berbagi Jaringan, Google Drive, dan OneDrive.
 </string>
+    <string name="nt_doc_thumbnails_title">
+Thumbnail Dokumen
+</string>
+    <string name="nt_doc_thumbnails_desc">
+Tampilkan pratinjau halaman pertama untuk file PDF, Office, EPUB, dan teks/kode di jaringan berbagi.
+</string>
     <string name="nt_cache_limit_title">
 Batas Ukuran Cache
 </string>
@@ -6206,6 +6212,12 @@ Aktifkan Thumbnail Media
 </string>
     <string name="lt_enable_desc">
 Buat dan cache thumbnail untuk video lokal, sampul audio, APK, dan gambar kamera.
+</string>
+    <string name="lt_doc_thumbnails_title">
+Thumbnail Dokumen
+</string>
+    <string name="lt_doc_thumbnails_desc">
+Tampilkan pratinjau halaman pertama untuk file PDF, Word, Excel, PowerPoint, EPUB, dan teks/kode.
 </string>
     <string name="lt_cache_limit_title">
 Batas Ukuran Cache

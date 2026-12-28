@@ -6121,6 +6121,12 @@ Abilita miniature remote
     <string name="nt_enable_desc">
 Genera e memorizza nella cache miniature per i file su condivisioni di rete, Google Drive e OneDrive.
 </string>
+    <string name="nt_doc_thumbnails_title">
+Miniature dei documenti
+</string>
+    <string name="nt_doc_thumbnails_desc">
+Mostra anteprime della prima pagina per file PDF, Office, EPUB e file di testo/codice sulle condivisioni di rete.
+</string>
     <string name="nt_cache_limit_title">
 Limite dimensione cache
 </string>
@@ -6182,6 +6188,12 @@ Abilita miniature multimediali
 </string>
     <string name="lt_enable_desc">
 Genera e memorizza nella cache le miniature per video locali, copertine audio, APK e immagini della fotocamera.
+</string>
+    <string name="lt_doc_thumbnails_title">
+Miniature dei documenti
+</string>
+    <string name="lt_doc_thumbnails_desc">
+Mostra anteprime della prima pagina per file PDF, Word, Excel, PowerPoint, EPUB e file di testo/codice.
 </string>
     <string name="lt_cache_limit_title">
 Limite dimensione cache

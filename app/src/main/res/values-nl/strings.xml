@@ -5988,6 +5988,12 @@ Schakel externe miniaturen in
     <string name="nt_enable_desc">
 Genereer miniaturen voor bestanden op netwerkshares, Google Drive en OneDrive en cache ze in de cache.
 </string>
+    <string name="nt_doc_thumbnails_title">
+Documentminiaturen
+</string>
+    <string name="nt_doc_thumbnails_desc">
+Toon voorbeelden op de eerste pagina van PDF-, Office-, EPUB- en tekst-/codebestanden op netwerkshares.
+</string>
     <string name="nt_cache_limit_title">
 Limiet cachegrootte
 </string>
@@ -6049,6 +6055,12 @@ Media-miniaturen inschakelen
 </string>
     <string name="lt_enable_desc">
 Genereer en cache miniaturen voor lokale video\'s, audiocovers, APK\'s en camera-afbeeldingen.
+</string>
+    <string name="lt_doc_thumbnails_title">
+Documentminiaturen
+</string>
+    <string name="lt_doc_thumbnails_desc">
+Toon voorbeelden van de eerste pagina voor PDF-, Word-, Excel-, PowerPoint-, EPUB- en tekst-/codebestanden.
 </string>
     <string name="lt_cache_limit_title">
 Limiet voor cachegrootte

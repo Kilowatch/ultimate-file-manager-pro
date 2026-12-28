@@ -39,10 +39,13 @@ class LocalThumbnailSettingsActivity : AppCompatActivity() {
 
     private var handledFontChange = false
     private var handledLocaleChange = false
+    private var isUpdatingUi = false
 
     private lateinit var folderPickerLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
 
     private lateinit var switchEnable: SwitchMaterial
+    private lateinit var cardDocumentThumbnails: View
+    private lateinit var switchDocumentThumbnails: SwitchMaterial
     private lateinit var txtCacheFolder: TextView
     private lateinit var txtCacheLimit: TextView
     private lateinit var txtStats: TextView
@@ -131,8 +134,17 @@ class LocalThumbnailSettingsActivity : AppCompatActivity() {
         }
 
         switchEnable = findViewById(R.id.switchEnable)
+        cardDocumentThumbnails = findViewById(R.id.cardDocumentThumbnails)
+        switchDocumentThumbnails = findViewById(R.id.switchDocumentThumbnails)
+
         switchEnable.setOnCheckedChangeListener { _, isChecked ->
+            if (isUpdatingUi) return@setOnCheckedChangeListener
             ThumbnailPreferenceManager.setEnabled(this, isChecked)
+            updateDocumentThumbnailsState(isChecked)
+        }
+        switchDocumentThumbnails.setOnCheckedChangeListener { _, isChecked ->
+            if (isUpdatingUi) return@setOnCheckedChangeListener
+            ThumbnailPreferenceManager.setDocumentThumbnailsEnabled(this, isChecked)
         }
         txtCacheFolder = findViewById(R.id.txtCacheFolder)
         txtCacheLimit = findViewById(R.id.txtCacheLimit)
@@ -140,9 +152,12 @@ class LocalThumbnailSettingsActivity : AppCompatActivity() {
 
         val cardEnable = findViewById<View>(R.id.cardEnable)
         cardEnable.setOnClickListener {
-            val newValue = !switchEnable.isChecked
-            ThumbnailPreferenceManager.setEnabled(this, newValue)
-            switchEnable.isChecked = newValue
+            switchEnable.isChecked = !switchEnable.isChecked
+        }
+
+        cardDocumentThumbnails.setOnClickListener {
+            if (!switchEnable.isChecked) return@setOnClickListener
+            switchDocumentThumbnails.isChecked = !switchDocumentThumbnails.isChecked
         }
 
         val cardCacheFolder = findViewById<View>(R.id.cardCacheFolder)
@@ -169,14 +184,31 @@ class LocalThumbnailSettingsActivity : AppCompatActivity() {
 
         if (isTv) {
             if (cardEnable is MaterialCardView) setupTvCardFocus(cardEnable)
+            val docCard = cardDocumentThumbnails
+            if (docCard is MaterialCardView) setupTvCardFocus(docCard)
             val settingsGroup = findViewById<View?>(R.id.cardSettingsGroup)
             if (settingsGroup is MaterialCardView) setupTvCardFocus(settingsGroup)
             if (cardClearCache is MaterialCardView) setupTvCardFocus(cardClearCache)
         }
     }
 
+    private fun updateDocumentThumbnailsState(masterEnabled: Boolean) {
+        cardDocumentThumbnails.isEnabled = masterEnabled
+        cardDocumentThumbnails.isFocusable = masterEnabled
+        cardDocumentThumbnails.alpha = if (masterEnabled) 1.0f else 0.5f
+        switchDocumentThumbnails.isEnabled = masterEnabled
+    }
+
     fun updateUI() {
-        switchEnable.isChecked = ThumbnailPreferenceManager.isEnabled(this)
+        isUpdatingUi = true
+        try {
+            val masterEnabled = ThumbnailPreferenceManager.isEnabled(this)
+            switchEnable.isChecked = masterEnabled
+            switchDocumentThumbnails.isChecked = ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(this)
+            updateDocumentThumbnailsState(masterEnabled)
+        } finally {
+            isUpdatingUi = false
+        }
 
         val currentPath = ThumbnailPreferenceManager.getCachePath(this)
         txtCacheFolder.text = getFriendlyPathName(currentPath)
@@ -460,7 +492,7 @@ class LocalThumbnailSettingsActivity : AppCompatActivity() {
         if (view is TextView) {
             if (isErrorCard && (view.id == R.id.txtClearTitle || view.text.toString().contains("Clear", true))) {
                 view.setTextColor(error)
-            } else if (view.id == R.id.txtCacheFolder || view.id == R.id.txtCacheLimit || view.id == R.id.txtStats) {
+            } else if (view.id == R.id.txtDocumentThumbnailsDesc || view.id == R.id.txtCacheFolder || view.id == R.id.txtCacheLimit || view.id == R.id.txtStats) {
                 view.setTextColor(secondary)
             } else {
                 view.setTextColor(primary)

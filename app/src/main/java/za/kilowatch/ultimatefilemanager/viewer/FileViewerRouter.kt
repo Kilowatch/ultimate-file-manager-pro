@@ -191,14 +191,20 @@ object FileViewerRouter {
      * Case-insensitive and matched on the full filename — NOT the extension —
      * because `.env` resolves to extension "env" and `.env.local` to "local".
      */
-    fun isDotConfigFile(name: String): Boolean {
-        val lower = name.lowercase()
-        return lower.length > 1 && lower.startsWith(".") &&
-            (!lower.substring(1).contains('.') || lower.startsWith(".env."))
-    }
+    fun isDotConfigFile(name: String): Boolean =
+        DocumentThumbnailPolicy.isDotConfigFile(name)
 
     fun isAudio(extension: String): Boolean = extension.lowercase() in AUDIO_EXTENSIONS
     fun isVideo(extension: String): Boolean = extension.lowercase() in VIDEO_EXTENSIONS
+
+    /** Canonical set of document & readable file extensions eligible for first-page thumbnails. */
+    val DOCUMENT_THUMBNAIL_EXTENSIONS: Set<String> = DocumentThumbnailPolicy.DOCUMENT_THUMBNAIL_EXTENSIONS
+
+    fun isDocumentThumbnailSupported(extension: String, fileName: String = ""): Boolean =
+        DocumentThumbnailPolicy.isDocumentThumbnailSupported(extension, fileName)
+
+    fun getDocumentThumbnailCategory(extension: String, fileName: String = ""): DocumentThumbCategory? =
+        DocumentThumbnailPolicy.getCategory(extension, fileName)
 
 
     /**

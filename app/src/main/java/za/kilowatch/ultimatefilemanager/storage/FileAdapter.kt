@@ -43,6 +43,8 @@ import za.kilowatch.ultimatefilemanager.util.ApkIconHelper
 import za.kilowatch.ultimatefilemanager.util.AppIconBadgeHelper
 import za.kilowatch.ultimatefilemanager.util.FileTypeIconProvider
 import za.kilowatch.ultimatefilemanager.util.GoRoLog
+import za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter
+import za.kilowatch.ultimatefilemanager.viewer.history.PlaybackResumePolicy
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -1300,23 +1302,34 @@ class FileAdapter(
             }
         }
 
+        private fun isVaultOrPrivateFile(context: Context, file: File): Boolean {
+            return PlaybackResumePolicy.isPrivateOrVaultPath(
+                file.absolutePath,
+                context.filesDir.absolutePath,
+                context.cacheDir.absolutePath
+            )
+        }
+
         fun loadPendingThumbnail() {
             val file = boundFile ?: return
             if (hasLoadedThumbnail) return
             val context = itemView.context
+            if (isVaultOrPrivateFile(context, file)) return
             val ext = file.extension.lowercase()
-            val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
+            val isImage = ext in FileViewerRouter.IMAGE_EXTENSIONS
             val isVideo = ext in VIDEO_EXTENSIONS
             val isApk = ApkIconHelper.isApkOrBundle(ext)
-            val isAudio = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(ext)
+            val isAudio = FileViewerRouter.isAudio(ext)
+            val isDoc = FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) &&
+                ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
             val showThumbnails = ThumbnailPreferenceManager.isEnabled(context)
-            val isThumbnail = !file.isDirectoryCached() && showThumbnails && (isImage || isVideo || isApk || (isAudio && !za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.isKnownNoArt(file.absolutePath)))
+            val isThumbnail = !file.isDirectoryCached() && showThumbnails && (isImage || isVideo || isApk || (isAudio && !za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.isKnownNoArt(file.absolutePath)) || isDoc)
             if (!isThumbnail) return
 
             hasLoadedThumbnail = true
             val isGrid = ViewModeManager.isGrid(viewMode)
             if (!isGrid) {
-                loadListThumbnail(file, isImage, isApk, isAudio)
+                loadListThumbnail(file, isImage, isApk, isAudio, isDoc)
             } else {
                 loadThumbnail(file)
             }
@@ -1343,12 +1356,16 @@ class FileAdapter(
             val isGrid = ViewModeManager.isGrid(viewMode)
 
             val ext = file.extension.lowercase()
-            val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
+            val isVaultPrivate = isVaultOrPrivateFile(context, file)
+            val isImage = ext in FileViewerRouter.IMAGE_EXTENSIONS
             val isVideo = ext in VIDEO_EXTENSIONS
             val isApk = ApkIconHelper.isApkOrBundle(ext)
-            val isAudio = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(ext)
+            val isAudio = FileViewerRouter.isAudio(ext)
+            val isDoc = !isVaultPrivate &&
+                FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) &&
+                ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
             val showThumbnails = ThumbnailPreferenceManager.isEnabled(context)
-            val isThumbnail = !file.isDirectoryCached() && showThumbnails && (isImage || isVideo || isApk || (isAudio && !za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.isKnownNoArt(file.absolutePath)))
+            val isThumbnail = !file.isDirectoryCached() && !isVaultPrivate && showThumbnails && (isImage || isVideo || isApk || (isAudio && !za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.isKnownNoArt(file.absolutePath)) || isDoc)
 
             // Cancel any in-flight Coil request or video-frame extraction from a previous bind.
             coilDisposable?.dispose()
@@ -1517,7 +1534,7 @@ class FileAdapter(
             stopPulse()
             imgIcon.imageTintList = null
             imgIcon.scaleType = if (isGrid) {
-                if (file.isDirectoryCached() || isApk || (!isImage && !isVideo)) {
+                if (file.isDirectoryCached() || isApk || (!isImage && !isVideo && !isDoc)) {
                     ImageView.ScaleType.FIT_CENTER
                 } else {
                     ImageView.ScaleType.CENTER_CROP
@@ -1608,41 +1625,54 @@ class FileAdapter(
                 }
             } else {
                 val ext = file.extension.lowercase()
-                val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
+                val isImage = ext in FileViewerRouter.IMAGE_EXTENSIONS
                 val isVideo = ext in VIDEO_EXTENSIONS
                 val isApk = ApkIconHelper.isApkOrBundle(ext)
-                val isAudio = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(ext)
+                val isAudio = FileViewerRouter.isAudio(ext)
                 val showThumbnails = ThumbnailPreferenceManager.isEnabled(context)
+                val isDoc = !isVaultPrivate &&
+                    FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) &&
+                    ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
 
-                val isMedia = isImage || isVideo || isApk || (isAudio && !za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.isKnownNoArt(file.absolutePath))
+                val isMedia = !isVaultPrivate && (isImage || isVideo || isApk || (isAudio && !za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.isKnownNoArt(file.absolutePath)) || isDoc)
                 val isCached = showThumbnails && isMedia && (thumbnailPathCache[file.absolutePath] != null)
 
                 if (!isGrid && showThumbnails && isMedia) {
                     // ── Thumbnail mode ────────────────────────────────────────
                     // Zero out image padding and clear the circle bg so the
                     // thumbnail crops to fill the full row height.
-                    iconContainer?.setBackgroundResource(0)
-                    imgIcon.setPadding(0, 0, 0, 0)
-                    imgIcon.scaleType = if (isApk) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_CROP
-                    imgIcon.imageTintList = null
-                    
-                    val density = context.resources.displayMetrics.density
-                    val radius = if (!isTv && !isGrid) {
-                        za.kilowatch.ultimatefilemanager.settings.ViewStyleManager.getListStyle(context, viewMode).iconCornerRadiusDp * density
+                    // For uncached documents on mobile, keep the squircle bubble + 9dp padding
+                    // until a rendered thumbnail is available.
+                    if (isDoc && !isCached && !isTv) {
+                        iconContainer?.setBackgroundResource(R.drawable.bg_squircle_file_bubble)
+                        val padPx = (9 * context.resources.displayMetrics.density + 0.5f).toInt()
+                        imgIcon.setPadding(padPx, padPx, padPx, padPx)
+                        imgIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                        imgIcon.clipToOutline = false
                     } else {
-                        10f * density
-                    }
-                    imgIcon.clipToOutline = radius > 0f
-                    imgIcon.outlineProvider = object : android.view.ViewOutlineProvider() {
-                        override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
-                            outline.setRoundRect(0, 0, view.width, view.height, radius)
+                        iconContainer?.setBackgroundResource(0)
+                        imgIcon.setPadding(0, 0, 0, 0)
+                        imgIcon.scaleType = if (isApk) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_CROP
+                        imgIcon.imageTintList = null
+
+                        val density = context.resources.displayMetrics.density
+                        val radius = if (!isTv && !isGrid) {
+                            za.kilowatch.ultimatefilemanager.settings.ViewStyleManager.getListStyle(context, viewMode).iconCornerRadiusDp * density
+                        } else {
+                            10f * density
+                        }
+                        imgIcon.clipToOutline = radius > 0f
+                        imgIcon.outlineProvider = object : android.view.ViewOutlineProvider() {
+                            override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
+                                outline.setRoundRect(0, 0, view.width, view.height, radius)
+                            }
                         }
                     }
 
                     isDisplayingThumbnail = true
                     if (isFastNavigating && !isCached) {
                         hasLoadedThumbnail = false
-                        if (isAudio) {
+                        if (isAudio || isDoc) {
                             val tintColor = if (isTv) {
                                 DefaultIconColorManager.getTvIconTint(context)
                             } else {
@@ -1656,7 +1686,7 @@ class FileAdapter(
                         }
                     } else {
                         hasLoadedThumbnail = true
-                        loadListThumbnail(file, isImage, isApk, isAudio)
+                        loadListThumbnail(file, isImage, isApk, isAudio, isDoc)
                     }
 
                     bindFileSubtitle(file, relativePath)
@@ -1692,7 +1722,7 @@ class FileAdapter(
                         }
                         if (isFastNavigating && !isCached) {
                             hasLoadedThumbnail = false
-                            if (isAudio) {
+                            if (isAudio || isDoc) {
                                 val tintColor = if (isTv) {
                                     DefaultIconColorManager.getTvIconTint(context)
                                 } else {
@@ -1966,7 +1996,8 @@ class FileAdapter(
                     val isCustomFolderIcon = imgIcon.getTag(R.id.tag_custom_folder_icon) == true
                     val customFolderKey = imgIcon.getTag(R.id.tag_custom_folder_key) as? String
                     val isShowingArt = isAudio && za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.getCachedArt(file.absolutePath) != null
-                    val shouldTint = !isCustomFolderIcon && (!isThumbnail || (isAudio && !isShowingArt))
+                    val isShowingDocThumb = isDoc && thumbnailPathCache[file.absolutePath] != null
+                    val shouldTint = !isCustomFolderIcon && (!isThumbnail || (isAudio && !isShowingArt) || (isDoc && !isShowingDocThumb))
                     if (hasFocus) {
                         if (!isGrid) {
                             txtName.setTextColor(black)
@@ -2050,7 +2081,8 @@ class FileAdapter(
          *   on the main thread.  A tag guard prevents stale frames landing on a
          *   recycled ViewHolder.
          */
-        private fun loadListThumbnail(file: File, isImage: Boolean, isApk: Boolean, isAudio: Boolean = false) {
+        private fun loadListThumbnail(file: File, isImage: Boolean, isApk: Boolean, isAudio: Boolean = false, isDoc: Boolean = false) {
+            if (isVaultOrPrivateFile(itemView.context, file)) return
             val placeholderImage = ContextCompat.getDrawable(itemView.context, R.drawable.ic_photo_video)?.asImage()
             val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
                         za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath)
@@ -2070,10 +2102,25 @@ class FileAdapter(
                     crossfade(false)
                     allowHardware(!isTv)
                     scale(Scale.FILL)
-                    error(placeholderImage)
+                    if (!isDoc) error(placeholderImage)
                     listener(
                         onError = { _, _ ->
                             thumbnailPathCache.remove(file.absolutePath)
+                            if (isDoc && imgIcon.tag == file.absolutePath) {
+                                if (!isTv) {
+                                    iconContainer?.setBackgroundResource(R.drawable.bg_squircle_file_bubble)
+                                    val padPx = (9 * itemView.context.resources.displayMetrics.density + 0.5f).toInt()
+                                    imgIcon.setPadding(padPx, padPx, padPx, padPx)
+                                }
+                                val tintColor = if (isTv) {
+                                    DefaultIconColorManager.getTvIconTint(itemView.context)
+                                } else {
+                                    DefaultIconColorManager.getMobileIconTint(itemView.context)
+                                }
+                                IconCustomizationManager.applyFileIcon(itemView.context, imgIcon, file, defaultTint = tintColor)
+                                imgIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                                imgIcon.clipToOutline = false
+                            }
                         }
                     )
                 }
@@ -2215,6 +2262,71 @@ class FileAdapter(
                                         imgIcon.scaleType = ImageView.ScaleType.CENTER_CROP
                                         imgIcon.clipToOutline = true
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if (isDoc) {
+                // Documents & openable files: render via LocalThumbnailCacheManager only (no direct Coil fallback)
+                imgIcon.tag = file.absolutePath
+                if (!isTv) {
+                    iconContainer?.setBackgroundResource(R.drawable.bg_squircle_file_bubble)
+                    val padPx = (9 * itemView.context.resources.displayMetrics.density + 0.5f).toInt()
+                    imgIcon.setPadding(padPx, padPx, padPx, padPx)
+                }
+                val tintColor = if (isTv) {
+                    DefaultIconColorManager.getTvIconTint(itemView.context)
+                } else {
+                    DefaultIconColorManager.getMobileIconTint(itemView.context)
+                }
+                IconCustomizationManager.applyFileIcon(itemView.context, imgIcon, file, defaultTint = tintColor)
+                imgIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                imgIcon.clipToOutline = false
+
+                videoJob = adapterScope.launch(Dispatchers.IO) {
+                    val thumbPath = cacheManager.getThumbnail(file)
+                    if (thumbPath != null && File(thumbPath).exists()) {
+                        thumbnailPathCache[file.absolutePath] = thumbPath
+                        withContext(Dispatchers.Main) {
+                            if (imgIcon.tag == file.absolutePath) {
+                                iconContainer?.setBackgroundResource(0)
+                                imgIcon.setPadding(0, 0, 0, 0)
+                                imgIcon.imageTintList = null
+                                imgIcon.scaleType = ImageView.ScaleType.CENTER_CROP
+                                val density = itemView.context.resources.displayMetrics.density
+                                val radius = if (!isTv) {
+                                    za.kilowatch.ultimatefilemanager.settings.ViewStyleManager.getListStyle(itemView.context, viewMode).iconCornerRadiusDp * density
+                                } else {
+                                    10f * density
+                                }
+                                imgIcon.clipToOutline = radius > 0f
+                                imgIcon.outlineProvider = object : android.view.ViewOutlineProvider() {
+                                    override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
+                                        outline.setRoundRect(0, 0, view.width, view.height, radius)
+                                    }
+                                }
+                                coilDisposable = imgIcon.load(File(thumbPath)) {
+                                    size(128, 128)
+                                    precision(Precision.INEXACT)
+                                    crossfade(false)
+                                    allowHardware(!isTv)
+                                    scale(Scale.FILL)
+                                    listener(
+                                        onError = { _, _ ->
+                                            thumbnailPathCache.remove(file.absolutePath)
+                                            if (imgIcon.tag == file.absolutePath) {
+                                                if (!isTv) {
+                                                    iconContainer?.setBackgroundResource(R.drawable.bg_squircle_file_bubble)
+                                                    val padPx = (9 * itemView.context.resources.displayMetrics.density + 0.5f).toInt()
+                                                    imgIcon.setPadding(padPx, padPx, padPx, padPx)
+                                                }
+                                                IconCustomizationManager.applyFileIcon(itemView.context, imgIcon, file, defaultTint = tintColor)
+                                                imgIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                                                imgIcon.clipToOutline = false
+                                            }
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -2377,13 +2489,17 @@ class FileAdapter(
          */
         private fun loadThumbnail(file: File) {
             val context = itemView.context
+            val isVaultPrivate = isVaultOrPrivateFile(context, file)
             val ext = file.extension.lowercase()
-            val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
+            val isImage = ext in FileViewerRouter.IMAGE_EXTENSIONS
             val isVideo = ext in VIDEO_EXTENSIONS
             val isApk = ApkIconHelper.isApkOrBundle(ext)
-            val isAudio = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(ext)
+            val isAudio = FileViewerRouter.isAudio(ext)
+            val isDoc = !isVaultPrivate &&
+                FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) &&
+                ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
 
-            if (!isImage && !isVideo && !isApk && !isAudio) {
+            if (isVaultPrivate || (!isImage && !isVideo && !isApk && !isAudio && !isDoc)) {
                 imgIcon.setImageResource(FileTypeIconProvider.iconForFile(context, file))
                 val tintColor = if (isTv) {
                     DefaultIconColorManager.getTvIconTint(context)
@@ -2417,6 +2533,7 @@ class FileAdapter(
             val placeholderImage = ContextCompat.getDrawable(itemView.context, R.drawable.ic_photo_video)?.asImage()
 
             val cacheManager = za.kilowatch.ultimatefilemanager.settings.LocalThumbnailCacheManager.getInstance(context)
+            imgIcon.tag = file.absolutePath
             val cachedPath = thumbnailPathCache[file.absolutePath]
 
             if (cachedPath != null) {
@@ -2426,10 +2543,20 @@ class FileAdapter(
                     crossfade(false)
                     allowHardware(!isTv)
                     scale(Scale.FILL)
-                    error(placeholderImage)
+                    if (!isDoc) error(placeholderImage)
                     listener(
                         onError = { _, _ ->
                             thumbnailPathCache.remove(file.absolutePath)
+                            if (isDoc && imgIcon.tag == file.absolutePath) {
+                                val tintColor = if (isTv) {
+                                    DefaultIconColorManager.getTvIconTint(context)
+                                } else {
+                                    DefaultIconColorManager.getMobileIconTint(context)
+                                }
+                                IconCustomizationManager.applyFileIcon(context, imgIcon, file, defaultTint = tintColor)
+                                imgIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                                imgIcon.clipToOutline = false
+                            }
                         },
                         onSuccess = { _, _ ->
                             if (!isTv) updateTextColorForDrawable(imgIcon.drawable, true)
@@ -2601,6 +2728,43 @@ class FileAdapter(
                                         imgIcon.clipToOutline = true
                                         if (!isTv) updateTextColorForDrawable(imgIcon.drawable, true)
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if (isDoc) {
+                // Documents & openable files: render via LocalThumbnailCacheManager only (no direct Coil fallback)
+                imgIcon.tag = file.absolutePath
+                val tintColor = if (isTv) {
+                    DefaultIconColorManager.getTvIconTint(context)
+                } else {
+                    DefaultIconColorManager.getMobileIconTint(context)
+                }
+                IconCustomizationManager.applyFileIcon(context, imgIcon, file, defaultTint = tintColor)
+                imgIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                imgIcon.clipToOutline = false
+
+                videoJob = adapterScope.launch(Dispatchers.IO) {
+                    val thumbPath = cacheManager.getThumbnail(file)
+                    if (thumbPath != null && File(thumbPath).exists()) {
+                        thumbnailPathCache[file.absolutePath] = thumbPath
+                        withContext(Dispatchers.Main) {
+                            if (imgIcon.tag == file.absolutePath) {
+                                imgIcon.imageTintList = null
+                                imgIcon.scaleType = ImageView.ScaleType.CENTER_CROP
+                                imgIcon.clipToOutline = true
+                                coilDisposable = imgIcon.load(File(thumbPath)) {
+                                    size(384, 384)
+                                    precision(Precision.INEXACT)
+                                    crossfade(false)
+                                    allowHardware(!isTv)
+                                    scale(Scale.FILL)
+                                    listener(
+                                        onSuccess = { _, _ ->
+                                            if (!isTv) updateTextColorForDrawable(imgIcon.drawable, true)
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -2796,12 +2960,16 @@ class FileAdapter(
         }
 
         private fun applyGridTextColor(file: File) {
+            val isVaultPrivate = isVaultOrPrivateFile(itemView.context, file)
             val ext = file.extension.lowercase()
-            val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
+            val isImage = ext in FileViewerRouter.IMAGE_EXTENSIONS
             val isVideo = ext in VIDEO_EXTENSIONS
             val isApk = ApkIconHelper.isApkOrBundle(ext)
+            val isDoc = !isVaultPrivate &&
+                FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) &&
+                ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(itemView.context)
             val showThumbnails = ThumbnailPreferenceManager.isEnabled(itemView.context)
-            val hasThumbnail = !file.isDirectoryCached() && showThumbnails && (isImage || isVideo || isApk)
+            val hasThumbnail = !file.isDirectoryCached() && !isVaultPrivate && showThumbnails && (isImage || isVideo || isApk || isDoc)
 
             updateTextColorForDrawable(imgIcon.drawable, hasThumbnail && imgIcon.drawable != null && imgIcon.tag == file.absolutePath)
         }

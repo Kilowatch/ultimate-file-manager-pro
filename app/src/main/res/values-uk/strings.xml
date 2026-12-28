@@ -6145,6 +6145,12 @@ OK
     <string name="nt_enable_desc">
 Створювати та кешувати мініатюри для файлів на мережевих ресурсах, Google Drive та OneDrive.
 </string>
+    <string name="nt_doc_thumbnails_title">
+Мініатюри документів
+</string>
+    <string name="nt_doc_thumbnails_desc">
+Показувати попередній перегляд першої сторінки для файлів PDF, Office, EPUB і текстових/кодових файлів у мережевих ресурсах.
+</string>
     <string name="nt_cache_limit_title">
 Ліміт розміру кешу
 </string>
@@ -6206,6 +6212,12 @@ OK
 </string>
     <string name="lt_enable_desc">
 Створювати та кешувати мініатюри для локальних відео, обкладинок аудіо, APK і зображень камери.
+</string>
+    <string name="lt_doc_thumbnails_title">
+Мініатюри документів
+</string>
+    <string name="lt_doc_thumbnails_desc">
+Показувати попередній перегляд першої сторінки для файлів PDF, Word, Excel, PowerPoint, EPUB і тексту/коду.
 </string>
     <string name="lt_cache_limit_title">
 Обмеження розміру кешу

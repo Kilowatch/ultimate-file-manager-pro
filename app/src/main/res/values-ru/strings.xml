@@ -6145,6 +6145,12 @@ OK
     <string name="nt_enable_desc">
 Создавать и кэшировать миниатюры для файлов в сетевых ресурсах, Google Drive и OneDrive.
 </string>
+    <string name="nt_doc_thumbnails_title">
+Миниатюры документов
+</string>
+    <string name="nt_doc_thumbnails_desc">
+Покажите предварительный просмотр первой страницы для PDF, Office, EPUB и текстовых файлов/файлов кода в общих сетевых ресурсах.
+</string>
     <string name="nt_cache_limit_title">
 Лимит размера кэша
 </string>
@@ -6206,6 +6212,12 @@ OK
 </string>
     <string name="lt_enable_desc">
 Создавать и кэшировать миниатюры для локальных видео, обложек аудио, APK-файлов и изображений с камеры.
+</string>
+    <string name="lt_doc_thumbnails_title">
+Миниатюры документов
+</string>
+    <string name="lt_doc_thumbnails_desc">
+Покажите предварительный просмотр первой страницы для PDF, Word, Excel, PowerPoint, EPUB и текстовых файлов/файлов кода.
 </string>
     <string name="lt_cache_limit_title">
 Ограничение размера кэша

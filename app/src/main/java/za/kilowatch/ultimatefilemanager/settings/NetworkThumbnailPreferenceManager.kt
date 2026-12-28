@@ -10,6 +10,7 @@ import java.io.File
 object NetworkThumbnailPreferenceManager {
     private const val PREFS_NAME = "network_thumbnail_prefs"
     private const val KEY_ENABLED = "network_thumbnails_enabled"
+    private const val KEY_DOCUMENT_THUMBNAILS_ENABLED = "network_document_thumbnails_enabled"
     private const val KEY_CACHE_LIMIT_MB = "network_thumbnails_limit_mb"
     private const val KEY_CACHE_PATH = "network_thumbnails_cache_path"
 
@@ -24,6 +25,20 @@ object NetworkThumbnailPreferenceManager {
 
     fun setEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply()
+    }
+
+    /** True if the user has enabled remote document first-page thumbnails. */
+    fun isDocumentThumbnailsEnabled(context: Context): Boolean {
+        return prefs(context).getBoolean(KEY_DOCUMENT_THUMBNAILS_ENABLED, true)
+    }
+
+    fun setDocumentThumbnailsEnabled(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean(KEY_DOCUMENT_THUMBNAILS_ENABLED, enabled).apply()
+    }
+
+    /** True only when both master network thumbnails and document thumbnails are enabled. */
+    fun isDocumentThumbnailsActive(context: Context): Boolean {
+        return isEnabled(context) && isDocumentThumbnailsEnabled(context)
     }
 
     /** Cache limit in Megabytes. Default 500MB if not set. */
@@ -43,8 +58,8 @@ object NetworkThumbnailPreferenceManager {
         val savedPath = prefs(context).getString(KEY_CACHE_PATH, "") ?: ""
         if (savedPath.isNotEmpty()) return savedPath
         
-        // Default to external cache dir (internal SD card area)
-        val defaultDir = File(context.externalCacheDir, "network_thumbnails")
+        // Default to external cache dir (internal SD card area), falling back to internal cache dir
+        val defaultDir = File(context.externalCacheDir ?: context.cacheDir, "network_thumbnails")
         if (!defaultDir.exists()) {
             defaultDir.mkdirs()
         }

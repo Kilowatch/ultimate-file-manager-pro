@@ -7,16 +7,23 @@ import android.media.ThumbnailUtils
 import android.os.Build
 import android.os.Looper
 import android.provider.MediaStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import za.kilowatch.ultimatefilemanager.network.*
 import za.kilowatch.ultimatefilemanager.network.DlnaShareClient
 import za.kilowatch.ultimatefilemanager.util.ApkIconHelper
 import za.kilowatch.ultimatefilemanager.util.GoRoLog
+import za.kilowatch.ultimatefilemanager.viewer.DocumentThumbnailPolicy
+import za.kilowatch.ultimatefilemanager.viewer.DocumentThumbnailRenderer
+import za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter
 import android.content.Intent
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -95,11 +102,35 @@ class NetworkThumbnailCacheManager(private val context: Context) {
         return@withContext generateAndCache(share, networkFile, force = force)
     }
 
+    private suspend fun openRemoteInputStream(effectiveShare: NetworkShare, effectivePath: String): InputStream =
+        when (effectiveShare.type) {
+            ShareType.SMB          -> SmbShareClient.openInputStream(effectiveShare, effectivePath, dedicated = false)
+            ShareType.FTP          -> FtpShareClient.openInputStream(effectiveShare, effectivePath)
+            ShareType.TV           -> TvShareClient.openInputStream(effectiveShare, effectivePath)
+            ShareType.SFTP,
+            ShareType.SCP          -> SshShareClient.openInputStream(effectiveShare, effectivePath)
+            ShareType.ONEDRIVE     -> OnedriveShareClient.openInputStream(effectiveShare, effectivePath).first
+            ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.openInputStream(effectiveShare, effectivePath).first
+            ShareType.DROPBOX      -> DropboxShareClient.openInputStream(effectiveShare, effectivePath).first
+            ShareType.AWS_S3,
+            ShareType.IDRIVE_E2    -> S3ShareClient.openInputStream(effectiveShare, effectivePath).first
+            ShareType.WEBDAV       -> WebDavShareClient.openInputStream(effectiveShare, effectivePath).first
+            ShareType.NFS          -> NfsShareClient.openInputStream(effectiveShare, effectivePath)
+            ShareType.DLNA         -> DlnaShareClient.openInputStream(effectiveShare, effectivePath)
+        }
+
     /**
      * Checks if a thumbnail already exists in the cache database and on disk.
      */
     suspend fun getCachedThumbnailPath(shareId: String, networkPath: String, force: Boolean = false): String? = withContext(Dispatchers.IO) {
         if (!force && !NetworkThumbnailPreferenceManager.isEnabled(context)) return@withContext null
+
+        val fileName = networkPath.replace('\\', '/').trimEnd('/').substringAfterLast('/')
+        val ext = fileName.substringAfterLast('.', "").lowercase()
+        if (!force && FileViewerRouter.isDocumentThumbnailSupported(ext, fileName) &&
+            !NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)) {
+            return@withContext null
+        }
 
         GoRoLog.d("UFM_CACHE", "🚀 [GoRo] Querying DB for: $networkPath")
         val normPath = normalizePath(networkPath)
@@ -163,6 +194,11 @@ class NetworkThumbnailCacheManager(private val context: Context) {
             return null
         }
         if (!NetworkThumbnailPreferenceManager.isEnabled(context)) return null
+        val ext = networkFile.name.substringAfterLast('.', "").lowercase()
+        if (FileViewerRouter.isDocumentThumbnailSupported(ext, networkFile.name) &&
+            !NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)) {
+            return null
+        }
         try {
             val cacheFolderPath = NetworkThumbnailPreferenceManager.getCachePath(context)
             val normPath = normalizePath(networkFile.path)
@@ -187,7 +223,13 @@ class NetworkThumbnailCacheManager(private val context: Context) {
             val rawFolder = parentFolder.trimStart('/')
             val entries = (db.dao().getByParentFolder(shareId, normFolder) + db.dao().getByParentFolder(shareId, rawFolder)).distinctBy { it.localFileName }
             val cacheFolderPath = NetworkThumbnailPreferenceManager.getCachePath(context)
+            val docThumbEnabled = NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
             for (entry in entries) {
+                val entryName = entry.networkPath.replace('\\', '/').trimEnd('/').substringAfterLast('/')
+                val entryExt = entryName.substringAfterLast('.', "").lowercase()
+                if (!docThumbEnabled && FileViewerRouter.isDocumentThumbnailSupported(entryExt, entryName)) {
+                    continue
+                }
                 val f = File(cacheFolderPath, entry.localFileName)
                 if (f.exists() && f.length() > 0) {
                     za.kilowatch.ultimatefilemanager.network.NetworkFileAdapter.putCachedPath(entry.networkPath, f.absolutePath)
@@ -206,8 +248,13 @@ class NetworkThumbnailCacheManager(private val context: Context) {
             val cacheFolderPath = NetworkThumbnailPreferenceManager.getCachePath(context)
             val cacheFolder = File(cacheFolderPath)
             val md = MessageDigest.getInstance("MD5")
+            val docThumbEnabled = NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
             for (file in files) {
                 if (file.isDirectory) continue
+                val fileExt = file.name.substringAfterLast('.', "").lowercase()
+                if (!docThumbEnabled && FileViewerRouter.isDocumentThumbnailSupported(fileExt, file.name)) {
+                    continue
+                }
                 val normPath = normalizePath(file.path)
                 val input = share.id + normPath
                 val hashBytes = md.digest(input.toByteArray())
@@ -250,12 +297,20 @@ class NetworkThumbnailCacheManager(private val context: Context) {
         }
 
         val ext = networkFile.name.substringAfterLast('.', "").lowercase()
-        val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
+        val isImage = ext in FileViewerRouter.IMAGE_EXTENSIONS
         val isVideo = ext in VIDEO_EXTENSIONS
         val isApk = ApkIconHelper.isApkOrBundle(ext)
-        val isAudio = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(ext)
+        val isAudio = FileViewerRouter.isAudio(ext)
+        val isDoc = FileViewerRouter.isDocumentThumbnailSupported(ext, networkFile.name) &&
+            (force || NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context))
 
-        if (!isImage && !isVideo && !isApk && !isAudio) return@withContext null
+        if (!isImage && !isVideo && !isApk && !isAudio && !isDoc) return@withContext null
+
+        if (isDoc && !DocumentThumbnailPolicy.isHeadStreamableText(ext, networkFile.name) &&
+            networkFile.size > DocumentThumbnailPolicy.MAX_REMOTE_BINARY_DOC_BYTES) {
+            GoRoLog.d("UFM_CACHE", "Skipping remote binary document >20MB: ${networkFile.path} (${networkFile.size} bytes)")
+            return@withContext null
+        }
 
         // RClone: whole-file downloads are avoided when range reads work. When they do,
         // large/4K videos flow into the SMB-style random-access retriever below (no full
@@ -478,24 +533,85 @@ class NetworkThumbnailCacheManager(private val context: Context) {
                     }
                 }
 
-                if (finalBitmap == null) {
+                if (isDoc) {
+                    // ── Document & readable file first-page thumbnail path ────────────────
+                    try {
+                        if (DocumentThumbnailPolicy.isHeadStreamableText(ext, networkFile.name)) {
+                            // Fast head-only stream path: read at most 64 KB and close immediately
+                            val bytes = withTimeoutOrNull(RETRIEVER_TIMEOUT_MS) {
+                                openRemoteInputStream(effectiveShare, effectivePath).use { stream ->
+                                    val maxBytes = DocumentThumbnailPolicy.MAX_REMOTE_TEXT_BYTES
+                                    val out = ByteArrayOutputStream(minOf(maxBytes, 8192))
+                                    val buf = ByteArray(8192)
+                                    var totalRead = 0
+                                    while (totalRead < maxBytes) {
+                                        currentCoroutineContext().ensureActive()
+                                        val toRead = minOf(buf.size, maxBytes - totalRead)
+                                        val n = stream.read(buf, 0, toRead)
+                                        if (n == -1) break
+                                        out.write(buf, 0, n)
+                                        totalRead += n
+                                    }
+                                    out.toByteArray()
+                                }
+                            }
+                            if (bytes != null && bytes.isNotEmpty()) {
+                                val rawBmp = DocumentThumbnailRenderer.renderFromTextBytes(
+                                    bytes, networkFile.name, ext, THUMB_MAX_PX
+                                )
+                                finalBitmap = rawBmp?.let { scaleBitmap(it) }
+                            }
+                        } else {
+                            // Bounded temp-file path for binary/ZIP documents (PDF, Office, EPUB, Visio, etc.)
+                            val safeExt = ext.filter { it.isLetterOrDigit() }.ifEmpty { "bin" }
+                            val docTempFile = File(
+                                context.cacheDir,
+                                "temp_doc_thumb_${System.currentTimeMillis()}_${System.nanoTime()}.$safeExt"
+                            )
+                            try {
+                                val downloadedOk = withTimeoutOrNull(RETRIEVER_TIMEOUT_MS) {
+                                    openRemoteInputStream(effectiveShare, effectivePath).use { stream ->
+                                        var totalRead = 0L
+                                        var exceeded = false
+                                        FileOutputStream(docTempFile).use { fos ->
+                                            val buf = ByteArray(65536)
+                                            var n: Int
+                                            while (stream.read(buf).also { n = it } != -1) {
+                                                currentCoroutineContext().ensureActive()
+                                                totalRead += n
+                                                if (totalRead > DocumentThumbnailPolicy.MAX_REMOTE_BINARY_DOC_BYTES) {
+                                                    exceeded = true
+                                                    break
+                                                }
+                                                fos.write(buf, 0, n)
+                                            }
+                                        }
+                                        !exceeded && totalRead > 0L
+                                    }
+                                } ?: false
+
+                                if (downloadedOk) {
+                                    val rawBmp = DocumentThumbnailRenderer.renderFromFile(
+                                        docTempFile, ext, THUMB_MAX_PX, displayName = networkFile.name
+                                    )
+                                    finalBitmap = rawBmp?.let { scaleBitmap(it) }
+                                }
+                            } finally {
+                                if (docTempFile.exists()) docTempFile.delete()
+                            }
+                        }
+                    } catch (ce: CancellationException) {
+                        throw ce
+                    } catch (oom: OutOfMemoryError) {
+                        GoRoLog.w("UFM_CACHE", "OOM rendering document thumbnail for ${networkFile.path}: ${oom.message}")
+                        finalBitmap = null
+                    } catch (e: Exception) {
+                        GoRoLog.d("UFM_CACHE", "Failed to render remote document thumbnail for ${networkFile.path}: ${e.message}")
+                    }
+                } else if (finalBitmap == null) {
                     // ── Stream / download path ─────────────────────────────────────────────
                     try {
-                        val inputStream: InputStream = when (effectiveShare.type) {
-                            ShareType.SMB          -> SmbShareClient.openInputStream(effectiveShare, effectivePath, dedicated = false)
-                            ShareType.FTP          -> FtpShareClient.openInputStream(effectiveShare, effectivePath)
-                            ShareType.TV           -> TvShareClient.openInputStream(effectiveShare, effectivePath)
-                            ShareType.SFTP,
-                            ShareType.SCP          -> SshShareClient.openInputStream(effectiveShare, effectivePath)
-                            ShareType.ONEDRIVE     -> OnedriveShareClient.openInputStream(effectiveShare, effectivePath).first
-                            ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.openInputStream(effectiveShare, effectivePath).first
-                            ShareType.DROPBOX      -> DropboxShareClient.openInputStream(effectiveShare, effectivePath).first
-                            ShareType.AWS_S3,
-                            ShareType.IDRIVE_E2    -> S3ShareClient.openInputStream(effectiveShare, effectivePath).first
-                            ShareType.WEBDAV       -> WebDavShareClient.openInputStream(effectiveShare, effectivePath).first
-                            ShareType.NFS          -> NfsShareClient.openInputStream(effectiveShare, effectivePath)
-                            ShareType.DLNA         -> DlnaShareClient.openInputStream(effectiveShare, effectivePath)
-                        }
+                        val inputStream: InputStream = openRemoteInputStream(effectiveShare, effectivePath)
 
                         inputStream.use { stream: InputStream ->
                             if (isRaw) {

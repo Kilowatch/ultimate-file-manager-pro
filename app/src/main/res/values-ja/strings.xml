@@ -6145,6 +6145,12 @@ OK
     <string name="nt_enable_desc">
 ネットワーク共有、Google Drive、OneDrive上のファイルのサムネイルを生成してキャッシュします。
 </string>
+    <string name="nt_doc_thumbnails_title">
+ドキュメントのサムネイル
+</string>
+    <string name="nt_doc_thumbnails_desc">
+ネットワーク共有上の PDF、Office、EPUB、テキスト/コード ファイルの最初のページのプレビューを表示します。
+</string>
     <string name="nt_cache_limit_title">
 キャッシュサイズ制限
 </string>
@@ -6206,6 +6212,12 @@ OK
 </string>
     <string name="lt_enable_desc">
 ローカル動画、音声のカバーアート、APK、カメラ画像のサムネイルを生成してキャッシュします。
+</string>
+    <string name="lt_doc_thumbnails_title">
+ドキュメントのサムネイル
+</string>
+    <string name="lt_doc_thumbnails_desc">
+PDF、Word、Excel、PowerPoint、EPUB、テキスト/コード ファイルの最初のページのプレビューを表示します。
 </string>
     <string name="lt_cache_limit_title">
 キャッシュサイズの上限

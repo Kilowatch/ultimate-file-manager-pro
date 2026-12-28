@@ -1,4 +1,4 @@
-# Clarifications: Mobile Swipe Cleaner Mode for Image Viewer & Slideshow
+# Clarifications: First-Page Document & Openable File Thumbnails
 
 ## Status
 Answers received — ready for `/tasks`
@@ -6,17 +6,25 @@ Answers received — ready for `/tasks`
 ## Questions and Answers
 
 ### UI and Layout
-**Q1.** What should the default layout be the first time a user opens the Swipe Cleaner Review Activity?
-**A:** Grid view (shows more photo/video thumbnails at a glance, with List toggle in toolbar).
+**Q1.** Should document thumbnails display a small corner format badge (like PDF / DOCX / XLSX) over the preview?
+**A:** No corner badge overlay — thumbnails should look clean like a regular PNG image thumbnail (clean full-bleed first-page or cover preview with only a subtle 1px edge border on light pages so white pages remain crisp on Light Mode backgrounds).
 
-### Navigation and Post-Delete Flow
-**Q2.** After confirming deletion in the Review Activity, what should happen once the items are deleted?
-**A:** Show a brief summary toast and automatically return to Image Viewer / Slideshow (or close the viewer if 0 items remain).
+**Q2.** What visual style should source code and config file thumbnails (`.kt`, `.py`, `.json`, `.xml`, `.yaml`, `.sh`, etc.) use?
+**A:** Dark IDE-style code card (subtle slate background, light monospace text, line-number gutter) to visually distinguish code/JSON/XML/config files from white prose documents.
 
-**Q3.** When the user finishes swiping the last item in the folder and has items marked for deletion, what should happen?
-**A:** Show the Deck Summary card (Kept / Skipped / Marked for Delete counts) with a primary button to open the Review Activity.
+### Business Logic, Privacy & State
+**Q3.** How should thumbnails behave when browsing decrypted files inside a Vault (`vault_mirror/`)?
+**A:** Skip thumbnails inside Vault completely — show generic file icons only, with zero memory or disk preview of decrypted Vault files (both `LocalThumbnailCacheManager` and `FileAdapter` bypass thumbnail loading/caching for `PlaybackResumePolicy.isPrivateOrVaultPath(...)`).
 
-### Data and State
-**Q4.** When the user removes (rescues) an item from the Review Activity list and returns to the viewer, what should happen to that item?
-**A:** Re-insert it back into the remaining swipe deck so the user can swipe it again.
-  - *Implementation impact:* In `SwipeCleanerStateMachine.applyReviewResult(remainingQueuedIds, deletedIds)`, any item that was previously in `queuedDeleteIds` and is no longer in `remainingQueuedIds` and not in `deletedIds` (i.e., rescued/removed in Review Activity) is removed from `queuedDeleteIds`, pruned from `historyStack` for that delete entry, and re-inserted into the upcoming swipe deck (starting at `currentIndex`, un-completing the deck if the user was on the Deck Summary screen) so the user can swipe it again immediately upon returning.
+**Q4.** When the user toggles Document Thumbnails OFF in Settings, what should happen to already-cached document thumbnails?
+**A:** Keep cached WebP files on disk and simply hide/skip them while OFF so re-enabling is instant; the existing **Clear Cache** button continues to wipe all cached thumbnails.
+
+## Spec / Plan Impact
+- **No architectural changes required to `spec.md` or `plan.md`.** All four answers lock in concrete visual and behavioral details directly within the existing design:
+  - `DocumentThumbnailRenderer` will NOT draw a corner text badge (`PDF`/`DOCX`/etc.) on top of rendered thumbnails; previews render cleanly like PNG images with a subtle 1px edge border on light pages.
+  - Code/config files (`TEXT_CODE`) render as dark IDE-style cards with a line-number gutter and light monospace text.
+  - Both `LocalThumbnailCacheManager` and `FileAdapter` will skip thumbnail loading and caching completely for `PlaybackResumePolicy.isPrivateOrVaultPath(...)` paths.
+  - Toggling Document Thumbnails OFF does not purge existing cached `.webp` files on disk.
+
+## Confirmed — Ready for /tasks
+All ambiguities have been resolved and confirmed. Proceed to `/tasks` to generate the ordered implementation task list.

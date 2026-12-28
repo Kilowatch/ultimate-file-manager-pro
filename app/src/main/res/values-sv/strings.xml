@@ -6129,6 +6129,12 @@ Aktivera fjärrminiatyrer
     <string name="nt_enable_desc">
 Generera och cachelagra miniatyrer för filer på nätverksresurser, Google Drive och OneDrive.
 </string>
+    <string name="nt_doc_thumbnails_title">
+Dokumentminiatyrer
+</string>
+    <string name="nt_doc_thumbnails_desc">
+Visa förhandsvisningar på första sidan för PDF-, Office-, EPUB- och text-/kodfiler på nätverksresurser.
+</string>
     <string name="nt_cache_limit_title">
 Cachestorleksgräns
 </string>
@@ -6190,6 +6196,12 @@ Aktivera mediaminiatyrer
 </string>
     <string name="lt_enable_desc">
 Generera och cachelagra miniatyrer för lokala videor, ljudomslag, APK:er och kamerabilder.
+</string>
+    <string name="lt_doc_thumbnails_title">
+Dokumentminiatyrer
+</string>
+    <string name="lt_doc_thumbnails_desc">
+Visa förhandsvisningar på första sidan för PDF, Word, Excel, PowerPoint, EPUB och text-/kodfiler.
 </string>
     <string name="lt_cache_limit_title">
 Gräns för cachestorlek

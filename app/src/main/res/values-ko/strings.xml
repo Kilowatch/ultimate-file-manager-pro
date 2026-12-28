@@ -6145,6 +6145,12 @@ TV 편집 모드
     <string name="nt_enable_desc">
 네트워크 공유, Google Drive 및 OneDrive의 파일에 대한 썸네일을 생성하고 캐시합니다.
 </string>
+    <string name="nt_doc_thumbnails_title">
+문서 축소판
+</string>
+    <string name="nt_doc_thumbnails_desc">
+PDF, Office, EPUB 및 네트워크 공유의 텍스트/코드 파일에 대한 첫 페이지 미리 보기를 표시합니다.
+</string>
     <string name="nt_cache_limit_title">
 캐시 크기 제한
 </string>
@@ -6206,6 +6212,12 @@ TV 편집 모드
 </string>
     <string name="lt_enable_desc">
 로컬 동영상, 오디오 커버, APK, 카메라 이미지에 대한 썸네일을 생성하고 캐시합니다.
+</string>
+    <string name="lt_doc_thumbnails_title">
+문서 축소판
+</string>
+    <string name="lt_doc_thumbnails_desc">
+PDF, Word, Excel, PowerPoint, EPUB 및 텍스트/코드 파일의 첫 페이지 미리보기를 표시합니다.
 </string>
     <string name="lt_cache_limit_title">
 캐시 크기 제한

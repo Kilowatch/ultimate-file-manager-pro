@@ -1,314 +1,182 @@
-# Implementation Plan: Mobile Swipe Cleaner Mode for Image Viewer & Slideshow
-
-**Spec Reference:** `.plans/spec.md` (GitHub Issue #101)
+# Implementation Plan: First-Page Document & Openable File Thumbnails
 
 ## Goals
-Deliver a smooth, safe, **mobile-only** Tinder-style **Swipe Cleaner Mode** for both `ImageViewerActivity` and `SlideShowActivity` that satisfies all success criteria in `.plans/spec.md`:
-- Top-right 3-dot overflow menu toggle in both Image Viewer and Slideshow (mobile-only, OFF by default, remembered independently across restarts and Settings Backup & Restore).
-- Immediate, unmistakable visual mode indicator on open for both **Swipe Cleaner Mode** and **Normal Mode**.
-- Complete disablement of normal viewer/slideshow interactions while Swipe Cleaner Mode is active (zoom, pan, normal paging, editing, auto-advance, transfer dialog), while preserving UFM's tap-to-toggle + auto-hiding HUD (`ControlsTimeoutManager`) with a direct **Disable Swipe Cleaner Mode** control in the HUD, and restoring exact existing Normal Mode behavior when disabled.
-- Responsive 60fps card gestures: **Swipe Right** = Keep, **Swipe Left** = Queue for Deletion (with `ProtectedFilesManager` guard), **Swipe Down** = Skip to Next, **Swipe Up** = Go Back to Previous (multi-step undo), **Single Tap** = Toggle auto-hiding controls.
-- Persistent on-screen **delete count badge** when `queuedCount > 0` that launches a dedicated **`SwipeCleanerReviewActivity`** with **Grid & List views**, thumbnails always displayed for every queued item, per-item removal (rescue), Clear All, explicit **final confirmation** following UFM's normal deletion rules (`FolderDeleteRulesManager`, `RecycleBinSettingsManager`, `ProtectedFilesManager`, `DeleteFlowDialogHelper`), and full MediaStore/Indexing/Recents/playlist synchronization.
-- Pending-queue exit guard dialog (**Review** / **Discard** / **Cancel**) whenever exiting Image Viewer/Slideshow or disabling Swipe Cleaner Mode with queued items.
-- Detailed **How-To Guide** (`SwipeCleanerGuideDialog`) auto-shown on first enable (remembered in `ufm_prefs`) and replayable from `?` and the 3-dot menu, prominently stating that normal functionality is disabled while Swipe Cleaner Mode is active.
+Deliver crisp first-page and cover thumbnails for all natively openable document and readable file formats that currently fall back to generic icons (**PDF, PowerPoint/ODP, Word/RTF/Visio, Excel/CSV, EPUB, and Text/Markdown/HTML/Code/Config/Subtitles/UTF-8 DAT**), across both **Mobile** and **Android TV** (all store flavours: Google, Amazon, FOSS) and across **Local, SAF, and Network/Cloud** storage, while:
+- Reusing UFM's existing WebP + Room persistent thumbnail caches (`LocalThumbnailCacheManager`, `NetworkThumbnailCacheManager`) and bundled rendering engines with **zero new third-party dependencies** and **zero new R8 blanket keep rules**.
+- Protecting Vault privacy by blocking `vault_mirror/` / `vault/` / `cacheDir` paths from writing into external/public disk caches or Room databases.
+- Exposing a dedicated **Document Thumbnails** toggle (ON by default) in both Local and Network Thumbnail Settings (Mobile & TV, conforming to `UFMStandard` and TV D-pad focus/readability rules) with automatic `SettingsBackupManager` support.
+- Keeping Archives (`.zip`, `.7z`, `.rar`, `.tar`, etc.) and `.torrent` files as generic file-type icons.
 
 ---
 
 ## Architecture Overview
 
-### High-Level Component Diagram
 ```mermaid
-flowchart TB
-    subgraph Viewers["Mobile Viewers (ImageViewerActivity & SlideShowActivity)"]
-        Toolbar["Glass Header Bar\n(Mode Badge + Info + ? Guide + 3-Dot Menu)"]
-        Normal["Normal Viewer Layer\n(ViewPager2 + ImageZoomGestureController + ExoPlayer)"]
-        Overlay["SwipeCleanerOverlayController\n(view_swipe_cleaner_overlay.xml)"]
-        Badge["Always-Visible Delete Count Badge\n(visible when queuedCount > 0)"]
-    end
+flowchart TD
+    UI["FileAdapter / NetworkFileAdapter / HomeRecentThumbnailLoader\nRecycleBinAdapter / SafPickerActivity / UfmDocumentsProvider"]
+    REG["FileViewerRouter\nDOCUMENT_THUMBNAIL_EXTENSIONS\nisDocumentThumbnailSupported()\ngetDocumentThumbnailCategory()"]
+    PREF["ThumbnailPreferenceManager\nNetworkThumbnailPreferenceManager\nisDocumentThumbnailsEnabled() [default true]"]
+    LCACHE["LocalThumbnailCacheManager\n(Semaphore 4, 512px WebP + Room DB)\n+ Vault Privacy Guard"]
+    NCACHE["NetworkThumbnailCacheManager\n(Semaphore 3, 512px WebP + Room DB)\n64 KB stream (text/CSV) | 20 MB cap (binary)"]
+    ENGINE["DocumentThumbnailRenderer\n(Stateless Dispatchers.IO + Negative Cache)"]
+    PDF["PdfThumbnailHelper\n(PdfRenderer Page 0 — File & SAF Uri)"]
+    OFFICE["OOXML / ODF Embedded Thumbnail Fast Path\n(docProps/thumbnail.* | Thumbnails/thumbnail.png)\n+ Canvas Page-1 Fallback (Word / Excel / PPT / Visio / RTF)"]
+    EPUB["EPUB ZIP-Only Cover Extractor\n(container.xml -> OPF -> cover-image)\n+ Title/Author Cover Card Fallback"]
+    TEXT["Bounded 8KB/64KB Text/MD/HTML/Code\nCanvas Page-1 Sheet Renderer"]
 
-    subgraph Core["Shared Swipe Cleaner Package (viewer/swipecleaner/)"]
-        Prefs["SwipeCleanerPreferences\n(swipe_cleaner_prefs + ufm_prefs guide flag)"]
-        SM["SwipeCleanerStateMachine\n(Pure Kotlin, 0 android.util.Log)"]
-        Card["SwipeCleanerCardView\n(60fps drag, rotation, stamps, tap)"]
-        Guide["SwipeCleanerGuideDialog\n(UFMStandard bg_dialog_glass)"]
-        Cache["SwipeCleanerReviewCache\n(In-memory transfer cache, avoids TransactionTooLarge)"]
-        Review["SwipeCleanerReviewActivity\n(Grid/List + Thumbnails + Confirm + Delete)"]
-    end
-
-    subgraph Infra["Existing UFM Deletion & Backup Infrastructure"]
-        DelHelper["DeleteFlowDialogHelper"]
-        Rules["FolderDeleteRulesManager + RecycleBinSettingsManager"]
-        Protect["ProtectedFilesManager"]
-        Backup["SettingsBackupManager"]
-    end
-
-    Toolbar --> Prefs
-    Toolbar --> Guide
-    Overlay --> SM
-    Overlay --> Card
-    Overlay --> Badge
-    Badge -->|StartActivityForResult| Cache
-    Cache --> Review
-    Review --> DelHelper
-    Review --> Rules
-    Review --> Protect
-    Prefs --> Backup
+    UI --> REG
+    UI --> PREF
+    UI --> LCACHE
+    UI --> NCACHE
+    LCACHE --> ENGINE
+    NCACHE --> ENGINE
+    ENGINE --> PDF
+    ENGINE --> OFFICE
+    ENGINE --> EPUB
+    ENGINE --> TEXT
 ```
 
 ### Key Architectural Decisions
-1. **Dedicated Overlay Layer (`#swipeCleanerContainer`) Above `#viewPager`:**
-   - Rather than fighting `ViewPager2` and `ImageZoomGestureController` touch interception, both `activity_image_viewer.xml` and `activity_slideshow.xml` host an overlaid `FrameLayout` (`#swipeCleanerContainer`, `visibility="gone"` by default) above `#viewPager`.
-   - When Swipe Cleaner Mode is enabled: `viewPager.isUserInputEnabled = false`, `#swipeCleanerContainer.visibility = View.VISIBLE`, `#viewPager.visibility = View.INVISIBLE` (preserving pager state for instant return to Normal Mode), normal `#layoutPhotoActions` / `#controlsLayout` are hidden, and in `SlideShowActivity` auto-advance (`slideshowRunnable`) and active `SurfaceView` ExoPlayer playback are paused/stopped.
-   - When Swipe Cleaner Mode is disabled: `#swipeCleanerContainer.visibility = View.GONE`, `#viewPager.visibility = View.VISIBLE`, `viewPager.isUserInputEnabled = true`, and the pager jumps to the current Swipe Cleaner card's index so the user seamlessly continues in Normal Mode.
-2. **Pure-Kotlin `SwipeCleanerStateMachine` (Zero `android.util.Log`):**
-   - Encapsulates all deck logic (items, current index, kept IDs, skipped IDs, ordered deletion queue, multi-step history stack for Swipe Up / Undo, rescue/remove from queue, clear queue, async sibling reconciliation, and post-delete removal) with zero Android framework dependencies so plain-JUnit unit tests execute cleanly in <1s.
-3. **Auto-Hiding Controls Preserved + Always-Visible Delete Count Badge:**
-   - The Swipe Cleaner top HUD controls (mode badge, quick **Disable** chip, `?` guide, info, 3-dot menu) and bottom action bar (Previous/Undo, Delete, Skip, Keep) obey the Activity's existing `showControls()` / `hideControls()` / `resetHideTimer()` cycle (`ControlsTimeoutManager.loadDurationMs(this)`), toggled via single-tap on `SwipeCleanerCardView`.
-   - The **on-screen Delete Count Badge** sits in its own container inside `#swipeCleanerContainer` *outside* the auto-hiding controls wrapper, so whenever `queuedCount > 0` it stays visibly anchored on screen while swiping (tapping it launches `SwipeCleanerReviewActivity`).
-4. **Dedicated `SwipeCleanerReviewActivity` + In-Memory Transfer Cache:**
-   - Large photo folders could easily queue hundreds of items; passing them via Intent `ParcelableArrayList` risks `TransactionTooLargeException`. We use a lightweight `SwipeCleanerReviewCache` (modeled on existing `PlaylistCache.kt`) keyed by a UUID token passed in the Intent, returning `RESULT_REMAINING_IDS` / `RESULT_DELETED_IDS` via `ActivityResultContracts.StartActivityForResult`.
-   - `SwipeCleanerReviewActivity` follows UFM Activity conventions (`attachBaseContext` + `LocaleManagerWrapper`, `EdgeToEdge.enable(this)`, `UFMStandard` 56dp mobile glass toolbar, mobile-only guard that finishes immediately on TV).
-   - Supports **Grid** (3-column portrait / 4-column landscape) and **List** views via `GridLayoutManager` / `LinearLayoutManager` toggle in the toolbar, persisted in `SwipeCleanerPreferences`.
-   - Always renders thumbnails via Coil 3 (`SingletonImageLoader`) with video frame decoding for videos and file-type fallback icon on decode error.
-   - Delegates deletion to `DeleteFlowDialogHelper.deleteLocalItemsWithRules(...)` (local/SAF) and `DeleteFlowDialogHelper.deleteNetworkItemsWithRules(...)` (Slideshow network/cloud shares), plus cleans up `MediaStore.Files` and `RecentsRepository` for permanent local deletions (matching `RecycleBinManager.kt:165-173`).
-5. **Zero New `ic_*.xml` Drawables & Zero New Third-Party Dependencies:**
-   - Reuses existing UFM vector drawables (`ic_check_circle`, `ic_delete`, `ic_arrow_down`, `ic_undo`, `ic_help`, `ic_about`, `ic_view_grid_medium`, `ic_view_list`, `ic_close`, `ic_warning`, `ic_photo_video`, `ic_play`, `ic_more_vert`, `ic_arrow_back`).
-   - Reuses existing Coil 3, Material 3 Expressive, RecyclerView, ConstraintLayout, and Coroutines. No R8/ProGuard or third-party license changes required.
+1. **Single Canonical Registry in `FileViewerRouter`:**
+   - Expose `DocumentThumbCategory` enum (`PDF`, `PRESENTATION`, `SPREADSHEET`, `WORD_DOC`, `EPUB`, `TEXT_PROSE`, `TEXT_CODE`) and `DOCUMENT_THUMBNAIL_EXTENSIONS`.
+   - **Critical SVG guard:** `"svg"` is present in both `TEXT_EXTENSIONS` (`FileViewerRouter.kt:46`) and `IMAGE_EXTENSIONS`. `DOCUMENT_THUMBNAIL_EXTENSIONS` explicitly subtracts `IMAGE_EXTENSIONS` so SVG/SVGZ stay in the image pipeline and are never rendered as raw XML text.
+   - `isDocumentThumbnailSupported(ext, fileName)` returns `true` for `ext.lowercase() in DOCUMENT_THUMBNAIL_EXTENSIONS` OR `isDotConfigFile(fileName)`.
+   - Pure Kotlin helper (`DocumentThumbnailPolicy.kt` or pure companion methods without `android.util.Log`) so plain JUnit unit tests can verify every extension/category mapping cleanly without `isReturnDefaultValues = true`.
+2. **Unified Stateless Renderer (`DocumentThumbnailRenderer.kt`):**
+   - Renders every category off-thread (`Dispatchers.IO`) into a bounded `Bitmap` (max 512px on longest edge, `ARGB_8888`) with a subtle 1px frame border so white pages remain visually distinct in both Light Mode and Dark Mode.
+   - **Negative Cache:** Bounded `ConcurrentHashMap<String, Long>` (max 512 entries, keyed by `path|lastModified|size`) records corrupt, encrypted, empty, or binary-`.dat` files so fast scrolling never repeatedly re-parses failing files.
+   - **Embedded-First, Canvas-Fallback for Office/EPUB:**
+     - OOXML (`.pptx`/`.docx`/`.xlsx`/`.vsdx` family): tries `docProps/thumbnail.jpeg` and `docProps/thumbnail.png` first (2-pass `inJustDecodeBounds` + `inSampleSize`).
+     - ODF (`.odp`/`.fodp`/`.otp`): tries `Thumbnails/thumbnail.png` first.
+     - EPUB (`.epub`): parses `META-INF/container.xml` -> `.opf` directly from `ZipFile` (no full archive extraction!) to decode the cover image; falls back to a styled book-cover card with `<dc:title>` and `<dc:creator>`.
+     - Fallback Canvas renderers:
+       - **Presentations:** 16:9 slide card with orange/accent header bar, Slide 1 title, bullet preview, and optional embedded first slide image (OOXML `ppt/slides/slide1.xml` + `ppt/media/*`, POI `HSLFSlideShow` for `.ppt`/`.pps`/`.pot`, ODF `content.xml`).
+       - **Word / RTF / Visio:** Portrait white document sheet (3:4) with blue accent header strip, margins, heading + ~16 wrapped lines of Page 1 text (OOXML `word/document.xml` capped at 512 KB, POI `HWPFDocument`/`WordExtractor` for `.doc`/`.dot`, RTF control-word stripper, Visio `*page*.xml`), and crisp corner format pill (`DOCX`/`DOC`/`RTF`/`VSDX`).
+       - **Spreadsheets / CSV:** Portrait/square white grid sheet with green Excel header bar, column header letters (`A..F`), row numbers (`1..14`), crisp light gridlines, and clipped cell values (streaming OOXML `xl/sharedStrings.xml` capped at 512 KB + `xl/worksheets/sheet1.xml`, POI `HSSFWorkbook` + `DataFormatter` for `.xls`/`.xlt`, bounded 16 KB CSV reader for `.csv`).
+       - **Text / Markdown / HTML / Code / Config / Subtitles / UTF-8 DAT:** Reads at most 8 KB locally (or 64 KB head-only stream remotely). Rejects binary `.dat` (checks for NUL / high ratio of non-printable control bytes in first 4 KB). Prose (`txt`, `md`, `html`, `srt`, etc.) renders on a clean white document page (stripping `<style>`/`<script>`/HTML tags and simplifying Markdown headings/bullets); Code/Config (`kt`, `java`, `py`, `json`, `xml`, `yaml`, `sh`, `.env`, etc.) renders on a crisp tinted code-page card with monospace lines, subtle gutter, and extension badge.
+3. **Vault & Private Path Privacy Guard (`LocalThumbnailCacheManager`):**
+   - At the start of `getCachedThumbnailPath()`, `getThumbnail()`, and `generateAndCache()`, check `PlaybackResumePolicy.isPrivateOrVaultPath(file.absolutePath, context.filesDir.absolutePath, context.cacheDir.absolutePath)`.
+   - If `true`, return `null` immediately — never write decrypted `vault_mirror/` or `vault/` thumbnails to `externalCacheDir/local_thumbnails` or `ufm_local_thumbnails.db`.
+4. **Network & Cloud Bandwidth Protection (`NetworkThumbnailCacheManager`):**
+   - **Text / Markdown / HTML / Code / Config / Subtitles / CSV:** Stream **at most 64 KB** from `client.openInputStream(effectivePath)` (within 15s timeout), close immediately, and pass to `DocumentThumbnailRenderer.renderFromTextBytes(...)` — even a 500 MB remote `.log` or `.csv` only downloads 64 KB.
+   - **Binary / ZIP Documents (PDF, Office, EPUB, RTF, Visio):** Skip if `networkFile.size > 20L * 1024 * 1024` (20 MB cap); otherwise download to `context.cacheDir/temp_doc_thumb_<ts>.<ext>` (aborting early if stream exceeds 20 MB), render via `DocumentThumbnailRenderer.renderFromFile(...)`, and delete `tempFile` in `finally`.
+5. **No New Activities — Existing Settings Activities Extended:**
+   - Extend `LocalThumbnailSettingsActivity` and `NetworkThumbnailSettingsActivity` (and their Mobile + TV XML layouts) with a **Document Thumbnails** toggle card right below the master Enable card.
+   - TV layouts use `selector_tv_card` / `TvFocusHelper` yellow focus highlight + dark text when focused, crisp white text on frosted glass when unfocused, and dim/disable cleanly when the master toggle is OFF.
 
 ---
 
 ## Files to Create
 
-### Setup & Foundation
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/swipecleaner/SwipeCleanerPreferences.kt`
-- **What:** Centralized SharedPreferences manager for Swipe Cleaner settings and first-run guide flag.
+### 1. `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/DocumentThumbnailPolicy.kt` — Pure Extension & Category Classifier (Unit-Testable)
+- **What:** Pure Kotlin (zero Android SDK / `android.util.Log` calls) policy object defining `DocumentThumbCategory`, `DOCUMENT_THUMBNAIL_EXTENSIONS`, `isDocumentThumbnailSupported(ext, fileName)`, `getCategory(ext, fileName)`, `isHeadStreamableText(ext, fileName)`, `MAX_REMOTE_BINARY_DOC_BYTES = 20L * 1024 * 1024`, `MAX_REMOTE_TEXT_BYTES = 64 * 1024`, and `isLikelyBinaryData(bytes)`.
+- **Key details:** Referenced by `FileViewerRouter`, `DocumentThumbnailRenderer`, `LocalThumbnailCacheManager`, `NetworkThumbnailCacheManager`, and all adapters; directly unit-tested by plain JUnit.
+
+### 2. `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/DocumentThumbnailRenderer.kt` — Unified First-Page Document Thumbnail Engine
+- **What:** Stateless `Dispatchers.IO` renderer producing bounded `Bitmap`s (max 512px) for PDF, Presentations, Word/RTF/Visio, Spreadsheets/CSV, EPUB, and Text/Markdown/HTML/Code/Config/Subtitles/DAT.
 - **Key details:**
-  - `const val PREFS_NAME = "swipe_cleaner_prefs"` (registered in `SettingsBackupManager` mobile-only block).
-  - Keys in `"swipe_cleaner_prefs"`:
-    - `KEY_IMAGE_VIEWER_ENABLED = "image_viewer_swipe_cleaner_enabled"` (Boolean, default `false`)
-    - `KEY_SLIDESHOW_ENABLED = "slideshow_swipe_cleaner_enabled"` (Boolean, default `false`)
-    - `KEY_REVIEW_VIEW_MODE = "review_view_mode"` (String: `"list"` or `"grid"`, default `"grid"`)
-  - Guide-seen flag stored in `"ufm_prefs"` (already auto-backed up by `SettingsBackupManager.kt:290`):
-    - `KEY_GUIDE_SEEN = "swipe_cleaner_guide_seen"` (Boolean, default `false`)
-  - Methods: `isImageViewerEnabled(ctx)`, `setImageViewerEnabled(ctx, enabled)`, `isSlideshowEnabled(ctx)`, `setSlideshowEnabled(ctx, enabled)`, `isReviewGridMode(ctx)`, `setReviewGridMode(ctx, isGrid)`, `hasSeenGuide(ctx)`, `markGuideSeen(ctx)`.
+  - `suspend fun renderFromFile(file: File, extension: String, maxSizePx: Int = 512): Bitmap?`
+  - `suspend fun renderFromSafUri(context: Context, uri: Uri, fileName: String, extension: String, maxSizePx: Int = 512): Bitmap?`
+  - `fun renderFromTextBytes(bytes: ByteArray, fileName: String, extension: String, maxSizePx: Int = 512): Bitmap?`
+  - `fun clearNegativeCache()`
+  - Strict resource cleanup (`use` / `finally`), XML entry read cap (`512 KB`), 2-pass `BitmapFactory` `inSampleSize` decoding, subtle 1px frame border for Light/Dark contrast.
 
-### Track A — Shared Swipe Cleaner Core, Card UI, Review Activity & Guide
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/swipecleaner/SwipeCleanerModels.kt`
-- **What:** Pure-Kotlin data models (zero `android.util.Log` or Android imports) for items, actions, and snapshots.
-- **Key details:**
-  - `data class SwipeCleanerItem(val id: String, val displayName: String, val sizeBytes: Long, val isVideo: Boolean, val isLocal: Boolean, val isSaf: Boolean, val isProtected: Boolean = false)` (`id` = absolute path for local/SAF or remote path for network).
-  - `enum class SwipeDecision { KEEP, DELETE, SKIP }`
-  - `data class SwipeHistoryEntry(val itemId: String, val decision: SwipeDecision, val previousIndex: Int)`
-  - `data class SwipeCleanerSnapshot(val currentItem: SwipeCleanerItem?, val nextItem: SwipeCleanerItem?, val currentIndex: Int, val totalCount: Int, val keptCount: Int, val skippedCount: Int, val queuedDeleteItems: List<SwipeCleanerItem>, val canUndo: Boolean, val isDeckComplete: Boolean)`
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/swipecleaner/SwipeCleanerStateMachine.kt`
-- **What:** Pure-Kotlin state machine managing deck progression, deletion queue, undo/previous stack, rescue, reconciliation, and post-delete sync.
-- **Key details:**
-  - Constructor: `SwipeCleanerStateMachine(initialItems: List<SwipeCleanerItem>, startIndex: Int = 0)`.
-  - Methods:
-    - `keepCurrent(): SwipeCleanerSnapshot`
-    - `queueDeleteCurrent(): QueueResult` (returns `ProtectedBlocked` if `currentItem.isProtected`, else `Queued(snapshot)`)
-    - `skipCurrent(): SwipeCleanerSnapshot`
-    - `goBackPrevious(): UndoResult` (returns `AtStart` if history stack is empty, else `Restored(restoredEntry, snapshot)` — removes item from delete queue/kept/skipped and restores it as current card)
-    - `removeFromDeleteQueue(itemId: String): SwipeCleanerSnapshot`
-    - `clearDeleteQueue(): SwipeCleanerSnapshot`
-    - `applyReviewResult(remainingQueuedIds: Set<String>, deletedIds: Set<String>): SwipeCleanerSnapshot` (removes `deletedIds` permanently from the deck; for any item rescued/removed in Review Activity—i.e., previously queued but absent from both `remainingQueuedIds` and `deletedIds`—re-inserts it back into the remaining swipe deck at `currentIndex` so the user can swipe it again immediately upon returning)
-    - `reconcileDiscoveredItems(fullOrderedList: List<SwipeCleanerItem>): SwipeCleanerSnapshot` (merges newly discovered sibling files without losing current item, history stack, or queued deletions)
-    - `restartSkippedOnly(): SwipeCleanerSnapshot` / `restartAll(): SwipeCleanerSnapshot`
-    - `snapshot(): SwipeCleanerSnapshot`
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/swipecleaner/SwipeCleanerCardView.kt`
-- **What:** Custom `FrameLayout` implementing smooth 60fps 4-directional Tinder-style card drag physics, directional stamp overlays, and single-tap detection.
-- **Key details:**
-  - Zero allocations in `onTouchEvent` (reuses pre-allocated fields and `ViewConfiguration.get(context).scaledTouchSlop`).
-  - Horizontal drag → proportional translation + rotation (up to ±14°), fades in green `"KEEP"` (right) or red `"DELETE"` (left) stamp with icon + text (colorblind-safe).
-  - Vertical drag → fades in amber `"SKIP"` (down) or accent `"PREVIOUS"` (up) stamp with icon + text.
-  - Thresholds: `28%` of view width horizontally, `18%` of view height vertically (or fling velocity via `VelocityTracker`).
-  - Fly-off animation (200ms, respects `ValueAnimator.areAnimatorsEnabled()`) for Right/Left/Down; spring-back animation (220ms `OvershootInterpolator`) for cancel, protected-file bounce, or Swipe Up at start.
-  - Tap detection: if drag distance < `touchSlop` and duration < 300ms, invokes `onCardTapped()` to toggle the auto-hiding controls.
-  - Programmatic trigger methods (`animateSwipeRight()`, `animateSwipeLeft()`, `animateSwipeDown()`, `animateSwipeUp()`) for the accessible bottom action buttons.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/swipecleaner/SwipeCleanerOverlayController.kt`
-- **What:** Reusable controller embedded into both `ImageViewerActivity` and `SlideShowActivity` that binds `view_swipe_cleaner_overlay.xml` to `SwipeCleanerStateMachine`, `SwipeCleanerCardView`, Coil 3 thumbnail/image loading, delete-count badge, and deck-completion summary card.
-- **Key details:**
-  - Host callback interface `HostCallbacks`:
-    - `onToggleControls()`
-    - `onControlsInteraction()` (resets auto-hide timer)
-    - `onDisableModeRequested()`
-    - `onOpenGuideRequested()`
-    - `onOpenReviewRequested(queuedItems: List<SwipeCleanerItem>)`
-    - `onInspectCurrentItem(item: SwipeCleanerItem)`
-    - `onCurrentItemChanged(item: SwipeCleanerItem?, index: Int, total: Int)`
-    - `onLoadCardPreview(imageView: ImageView, item: SwipeCleanerItem)` (lets Image Viewer load local/SAF images + DNG fallback and Slideshow load local/SAF/network images & video frames cleanly)
-    - `onProtectedFileBlocked(item: SwipeCleanerItem)`
-  - Methods: `show(items, startIndex)`, `hide()`, `setControlsVisible(visible: Boolean, animate: Boolean)` (fades bottom action bar in sync with Activity's `showControls`/`hideControls`, while keeping the **on-screen Delete Count Badge** visible whenever `queuedCount > 0`), `reconcileItems(items)`, `applyReviewResult(remainingIds, deletedIds)`, `getQueuedCount()`, `getQueuedItems()`, `getCurrentItemId()`.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/swipecleaner/SwipeCleanerReviewCache.kt`
-- **What:** In-memory session cache for passing queued `SwipeCleanerItem` lists + optional network `NetworkShare` metadata to `SwipeCleanerReviewActivity` and returning results safely without Binder `TransactionTooLargeException`.
-- **Key details:**
-  - `putSession(items: List<SwipeCleanerItem>, shareId: String? = null): String` (returns UUID token)
-  - `getSession(token: String): ReviewSession?`
-  - `putResult(token: String, remainingIds: Set<String>, deletedIds: Set<String>)`
-  - `consumeResult(token: String): ReviewResult?`
-  - `clearSession(token: String)`
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/swipecleaner/SwipeCleanerReviewActivity.kt`
-- **What:** Dedicated mobile-only Activity displaying all items marked for deletion, with Grid/List view toggle, always-visible thumbnails, per-item removal (rescue), Clear All, and final confirmation following UFM's normal deletion rules.
-- **Key details:**
-  - **UFM Activity Pattern:**
-    - `attachBaseContext(newBase: Context)` → `LocaleManagerWrapper.setLocale(this, newBase)`
-    - `EdgeToEdge.enable(this)` in `onCreate()` before `setContentView(...)` with `WindowInsetsCompat` padding on `#headerLayout` and `#bottomBar`.
-    - Mobile-only guard: `if (DeviceUtils.isTvDevice(this)) { finish(); return }` (paired with `activity_swipe_cleaner_review_tv.xml` minimal fallback layout per the one-Activity-two-layouts convention).
-  - **Toolbar (`56dp` `@color/mobile_glass_header`):** Back button (`bg_btn_icon_frosted`), title `"Review Deletions"` + subtitle `"N items • X MB"`, **Grid/List View Toggle** (`ic_view_grid_medium` / `ic_view_list`, persisted via `SwipeCleanerPreferences`), and **Clear All** button.
-  - **List / Grid (`RecyclerView` with `android:scrollbars="vertical"` and `android:fadeScrollbars="true"`):**
-    - Switches between `GridLayoutManager(this, spanCount)` (3 cols portrait / 4 cols landscape) and `LinearLayoutManager(this)`.
-    - Always loads thumbnails via Coil 3 (`SingletonImageLoader`) for images & videos (with video badge overlay + fallback file-type icon on failure).
-    - Each item has a clear **Remove (`×`)** button to rescue it from the deletion queue immediately.
-  - **Final Confirmation & Execution:**
-    - Bottom primary `MaterialButton` (`@style/Widget.Material3Expressive.Button`): dynamically labeled based on `FolderDeleteRulesManager.classifyLocalItems(...)` / `classifyNetworkItems(...)` (`"Move N items to Recycle Bin"` vs `"Permanently Delete N items"`).
-    - Clicking opens a `UFMStandard` glass confirmation dialog (`bg_dialog_glass`, `R.style.UFM_Dialog`, transparent window, embedded stacked primary/cancel buttons) stating exact count, total size, and whether items go to Recycle Bin or are permanently deleted.
-    - Confirmed deletion executes on `Dispatchers.IO` via `DeleteFlowDialogHelper.deleteLocalItemsWithRules(...)` or `deleteNetworkItemsWithRules(...)` with a live progress dialog, followed by `MediaStore.Files` + `RecentsRepository` cleanup for permanent local deletions (matching `RecycleBinManager.kt:165-173`).
-    - Sets `RESULT_OK` with `EXTRA_SESSION_TOKEN` after storing remaining/deleted IDs in `SwipeCleanerReviewCache` whenever finishing (including Back press after rescuing items!).
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/swipecleaner/SwipeCleanerReviewAdapter.kt`
-- **What:** `RecyclerView.Adapter` supporting both List (`item_swipe_cleaner_review_list.xml`) and Grid (`item_swipe_cleaner_review_grid.xml`) view types, Coil 3 thumbnail loading (local, SAF, video frames, or network placeholder/cache), file size formatting, video badge, and per-item remove callback.
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/swipecleaner/SwipeCleanerGuideDialog.kt`
-- **What:** Detailed `UFMStandard` glass How-To Guide dialog (`dialog_swipe_cleaner_guide.xml`), plus helper for the pending-queue exit guard dialog (`showPendingDeleteGuardDialog(...)`).
-- **Key details:**
-  - Uses `MaterialAlertDialogBuilder(context, R.style.UFM_Dialog)` + `ColorDrawable(Color.TRANSPARENT)` + `bg_dialog_glass` + scrollable `NestedScrollView` (`scrollbars="vertical"`, `fadeScrollbars="true"`, `fillViewport="true"`).
-  - Contains 4 clear structured sections (`bg_reindex_option_card`):
-    1. **Prominent Warning Card — Normal Controls Disabled:** Clearly states that normal Image Viewer / Slideshow functionality (pinch-to-zoom, normal horizontal swiping, photo editing, slideshow auto-advance) is **disabled** while Swipe Cleaner Mode is ON, and shows how to turn it off via the top-right 3-dot menu or the HUD disable button.
-    2. **Gesture Reference Card:** Visual rows with icons for **Swipe Right = Keep**, **Swipe Left = Mark for Deletion**, **Swipe Down = Skip to Next**, **Swipe Up = Go Back to Previous**, and **Tap = Show / Hide Controls** (auto-hide still applies).
-    3. **Review & Safety Card:** Explains that swiping left never deletes immediately—items accumulate in the on-screen **Delete Count Badge** where you can open the **Review** screen (Grid/List with thumbnails), remove items, and confirm deletion following UFM's normal Recycle Bin rules.
-    4. **Independent Mode Memory Card:** Explains that Image Viewer and Slideshow remember their Swipe Cleaner Mode setting independently (both OFF by default).
-
-#### Layouts (New)
-- `app/src/main/res/layout/view_swipe_cleaner_overlay.xml` — Card deck stage (background next-card peek + foreground `SwipeCleanerCardView`), always-visible floating **Delete Count Badge** (`#btnDeleteBadge` with trash icon + count), auto-hiding bottom Swipe Cleaner action bar (`#swipeCleanerBottomBar`: Previous/Undo, Delete, Skip, Keep), and Deck Completion summary card (`#swipeCleanerSummaryCard`).
-- `app/src/main/res/layout/activity_swipe_cleaner_review.xml` — Mobile Review Activity (`UFMStandard` 56dp glass header with Back, Title/Subtitle, Grid/List toggle, Clear All; `RecyclerView` with fading vertical scrollbars; empty state; bottom action bar with primary Delete button).
-- `app/src/main/res/layout/activity_swipe_cleaner_review_tv.xml` — Minimal TV fallback layout (Activity finishes on TV, kept for one-Activity-two-layouts consistency).
-- `app/src/main/res/layout/item_swipe_cleaner_review_list.xml` — List row: 56dp rounded thumbnail + video badge, filename, size, and Remove (`×`) button.
-- `app/src/main/res/layout/item_swipe_cleaner_review_grid.xml` — Grid card: square thumbnail + video badge, top-right circular Remove (`×`) button, bottom gradient scrim with filename & size.
-- `app/src/main/res/layout/dialog_swipe_cleaner_guide.xml` — Scrollable `UFMStandard` glass guide dialog with hero badge, prominent amber warning card ("Normal Functionality Disabled"), gesture rows, safety/review card, independent memory note, and embedded `"Got It"` Material 3 Expressive button.
-- `app/src/main/res/drawable/bg_swipe_mode_pill_active.xml` & `bg_swipe_mode_pill_normal.xml` & `bg_swipe_delete_badge.xml` — Clean rounded glass/accent pill backgrounds (shape drawables, not `ic_*` icons).
-
-#### Unit Tests (New)
-- `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/swipecleaner/SwipeCleanerStateMachineTest.kt` — Comprehensive plain-JUnit tests covering Keep, Queue Delete, Protected file block, Skip, Swipe Up / multi-step Undo (including undoing Delete removes from queue, undoing at start returns `AtStart`), per-item rescue, Clear All, `applyReviewResult`, async `reconcileDiscoveredItems` without clobbering state, and deck completion / restart-skipped.
+### 3. `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/DocumentThumbnailPolicyTest.kt` — Plain JUnit Unit Tests
+- **What:** Verifies extension classification across all 7 categories, verifies `svg`/`svgz`/archives/torrents/images/videos/audio/APKs are excluded, verifies dot-config files (`.gitignore`, `.env.local`), verifies head-streamable text/CSV classification, and verifies binary `.dat` detection.
 
 ---
 
-## Files to Modify
+## Files to Modify (Grouped by Non-Overlapping Parallel Execution Tracks)
 
 ### Setup & Foundation
-#### `app/src/main/AndroidManifest.xml`
-- **What:** Register `SwipeCleanerReviewActivity` (`exported="false"`, `configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|keyboard|keyboardHidden|navigation"`).
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/FileViewerRouter.kt`** (`L41-190`)
+  - Expose `DOCUMENT_THUMBNAIL_EXTENSIONS`, `isDocumentThumbnailSupported(ext, fileName)`, and `getDocumentThumbnailCategory(ext, fileName)` delegating to `DocumentThumbnailPolicy`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ThumbnailPreferenceManager.kt`** (`L19-35`)
+  - Add `KEY_DOCUMENT_THUMBNAILS = "show_document_thumbnails"`, `isDocumentThumbnailsEnabled(context): Boolean` (default `true`), `setDocumentThumbnailsEnabled(context, enabled: Boolean)`, and `isDocumentThumbnailsActive(context): Boolean`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/NetworkThumbnailPreferenceManager.kt`** (`L11-28`)
+  - Add `KEY_DOCUMENT_THUMBNAILS_ENABLED = "network_document_thumbnails_enabled"`, `isDocumentThumbnailsEnabled(context): Boolean` (default `true`), `setDocumentThumbnailsEnabled(context, enabled: Boolean)`, and `isDocumentThumbnailsActive(context): Boolean`.
+- **`app/src/main/res/values/strings.xml`**
+  - Add translatable strings: `lt_doc_thumbnails_title`, `lt_doc_thumbnails_desc`, `nt_doc_thumbnails_title`, `nt_doc_thumbnails_desc`. (No existing strings modified; run `python -u translate_strings.py verify` as final implementation step.)
 
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsBackupManager.kt`
-- **What:** Register `SwipeCleanerPreferences.PREFS_NAME` (`"swipe_cleaner_prefs"`) in the mobile-only `!DeviceUtils.isTvDevice(context)` block of `getAvailableBackupItems()` (L345-351) and in `parseBackupContent()` `prefsMapping` (L742-806).
-- **Key details:** Additive change only — no backup format version bump.
+### Track A — PDF & Document Renderer Engine
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/PdfThumbnailHelper.kt`** (`L17-78`)
+  - Add `renderFirstPageBitmap(file: File, maxSizePx: Int = 512): Bitmap?` and `renderFirstPageBitmap(context: Context, uri: Uri, maxSizePx: Int = 512): Bitmap?` (using `contentResolver.openFileDescriptor(uri, "r")`) returning an uncached `Bitmap` for disk cache managers, preserving existing `loadFirstPageThumbnail()` for `CustomCanvasCardBinder`.
+- Create `DocumentThumbnailPolicy.kt`, `DocumentThumbnailRenderer.kt`, and `DocumentThumbnailPolicyTest.kt`.
 
-#### `app/src/main/res/values/strings.xml`
-- **What:** Add all translatable strings for Swipe Cleaner Mode (3-dot toggle, mode badges, disable-mode button, guide warning & sections, swipe stamps, delete count badge, Review Activity title/grid/list/confirm/empty states, exit guard dialog, protected file toast, ineligible source notice, `backup_pref_swipe_cleaner`).
-- **Key details:** Final implementation task runs `python -u translate_strings.py verify`.
+### Track B — Local, SAF, Vault Guard & Local Adapter Integration
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/LocalThumbnailCacheManager.kt`** (`L120-140, L185-430`)
+  - Add Vault privacy guard (`PlaybackResumePolicy.isPrivateOrVaultPath(...)`) at entry of `getCachedThumbnailPath()`, `getThumbnail()`, and `generateAndCache()`.
+  - Add `isDoc = FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) && (force || ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context))` to eligibility gating (`L258-264`).
+  - Route `isDoc` to `DocumentThumbnailRenderer.renderFromSafUri(...)` (when `isSaf && safDocUri != null`) or `DocumentThumbnailRenderer.renderFromFile(...)`, then scale/compress to 512px WebP and persist in `ufm_local_thumbnails.db`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/FileAdapter.kt`** (`L1308-1313, L1346-1351, L1611-1617, L2053-2735`)
+  - Add `isDoc = FileViewerRouter.isDocumentThumbnailSupported(ext, item.name) && ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)` to both `loadListThumbnail()` and `loadThumbnail()` (grid/TV) eligibility checks and Coil display paths, with clean icon fallback when `null`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/recents/HomeRecentThumbnailLoader.kt`** (`L89-125`)
+  - Include `isDoc` alongside `isImage || isVideo || isAudio || isApk` so Home Recents loads cached/generated document thumbnails.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/recycle/RecycleBinAdapter.kt`** (`L323-425`)
+  - Include `isDoc` for local (`LocalThumbnailCacheManager`) and network (`NetworkThumbnailCacheManager`) deleted documents.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/ui/SafPickerActivity.kt`** (`L820-910`)
+  - Include `isDoc` in `canShowThumb` and `loadThumbnail()` for both local and network items.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/UfmDocumentsProvider.kt`** (`L219-223, L741-842, L1178-1295, L1367-1371`)
+  - Advertise `FLAG_SUPPORTS_THUMBNAIL` for `isDocumentThumbnailSupported(ext)` and serve cached/generated document thumbnails in `openLocalDocumentThumbnail` / `openNetworkDocumentThumbnail`.
 
-### Track B — Image Viewer Integration (Mobile Only)
-#### `app/src/main/res/layout/popup_viewer_options_menu.xml`
-- **What:** Add `#dividerSwipeCleaner`, `#menuItemSwipeCleanerToggle` (with icon + label + ON/OFF status badge), and `#menuItemSwipeCleanerGuide`, all defaulting to `android:visibility="gone"` so other viewers and TV are unaffected.
+### Track C — Network & Cloud Storage Integration
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/NetworkThumbnailCacheManager.kt`** (`L248-670`)
+  - Add `isDoc = FileViewerRouter.isDocumentThumbnailSupported(ext, networkFile.name) && (force || NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context))` to eligibility gating (`L248-254`).
+  - Add fast head-only stream branch (<= 64 KB) for `DocumentThumbnailPolicy.isHeadStreamableText(ext, networkFile.name)` calling `DocumentThumbnailRenderer.renderFromTextBytes(...)`.
+  - Add bounded temp-file branch (<= 20 MB cap, aborted early if stream exceeds 20 MB, deleted in `finally`) for binary/ZIP documents calling `DocumentThumbnailRenderer.renderFromFile(...)`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkFileAdapter.kt`** (`L953-957, L1233-1237, L1518-1522`)
+  - Include `isDoc = FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) && NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)` in thumbnail-eligibility checks across Standalone, Tabbed, and Twin Window (Mobile & TV).
 
-#### `app/src/main/res/layout/activity_image_viewer.xml`
-- **What:**
-  - Add `#swipeCleanerContainer` (`FrameLayout`, `visibility="gone"`) constrained full-screen above `#viewPager` and below `#toolbar`.
-  - Add a compact visible mode indicator row/pill inside `#toolbar` (below `#txtInfo` or inline badge `#txtModeBadge` showing **"Swipe Cleaner"** accent pill when ON or **"Normal Mode"** subtle pill when OFF), plus mobile-only `#btnDisableSwipeCleaner` and `#btnSwipeCleanerGuide` (`?`) buttons (`visibility="gone"` in Normal Mode, `VISIBLE` in Swipe Cleaner Mode).
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageViewerActivity.kt`
-- **What:** Wire Swipe Cleaner Mode into mobile `ImageViewerActivity` (`!isTv`).
-- **Key details:**
-  - Register `ActivityResultContracts.StartActivityForResult` launcher for `SwipeCleanerReviewActivity` to synchronize rescued & deleted items back into `SwipeCleanerOverlayController`, `imageList`, and `pagerAdapter` (finishing cleanly if `imageList.isEmpty()`).
-  - Eligibility check: `isSwipeCleanerEligible(): Boolean` → `!isTv && !isNetwork && !(initialContentUri != null && !SafTreeManager.isSaf(this, currentFile))`.
-  - In `setupMobileControls()` / `setupViewer()`: update mode badge immediately on open; if `SwipeCleanerPreferences.isImageViewerEnabled(this)` is true and eligible, enter Swipe Cleaner Mode immediately (and show brief on-open mode toast/banner); if ineligible, fall back to Normal Mode without overwriting the saved preference and inform the user briefly.
-  - Entering Swipe Cleaner Mode: if `editState.isEditMode` with unsaved edits, prompt save/discard first; else disable `viewPager.isUserInputEnabled = false`, hide `#viewPager` and `#layoutPhotoActions`, show `#swipeCleanerContainer`, update mode badge + show `#btnDisableSwipeCleaner` & `#btnSwipeCleanerGuide`, auto-show `SwipeCleanerGuideDialog` if `!SwipeCleanerPreferences.hasSeenGuide(this)` (marking seen), and preserve `showControls()`/`hideControls()`/`resetHideTimer()` so normal tap toggles Swipe Cleaner HUD and auto-hides it.
-  - Exiting Swipe Cleaner Mode / `handleBackRequest()` / `#btnBack`: if `queuedCount > 0`, show `SwipeCleanerGuideDialog.showPendingDeleteGuardDialog(...)` offering **Review**, **Discard**, or **Cancel** before exiting or disabling mode.
-  - In `showOverflowMenu()`: when `!isTv && isSwipeCleanerEligible()`, reveal `#menuItemSwipeCleanerToggle` (reflecting current ON/OFF state) and `#menuItemSwipeCleanerGuide`.
-  - In `discoverSiblingImages()`: when Swipe Cleaner Mode is active, reconcile newly discovered files into `SwipeCleanerOverlayController` without resetting current card, undo history, or delete queue.
-  - Disabling Swipe Cleaner Mode: persists `SwipeCleanerPreferences.setImageViewerEnabled(this, false)`, hides `#swipeCleanerContainer`, restores `#viewPager` at current item index, restores `viewPager.isUserInputEnabled = true`, restores `#layoutPhotoActions`, updates mode badge to **Normal Mode**, and behaves identically to existing Normal Mode.
-
-### Track C — Slideshow Integration (Mobile Only)
-#### `app/src/main/res/layout/popup_slideshow_options_menu.xml`
-- **What:** Add `#dividerSwipeCleaner`, `#menuItemSwipeCleanerToggle`, and `#menuItemSwipeCleanerGuide` (default `visibility="gone"`, shown only when `!isTv && isSwipeCleanerEligible()`).
-
-#### `app/src/main/res/layout/activity_slideshow.xml`
-- **What:**
-  - Add `#swipeCleanerContainer` (`FrameLayout`, `visibility="gone"`) constrained full-screen above `#viewPager` and below `#toolbar`.
-  - Add `#txtModeBadge` inside `#toolbar` + mobile-only `#btnDisableSwipeCleaner` and `#btnSwipeCleanerGuide` (`?`) buttons (`visibility="gone"` in Normal Mode).
-
-#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/SlideShowActivity.kt`
-- **What:** Wire Swipe Cleaner Mode into mobile `SlideShowActivity` (`!isTv`).
-- **Key details:**
-  - Register `ActivityResultContracts.StartActivityForResult` launcher for `SwipeCleanerReviewActivity` to synchronize rescued & deleted items back into `playlist`, `sizesMap`, `adapter`, and `SwipeCleanerOverlayController` (finishing cleanly if `playlist.isEmpty()`).
-  - Eligibility check: `isSwipeCleanerEligible(): Boolean` → `!isTv && (isLocal || currentShare?.type != ShareType.DLNA)`.
-  - On open (`onCreate` / `setupSlideshow`): update mode badge immediately; if `SwipeCleanerPreferences.isSlideshowEnabled(this)` is true and eligible, enter Swipe Cleaner Mode immediately.
-  - Entering Swipe Cleaner Mode: pause `isSlideshowPlaying` (`handler.removeCallbacks(slideshowRunnable)`), pause/reset `ExoPlayer` (`resetPlayer()`) so `SurfaceView` never clips during card drags, hide `#btnSlideshowPlayPause`, `#layoutPhotoActions`, and `#controlsLayout`, disable `viewPager.isUserInputEnabled = false`, show `#swipeCleanerContainer`, load image/video thumbnails via Coil 3 (with video play-icon badge for videos), and keep `showControls()`/`hideControls()`/`resetHideTimer()` active for the Swipe Cleaner HUD.
-  - Exiting / `onBackPressedDispatcher` / `#btnBack` / disabling mode: if `queuedCount > 0`, show pending-queue guard dialog (**Review** / **Discard** / **Cancel**).
-  - In `showOverflowMenu()`: reveal `#menuItemSwipeCleanerToggle` (saving via `SwipeCleanerPreferences.setSlideshowEnabled(this, !enabled)`) and `#menuItemSwipeCleanerGuide` when `!isTv && isSwipeCleanerEligible()`.
-  - In `discoverSiblingMedia()`: reconcile newly discovered local/SAF media into `SwipeCleanerOverlayController` if Swipe Cleaner Mode is active.
-  - Disabling Swipe Cleaner Mode: persists `SwipeCleanerPreferences.setSlideshowEnabled(this, false)`, hides `#swipeCleanerContainer`, restores `#viewPager` at current item index, restores `viewPager.isUserInputEnabled = true`, restores `#btnSlideshowPlayPause` and normal image/video controls, and behaves identically to existing Normal Mode (keeping slideshow paused until user presses Play).
+### Track D — Thumbnail Settings UI (Mobile & Android TV)
+- **`app/src/main/res/layout/activity_local_thumbnails.xml`** & **`activity_local_thumbnails_tv.xml`**
+  - Add `cardDocumentThumbnails` + `switchDocumentThumbnails` card directly below `cardEnable`, matching Mobile glass card (`@color/mobile_glass_card`, `@drawable/bg_btn_icon_frosted`, `ic_file_text` or `ic_document`) and TV glass card (`@drawable/selector_tv_card`, `@color/tv_glass_white_10`, `@color/tv_text_primary`, `@color/tv_text_secondary`).
+- **`app/src/main/res/layout/activity_network_thumbnails.xml`** & **`activity_network_thumbnails_tv.xml`**
+  - Add matching `cardDocumentThumbnails` + `switchDocumentThumbnails` card directly below `cardEnable`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/LocalThumbnailSettingsActivity.kt`**
+  - Wire `cardDocumentThumbnails` + `switchDocumentThumbnails` to `ThumbnailPreferenceManager.isDocumentThumbnailsEnabled` / `setDocumentThumbnailsEnabled`, dim/disable when master `switchEnable` is OFF, and attach TV yellow focus + Colorblind Palette styling via `TvFocusHelper`.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/NetworkThumbnailSettingsActivity.kt`**
+  - Wire `cardDocumentThumbnails` + `switchDocumentThumbnails` to `NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled` / `setDocumentThumbnailsEnabled`, dim/disable when master `switchEnable` is OFF, and attach TV yellow focus + Colorblind Palette styling via `TvFocusHelper`.
 
 ---
 
 ## Data Model
-
-### SharedPreferences
-- **File:** `"swipe_cleaner_prefs"` (registered in `SettingsBackupManager` mobile-only block)
-  - `image_viewer_swipe_cleaner_enabled`: `Boolean` (default `false`)
-  - `slideshow_swipe_cleaner_enabled`: `Boolean` (default `false`)
-  - `review_view_mode`: `String` (`"grid"` or `"list"`, default `"grid"`)
-- **File:** `"ufm_prefs"` (already backed up)
-  - `swipe_cleaner_guide_seen`: `Boolean` (default `false`)
-
-### In-Memory Session & State Machine
-- `SwipeCleanerItem(id, displayName, sizeBytes, isVideo, isLocal, isSaf, isProtected)`
-- `SwipeCleanerStateMachine` tracks:
-  - `items: MutableList<SwipeCleanerItem>`
-  - `currentIndex: Int`
-  - `keptIds: LinkedHashSet<String>`
-  - `skippedIds: LinkedHashSet<String>`
-  - `queuedDeleteIds: LinkedHashSet<String>` (preserves swipe order)
-  - `historyStack: ArrayDeque<SwipeHistoryEntry>` (powers Swipe Up / Previous / Undo)
+- **Room Databases (`ufm_local_thumbnails.db`, `ufm_network_thumbnails.db`):** **Zero schema changes** — document thumbnails store their MD5-hashed `.webp` cache path, `lastModified`, and `fileSize` in the exact same `LocalThumbnailEntity` / `NetworkThumbnailEntity` tables as media thumbnails.
+- **SharedPreferences:**
+  - `"thumbnail_prefs"` -> new boolean key `"show_document_thumbnails"` (default `true`). Automatically covered by `SettingsBackupManager` (`L317, L762`) with zero backup version bump.
+  - `"network_thumbnail_prefs"` -> new boolean key `"network_document_thumbnails_enabled"` (default `true`). Automatically covered by `SettingsBackupManager` (`L318, L765`) with zero backup version bump.
 
 ---
 
 ## Dependencies
-- **No new external dependencies.** Uses existing Coil 3 (`SingletonImageLoader` + video frame support), Material 3 Expressive components, `RecyclerView`, `ConstraintLayout`, `ViewPager2`, and Kotlin Coroutines.
+- **Zero new third-party dependencies.**
+- Reuses existing bundled libraries:
+  - Android platform `android.graphics.pdf.PdfRenderer` & `android.graphics.Canvas`
+  - `java.util.zip.ZipFile` / `ZipInputStream` (OOXML, ODF, EPUB)
+  - `org.apache.poi:poi:3.17` & `org.apache.poi:poi-scratchpad:3.17` (legacy `.doc`, `.dot`, `.xls`, `.xlt`, `.ppt`, `.pps`, `.pot`)
+  - Coil 3 (displaying cached WebP thumbnails)
+- **R8 Impact:** Zero new ProGuard/R8 rules needed; existing surgical POI rules (`app/proguard-rules.pro:38-60`) already cover `HWPFDocument`, `HSSFWorkbook`, and `HSLFSlideShow`.
 
 ---
 
 ## Test Plan
-1. **Unit Tests (`./gradlew testMobileGoogleDebugUnitTest --tests "*.SwipeCleanerStateMachineTest"`):**
-   - Verify Keep, Queue Delete, Protected-file rejection, Skip (Down), Go Back Previous / multi-step Undo (Up), Undo at start, per-item rescue, Clear All, `applyReviewResult`, async `reconcileDiscoveredItems`, and Deck Completion / Restart Skipped.
-2. **Translation Verification (`python -u translate_strings.py verify`):**
-   - Ensure all new English strings in `app/src/main/res/values/strings.xml` are synced across all locale `strings.xml` files.
-3. **Build Verification:**
-   - `./gradlew assembleMobileGoogleDebug`
-   - `./gradlew assembleTvGoogleDebug` (verify TV layouts/compilation remain completely unaffected)
-4. **On-Device Manual Verification (during `/test`):**
-   - Independent persistence between Image Viewer and Slideshow (both OFF by default).
-   - Mode badge visibility on open in both Normal Mode and Swipe Cleaner Mode.
-   - All 5 interactions: Swipe Right (Keep), Swipe Left (Queue Delete), Swipe Down (Skip), Swipe Up (Go Back Previous), Single Tap (Toggle auto-hiding controls with Disable Mode button).
-   - Always-visible Delete Count Badge → `SwipeCleanerReviewActivity` → Grid/List toggle, thumbnails for all items, per-item remove, final confirmation with Recycle Bin ON and Recycle Bin OFF, list sync on return.
-   - Exit / Back / Disable Mode guard dialog (**Review** / **Discard** / **Cancel**) when `queuedCount > 0`.
-   - First-run How-To Guide auto-display + replay via `?` and 3-dot menu, confirming clear notice that normal functionality is disabled.
-   - Exact existing Normal Mode restored upon disabling Swipe Cleaner Mode.
+1. **Unit Tests (Plain JUnit):**
+   - Run `./gradlew testGoogleMobileDebugUnitTest` covering new `DocumentThumbnailPolicyTest` and existing `ThumbnailCacheManagerTest`.
+2. **Build Verification:**
+   - Run `./gradlew assembleGoogleMobileDebug assembleGoogleTvDebug assembleFossMobileDebug` (and verify zero compilation/lint/resource issues across flavours).
+3. **Translation Sync:**
+   - Run `python -u translate_strings.py verify` after adding strings to `app/src/main/res/values/strings.xml`.
+4. **Device / Manual Verification (in `/test`):**
+   - Local & SAF folders with PDF, DOCX, DOC, RTF, VSDX, XLSX, XLS, CSV, PPTX, PPT, ODP, EPUB, TXT, MD, HTML, JSON, KT, SRT, `.gitignore`, ZIP, RAR, TORRENT across List, Compact, Grid, Grid Overlay, and TV layouts (Standalone, Tabbed, Twin Window, Search, Full Recents, Home Recents, Recycle Bin, SAF Picker).
+   - Network/Cloud share (SMB/WebDAV/Drive/RClone): verify <20 MB documents render, >20 MB binary documents skip cleanly, and large remote `.log`/`.csv` files render via 64 KB head-only stream.
+   - Corrupt/password-protected PDF & Office files: verify graceful icon fallback + negative cache.
+   - Vault browsing: verify zero `.webp` files or Room rows created under `local_thumbnails` for `vault_mirror/`.
+   - Local & Network Thumbnail Settings on Mobile & Android TV: verify Document Thumbnails toggle, master-toggle dimming, TV yellow focus / crisp white unfocused text, and Settings Backup/Restore round-trip.
 
 ---
 
 ## Risks & Mitigations
-- **Risk: `SurfaceView` video artifacts in Slideshow card drags.**
-  - *Mitigation:* Pause/reset ExoPlayer and hide `#viewPager` while Swipe Cleaner Mode is active; render video cards in `SwipeCleanerCardView` using Coil 3 video frame thumbnails + a clean video badge.
-- **Risk: `TransactionTooLargeException` when launching `SwipeCleanerReviewActivity` with hundreds of queued items.**
-  - *Mitigation:* Pass only a lightweight UUID session token via Intent and hold the item list in `SwipeCleanerReviewCache` (modeled on `PlaylistCache`).
-- **Risk: Async `discoverSiblingImages()` / `discoverSiblingMedia()` racing with active swipes.**
-  - *Mitigation:* `SwipeCleanerStateMachine.reconcileDiscoveredItems()` merges newly discovered items around the active item without resetting the current card, undo history, or deletion queue.
-- **Risk: Stale MediaStore / Recents entries after permanent local deletion.**
-  - *Mitigation:* After `DeleteFlowDialogHelper.deleteLocalItemsWithRules()` completes permanent local deletions, explicitly delete removed paths from `MediaStore.Files` and `RecentsRepository` (matching `RecycleBinManager.kt:165-173`).
-- **Risk: Accidental impact on Android TV or other viewers sharing `popup_viewer_options_menu.xml`.**
-  - *Mitigation:* Gate all Swipe Cleaner code with `!DeviceUtils.isTvDevice(this)` and default new menu rows in `popup_viewer_options_menu.xml` to `android:visibility="gone"`.
+- **Risk: OOM or sluggish scrolling on huge XML/Office files (e.g., 50 MB `sharedStrings.xml` or huge embedded PNG in PPTX/EPUB)** -> **Mitigation:** Cap XML entry reads at 512 KB, decode embedded images with two-pass `inJustDecodeBounds` + `inSampleSize` (max 512px), bound concurrency with existing `Semaphore(4)` / `Semaphore(3)`, and persist results as WebP so each document is parsed only once per modification.
+- **Risk: SVG files hijacked as text thumbnails because `"svg"` is in `TEXT_EXTENSIONS`** -> **Mitigation:** `DocumentThumbnailPolicy.DOCUMENT_THUMBNAIL_EXTENSIONS` explicitly subtracts `IMAGE_EXTENSIONS`, verified by unit test.
+- **Risk: Corrupt/encrypted documents re-parsed on every scroll** -> **Mitigation:** Bounded 512-entry in-memory negative cache keyed by `path|lastModified|size`.
+- **Risk: Decrypted Vault thumbnails leaking to external/public cache** -> **Mitigation:** Explicit `PlaybackResumePolicy.isPrivateOrVaultPath(...)` guard in `LocalThumbnailCacheManager` before any read/write.
+- **Risk: Large remote documents saturating bandwidth on SMB/Cloud/RClone** -> **Mitigation:** Strict 64 KB head-only stream for text/code/CSV and 20 MB hard cap (checked on metadata AND stream byte count) for binary/ZIP documents, with `finally` temp-file cleanup.

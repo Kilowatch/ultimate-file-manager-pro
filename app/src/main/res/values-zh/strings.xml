@@ -6145,6 +6145,12 @@ UFM 电视服务器活跃
     <string name="nt_enable_desc">
 生成并缓存网络共享、Google Drive 和 OneDrive 上文件的缩略图。
 </string>
+    <string name="nt_doc_thumbnails_title">
+文档缩略图
+</string>
+    <string name="nt_doc_thumbnails_desc">
+显示网络共享上的 PDF、Office、EPUB 和文本/代码文件的首页预览。
+</string>
     <string name="nt_cache_limit_title">
 缓存大小限制
 </string>
@@ -6206,6 +6212,12 @@ UFM 电视服务器活跃
 </string>
     <string name="lt_enable_desc">
 为本地视频、音频封面、APK 和相机图像生成并缓存缩略图。
+</string>
+    <string name="lt_doc_thumbnails_title">
+文档缩略图
+</string>
+    <string name="lt_doc_thumbnails_desc">
+显示 PDF、Word、Excel、PowerPoint、EPUB 和文本/代码文件的首页预览。
 </string>
     <string name="lt_cache_limit_title">
 缓存大小限制

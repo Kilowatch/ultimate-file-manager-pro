@@ -953,7 +953,9 @@ class NetworkFileAdapter(
             val imageExts = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
             val apkExts   = ApkIconHelper.PACKAGE_EXTENSIONS
             val isAudio   = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(ext)
-            val isMedia = ext in imageExts || ext in za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailCacheManager.VIDEO_EXTENSIONS || ext in apkExts || isAudio
+            val isDoc     = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) &&
+                NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
+            val isMedia = ext in imageExts || ext in za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailCacheManager.VIDEO_EXTENSIONS || ext in apkExts || isAudio || isDoc
             val isThumbnail = !file.isDirectory && isEnabled && (isMedia && (!isAudio || !za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.isKnownNoArt(file.path)))
 
             // Apply dynamic list mode scaling
@@ -1096,8 +1098,9 @@ class NetworkFileAdapter(
 
             // Reset image/tint state
             val isShowingArt = isAudio && (thumbnailPathCache[file.path] != null || za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.getCachedArt(file.path) != null)
+            val isShowingDoc = isDoc && thumbnailPathCache[file.path] != null
             imgIcon.scaleType = if (isGrid) {
-                if (file.isDirectory || ext in apkExts || (ext !in imageExts && ext !in za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailCacheManager.VIDEO_EXTENSIONS && !isShowingArt)) {
+                if (file.isDirectory || ext in apkExts || (ext !in imageExts && ext !in za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailCacheManager.VIDEO_EXTENSIONS && !isShowingArt && !isShowingDoc)) {
                     ImageView.ScaleType.FIT_CENTER
                 } else {
                     ImageView.ScaleType.CENTER_CROP
@@ -1374,7 +1377,8 @@ class NetworkFileAdapter(
                     val isCustomFolderIcon = imgIcon.getTag(R.id.tag_custom_folder_icon) == true
                     val customFolderKey = imgIcon.getTag(R.id.tag_custom_folder_key) as? String
                     val isShowingAudioArt = isAudio && (thumbnailPathCache[file.path] != null || za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.getCachedArt(file.path) != null)
-                    val shouldTint = !isCustomFolderIcon && (!isThumbnail || (isAudio && !isShowingAudioArt))
+                    val isShowingDocThumb = isDoc && thumbnailPathCache[file.path] != null
+                    val shouldTint = !isCustomFolderIcon && (!isThumbnail || (isAudio && !isShowingAudioArt) || (isDoc && !isShowingDocThumb))
                     if (hasFocus) {
                         if (!isGrid) {
                             txtName.setTextColor(black)
@@ -1518,8 +1522,10 @@ class NetworkFileAdapter(
             val imageExts = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
             val apkExts   = ApkIconHelper.PACKAGE_EXTENSIONS
             val isAudio   = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(ext)
+            val isDoc     = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) &&
+                NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
             // VIDEO_EXTENSIONS is the single authoritative list shared with NetworkThumbnailCacheManager
-            val isMedia = ext in imageExts || ext in za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailCacheManager.VIDEO_EXTENSIONS || ext in apkExts || isAudio
+            val isMedia = ext in imageExts || ext in za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailCacheManager.VIDEO_EXTENSIONS || ext in apkExts || isAudio || isDoc
             if (!isMedia) {
                 za.kilowatch.ultimatefilemanager.util.GoRoLog.d("UFM_CACHE", "🚀 [GoRo] Skipping non-media file: ${file.name}")
                 imgIcon.setImageResource(FileTypeIconProvider.iconForExtension(context, file.name.substringAfterLast('.', "")))
@@ -1600,6 +1606,17 @@ class NetworkFileAdapter(
                     listener(
                         onError = { _, _ ->
                             thumbnailPathCache.remove(file.path)
+                            if (imgIcon.tag == file.path) {
+                                val fileTintColor = if (isTv) DefaultIconColorManager.getTvIconTint(context) else DefaultIconColorManager.getMobileIconTint(context)
+                                IconCustomizationManager.applyFileExtensionIcon(context, imgIcon, ext, defaultTint = fileTintColor)
+                                imgIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                                imgIcon.clipToOutline = false
+                                if (!isTv && !isGridMode) {
+                                    iconContainer?.setBackgroundResource(R.drawable.bg_squircle_file_bubble)
+                                    val padPx = (9 * context.resources.displayMetrics.density + 0.5f).toInt()
+                                    imgIcon.setPadding(padPx, padPx, padPx, padPx)
+                                }
+                            }
                         },
                         onSuccess = { _, _ ->
                             if (isGridMode) {
@@ -1611,10 +1628,9 @@ class NetworkFileAdapter(
                 return
             }
 
-            if (isAudio) {
-                imgIcon.setImageResource(FileTypeIconProvider.iconForExtension(context, ext))
+            if (isAudio || isDoc) {
                 val tintColor = if (isTv) DefaultIconColorManager.getTvIconTint(context) else DefaultIconColorManager.getMobileIconTint(context)
-                imgIcon.imageTintList = android.content.res.ColorStateList.valueOf(tintColor)
+                IconCustomizationManager.applyFileExtensionIcon(context, imgIcon, ext, defaultTint = tintColor)
                 imgIcon.scaleType = ImageView.ScaleType.FIT_CENTER
                 imgIcon.clipToOutline = false
             } else {
@@ -1633,25 +1649,25 @@ class NetworkFileAdapter(
 
                     if (thumbnailPath != null && isActive) {
                         thumbnailPathCache[file.path] = thumbnailPath
-                        imgIcon.imageTintList = null
-                        // Clear background, padding, outline for both list and grid thumbnails
-                        iconContainer?.setBackgroundResource(0)
-                        imgIcon.setPadding(0, 0, 0, 0)
-                        imgIcon.scaleType = if (ext in apkExts) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_CROP
-                        imgIcon.clipToOutline = true
-                        imgIcon.outlineProvider = object : android.view.ViewOutlineProvider() {
-                            override fun getOutline(view: View, outline: android.graphics.Outline) {
-                                val radius = 10f * view.context.resources.displayMetrics.density
-                                outline.setRoundRect(0, 0, view.width, view.height, radius)
-                            }
-                        }
-
-                        // Prepare a file-type fallback drawable for Coil `error`
-                        val fileTypeDrawable = ContextCompat.getDrawable(context, FileTypeIconProvider.iconForExtension(context, ext))
-                        val fileTypeImage = fileTypeDrawable?.asImage()
-
-                        // Only apply if this ViewHolder is still bound to the same file
+                        // Only mutate views and load if this ViewHolder is still bound to the same file
                         if (imgIcon.tag == file.path) {
+                            imgIcon.imageTintList = null
+                            // Clear background, padding, outline for both list and grid thumbnails
+                            iconContainer?.setBackgroundResource(0)
+                            imgIcon.setPadding(0, 0, 0, 0)
+                            imgIcon.scaleType = if (ext in apkExts) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_CROP
+                            imgIcon.clipToOutline = true
+                            imgIcon.outlineProvider = object : android.view.ViewOutlineProvider() {
+                                override fun getOutline(view: View, outline: android.graphics.Outline) {
+                                    val radius = 10f * view.context.resources.displayMetrics.density
+                                    outline.setRoundRect(0, 0, view.width, view.height, radius)
+                                }
+                            }
+
+                            // Prepare a file-type fallback drawable for Coil `error`
+                            val fileTypeDrawable = ContextCompat.getDrawable(context, FileTypeIconProvider.iconForExtension(context, ext))
+                            val fileTypeImage = fileTypeDrawable?.asImage()
+
                             coilDisposable = imgIcon.load(File(thumbnailPath)) {
                                 crossfade(false)
                                 allowHardware(false)
@@ -1669,10 +1685,11 @@ class NetworkFileAdapter(
                                 )
                             }
                         }
-                    } else if (isActive) {
+                    } else if (isActive && imgIcon.tag == file.path) {
                         if (isAudio) {
                             za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.markNoArt(file.path)
                         }
+                        stopPulse()
                         // Ensure we show the standard file-type icon and apply the usual tint
                         // Clear tag because we're showing a static drawable
                         imgIcon.tag = null
@@ -1684,7 +1701,7 @@ class NetworkFileAdapter(
                 } catch (e: Exception) {
                     za.kilowatch.ultimatefilemanager.util.GoRoLog.e("UFM_CACHE", "🚀 [GoRo] Exception in loadThumbnail for ${file.name}", e)
                     // Fallback to default icon on error
-                    if (isActive) {
+                    if (isActive && imgIcon.tag == file.path) {
                         if (isAudio) {
                             za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.markNoArt(file.path)
                         }
@@ -1729,9 +1746,12 @@ class NetworkFileAdapter(
             val imageExts = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
             val apkExts   = ApkIconHelper.PACKAGE_EXTENSIONS
             val isAudio   = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isAudio(ext)
+            val isDoc     = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) &&
+                NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
             val isEnabled = NetworkThumbnailPreferenceManager.isEnabled(context)
             val isShowingArt = isAudio && (thumbnailPathCache[file.path] != null || za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.getCachedArt(file.path) != null)
-            val isMedia = ext in imageExts || ext in za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailCacheManager.VIDEO_EXTENSIONS || ext in apkExts || (isAudio && isShowingArt)
+            val isShowingDoc = isDoc && thumbnailPathCache[file.path] != null
+            val isMedia = ext in imageExts || ext in za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailCacheManager.VIDEO_EXTENSIONS || ext in apkExts || (isAudio && isShowingArt) || isShowingDoc
             val hasThumbnail = !file.isDirectory && isEnabled && isMedia
 
             updateTextColorForDrawable(imgIcon.drawable, hasThumbnail && imgIcon.drawable != null && imgIcon.tag == file.path)

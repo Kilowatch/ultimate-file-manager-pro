@@ -6142,6 +6142,12 @@ Remote-Miniaturansichten aktivieren
     <string name="nt_enable_desc">
 Miniaturansichten für Dateien auf Netzwerkfreigaben, Google Drive und OneDrive generieren und zwischenspeichern.
 </string>
+    <string name="nt_doc_thumbnails_title">
+Miniaturansichten von Dokumenten
+</string>
+    <string name="nt_doc_thumbnails_desc">
+Zeigen Sie Vorschauen auf der ersten Seite für PDF-, Office-, EPUB- und Text-/Codedateien auf Netzwerkfreigaben an.
+</string>
     <string name="nt_cache_limit_title">
 Cache-Größenlimit
 </string>
@@ -6203,6 +6209,12 @@ Medien-Vorschaubilder aktivieren
 </string>
     <string name="lt_enable_desc">
 Vorschaubilder für lokale Videos, Audio-Cover, APKs und Kamerabilder generieren und zwischenspeichern.
+</string>
+    <string name="lt_doc_thumbnails_title">
+Miniaturansichten von Dokumenten
+</string>
+    <string name="lt_doc_thumbnails_desc">
+Zeigen Sie Vorschauen auf der ersten Seite für PDF-, Word-, Excel-, PowerPoint-, EPUB- und Text-/Codedateien an.
 </string>
     <string name="lt_cache_limit_title">
 Cache-Größenlimit

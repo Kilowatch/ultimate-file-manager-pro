@@ -2365,6 +2365,12 @@ Zresetuj promień do wartości domyślnych
     <string name="settings_network_thumbnails_subtitle">Trwałe buforowanie dla chmury i pamięci sieciowej</string>
     <string name="nt_enable_title">Włącz zdalne miniatury</string>
     <string name="nt_enable_desc">Generuj i buforuj miniatury dla plików w udziałach sieciowych, na Dysku Google i OneDrive.</string>
+    <string name="nt_doc_thumbnails_title">
+Miniatury dokumentów
+</string>
+    <string name="nt_doc_thumbnails_desc">
+Wyświetlaj podglądy pierwszej strony plików PDF, Office, EPUB i plików tekstowych/kodów w udziałach sieciowych.
+</string>
     <string name="nt_cache_limit_title">Limit rozmiaru pamięci podręcznej</string>
     <string name="nt_cache_limit_desc">Maksymalna przestrzeń dyskowa przeznaczona na buforowanie miniatur.</string>
     <string name="nt_cache_folder_title">Katalog pamięci podręcznej</string>
@@ -2387,6 +2393,12 @@ Zresetuj promień do wartości domyślnych
     <string name="settings_local_thumbnails_subtitle">Trwałe buforowanie dla lokalnych multimediów i pamięci</string>
     <string name="lt_enable_title">Włącz miniatury multimediów</string>
     <string name="lt_enable_desc">Generuj i buforuj miniatury dla lokalnych filmów, okładek audio, plików APK i zdjęć z aparatu.</string>
+    <string name="lt_doc_thumbnails_title">
+Miniatury dokumentów
+</string>
+    <string name="lt_doc_thumbnails_desc">
+Wyświetlaj podglądy pierwszej strony plików PDF, Word, Excel, PowerPoint, EPUB i plików tekstowych/kodowych.
+</string>
     <string name="lt_cache_limit_title">Limit rozmiaru pamięci podręcznej</string>
     <string name="lt_cache_limit_desc">Maksymalna przestrzeń dyskowa przeznaczona na buforowanie lokalnych miniatur.</string>
     <string name="lt_cache_folder_title">Katalog pamięci podręcznej</string>

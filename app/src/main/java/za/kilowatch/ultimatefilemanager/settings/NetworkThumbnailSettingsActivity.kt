@@ -43,11 +43,14 @@ class NetworkThumbnailSettingsActivity : AppCompatActivity() {
     // Persisted through recreate() to prevent looping when restartPending is still true.
     private var handledFontChange = false
     private var handledLocaleChange = false
+    private var isUpdatingUi = false
 
     /** Receives the selected folder from [za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity]. */
     private lateinit var folderPickerLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
 
     private lateinit var switchEnable: SwitchMaterial
+    private lateinit var cardDocumentThumbnails: View
+    private lateinit var switchDocumentThumbnails: SwitchMaterial
     private lateinit var txtCacheFolder: TextView
     private lateinit var txtCacheLimit: TextView
     private lateinit var txtStats: TextView
@@ -137,9 +140,18 @@ class NetworkThumbnailSettingsActivity : AppCompatActivity() {
         }
 
         switchEnable = findViewById(R.id.switchEnable)
+        cardDocumentThumbnails = findViewById(R.id.cardDocumentThumbnails)
+        switchDocumentThumbnails = findViewById(R.id.switchDocumentThumbnails)
+
         // Persist changes when user toggles the Switch directly
         switchEnable.setOnCheckedChangeListener { _, isChecked ->
+            if (isUpdatingUi) return@setOnCheckedChangeListener
             NetworkThumbnailPreferenceManager.setEnabled(this, isChecked)
+            updateDocumentThumbnailsState(isChecked)
+        }
+        switchDocumentThumbnails.setOnCheckedChangeListener { _, isChecked ->
+            if (isUpdatingUi) return@setOnCheckedChangeListener
+            NetworkThumbnailPreferenceManager.setDocumentThumbnailsEnabled(this, isChecked)
         }
         txtCacheFolder = findViewById(R.id.txtCacheFolder)
         txtCacheLimit = findViewById(R.id.txtCacheLimit)
@@ -147,9 +159,12 @@ class NetworkThumbnailSettingsActivity : AppCompatActivity() {
 
         val cardEnable = findViewById<View>(R.id.cardEnable)
         cardEnable.setOnClickListener {
-            val newValue = !switchEnable.isChecked
-            NetworkThumbnailPreferenceManager.setEnabled(this, newValue)
-            switchEnable.isChecked = newValue
+            switchEnable.isChecked = !switchEnable.isChecked
+        }
+
+        cardDocumentThumbnails.setOnClickListener {
+            if (!switchEnable.isChecked) return@setOnClickListener
+            switchDocumentThumbnails.isChecked = !switchDocumentThumbnails.isChecked
         }
 
         val cardCacheFolder = findViewById<View>(R.id.cardCacheFolder)
@@ -169,14 +184,31 @@ class NetworkThumbnailSettingsActivity : AppCompatActivity() {
 
         if (isTv) {
             if (cardEnable is MaterialCardView) setupTvCardFocus(cardEnable)
+            val docCard = cardDocumentThumbnails
+            if (docCard is MaterialCardView) setupTvCardFocus(docCard)
             if (cardCacheFolder is MaterialCardView) setupTvCardFocus(cardCacheFolder)
             if (cardCacheLimit is MaterialCardView) setupTvCardFocus(cardCacheLimit)
             if (btnClearCache is MaterialCardView) setupTvCardFocus(btnClearCache)
         }
     }
 
+    private fun updateDocumentThumbnailsState(masterEnabled: Boolean) {
+        cardDocumentThumbnails.isEnabled = masterEnabled
+        cardDocumentThumbnails.isFocusable = masterEnabled
+        cardDocumentThumbnails.alpha = if (masterEnabled) 1.0f else 0.5f
+        switchDocumentThumbnails.isEnabled = masterEnabled
+    }
+
     fun updateUI() {
-        switchEnable.isChecked = NetworkThumbnailPreferenceManager.isEnabled(this)
+        isUpdatingUi = true
+        try {
+            val masterEnabled = NetworkThumbnailPreferenceManager.isEnabled(this)
+            switchEnable.isChecked = masterEnabled
+            switchDocumentThumbnails.isChecked = NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(this)
+            updateDocumentThumbnailsState(masterEnabled)
+        } finally {
+            isUpdatingUi = false
+        }
 
         val currentPath = NetworkThumbnailPreferenceManager.getCachePath(this)
         txtCacheFolder.text = getFriendlyPathName(currentPath)
@@ -452,7 +484,7 @@ class NetworkThumbnailSettingsActivity : AppCompatActivity() {
         if (view is TextView) {
             if (isErrorCard && view.id == R.id.txtClearTitle) {
                 view.setTextColor(error)
-            } else if (view.id == R.id.txtClearDesc || view.id == R.id.txtEnableDesc || view.id == R.id.txtCacheFolder || view.id == R.id.txtCacheLimit || view.id == R.id.txtStats) {
+            } else if (view.id == R.id.txtClearDesc || view.id == R.id.txtEnableDesc || view.id == R.id.txtDocumentThumbnailsDesc || view.id == R.id.txtCacheFolder || view.id == R.id.txtCacheLimit || view.id == R.id.txtStats) {
                 view.setTextColor(secondary)
             } else {
                 view.setTextColor(primary)

@@ -23,7 +23,9 @@ import za.kilowatch.ultimatefilemanager.storage.SafFile
 import za.kilowatch.ultimatefilemanager.storage.SafTreeManager
 import za.kilowatch.ultimatefilemanager.util.ApkIconHelper
 import za.kilowatch.ultimatefilemanager.util.GoRoLog
+import za.kilowatch.ultimatefilemanager.viewer.DocumentThumbnailRenderer
 import za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter
+import za.kilowatch.ultimatefilemanager.viewer.history.PlaybackResumePolicy
 import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
@@ -69,6 +71,14 @@ class LocalThumbnailCacheManager(private val context: Context) {
 
     private fun normalizePath(file: File): String = file.absolutePath
 
+    private fun isVaultOrPrivateFile(file: File): Boolean {
+        return PlaybackResumePolicy.isPrivateOrVaultPath(
+            file.absolutePath,
+            context.filesDir.absolutePath,
+            context.cacheDir.absolutePath
+        )
+    }
+
     private fun getHashName(normalizedPath: String): String {
         val md = MessageDigest.getInstance("MD5")
         val hashBytes = md.digest(normalizedPath.toByteArray())
@@ -84,7 +94,14 @@ class LocalThumbnailCacheManager(private val context: Context) {
         if (Looper.myLooper() == Looper.getMainLooper()) {
             return null
         }
+        if (isVaultOrPrivateFile(file)) return null
         if (!ThumbnailPreferenceManager.isEnabled(context)) return null
+        val ext = file.extension.lowercase()
+        if (FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) &&
+            !ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
+        ) {
+            return null
+        }
         try {
             val cacheFolderPath = ThumbnailPreferenceManager.getCachePath(context)
             val hashName = getHashName(normalizePath(file))
@@ -101,7 +118,15 @@ class LocalThumbnailCacheManager(private val context: Context) {
      * and verifies that the source file has not been modified since the thumbnail was generated.
      */
     suspend fun getCachedThumbnailPath(file: File, force: Boolean = false): String? = withContext(Dispatchers.IO) {
+        if (isVaultOrPrivateFile(file)) return@withContext null
         if (!force && !ThumbnailPreferenceManager.isEnabled(context)) return@withContext null
+        val ext = file.extension.lowercase()
+        if (FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) &&
+            !force &&
+            !ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
+        ) {
+            return@withContext null
+        }
 
         val normPath = normalizePath(file)
         var entity = db.dao().get(normPath)
@@ -145,11 +170,26 @@ class LocalThumbnailCacheManager(private val context: Context) {
      * Pre-warms the in-memory thumbnail cache for an entire local directory using a single Room DB query.
      */
     suspend fun warmCacheForFolder(parentFolder: String) = withContext(Dispatchers.IO) {
+        if (PlaybackResumePolicy.isPrivateOrVaultPath(
+                parentFolder,
+                context.filesDir.absolutePath,
+                context.cacheDir.absolutePath
+            )
+        ) {
+            return@withContext
+        }
         try {
             val cleanFolder = parentFolder.trimEnd('/')
             val entries = db.dao().getByParentFolder(cleanFolder)
             val cacheFolderPath = ThumbnailPreferenceManager.getCachePath(context)
+            val docsEnabled = ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
             for (entry in entries) {
+                if (!docsEnabled) {
+                    val entryFile = File(entry.filePath)
+                    if (FileViewerRouter.isDocumentThumbnailSupported(entryFile.extension.lowercase(), entryFile.name)) {
+                        continue
+                    }
+                }
                 val f = File(cacheFolderPath, entry.localFileName)
                 if (f.exists() && f.length() > 0) {
                     FileAdapter.thumbnailPathCache[entry.filePath] = f.absolutePath
@@ -166,18 +206,31 @@ class LocalThumbnailCacheManager(private val context: Context) {
         try {
             val cacheFolderPath = ThumbnailPreferenceManager.getCachePath(context)
             val cacheFolder = File(cacheFolderPath)
+            val docsEnabled = ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
             for (file in files) {
-                if (file.isDirectory) continue
+                if (file.isDirectory || isVaultOrPrivateFile(file)) continue
+                if (!docsEnabled && FileViewerRouter.isDocumentThumbnailSupported(file.extension.lowercase(), file.name)) {
+                    continue
+                }
                 val hashName = getHashName(normalizePath(file))
                 val f = File(cacheFolder, hashName)
                 if (f.exists() && f.length() > 0) {
                     FileAdapter.thumbnailPathCache[file.absolutePath] = f.absolutePath
                 }
             }
-            val parentFolders = files.mapNotNull { it.parentFile?.absolutePath?.trimEnd('/') }.distinct()
+            val parentFolders = files
+                .filterNot { isVaultOrPrivateFile(it) }
+                .mapNotNull { it.parentFile?.absolutePath?.trimEnd('/') }
+                .distinct()
             for (parent in parentFolders) {
                 val entries = db.dao().getByParentFolder(parent)
                 for (entry in entries) {
+                    if (!docsEnabled) {
+                        val entryFile = File(entry.filePath)
+                        if (FileViewerRouter.isDocumentThumbnailSupported(entryFile.extension.lowercase(), entryFile.name)) {
+                            continue
+                        }
+                    }
                     val f = File(cacheFolderPath, entry.localFileName)
                     if (f.exists() && f.length() > 0) {
                         FileAdapter.thumbnailPathCache[entry.filePath] = f.absolutePath
@@ -191,6 +244,7 @@ class LocalThumbnailCacheManager(private val context: Context) {
      * Main entry point to get or generate a cached thumbnail.
      */
     suspend fun getThumbnail(file: File, force: Boolean = false): String? = withContext(Dispatchers.IO) {
+        if (isVaultOrPrivateFile(file)) return@withContext null
         val isSaf = file is SafFile ||
             SafTreeManager.isSafPath(file.absolutePath) ||
             SafTreeManager.hasTreePermissionForPath(context, file.absolutePath)
@@ -220,6 +274,7 @@ class LocalThumbnailCacheManager(private val context: Context) {
      * Extracts, scales, compresses to WebP, and records the thumbnail in the database.
      */
     suspend fun generateAndCache(file: File, force: Boolean = false): String? = withContext(Dispatchers.IO) {
+        if (isVaultOrPrivateFile(file)) return@withContext null
         val isSaf = file is SafFile ||
             SafTreeManager.isSafPath(file.absolutePath) ||
             SafTreeManager.hasTreePermissionForPath(context, file.absolutePath)
@@ -261,8 +316,10 @@ class LocalThumbnailCacheManager(private val context: Context) {
         val isVideo = ext in VIDEO_EXTENSIONS
         val isApk = ext in APK_EXTENSIONS
         val isAudio = FileViewerRouter.isAudio(ext)
+        val isDoc = FileViewerRouter.isDocumentThumbnailSupported(ext, file.name) &&
+            (force || ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context))
 
-        if (!isImage && !isVideo && !isApk && !isAudio) return@withContext null
+        if (!isImage && !isVideo && !isApk && !isAudio && !isDoc) return@withContext null
 
         val normPath = normalizePath(file)
         val hashName = getHashName(normPath)
@@ -422,6 +479,12 @@ class LocalThumbnailCacheManager(private val context: Context) {
                         if (finalBitmap == null && !isSaf) {
                             finalBitmap = FFmpegThumbnailHelper.extractVideoFrame(file.absolutePath, 0, THUMB_MAX_PX, THUMB_MAX_PX)
                         }
+                    }
+                } else if (isDoc) {
+                    finalBitmap = if (isSaf && safDocUri != null) {
+                        DocumentThumbnailRenderer.renderFromSafUri(context, safDocUri, file.name, ext, THUMB_MAX_PX)
+                    } else {
+                        DocumentThumbnailRenderer.renderFromFile(file, ext, THUMB_MAX_PX)
                     }
                 }
             } catch (oom: OutOfMemoryError) {

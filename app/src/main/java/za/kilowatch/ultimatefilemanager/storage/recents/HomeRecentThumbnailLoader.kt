@@ -37,6 +37,7 @@ import za.kilowatch.ultimatefilemanager.settings.VideoThumbnailTimePreferenceMan
 import za.kilowatch.ultimatefilemanager.storage.SafFile
 import za.kilowatch.ultimatefilemanager.util.ApkIconHelper
 import za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter
+import za.kilowatch.ultimatefilemanager.viewer.history.PlaybackResumePolicy
 import java.io.File
 import java.lang.ref.WeakReference
 import java.util.Locale
@@ -99,12 +100,24 @@ object HomeRecentThumbnailLoader {
 
         if (scope == null || !ThumbnailPreferenceManager.isEnabled(context)) return
 
+        if (item.source != RecentFileSource.SAF &&
+            PlaybackResumePolicy.isPrivateOrVaultPath(
+                item.uriOrPath,
+                context.filesDir.absolutePath,
+                context.cacheDir.absolutePath
+            )
+        ) {
+            return
+        }
+
         val isImage = ext in FileViewerRouter.IMAGE_EXTENSIONS
         val isVideo = ext in FileViewerRouter.VIDEO_EXTENSIONS
         val isAudio = FileViewerRouter.isAudio(ext)
         val isApk = ApkIconHelper.isApkOrBundle(ext)
+        val isDoc = FileViewerRouter.isDocumentThumbnailSupported(ext, item.displayName) &&
+            ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(context)
 
-        if (!isImage && !isVideo && !isAudio && !isApk) return
+        if (!isImage && !isVideo && !isAudio && !isApk && !isDoc) return
 
         val handle = ViewLoadHandle()
         imageView.setTag(R.id.tag_home_recent_thumb_handle, handle)
@@ -120,6 +133,7 @@ object HomeRecentThumbnailLoader {
             isVideo -> loadVideoPreview(appContext, thumbRef, fallbackRef, handle, item, fileObj, safUri, ext, scope)
             isAudio -> loadAudioPreview(appContext, thumbRef, fallbackRef, handle, item, fileObj, ext, scope)
             isApk -> loadApkPreview(appContext, thumbRef, fallbackRef, handle, fileObj, ext, scope)
+            isDoc -> loadDocumentPreview(appContext, thumbRef, fallbackRef, handle, fileObj, ext, scope)
         }
     }
 
@@ -279,9 +293,11 @@ object HomeRecentThumbnailLoader {
                 withContext(Dispatchers.Main) {
                     val view = thumbRef.get() ?: return@withContext
                     if (!isStillBound(view, handle)) return@withContext
-                    view.setPadding(0, 0, 0, 0)
-                    view.imageTintList = null
-                    view.scaleType = ImageView.ScaleType.CENTER_CROP
+                    if (fallbackRef.get() != null) {
+                        view.setPadding(0, 0, 0, 0)
+                        view.imageTintList = null
+                        view.scaleType = ImageView.ScaleType.CENTER_CROP
+                    }
                     handle.disposable = view.load(File(cachedThumbPath)) {
                         size(THUMB_SIZE_PX, THUMB_SIZE_PX)
                         precision(Precision.INEXACT)
@@ -400,9 +416,11 @@ object HomeRecentThumbnailLoader {
                 withContext(Dispatchers.Main) {
                     val view = thumbRef.get() ?: return@withContext
                     if (!isStillBound(view, handle)) return@withContext
-                    view.setPadding(0, 0, 0, 0)
-                    view.imageTintList = null
-                    view.scaleType = ImageView.ScaleType.CENTER_CROP
+                    if (fallbackRef.get() != null) {
+                        view.setPadding(0, 0, 0, 0)
+                        view.imageTintList = null
+                        view.scaleType = ImageView.ScaleType.CENTER_CROP
+                    }
                     handle.disposable = view.load(File(cachedThumbPath)) {
                         size(THUMB_SIZE_PX, THUMB_SIZE_PX)
                         precision(Precision.INEXACT)
@@ -501,6 +519,51 @@ object HomeRecentThumbnailLoader {
                     if (isStillBound(view, handle)) {
                         revealApkPreview(view.context, view, fallbackRef.get())
                         view.setImageDrawable(drawable)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun loadDocumentPreview(
+        appContext: Context,
+        thumbRef: WeakReference<ImageView>,
+        fallbackRef: WeakReference<ImageView?>,
+        handle: ViewLoadHandle,
+        fileObj: File,
+        ext: String,
+        scope: CoroutineScope
+    ) {
+        handle.job = scope.launch(Dispatchers.IO) {
+            val cachedThumbPath = fetchCachedThumbPath(appContext, fileObj)
+            currentCoroutineContext().ensureActive()
+            if (cachedThumbPath != null && File(cachedThumbPath).exists()) {
+                withContext(Dispatchers.Main) {
+                    val view = thumbRef.get() ?: return@withContext
+                    if (!isStillBound(view, handle)) return@withContext
+                    if (fallbackRef.get() != null) {
+                        view.setPadding(0, 0, 0, 0)
+                        view.imageTintList = null
+                        view.scaleType = ImageView.ScaleType.CENTER_CROP
+                    }
+                    handle.disposable = view.load(File(cachedThumbPath)) {
+                        size(THUMB_SIZE_PX, THUMB_SIZE_PX)
+                        precision(Precision.INEXACT)
+                        scale(Scale.FILL)
+                        crossfade(false)
+                        allowHardware(true)
+                        listener(
+                            onSuccess = { _, _ ->
+                                if (isStillBound(view, handle)) {
+                                    revealPhotoPreview(view, fallbackRef.get())
+                                }
+                            },
+                            onError = { _, _ ->
+                                if (isStillBound(view, handle)) {
+                                    showFallbackIcon(view.context, view, fallbackRef.get(), ext)
+                                }
+                            }
+                        )
                     }
                 }
             }

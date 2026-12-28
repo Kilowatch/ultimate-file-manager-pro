@@ -6145,6 +6145,12 @@ Habilitar miniaturas remotas
     <string name="nt_enable_desc">
 Generar y almacenar en caché miniaturas de archivos en recursos compartidos de red, Google Drive y OneDrive.
 </string>
+    <string name="nt_doc_thumbnails_title">
+Miniaturas de documentos
+</string>
+    <string name="nt_doc_thumbnails_desc">
+Muestre vistas previas de la primera página de archivos PDF, Office, EPUB y de texto/código en recursos compartidos de red.
+</string>
     <string name="nt_cache_limit_title">
 Límite de tamaño de caché
 </string>
@@ -6206,6 +6212,12 @@ Activar miniaturas multimedia
 </string>
     <string name="lt_enable_desc">
 Genera y almacena en caché miniaturas de vídeos locales, carátulas de audio, APK e imágenes de la cámara.
+</string>
+    <string name="lt_doc_thumbnails_title">
+Miniaturas de documentos
+</string>
+    <string name="lt_doc_thumbnails_desc">
+Muestre vistas previas de la primera página para archivos PDF, Word, Excel, PowerPoint, EPUB y archivos de texto/código.
 </string>
     <string name="lt_cache_limit_title">
 Límite de tamaño de la caché

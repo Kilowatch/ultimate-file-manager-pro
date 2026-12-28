@@ -6145,6 +6145,12 @@ Activer les miniatures distantes
     <string name="nt_enable_desc">
 Générer et mettre en cache les miniatures des fichiers sur les partages réseau, Google Drive et OneDrive.
 </string>
+    <string name="nt_doc_thumbnails_title">
+Miniatures de documents
+</string>
+    <string name="nt_doc_thumbnails_desc">
+Affichez les aperçus de la première page des fichiers PDF, Office, EPUB et texte/code sur les partages réseau.
+</string>
     <string name="nt_cache_limit_title">
 Limite de taille du cache
 </string>
@@ -6206,6 +6212,12 @@ Activer les miniatures des médias
 </string>
     <string name="lt_enable_desc">
 Générer et mettre en cache les miniatures pour les vidéos locales, les pochettes audio, les APK et les images de l\'appareil photo.
+</string>
+    <string name="lt_doc_thumbnails_title">
+Miniatures de documents
+</string>
+    <string name="lt_doc_thumbnails_desc">
+Affichez des aperçus de la première page des fichiers PDF, Word, Excel, PowerPoint, EPUB et texte/code.
 </string>
     <string name="lt_cache_limit_title">
 Limite de taille du cache

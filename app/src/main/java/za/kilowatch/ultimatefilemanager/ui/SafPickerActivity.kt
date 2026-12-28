@@ -69,6 +69,9 @@ import coil3.size.Precision
 import coil3.size.Scale
 import za.kilowatch.ultimatefilemanager.settings.ThumbnailPreferenceManager
 import za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailCacheManager
+import za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailPreferenceManager
+import za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter
+import za.kilowatch.ultimatefilemanager.viewer.history.PlaybackResumePolicy
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.settings.FileNameDisplayHelper
 import za.kilowatch.ultimatefilemanager.settings.ScrollingTextHelper
@@ -685,6 +688,7 @@ class SafPickerActivity : AppCompatActivity() {
             /** Cancels any in-flight video-frame extraction coroutine. */
             private var videoJob: Job? = null
             private var hasLoadedThumbnail: Boolean = false
+            private var hasRenderedThumb: Boolean = false
             private var boundItem: PickerItem? = null
 
             fun recycle() {
@@ -692,9 +696,45 @@ class SafPickerActivity : AppCompatActivity() {
                 coilDisposable = null
                 videoJob?.cancel()
                 videoJob = null
+                icon.tag = null
                 ScrollingTextHelper.cancelScrolling(title)
                 hasLoadedThumbnail = false
+                hasRenderedThumb = false
                 boundItem = null
+            }
+
+            private fun applyFallbackIconStyling(item: PickerItem) {
+                hasRenderedThumb = false
+                icon.scaleType = ImageView.ScaleType.FIT_CENTER
+                icon.clipToOutline = false
+                val pad = (8 * itemView.context.resources.displayMetrics.density).toInt()
+                icon.setPadding(pad, pad, pad, pad)
+                iconContainer?.setBackgroundResource(if (isTv) R.drawable.bg_glass_card else R.drawable.bg_icon_circle_accent)
+                icon.setImageResource(item.iconRes)
+                if (isTv) {
+                    val tint = if (itemView.hasFocus()) {
+                        ColorblindPalette.focusFillText(itemView.context)
+                    } else {
+                        itemView.context.getColor(R.color.tv_accent)
+                    }
+                    icon.imageTintList = android.content.res.ColorStateList.valueOf(tint)
+                } else {
+                    icon.imageTintList = null
+                }
+            }
+
+            private fun applyThumbnailStyling() {
+                icon.imageTintList = null
+                icon.scaleType = ImageView.ScaleType.CENTER_CROP
+                icon.clipToOutline = true
+                icon.outlineProvider = object : android.view.ViewOutlineProvider() {
+                    override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
+                        val r = 8f * view.context.resources.displayMetrics.density
+                        outline.setRoundRect(0, 0, view.width, view.height, r)
+                    }
+                }
+                icon.setPadding(0, 0, 0, 0)
+                iconContainer?.setBackgroundResource(0)
             }
 
             fun bind(item: PickerItem) {
@@ -704,7 +744,9 @@ class SafPickerActivity : AppCompatActivity() {
                 coilDisposable = null
                 videoJob?.cancel()
                 videoJob = null
+                icon.tag = null
                 hasLoadedThumbnail = false
+                hasRenderedThumb = false
 
                 val isSelected = allowMultiple && !item.isRoot && !item.isDir && selectedFiles.contains(item.path)
                 FileNameDisplayHelper.applyFileNameDisplay(
@@ -724,51 +766,51 @@ class SafPickerActivity : AppCompatActivity() {
                 title.alpha = alpha
 
                 // ── Thumbnail vs. icon ────────────────────────────────────────
-                val showThumbnails = ThumbnailPreferenceManager.isEnabled(itemView.context)
+                val showThumbnails = if (currentShare != null) {
+                    NetworkThumbnailPreferenceManager.isEnabled(itemView.context)
+                } else {
+                    ThumbnailPreferenceManager.isEnabled(itemView.context)
+                }
                 val file = if (!item.isRoot && !item.isDir && item.path.isNotEmpty() && currentShare == null) File(item.path) else null
+                val isVaultPrivate = file != null && PlaybackResumePolicy.isPrivateOrVaultPath(
+                    file.absolutePath,
+                    itemView.context.filesDir.absolutePath,
+                    itemView.context.cacheDir.absolutePath
+                )
                 val ext = if (currentShare != null) item.label.substringAfterLast('.', "").lowercase() else file?.extension?.lowercase() ?: ""
-                val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
+                val isImage = ext in FileViewerRouter.IMAGE_EXTENSIONS
                 val isVideo = ext in VIDEO_EXTENSIONS
                 val isApk = ApkIconHelper.isApkOrBundle(ext)
-                val canShowThumb = showThumbnails && !item.isRoot && !item.isDir && (isImage || isVideo || isApk)
+                val isDoc = !isVaultPrivate && FileViewerRouter.isDocumentThumbnailSupported(ext, item.label) &&
+                    if (currentShare != null) {
+                        NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(itemView.context)
+                    } else {
+                        ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(itemView.context)
+                    }
+                val canShowThumb = showThumbnails && !isVaultPrivate && !item.isRoot && !item.isDir && (isImage || isVideo || isApk || isDoc)
 
                 icon.alpha = alpha
 
                 if (canShowThumb) {
-                    icon.imageTintList = null
-                    icon.scaleType = ImageView.ScaleType.CENTER_CROP
-                    icon.clipToOutline = true
-                    icon.outlineProvider = object : android.view.ViewOutlineProvider() {
-                        override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
-                            val r = 8f * view.context.resources.displayMetrics.density
-                            outline.setRoundRect(0, 0, view.width, view.height, r)
-                        }
+                    if (isDoc) {
+                        applyFallbackIconStyling(item)
+                    } else {
+                        applyThumbnailStyling()
+                        hasRenderedThumb = true
                     }
-                    icon.setPadding(0, 0, 0, 0)
-                    iconContainer?.setBackgroundResource(0)
 
                     if (isFastNavigating) {
                         hasLoadedThumbnail = false
-                        icon.setImageResource(R.drawable.ic_photo_video)
+                        if (!isDoc) {
+                            icon.setImageResource(R.drawable.ic_photo_video)
+                        }
                     } else {
                         hasLoadedThumbnail = true
-                        loadThumbnail(item, file, isImage, isVideo)
+                        loadThumbnail(item, file, isImage, isVideo, isDoc)
                     }
                 } else {
                     // Generic icon
-                    icon.scaleType = ImageView.ScaleType.FIT_CENTER
-                    icon.clipToOutline = false
-                    val pad = (8 * itemView.context.resources.displayMetrics.density).toInt()
-                    icon.setPadding(pad, pad, pad, pad)
-                    iconContainer?.setBackgroundResource(if (isTv) R.drawable.bg_glass_card else R.drawable.bg_icon_circle_accent)
-                    icon.setImageResource(item.iconRes)
-                    // Restore accent tint for TV
-                    if (isTv) {
-                        val accent = itemView.context.getColor(R.color.tv_accent)
-                        icon.imageTintList = android.content.res.ColorStateList.valueOf(accent)
-                    } else {
-                        icon.imageTintList = null
-                    }
+                    applyFallbackIconStyling(item)
                 }
                 itemView.setOnClickListener {
                     if (item.isRoot) {
@@ -799,16 +841,17 @@ class SafPickerActivity : AppCompatActivity() {
                     val accent = android.content.res.ColorStateList.valueOf(ctx.getColor(R.color.tv_accent))
                     
                     itemView.setOnFocusChangeListener { _, hasFocus ->
+                        val shouldTint = !canShowThumb || (isDoc && !hasRenderedThumb)
                         if (hasFocus) {
                             title.setTextColor(black)
                             subtitle.setTextColor(black)
-                            if (!canShowThumb) {
+                            if (shouldTint) {
                                 icon.imageTintList = blackCsl
                             }
                         } else {
                             title.setTextColor(white)
                             subtitle.setTextColor(secondary)
-                            if (!canShowThumb) {
+                            if (shouldTint) {
                                 icon.imageTintList = accent
                             }
                         }
@@ -819,44 +862,80 @@ class SafPickerActivity : AppCompatActivity() {
             fun loadPendingThumbnail() {
                 if (hasLoadedThumbnail) return
                 val item = boundItem ?: return
-                val showThumbnails = ThumbnailPreferenceManager.isEnabled(itemView.context)
+                val showThumbnails = if (currentShare != null) {
+                    NetworkThumbnailPreferenceManager.isEnabled(itemView.context)
+                } else {
+                    ThumbnailPreferenceManager.isEnabled(itemView.context)
+                }
                 val file = if (!item.isRoot && !item.isDir && item.path.isNotEmpty() && currentShare == null) File(item.path) else null
+                val isVaultPrivate = file != null && PlaybackResumePolicy.isPrivateOrVaultPath(
+                    file.absolutePath,
+                    itemView.context.filesDir.absolutePath,
+                    itemView.context.cacheDir.absolutePath
+                )
                 val ext = if (currentShare != null) item.label.substringAfterLast('.', "").lowercase() else file?.extension?.lowercase() ?: ""
-                val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
+                val isImage = ext in FileViewerRouter.IMAGE_EXTENSIONS
                 val isVideo = ext in VIDEO_EXTENSIONS
                 val isApk = ApkIconHelper.isApkOrBundle(ext)
-                val canShowThumb = showThumbnails && !item.isRoot && !item.isDir && (isImage || isVideo || isApk)
+                val isDoc = !isVaultPrivate && FileViewerRouter.isDocumentThumbnailSupported(ext, item.label) &&
+                    if (currentShare != null) {
+                        NetworkThumbnailPreferenceManager.isDocumentThumbnailsEnabled(itemView.context)
+                    } else {
+                        ThumbnailPreferenceManager.isDocumentThumbnailsEnabled(itemView.context)
+                    }
+                val canShowThumb = showThumbnails && !isVaultPrivate && !item.isRoot && !item.isDir && (isImage || isVideo || isApk || isDoc)
                 if (!canShowThumb) return
                 hasLoadedThumbnail = true
-                loadThumbnail(item, file, isImage, isVideo)
+                loadThumbnail(item, file, isImage, isVideo, isDoc)
             }
 
-            private fun loadThumbnail(item: PickerItem, file: File?, isImage: Boolean, isVideo: Boolean) {
+            private fun loadThumbnail(item: PickerItem, file: File?, isImage: Boolean, isVideo: Boolean, isDoc: Boolean = false) {
                 val placeholderImage = androidx.core.content.ContextCompat.getDrawable(itemView.context, R.drawable.ic_photo_video)?.asImage()
+                icon.tag = item.path
 
                 if (currentShare != null) {
                     val share = currentShare!!
                     val netFile = NetworkFile(name = item.label, path = item.path, isDirectory = false)
                     val cacheManager = NetworkThumbnailCacheManager(itemView.context)
-                    icon.setImageResource(R.drawable.ic_photo_video)
+                    if (isDoc) {
+                        applyFallbackIconStyling(item)
+                    } else {
+                        icon.setImageResource(R.drawable.ic_photo_video)
+                    }
                     videoJob = lifecycleScope.launch(Dispatchers.IO) {
                         val cachedPath = cacheManager.getThumbnail(share, netFile)
-                        if (cachedPath != null && isActive) {
+                        if (isActive) {
                             withContext(Dispatchers.Main) {
-                                if (isActive) {
-                                    coilDisposable = icon.load(File(cachedPath)) {
-                                        size(128, 128)
-                                        precision(Precision.INEXACT)
-                                        if (isTv) {
-                                            crossfade(false)
-                                            allowHardware(true)
-                                        } else {
-                                            crossfade(200)
-                                            allowHardware(false)
+                                if (isActive && icon.tag == item.path) {
+                                    if (cachedPath != null) {
+                                        if (isDoc) applyThumbnailStyling()
+                                        hasRenderedThumb = true
+                                        coilDisposable = icon.load(File(cachedPath)) {
+                                            size(128, 128)
+                                            precision(Precision.INEXACT)
+                                            if (isTv) {
+                                                crossfade(false)
+                                                allowHardware(true)
+                                            } else {
+                                                crossfade(200)
+                                                allowHardware(false)
+                                            }
+                                            scale(Scale.FILL)
+                                            if (!isDoc) {
+                                                placeholder(placeholderImage)
+                                                error(placeholderImage)
+                                            } else {
+                                                listener(
+                                                    onError = { _, _ ->
+                                                        if (icon.tag == item.path) {
+                                                            applyFallbackIconStyling(item)
+                                                        }
+                                                    }
+                                                )
+                                            }
                                         }
-                                        scale(Scale.FILL)
-                                        placeholder(placeholderImage)
-                                        error(placeholderImage)
+                                    } else if (isDoc) {
+                                        applyFallbackIconStyling(item)
                                     }
                                 }
                             }
@@ -864,6 +943,7 @@ class SafPickerActivity : AppCompatActivity() {
                     }
                 } else if (file != null) {
                     if (isImage) {
+                        hasRenderedThumb = true
                         coilDisposable = icon.load(file) {
                             size(128, 128)
                             precision(Precision.INEXACT)
@@ -880,12 +960,13 @@ class SafPickerActivity : AppCompatActivity() {
                         }
                     } else if (isVideo) {
                         icon.setImageResource(R.drawable.ic_photo_video)
-                        val cacheManager = za.kilowatch.ultimatefilemanager.settings.LocalThumbnailCacheManager(itemView.context)
+                        val cacheManager = za.kilowatch.ultimatefilemanager.settings.LocalThumbnailCacheManager.getInstance(itemView.context)
                         videoJob = lifecycleScope.launch(Dispatchers.IO) {
                             val cachedPath = cacheManager.getThumbnail(file)
                             if (cachedPath != null && isActive) {
                                 withContext(Dispatchers.Main) {
-                                    if (isActive) {
+                                    if (isActive && icon.tag == item.path) {
+                                        hasRenderedThumb = true
                                         coilDisposable = icon.load(File(cachedPath)) {
                                             size(128, 128)
                                             precision(Precision.INEXACT)
@@ -899,6 +980,43 @@ class SafPickerActivity : AppCompatActivity() {
                                             scale(Scale.FILL)
                                             placeholder(placeholderImage)
                                             error(placeholderImage)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    } else if (isDoc) {
+                        applyFallbackIconStyling(item)
+                        val cacheManager = za.kilowatch.ultimatefilemanager.settings.LocalThumbnailCacheManager.getInstance(itemView.context)
+                        videoJob = lifecycleScope.launch(Dispatchers.IO) {
+                            val cachedPath = cacheManager.getThumbnail(file)
+                            if (isActive) {
+                                withContext(Dispatchers.Main) {
+                                    if (isActive && icon.tag == item.path) {
+                                        if (cachedPath != null) {
+                                            applyThumbnailStyling()
+                                            hasRenderedThumb = true
+                                            coilDisposable = icon.load(File(cachedPath)) {
+                                                size(128, 128)
+                                                precision(Precision.INEXACT)
+                                                if (isTv) {
+                                                    crossfade(false)
+                                                    allowHardware(true)
+                                                } else {
+                                                    crossfade(150)
+                                                    allowHardware(false)
+                                                }
+                                                scale(Scale.FILL)
+                                                listener(
+                                                    onError = { _, _ ->
+                                                        if (icon.tag == item.path) {
+                                                            applyFallbackIconStyling(item)
+                                                        }
+                                                    }
+                                                )
+                                            }
+                                        } else {
+                                            applyFallbackIconStyling(item)
                                         }
                                     }
                                 }

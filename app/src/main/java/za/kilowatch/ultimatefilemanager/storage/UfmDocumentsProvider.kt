@@ -216,9 +216,13 @@ class UfmDocumentsProvider : DocumentsProvider() {
                         val fakeSize = 0L
                         val mime = getMimeType(displayName)
                         val ext = displayName.substringAfterLast('.', "").lowercase()
+                        val ctx = context
+                        val docThumbsActive = ctx != null &&
+                            za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailPreferenceManager.isDocumentThumbnailsActive(ctx)
                         val hasThumbnail = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS ||
                                 ext in VIDEO_EXTENSIONS ||
-                                za.kilowatch.ultimatefilemanager.util.ApkIconHelper.isApkOrBundle(ext)
+                                za.kilowatch.ultimatefilemanager.util.ApkIconHelper.isApkOrBundle(ext) ||
+                                (docThumbsActive && za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isDocumentThumbnailSupported(ext, displayName))
                         var flags = if (share.readOnly) 0 else Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE or Document.FLAG_SUPPORTS_RENAME
                         if (hasThumbnail) flags = flags or Document.FLAG_SUPPORTS_THUMBNAIL
                         val docId = buildNetDocId(share, path, isOnline)
@@ -746,9 +750,18 @@ class UfmDocumentsProvider : DocumentsProvider() {
         if (isNetworkDoc(documentId)) {
             return openNetworkDocumentThumbnail(documentId, sizeHint, signal)
         }
-        openLocalDocumentThumbnail(documentId, sizeHint, signal)?.let { return it }
         val absPath = try { fromSafDocId(documentId) } catch (e: Exception) { return null }
         val file = File(absPath)
+        val ctx = context
+        if (ctx != null && za.kilowatch.ultimatefilemanager.viewer.history.PlaybackResumePolicy.isPrivateOrVaultPath(
+                file.absolutePath,
+                ctx.filesDir.absolutePath,
+                ctx.cacheDir.absolutePath
+            )
+        ) {
+            return null
+        }
+        openLocalDocumentThumbnail(documentId, sizeHint, signal)?.let { return it }
         if (!file.exists() || !file.isFile) return null
         val ext = file.extension.lowercase()
         val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
@@ -760,7 +773,6 @@ class UfmDocumentsProvider : DocumentsProvider() {
             val bitmap: android.graphics.Bitmap? = if (isImage) {
                 if (ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS) {
                     val maxDim = maxOf(hint.x, hint.y).coerceAtLeast(64)
-                    val ctx = context
                     if (ctx != null) {
                         za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.decodeForThumbnail(ctx, file, null, maxDim)
                     } else null
@@ -1187,7 +1199,8 @@ class UfmDocumentsProvider : DocumentsProvider() {
         val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
         val isVideo = ext in VIDEO_EXTENSIONS
         val isApk = za.kilowatch.ultimatefilemanager.util.ApkIconHelper.isApkOrBundle(ext)
-        if (!isImage && !isVideo && !isApk) return null
+        val isDoc = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isDocumentThumbnailSupported(ext, fileName)
+        if (!isImage && !isVideo && !isApk && !isDoc) return null
 
         val ctx = context ?: return null
         if (Looper.myLooper() == Looper.getMainLooper()) {
@@ -1237,11 +1250,12 @@ class UfmDocumentsProvider : DocumentsProvider() {
         val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
         val isVideo = ext in VIDEO_EXTENSIONS
         val isApk = za.kilowatch.ultimatefilemanager.util.ApkIconHelper.isApkOrBundle(ext)
-        if (!isImage && !isVideo && !isApk) return null
+        val isDoc = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isDocumentThumbnailSupported(ext, localFile.name)
+        if (!isImage && !isVideo && !isApk && !isDoc) return null
 
         val ctx = context ?: return null
         if (Looper.myLooper() == Looper.getMainLooper()) {
-            val cacheManager = za.kilowatch.ultimatefilemanager.settings.LocalThumbnailCacheManager(ctx)
+            val cacheManager = za.kilowatch.ultimatefilemanager.settings.LocalThumbnailCacheManager.getInstance(ctx)
             val existing = cacheManager.getExistingDiskThumbnail(localFile)
             if (existing != null) {
                 val thumbFile = File(existing)
@@ -1253,7 +1267,7 @@ class UfmDocumentsProvider : DocumentsProvider() {
             return null
         }
         return try {
-            val cacheManager = za.kilowatch.ultimatefilemanager.settings.LocalThumbnailCacheManager(ctx)
+            val cacheManager = za.kilowatch.ultimatefilemanager.settings.LocalThumbnailCacheManager.getInstance(ctx)
             val thumbPath = runBlocking(Dispatchers.IO) {
                 withTimeoutOrNull(5_000L) {
                     cacheManager.getThumbnail(localFile, force = false)
@@ -1276,10 +1290,14 @@ class UfmDocumentsProvider : DocumentsProvider() {
         val docId   = buildNetDocId(share, file.path, isOnline)
         val mime    = if (file.isDirectory) Document.MIME_TYPE_DIR else getMimeType(file.name)
         val ext     = file.name.substringAfterLast('.', "").lowercase()
+        val ctx = context
+        val docThumbsActive = ctx != null &&
+            za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailPreferenceManager.isDocumentThumbnailsActive(ctx)
         val hasThumbnail = !file.isDirectory && (
             ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS ||
             ext in VIDEO_EXTENSIONS ||
-            za.kilowatch.ultimatefilemanager.util.ApkIconHelper.isApkOrBundle(ext)
+            za.kilowatch.ultimatefilemanager.util.ApkIconHelper.isApkOrBundle(ext) ||
+            (docThumbsActive && za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isDocumentThumbnailSupported(ext, file.name))
         )
         var flags   = when {
             share.readOnly  -> 0  // read-only: no write flags at all
@@ -1364,10 +1382,15 @@ class UfmDocumentsProvider : DocumentsProvider() {
         } else {
             if (file.canWrite()) flags = flags or Document.FLAG_SUPPORTS_WRITE or
                     Document.FLAG_SUPPORTS_DELETE or Document.FLAG_SUPPORTS_RENAME
-            // Advertise thumbnail support for images and videos so picker apps
+            // Advertise thumbnail support for images, videos, and supported documents so picker apps
             // (e.g. Projectivity) know they can call openDocumentThumbnail()
             val ext = file.extension.lowercase()
-            val hasThumbnail = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS || ext in VIDEO_EXTENSIONS
+            val ctx = context
+            val docThumbsActive = ctx != null &&
+                za.kilowatch.ultimatefilemanager.settings.ThumbnailPreferenceManager.isDocumentThumbnailsActive(ctx)
+            val hasThumbnail = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS ||
+                ext in VIDEO_EXTENSIONS ||
+                (docThumbsActive && za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isDocumentThumbnailSupported(ext, file.name))
             if (hasThumbnail) flags = flags or Document.FLAG_SUPPORTS_THUMBNAIL
         }
         return flags

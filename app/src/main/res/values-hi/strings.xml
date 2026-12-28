@@ -6144,6 +6144,12 @@ OK
     <string name="nt_enable_desc">
 नेटवर्क शेयर, Google Drive और OneDrive पर फ़ाइलों के लिए थंबनेल जनरेट और कैश करें।
 </string>
+    <string name="nt_doc_thumbnails_title">
+दस्तावेज़ थंबनेल
+</string>
+    <string name="nt_doc_thumbnails_desc">
+नेटवर्क शेयरों पर पीडीएफ, ऑफिस, ईपीयूबी और टेक्स्ट/कोड फ़ाइलों के लिए प्रथम पृष्ठ पूर्वावलोकन दिखाएं।
+</string>
     <string name="nt_cache_limit_title">
 कैश आकार सीमा
 </string>
@@ -6205,6 +6211,12 @@ OK
 </string>
     <string name="lt_enable_desc">
 स्थानीय वीडियो, ऑडियो कवर, APK और कैमरा छवियों के लिए थंबनेल उत्पन्न करें और कैश करें।
+</string>
+    <string name="lt_doc_thumbnails_title">
+दस्तावेज़ थंबनेल
+</string>
+    <string name="lt_doc_thumbnails_desc">
+पीडीएफ, वर्ड, एक्सेल, पावरपॉइंट, ईपीयूबी और टेक्स्ट/कोड फ़ाइलों के लिए प्रथम पृष्ठ पूर्वावलोकन दिखाएं।
 </string>
     <string name="lt_cache_limit_title">
 कैश आकार सीमा

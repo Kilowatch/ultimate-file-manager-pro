@@ -195,10 +195,13 @@ class RecycleBinAdapter(
         private val txtDateDeleted: TextView = view.findViewById(R.id.txtDateDeleted)
         private val checkSelect: CheckBox? = view.findViewById(R.id.checkSelect)
         private var apkJob: Job? = null
+        private var coilDisposable: coil3.request.Disposable? = null
 
         fun cancelPendingJob() {
             apkJob?.cancel()
             apkJob = null
+            coilDisposable?.dispose()
+            coilDisposable = null
         }
 
         fun bindSelectionState(entity: RecycleBinEntity) {
@@ -330,12 +333,14 @@ class RecycleBinAdapter(
                     val isImage = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS
                     val isApk = ApkIconHelper.isApkOrBundle(ext)
                     val isVideo = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.VIDEO_EXTENSIONS
+                    val isDoc = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isDocumentThumbnailSupported(ext, entity.fileName) &&
+                        za.kilowatch.ultimatefilemanager.settings.ThumbnailPreferenceManager.isDocumentThumbnailsActive(itemView.context)
 
                     when {
                         isImage -> {
                             imgFileIcon.imageTintList = null
                             imgFileIcon.scaleType = ImageView.ScaleType.CENTER_CROP
-                            imgFileIcon.load(file) {
+                            coilDisposable = imgFileIcon.load(file) {
                                 crossfade(200)
                                 allowHardware(false)
                                 scale(Scale.FILL)
@@ -353,7 +358,7 @@ class RecycleBinAdapter(
                                 withContext(Dispatchers.Main) {
                                     if (imgFileIcon.tag == file.absolutePath && drawable != null) {
                                         imgFileIcon.scaleType = ImageView.ScaleType.CENTER_INSIDE
-                                        imgFileIcon.load(drawable) {
+                                        coilDisposable = imgFileIcon.load(drawable) {
                                             crossfade(150)
                                             allowHardware(false)
                                         }
@@ -366,6 +371,37 @@ class RecycleBinAdapter(
                             imgFileIcon.scaleType = ImageView.ScaleType.CENTER_CROP
                             imgFileIcon.setImageResource(iconRes)
                         }
+                        isDoc -> {
+                            imgFileIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                            IconCustomizationManager.applyFileExtensionIcon(itemView.context, imgFileIcon, ext)
+                            imgFileIcon.tag = file.absolutePath
+                            apkJob = adapterScope.launch(Dispatchers.IO) {
+                                val localPath = za.kilowatch.ultimatefilemanager.settings.LocalThumbnailCacheManager
+                                    .getInstance(itemView.context)
+                                    .getThumbnail(file)
+                                if (localPath != null && File(localPath).exists()) {
+                                    withContext(Dispatchers.Main) {
+                                        if (imgFileIcon.tag == file.absolutePath) {
+                                            imgFileIcon.imageTintList = null
+                                            imgFileIcon.scaleType = ImageView.ScaleType.CENTER_CROP
+                                            coilDisposable = imgFileIcon.load(File(localPath)) {
+                                                crossfade(200)
+                                                allowHardware(false)
+                                                scale(Scale.FILL)
+                                                listener(
+                                                    onError = { _, _ ->
+                                                        if (imgFileIcon.tag == file.absolutePath) {
+                                                            imgFileIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                                                            IconCustomizationManager.applyFileExtensionIcon(itemView.context, imgFileIcon, ext)
+                                                        }
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         else -> {
                             imgFileIcon.scaleType = ImageView.ScaleType.FIT_CENTER
                             IconCustomizationManager.applyFileExtensionIcon(itemView.context, imgFileIcon, ext)
@@ -376,13 +412,21 @@ class RecycleBinAdapter(
                     IconCustomizationManager.applyFileExtensionIcon(itemView.context, imgFileIcon, ext)
                 }
             } else {
+                val isDoc = za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.isDocumentThumbnailSupported(ext, entity.fileName) &&
+                    za.kilowatch.ultimatefilemanager.settings.NetworkThumbnailPreferenceManager.isDocumentThumbnailsActive(itemView.context)
                 val isMedia = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.IMAGE_EXTENSIONS ||
                     ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.VIDEO_EXTENSIONS ||
-                    ext in ApkIconHelper.PACKAGE_EXTENSIONS
+                    ext in ApkIconHelper.PACKAGE_EXTENSIONS ||
+                    isDoc
                 if (isMedia) {
-                    imgFileIcon.imageTintList = null
-                    imgFileIcon.scaleType = ImageView.ScaleType.CENTER_CROP
-                    imgFileIcon.setImageResource(R.drawable.ic_photo_video)
+                    if (isDoc) {
+                        imgFileIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                        IconCustomizationManager.applyFileExtensionIcon(itemView.context, imgFileIcon, ext)
+                    } else {
+                        imgFileIcon.imageTintList = null
+                        imgFileIcon.scaleType = ImageView.ScaleType.CENTER_CROP
+                        imgFileIcon.setImageResource(R.drawable.ic_photo_video)
+                    }
                     val tag = entity.id.toString()
                     imgFileIcon.tag = tag
                     apkJob = adapterScope.launch(Dispatchers.IO) {
@@ -400,15 +444,29 @@ class RecycleBinAdapter(
                                 if (localPath != null) {
                                     withContext(Dispatchers.Main) {
                                         if (imgFileIcon.tag == tag) {
-                                            val ph = androidx.core.content.ContextCompat.getDrawable(
+                                            imgFileIcon.imageTintList = null
+                                            imgFileIcon.scaleType = ImageView.ScaleType.CENTER_CROP
+                                            val ph = if (isDoc) null else androidx.core.content.ContextCompat.getDrawable(
                                                 itemView.context, R.drawable.ic_photo_video
                                             )?.asImage()
-                                            imgFileIcon.load(File(localPath)) {
+                                            coilDisposable = imgFileIcon.load(File(localPath)) {
                                                 crossfade(200)
                                                 allowHardware(false)
                                                 scale(Scale.FILL)
-                                                placeholder(ph)
-                                                error(ph)
+                                                if (ph != null) {
+                                                    placeholder(ph)
+                                                    error(ph)
+                                                }
+                                                if (isDoc) {
+                                                    listener(
+                                                        onError = { _, _ ->
+                                                            if (imgFileIcon.tag == tag) {
+                                                                imgFileIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+                                                                IconCustomizationManager.applyFileExtensionIcon(itemView.context, imgFileIcon, ext)
+                                                            }
+                                                        }
+                                                    )
+                                                }
                                             }
                                         }
                                     }

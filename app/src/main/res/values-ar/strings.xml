@@ -6145,6 +6145,12 @@ OK الطويل
     <string name="nt_enable_desc">
 إنشاء وتخزين الصور المصغرة مؤقتًا للملفات على مشاركات الشبكة و Google Drive و OneDrive.
 </string>
+    <string name="nt_doc_thumbnails_title">
+الصور المصغرة للوثيقة
+</string>
+    <string name="nt_doc_thumbnails_desc">
+عرض معاينات الصفحة الأولى لملفات PDF وOffice وEPUB والنص/التعليمات البرمجية على مشاركات الشبكة.
+</string>
     <string name="nt_cache_limit_title">
 حد حجم التخزين المؤقت
 </string>
@@ -6206,6 +6212,12 @@ OK الطويل
 </string>
     <string name="lt_enable_desc">
 إنشاء الصور المصغّرة وتخزينها مؤقتًا للفيديوهات المحلية وأغلفة الصوت وملفات APK وصور الكاميرا.
+</string>
+    <string name="lt_doc_thumbnails_title">
+الصور المصغرة للوثيقة
+</string>
+    <string name="lt_doc_thumbnails_desc">
+عرض معاينات الصفحة الأولى لملفات PDF وWord وExcel وPowerPoint وEPUB والملفات النصية/التعليمية.
 </string>
     <string name="lt_cache_limit_title">
 حد حجم الذاكرة المؤقتة
