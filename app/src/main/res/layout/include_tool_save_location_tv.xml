@@ -74,6 +74,9 @@
         android:hint="@string/tool_output_name_hint"
         android:textColorHint="@color/tv_text_secondary"
         app:boxBackgroundColor="@android:color/transparent"
+        app:boxStrokeColor="@color/tv_glass_border"
+        app:boxStrokeWidth="1.5dp"
+        app:boxStrokeWidthFocused="2.5dp"
         app:hintTextColor="@color/tv_text_hint">
 
         <com.google.android.material.textfield.TextInputEditText

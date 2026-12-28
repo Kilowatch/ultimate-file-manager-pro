@@ -14,10 +14,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
-import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
-import com.tom_roush.pdfbox.pdmodel.PDDocument
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
@@ -32,6 +31,7 @@ import za.kilowatch.ultimatefilemanager.tools.model.PdfPageRangeParser
 import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 
 class PdfMergeSplitActivity : AppCompatActivity() {
 
@@ -46,12 +46,18 @@ class PdfMergeSplitActivity : AppCompatActivity() {
     private val selectedPaths = mutableListOf<String>()
     private lateinit var outputDestination: ToolOutputDestination
     private var userChoseDestination = false
+    private val cancelFlag = AtomicBoolean(false)
+    private var pageCountJob: Job? = null
 
     private lateinit var txtFileSummary: TextView
+    private lateinit var btnPickFiles: MaterialButton
+    private lateinit var btnClearFiles: MaterialButton
+    private lateinit var txtTotalPages: TextView
     private lateinit var edtPageRanges: TextInputEditText
     private lateinit var edtSplitEvery: TextInputEditText
     private lateinit var progressBar: ProgressBar
     private lateinit var btnProcess: MaterialButton
+    private lateinit var btnCancelOp: MaterialButton
 
     private val pickFilesLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -70,6 +76,7 @@ class PdfMergeSplitActivity : AppCompatActivity() {
                     ToolPickerHelper.updateSaveLocationLabel(this, outputDestination)
                 }
                 updateSummary()
+                if (mode == MODE_SPLIT) refreshSplitPageCount()
             }
         }
     }
@@ -100,7 +107,9 @@ class PdfMergeSplitActivity : AppCompatActivity() {
         setContentView(if (isTv) R.layout.activity_pdf_merge_split_tv else R.layout.activity_pdf_merge_split)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            )
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
@@ -111,17 +120,35 @@ class PdfMergeSplitActivity : AppCompatActivity() {
         )
 
         txtFileSummary = findViewById(R.id.txtFileSummary)
+        btnPickFiles = findViewById(R.id.btnPickFiles)
+        btnClearFiles = findViewById(R.id.btnClearFiles)
+        txtTotalPages = findViewById(R.id.txtTotalPages)
         edtPageRanges = findViewById(R.id.edtPageRanges)
         edtSplitEvery = findViewById(R.id.edtSplitEvery)
         progressBar = findViewById(R.id.progressBar)
         btnProcess = findViewById(R.id.btnProcess)
+        btnCancelOp = findViewById(R.id.btnCancelOp)
+
+        btnPickFiles.setText(
+            if (mode == MODE_MERGE) R.string.tool_add_files else R.string.tool_choose_file
+        )
+        btnClearFiles.setOnClickListener {
+            ToolFileStagingHelper.cleanupUnifiedPickerFiles(this, selectedPaths)
+            selectedPaths.clear()
+            updateSummary()
+        }
 
         findViewById<View>(R.id.layoutSplitOptions).visibility =
             if (mode == MODE_SPLIT) View.VISIBLE else View.GONE
 
-        intent.getStringArrayListExtra(ToolsHubActivity.EXTRA_PRESELECTED_PATHS)?.let {
-            selectedPaths.addAll(it)
+        intent.getStringArrayListExtra(ToolsHubActivity.EXTRA_PRESELECTED_PATHS)?.let { pre ->
+            if (mode == MODE_MERGE) {
+                selectedPaths.addAll(pre)
+            } else {
+                pre.firstOrNull()?.let { selectedPaths.add(it) }
+            }
             updateSummary()
+            if (mode == MODE_SPLIT) refreshSplitPageCount()
         }
 
         outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, selectedPaths.firstOrNull())
@@ -133,7 +160,7 @@ class PdfMergeSplitActivity : AppCompatActivity() {
             pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
         }
 
-        findViewById<View>(R.id.btnPickFiles).setOnClickListener {
+        btnPickFiles.setOnClickListener {
             pickFilesLauncher.launch(
                 ToolPickerHelper.buildFilePickerIntent(
                     this,
@@ -142,7 +169,15 @@ class PdfMergeSplitActivity : AppCompatActivity() {
                 )
             )
         }
+        btnCancelOp.setOnClickListener { cancelFlag.set(true) }
         btnProcess.setOnClickListener { runOperation() }
+    }
+
+    override fun onDestroy() {
+        cancelFlag.set(true)
+        pageCountJob?.cancel()
+        ToolFileStagingHelper.cleanupUnifiedPickerFiles(this, selectedPaths)
+        super.onDestroy()
     }
 
     private fun updateSummary() {
@@ -150,6 +185,41 @@ class PdfMergeSplitActivity : AppCompatActivity() {
             getString(R.string.tool_error_no_files)
         } else {
             selectedPaths.joinToString("\n") { p -> "• ${ToolFileStagingHelper.displayNameForPath(this, p)}" }
+        }
+        btnClearFiles.visibility =
+            if (mode == MODE_MERGE && selectedPaths.isNotEmpty()) View.VISIBLE else View.GONE
+        if (selectedPaths.isEmpty()) {
+            txtTotalPages.visibility = View.GONE
+        }
+    }
+
+    private fun refreshSplitPageCount() {
+        val firstPath = selectedPaths.firstOrNull()
+        if (firstPath == null) {
+            txtTotalPages.visibility = View.GONE
+            return
+        }
+        pageCountJob?.cancel()
+        pageCountJob = lifecycleScope.launch(Dispatchers.IO) {
+            val probeDir = ToolFileStagingHelper.createSessionTempDir(this@PdfMergeSplitActivity, "pdf_probe")
+            try {
+                val staged = ToolFileStagingHelper.stageToLocalFile(this@PdfMergeSplitActivity, firstPath, probeDir)?.localFile
+                val count = if (staged != null) {
+                    runCatching { PdfToolboxEngine.getPageCount(this@PdfMergeSplitActivity, staged) }.getOrNull()
+                } else {
+                    null
+                }
+                withContext(Dispatchers.Main) {
+                    if (count != null && count > 0) {
+                        txtTotalPages.text = getString(R.string.pdf_total_pages_label, count)
+                        txtTotalPages.visibility = View.VISIBLE
+                    } else {
+                        txtTotalPages.visibility = View.GONE
+                    }
+                }
+            } finally {
+                ToolFileStagingHelper.cleanupDir(probeDir)
+            }
         }
     }
 
@@ -164,12 +234,17 @@ class PdfMergeSplitActivity : AppCompatActivity() {
         }
 
         val customName = ToolPickerHelper.readCustomOutputName(this)
+        cancelFlag.set(false)
         btnProcess.isEnabled = false
         progressBar.progress = 0
         progressBar.visibility = View.VISIBLE
+        btnCancelOp.visibility = View.VISIBLE
+        if (isTv) btnCancelOp.requestFocus()
 
         lifecycleScope.launch(Dispatchers.IO) {
             val tempDir = ToolFileStagingHelper.createSessionTempDir(this@PdfMergeSplitActivity, "pdf_ms")
+            var pendingOutFile: File? = null
+            var pendingOutputs: List<File> = emptyList()
             try {
                 val staged = selectedPaths.mapNotNull {
                     ToolFileStagingHelper.stageToLocalFile(this@PdfMergeSplitActivity, it, tempDir)?.localFile
@@ -185,17 +260,27 @@ class PdfMergeSplitActivity : AppCompatActivity() {
                         }
                         return@launch
                     }
+                    val passwords = HashMap<File, String>()
+                    for (file in staged) {
+                        val pwd = PdfPasswordPromptHelper.resolvePasswordIfNeeded(this@PdfMergeSplitActivity, file)
+                            ?: return@launch
+                        if (pwd.isNotEmpty()) passwords[file] = pwd
+                    }
+
                     val desiredName = ToolOutputDestination.buildCustomFileName(
                         customName, "merged_${System.currentTimeMillis()}", "pdf"
                     )
-                    val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
+                    val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName).also { pendingOutFile = it }
                     val ok = PdfToolboxEngine.mergePdfs(
-                        this@PdfMergeSplitActivity,
-                        staged,
-                        outFile,
-                        onProgress = { pct -> runOnUiThread { progressBar.progress = pct } }
+                        context = this@PdfMergeSplitActivity,
+                        inputs = staged,
+                        output = outFile,
+                        passwords = passwords,
+                        onProgress = { pct -> runOnUiThread { progressBar.progress = pct } },
+                        isCancelled = { cancelFlag.get() }
                     )
-                    if (ok) {
+                    pendingOutFile = null
+                    if (ok && !cancelFlag.get()) {
                         val pub = ToolFileStagingHelper.publishOutputFiles(
                             this@PdfMergeSplitActivity, listOf(outFile), outputDestination
                         )
@@ -207,9 +292,13 @@ class PdfMergeSplitActivity : AppCompatActivity() {
                             ) { resetToolState() }
                         }
                     } else {
-                        outFile.delete()
+                        runCatching { outFile.delete() }
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(this@PdfMergeSplitActivity, R.string.tool_error_invalid_file, Toast.LENGTH_LONG).show()
+                            Toast.makeText(
+                                this@PdfMergeSplitActivity,
+                                if (cancelFlag.get()) R.string.tool_cancelled else R.string.tool_error_invalid_file,
+                                Toast.LENGTH_LONG
+                            ).show()
                         }
                     }
                 } else {
@@ -220,23 +309,45 @@ class PdfMergeSplitActivity : AppCompatActivity() {
                         }
                         return@launch
                     }
-                    PDFBoxResourceLoader.init(applicationContext)
-                    val totalPages = PDDocument.load(src).use { it.numberOfPages }
+                    val resolvedPwd = PdfPasswordPromptHelper.resolvePasswordIfNeeded(this@PdfMergeSplitActivity, src)
+                        ?: return@launch
+                    val pdfPassword = resolvedPwd.ifEmpty { null }
+
+                    val totalPages = PdfToolboxEngine.getPageCount(this@PdfMergeSplitActivity, src, pdfPassword)
+                    withContext(Dispatchers.Main) {
+                        txtTotalPages.text = getString(R.string.pdf_total_pages_label, totalPages)
+                        txtTotalPages.visibility = View.VISIBLE
+                    }
                     val everyN = edtSplitEvery.text?.toString()?.trim()?.toIntOrNull()
-                    val groups = if (everyN != null && everyN > 0) {
-                        PdfPageRangeParser.splitEveryN(totalPages, everyN)
-                    } else {
-                        val spec = edtPageRanges.text?.toString()?.trim().orEmpty()
-                        PdfPageRangeParser.parseRangeGroups(spec, totalPages)
+                    val spec = edtPageRanges.text?.toString()?.trim().orEmpty()
+                    val groups = when {
+                        everyN != null && everyN > 0 -> PdfPageRangeParser.splitEveryN(totalPages, everyN)
+                        spec.isNotEmpty() -> PdfPageRangeParser.parseRangeGroups(spec, totalPages)
+                        else -> PdfPageRangeParser.splitEveryN(totalPages, 1)
                     }
                     val rawOutputs = PdfToolboxEngine.splitPdf(
-                        this@PdfMergeSplitActivity,
-                        src,
-                        groups,
-                        outDir,
-                        onProgress = { pct -> runOnUiThread { progressBar.progress = pct } }
+                        context = this@PdfMergeSplitActivity,
+                        input = src,
+                        pageGroups = groups,
+                        outputDir = outDir,
+                        password = pdfPassword,
+                        onProgress = { pct -> runOnUiThread { progressBar.progress = pct } },
+                        isCancelled = { cancelFlag.get() }
                     )
+                    pendingOutputs = rawOutputs
+                    if (cancelFlag.get() || rawOutputs.isEmpty()) {
+                        rawOutputs.forEach { runCatching { it.delete() } }
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(
+                                this@PdfMergeSplitActivity,
+                                if (cancelFlag.get()) R.string.tool_cancelled else R.string.tool_error_invalid_file,
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                        return@launch
+                    }
                     val outputs = ToolFileStagingHelper.applyCustomPrefixToOutputs(outDir, rawOutputs, customName)
+                    pendingOutputs = emptyList()
                     val pub = ToolFileStagingHelper.publishOutputFiles(
                         this@PdfMergeSplitActivity, outputs, outputDestination
                     )
@@ -249,8 +360,12 @@ class PdfMergeSplitActivity : AppCompatActivity() {
                     }
                 }
             } catch (e: CancellationException) {
+                pendingOutFile?.let { runCatching { it.delete() } }
+                pendingOutputs.forEach { runCatching { it.delete() } }
                 throw e
             } catch (e: Exception) {
+                pendingOutFile?.let { runCatching { it.delete() } }
+                pendingOutputs.forEach { runCatching { it.delete() } }
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@PdfMergeSplitActivity, getString(R.string.tool_error_generic, e.message ?: ""), Toast.LENGTH_LONG).show()
                 }
@@ -258,13 +373,16 @@ class PdfMergeSplitActivity : AppCompatActivity() {
                 ToolFileStagingHelper.cleanupDir(tempDir)
                 withContext(Dispatchers.Main) {
                     progressBar.visibility = View.GONE
+                    btnCancelOp.visibility = View.GONE
                     btnProcess.isEnabled = true
+                    if (isTv) btnProcess.requestFocus()
                 }
             }
         }
     }
 
     private fun resetToolState() {
+        ToolFileStagingHelper.cleanupUnifiedPickerFiles(this, selectedPaths)
         selectedPaths.clear()
         updateSummary()
         ToolPickerHelper.clearOutputName(this)

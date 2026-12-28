@@ -2,13 +2,21 @@ package za.kilowatch.ultimatefilemanager.util
 
 import android.content.Context
 import androidx.exifinterface.media.ExifInterface
-import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.storage.SafFile
+import za.kilowatch.ultimatefilemanager.storage.SafTreeManager
+import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper
 import java.io.File
-import java.io.FileInputStream
-import java.io.FileOutputStream
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
+
+/**
+ * Destination mode for batch EXIF metadata stripping.
+ */
+enum class ExifCleanDestinationMode {
+    OVERWRITE_IN_PLACE,
+    SAVE_COPY_SAME_DIR,
+    SAVE_TO_CUSTOM_DIR
+}
 
 /**
  * Data holder representing parsed EXIF details for a photo.
@@ -73,10 +81,14 @@ object ExifPrivacyManager {
 
     /**
      * Returns true iff AndroidX [ExifInterface.saveAttributes] supports writing EXIF in-place.
-     * Adobe DNG and camera RAW files are read-only for EXIF operations.
+     * Adobe DNG, camera RAW, HEIC, AVIF, JXL, and BMP files are read-only for EXIF operations.
      */
     fun isWritableFormat(file: File): Boolean {
         return file.extension.lowercase() in WRITABLE_EXIF_EXTENSIONS
+    }
+
+    fun isRawFormat(file: File): Boolean {
+        return DngDecodeHelper.isRawExtension(file.extension)
     }
 
     private val GPS_ATTRIBUTES = arrayOf(
@@ -90,10 +102,20 @@ object ExifPrivacyManager {
         ExifInterface.TAG_GPS_DATESTAMP,
         ExifInterface.TAG_GPS_PROCESSING_METHOD,
         ExifInterface.TAG_GPS_AREA_INFORMATION,
+        ExifInterface.TAG_GPS_DEST_LATITUDE,
+        ExifInterface.TAG_GPS_DEST_LATITUDE_REF,
+        ExifInterface.TAG_GPS_DEST_LONGITUDE,
+        ExifInterface.TAG_GPS_DEST_LONGITUDE_REF,
         ExifInterface.TAG_GPS_DEST_BEARING,
         ExifInterface.TAG_GPS_DEST_BEARING_REF,
         ExifInterface.TAG_GPS_DEST_DISTANCE,
         ExifInterface.TAG_GPS_DEST_DISTANCE_REF,
+        ExifInterface.TAG_GPS_SATELLITES,
+        ExifInterface.TAG_GPS_STATUS,
+        ExifInterface.TAG_GPS_MEASURE_MODE,
+        ExifInterface.TAG_GPS_DOP,
+        ExifInterface.TAG_GPS_DIFFERENTIAL,
+        ExifInterface.TAG_GPS_H_POSITIONING_ERROR,
         ExifInterface.TAG_GPS_SPEED,
         ExifInterface.TAG_GPS_SPEED_REF,
         ExifInterface.TAG_GPS_TRACK,
@@ -156,17 +178,38 @@ object ExifPrivacyManager {
         ExifInterface.TAG_LIGHT_SOURCE
     )
 
+    private val XMP_GPS_ELEMENT_REGEX = Regex(
+        """<(?:[a-zA-Z0-9_]+:)?(?:GPS[a-zA-Z0-9_]*|Location[a-zA-Z0-9_]*|City|State|Country|CountryCode|Sublocation)\b[^>]*>.*?</(?:[a-zA-Z0-9_]+:)?(?:GPS[a-zA-Z0-9_]*|Location[a-zA-Z0-9_]*|City|State|Country|CountryCode|Sublocation)>""",
+        setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE)
+    )
+
+    private val XMP_GPS_ATTR_REGEX = Regex(
+        """\s+(?:[a-zA-Z0-9_]+:)?(?:GPS[a-zA-Z0-9_]*|Location[a-zA-Z0-9_]*|City|State|Country|CountryCode|Sublocation)\s*=\s*"[^"]*"""",
+        RegexOption.IGNORE_CASE
+    )
+
+    /**
+     * Scrubs GPS/location elements and attributes from XMP metadata without discarding unrelated XMP tags.
+     */
+    private fun scrubGpsFromXmp(exif: ExifInterface) {
+        val rawXmp = exif.getAttribute(ExifInterface.TAG_XMP) ?: return
+        val cleaned = rawXmp
+            .replace(XMP_GPS_ELEMENT_REGEX, "")
+            .replace(XMP_GPS_ATTR_REGEX, "")
+        if (cleaned != rawXmp) {
+            exif.setAttribute(ExifInterface.TAG_XMP, cleaned.ifBlank { null })
+        }
+    }
+
     /**
      * Read complete EXIF metadata details from a photo file.
      */
     fun readFullDetails(context: Context? = null, file: File): ExifMetadataDetails {
         return try {
-            val isSaf = context != null && (file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(context, file.absolutePath))
+            val isSaf = context != null && (file is SafFile || SafTreeManager.isSaf(context, file.absolutePath))
 
             val exif = if (isSaf && context != null) {
-                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(context, file.absolutePath)?.use { inStream ->
+                SafTreeManager.openInputStream(context, file.absolutePath)?.use { inStream ->
                     ExifInterface(inStream)
                 } ?: ExifInterface(file.absolutePath)
             } else {
@@ -182,7 +225,7 @@ object ExifPrivacyManager {
             val make = exif.getAttribute(ExifInterface.TAG_MAKE)?.trim()
             val model = exif.getAttribute(ExifInterface.TAG_MODEL)?.trim()
             val lens = exif.getAttribute(ExifInterface.TAG_LENS_MODEL)?.trim()
-            
+
             val focal = exif.getAttributeDouble(ExifInterface.TAG_FOCAL_LENGTH, 0.0).takeIf { it > 0 }?.let { "${it}mm" }
             val fNum = exif.getAttributeDouble(ExifInterface.TAG_F_NUMBER, 0.0).takeIf { it > 0 }?.let { "f/$it" }
             val expTime = exif.getAttributeDouble(ExifInterface.TAG_EXPOSURE_TIME, 0.0).takeIf { it > 0 }?.let { formatShutter(it) }
@@ -202,7 +245,7 @@ object ExifPrivacyManager {
             if (width == 0 || height == 0) {
                 val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 if (isSaf && context != null) {
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(context, file.absolutePath)?.use { inStream ->
+                    SafTreeManager.openInputStream(context, file.absolutePath)?.use { inStream ->
                         android.graphics.BitmapFactory.decodeStream(inStream, null, opts)
                     }
                 } else {
@@ -250,19 +293,17 @@ object ExifPrivacyManager {
     }
 
     /**
-     * Remove GPS geotags only from a single file in-place.
+     * Remove GPS geotags only from a single file in-place (including GPS entries in XMP).
      */
     fun removeGpsOnly(context: Context? = null, file: File): Boolean {
         if (!isWritableFormat(file)) return false
-        val isSaf = context != null && (file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(context, file.absolutePath))
+        val isSaf = context != null && (file is SafFile || SafTreeManager.isSaf(context, file.absolutePath))
 
         if (isSaf && context != null) {
             var tempFile: File? = null
             return try {
                 tempFile = File(context.cacheDir, "exif_gps_${System.currentTimeMillis()}_${file.name}")
-                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(context, file.absolutePath)?.use { input ->
+                SafTreeManager.openInputStream(context, file.absolutePath)?.use { input ->
                     tempFile.outputStream().use { output -> input.copyTo(output) }
                 } ?: return false
 
@@ -270,14 +311,13 @@ object ExifPrivacyManager {
                 for (attr in GPS_ATTRIBUTES) {
                     exif.setAttribute(attr, null)
                 }
+                scrubGpsFromXmp(exif)
                 exif.saveAttributes()
 
-                val outStream = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openOutputStream(context, file.absolutePath)
+                val outStream = SafTreeManager.openOutputStream(context, file.absolutePath)
                     ?: return false
                 outStream.use { out ->
-                    tempFile.inputStream().use { inp ->
-                        inp.copyTo(out)
-                    }
+                    tempFile.inputStream().use { inp -> inp.copyTo(out) }
                 }
                 true
             } catch (_: Exception) {
@@ -292,10 +332,46 @@ object ExifPrivacyManager {
             for (attr in GPS_ATTRIBUTES) {
                 exif.setAttribute(attr, null)
             }
+            scrubGpsFromXmp(exif)
             exif.saveAttributes()
+            if (context != null) {
+                ToolFileStagingHelper.notifyMediaScanner(context, listOf(file))
+            }
             true
         } catch (e: Exception) {
             false
+        }
+    }
+
+    private fun applyStripOptions(exif: ExifInterface, options: ExifPrivacyOptions) {
+        val currentOrientation = exif.getAttribute(ExifInterface.TAG_ORIENTATION)
+
+        if (options.stripGps) {
+            for (attr in GPS_ATTRIBUTES) exif.setAttribute(attr, null)
+        }
+        if (options.stripDevice) {
+            for (attr in DEVICE_ATTRIBUTES) exif.setAttribute(attr, null)
+        }
+        if (options.stripAuthor) {
+            for (attr in AUTHOR_ATTRIBUTES) exif.setAttribute(attr, null)
+        }
+        if (options.stripDates) {
+            for (attr in DATE_ATTRIBUTES) exif.setAttribute(attr, null)
+        }
+        if (options.stripCameraSettings) {
+            for (attr in CAMERA_SETTINGS_ATTRIBUTES) exif.setAttribute(attr, null)
+        }
+
+        // Handle XMP privacy: full wipe clears TAG_XMP completely; GPS-only scrubs GPS/location XML elements
+        if (options.stripGps && options.stripDevice && options.stripAuthor) {
+            exif.setAttribute(ExifInterface.TAG_XMP, null)
+        } else if (options.stripGps) {
+            scrubGpsFromXmp(exif)
+        }
+
+        // Always preserve display orientation tag so the photo does not rotate
+        if (currentOrientation != null) {
+            exif.setAttribute(ExifInterface.TAG_ORIENTATION, currentOrientation)
         }
     }
 
@@ -305,21 +381,15 @@ object ExifPrivacyManager {
      */
     fun stripMetadata(context: Context? = null, sourceFile: File, destinationFile: File, options: ExifPrivacyOptions): Boolean {
         if (!isWritableFormat(sourceFile)) return false
-        val isSaf = context != null && (sourceFile is za.kilowatch.ultimatefilemanager.storage.SafFile ||
-                    destinationFile is za.kilowatch.ultimatefilemanager.storage.SafFile ||
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(sourceFile.absolutePath) ||
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(destinationFile.absolutePath) ||
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(context, sourceFile.absolutePath) ||
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(context, destinationFile.absolutePath))
+        val isSrcSaf = context != null && (sourceFile is SafFile || SafTreeManager.isSaf(context, sourceFile.absolutePath))
+        val isDestSaf = context != null && (destinationFile is SafFile || SafTreeManager.isSaf(context, destinationFile.absolutePath))
 
-        if (isSaf && context != null) {
+        if ((isSrcSaf || isDestSaf) && context != null) {
             var tempFile: File? = null
             return try {
                 tempFile = File(context.cacheDir, "exif_strip_${System.currentTimeMillis()}_${sourceFile.name}")
-                if (sourceFile is za.kilowatch.ultimatefilemanager.storage.SafFile ||
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(sourceFile.absolutePath) ||
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(context, sourceFile.absolutePath)) {
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(context, sourceFile.absolutePath)?.use { input ->
+                if (isSrcSaf) {
+                    SafTreeManager.openInputStream(context, sourceFile.absolutePath)?.use { input ->
                         tempFile.outputStream().use { output -> input.copyTo(output) }
                     } ?: return false
                 } else {
@@ -327,49 +397,26 @@ object ExifPrivacyManager {
                 }
 
                 val exif = ExifInterface(tempFile.absolutePath)
-                val currentOrientation = exif.getAttribute(ExifInterface.TAG_ORIENTATION)
-
-                if (options.stripGps) {
-                    for (attr in GPS_ATTRIBUTES) exif.setAttribute(attr, null)
-                }
-                if (options.stripDevice) {
-                    for (attr in DEVICE_ATTRIBUTES) exif.setAttribute(attr, null)
-                }
-                if (options.stripAuthor) {
-                    for (attr in AUTHOR_ATTRIBUTES) exif.setAttribute(attr, null)
-                }
-                if (options.stripDates) {
-                    for (attr in DATE_ATTRIBUTES) exif.setAttribute(attr, null)
-                }
-                if (options.stripCameraSettings) {
-                    for (attr in CAMERA_SETTINGS_ATTRIBUTES) exif.setAttribute(attr, null)
-                }
-
-                if (currentOrientation != null) {
-                    exif.setAttribute(ExifInterface.TAG_ORIENTATION, currentOrientation)
-                }
-
+                applyStripOptions(exif, options)
                 exif.saveAttributes()
 
-                val isDestSaf = destinationFile is za.kilowatch.ultimatefilemanager.storage.SafFile ||
-                                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(destinationFile.absolutePath) ||
-                                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(context, destinationFile.absolutePath)
                 if (isDestSaf) {
-                    if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.exists(context, destinationFile.absolutePath)) {
+                    if (SafTreeManager.exists(context, destinationFile.absolutePath)) {
                         if (sourceFile.absolutePath != destinationFile.absolutePath) {
-                            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.delete(context, destinationFile.absolutePath)
-                            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.createFile(context, destinationFile.parent ?: "", destinationFile.name)
+                            SafTreeManager.delete(context, destinationFile.absolutePath)
+                            SafTreeManager.createFile(context, destinationFile.parent ?: "", destinationFile.name)
                         }
                     } else {
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.createFile(context, destinationFile.parent ?: "", destinationFile.name)
+                        SafTreeManager.createFile(context, destinationFile.parent ?: "", destinationFile.name)
                     }
-                    val outStream = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openOutputStream(context, destinationFile.absolutePath)
+                    val outStream = SafTreeManager.openOutputStream(context, destinationFile.absolutePath)
                         ?: return false
                     outStream.use { out ->
                         tempFile.inputStream().use { inp -> inp.copyTo(out) }
                     }
                 } else {
                     tempFile.copyTo(destinationFile, overwrite = true)
+                    ToolFileStagingHelper.notifyMediaScanner(context, listOf(destinationFile))
                 }
                 true
             } catch (_: Exception) {
@@ -387,30 +434,11 @@ object ExifPrivacyManager {
             }
 
             val exif = ExifInterface(target.absolutePath)
-            val currentOrientation = exif.getAttribute(ExifInterface.TAG_ORIENTATION)
-
-            if (options.stripGps) {
-                for (attr in GPS_ATTRIBUTES) exif.setAttribute(attr, null)
-            }
-            if (options.stripDevice) {
-                for (attr in DEVICE_ATTRIBUTES) exif.setAttribute(attr, null)
-            }
-            if (options.stripAuthor) {
-                for (attr in AUTHOR_ATTRIBUTES) exif.setAttribute(attr, null)
-            }
-            if (options.stripDates) {
-                for (attr in DATE_ATTRIBUTES) exif.setAttribute(attr, null)
-            }
-            if (options.stripCameraSettings) {
-                for (attr in CAMERA_SETTINGS_ATTRIBUTES) exif.setAttribute(attr, null)
-            }
-
-            // Always preserve display orientation tag so the photo does not rotate
-            if (currentOrientation != null) {
-                exif.setAttribute(ExifInterface.TAG_ORIENTATION, currentOrientation)
-            }
-
+            applyStripOptions(exif, options)
             exif.saveAttributes()
+            if (context != null) {
+                ToolFileStagingHelper.notifyMediaScanner(context, listOf(target))
+            }
             true
         } catch (e: Exception) {
             false
@@ -418,17 +446,26 @@ object ExifPrivacyManager {
     }
 
     /**
-     * Batch clean a list of files with progress reporting.
+     * Batch clean a list of files with explicit [ExifCleanDestinationMode] and progress reporting.
      */
     fun batchStripMetadata(
         context: Context? = null,
         files: List<File>,
         options: ExifPrivacyOptions,
         outputDir: File?,
+        mode: ExifCleanDestinationMode = if (outputDir != null) {
+            ExifCleanDestinationMode.SAVE_TO_CUSTOM_DIR
+        } else {
+            ExifCleanDestinationMode.OVERWRITE_IN_PLACE
+        },
         onProgress: (Int, Int) -> Unit
     ): Pair<Int, List<String>> {
         var successCount = 0
         val errors = mutableListOf<String>()
+
+        if (mode == ExifCleanDestinationMode.SAVE_TO_CUSTOM_DIR && outputDir == null) {
+            return Pair(0, listOf("No destination folder selected"))
+        }
 
         files.forEachIndexed { index, file ->
             onProgress(index + 1, files.size)
@@ -436,16 +473,54 @@ object ExifPrivacyManager {
                 return@forEachIndexed
             }
             try {
-                val destFile = if (outputDir == null) {
-                    file // In-place overwrite
-                } else {
-                    val isDestSaf = context != null && (outputDir is za.kilowatch.ultimatefilemanager.storage.SafFile ||
-                                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(outputDir.absolutePath) ||
-                                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(context, outputDir.absolutePath))
-                    if (isDestSaf) {
-                        za.kilowatch.ultimatefilemanager.storage.SafFile(za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getSafChildPath(outputDir.absolutePath, file.name))
-                    } else {
-                        File(outputDir, file.name)
+                val destFile: File = when (mode) {
+                    ExifCleanDestinationMode.OVERWRITE_IN_PLACE -> file
+                    ExifCleanDestinationMode.SAVE_COPY_SAME_DIR -> {
+                        val ext = file.extension
+                        val desiredName = if (ext.isNotEmpty()) {
+                            "${file.nameWithoutExtension}_cleaned.$ext"
+                        } else {
+                            "${file.nameWithoutExtension}_cleaned"
+                        }
+                        val isSrcSaf = context != null && (file is SafFile || SafTreeManager.isSaf(context, file.absolutePath))
+                        if (isSrcSaf && context != null) {
+                            val parentPath = file.parent ?: file.absolutePath.substringBeforeLast('/')
+                            var candidateName = desiredName
+                            var counter = 1
+                            while (SafTreeManager.exists(context, SafTreeManager.getSafChildPath(parentPath, candidateName))) {
+                                candidateName = if (ext.isNotEmpty()) {
+                                    "${file.nameWithoutExtension}_cleaned_$counter.$ext"
+                                } else {
+                                    "${file.nameWithoutExtension}_cleaned_$counter"
+                                }
+                                counter++
+                            }
+                            SafFile(SafTreeManager.getSafChildPath(parentPath, candidateName))
+                        } else {
+                            val parentDir = file.parentFile
+                                ?: (if (context != null) ToolFileStagingHelper.fallbackLocalDirectory(context) else File("."))
+                            ToolFileStagingHelper.uniqueFile(parentDir, desiredName)
+                        }
+                    }
+                    ExifCleanDestinationMode.SAVE_TO_CUSTOM_DIR -> {
+                        val targetDir = outputDir!!
+                        val isDestSaf = context != null && (targetDir is SafFile || SafTreeManager.isSaf(context, targetDir.absolutePath))
+                        if (isDestSaf && context != null) {
+                            val ext = file.extension
+                            var candidateName = file.name
+                            var counter = 1
+                            while (SafTreeManager.exists(context, SafTreeManager.getSafChildPath(targetDir.absolutePath, candidateName))) {
+                                candidateName = if (ext.isNotEmpty()) {
+                                    "${file.nameWithoutExtension}_$counter.$ext"
+                                } else {
+                                    "${file.nameWithoutExtension}_$counter"
+                                }
+                                counter++
+                            }
+                            SafFile(SafTreeManager.getSafChildPath(targetDir.absolutePath, candidateName))
+                        } else {
+                            ToolFileStagingHelper.uniqueFile(targetDir, file.name)
+                        }
                     }
                 }
 

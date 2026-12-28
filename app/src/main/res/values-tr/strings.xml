@@ -23171,7 +23171,7 @@ Anahtar Düzeni
 </string>
     <string name="vid_rot_180">180°</string>
     <string name="vid_rot_270">
-270° CCW
+270° CW
 </string>
     <string name="vid_rot_flip">
 Yatay Çevir
@@ -23202,6 +23202,170 @@ Yatay Çevir
 </string>
     <string name="pdf_watermark_default">
 GİZLİ
+</string>
+    <string name="tool_error_unsupported_abi">
+Medya işleme motoru bu cihazın CPU mimarisinde desteklenmiyor
+</string>
+    <string name="tool_open_file">
+Dosyayı Aç
+</string>
+    <string name="tool_more_files_count">
+• +%1$d tane daha
+</string>
+    <string name="tool_error_write_failed">
+Çıkış dosyası kaydedilemedi
+</string>
+    <string name="tool_error_network_share_missing">
+Seçilen ağ paylaşımı artık kullanılamıyor
+</string>
+    <string name="tool_error_upload_failed">
+Çıkış dosyası hedefe yüklenemedi
+</string>
+    <string name="tool_error_insufficient_space">
+Bu işlem için yeterli boş depolama alanı yok
+</string>
+    <string name="tool_error_empty_output">
+İşlem geçerli bir çıktı üretmedi
+</string>
+    <string name="tool_choose_file">
+Dosya Seç
+</string>
+    <string name="tool_clear_files">
+Temizlemek
+</string>
+    <string name="pdf_password_dialog_title">
+Şifre Korumalı PDF
+</string>
+    <string name="pdf_password_dialog_subtitle">
+İşlenmek üzere bu PDF\'nin kilidini açmak için şifreyi girin
+</string>
+    <string name="pdf_already_encrypted">
+Bu PDF zaten şifre korumalıdır
+</string>
+    <string name="pdf_not_encrypted">
+Bu PDF şifre korumalı değil
+</string>
+    <string name="pdf_total_pages_label">
+Toplam sayfalar: %1$d
+</string>
+    <string name="pdf_no_extractable_text">
+Bu PDF\'de çıkarılabilir metin bulunamadı. Taranan belgeler için Aranabilir OCR PDF\'yi deneyin.
+</string>
+    <string name="pdf_all_pages_blank">
+Tüm sayfalar boş görünüyor; hiçbir şey kaldırılmadı
+</string>
+    <string name="pdf_removed_blank_count">
+%1$d boş sayfa kaldırıldı
+</string>
+    <string name="pdf_watermark_opacity_label">
+Opaklık: %1$d%%
+</string>
+    <string name="pdf_watermark_style_center">
+ortalanmış
+</string>
+    <string name="pdf_watermark_style_tiled">
+kiremitli
+</string>
+    <string name="pdf_watermark_style_corners">
+Köşeler
+</string>
+    <string name="pdf_watermark_color_gray">
+Gri
+</string>
+    <string name="pdf_watermark_color_red">
+Kırmızı
+</string>
+    <string name="pdf_watermark_color_black">
+Siyah
+</string>
+    <string name="pdf_watermark_color_blue">
+Mavi
+</string>
+    <string name="pdf_crop_invalid_margin">
+0\'dan büyük geçerli bir kenar boşluğu eki girin
+</string>
+    <string name="pdf_format_png">PNG</string>
+    <string name="pdf_format_jpeg">JPEG</string>
+    <string name="pdf_sign_tv_touch_notice">
+Serbest el çizimi dokunmatik giriş gerektirir. TV\'ye hâlâ metin açıklamaları ekleyebilirsiniz.
+</string>
+    <string name="pdf_sign_acroform_filled">
+%1$d form alanı/alanları dolduruldu
+</string>
+    <string name="ocr_engine_error">
+OCR motoru başlatılamadı: %1$s
+</string>
+    <string name="ocr_empty_text_warning">
+Kopyalanacak veya kaydedilecek çıkarılmış metin yok
+</string>
+    <string name="qr_open_link_failed">
+Bu bağlantıyı açacak uygulama bulunamadı
+</string>
+    <string name="collage_photo_count">
+Seçilen: %1$d / 9 fotoğraf • %2$s
+</string>
+    <string name="collage_some_images_unreadable">
+Seçilen bazı görsellerin kodu çözülemedi ve atlandı
+</string>
+    <string name="compress_invalid_target_size">
+0\'dan büyük geçerli bir hedef dosya boyutu girin
+</string>
+    <string name="compress_already_under_target">
+Resim zaten hedef boyuttan daha küçük
+</string>
+    <string name="compress_invalid_dimensions">
+Geçerli bir pozitif genişlik veya yükseklik girin
+</string>
+    <string name="compress_lock_aspect">
+En boy oranını kilitle
+</string>
+    <string name="compress_source_dims">
+Orijinal: %1$d × %2$d piksel
+</string>
+    <string name="exif_select_folder_first">
+Lütfen önce bir hedef klasör seçin
+</string>
+    <string name="exif_unsupported_write_format">
+%1$s biçimi doğrudan EXIF ​​yazmayı desteklemiyor
+</string>
+    <string name="exif_single_clean_failed">
+Bu fotoğrafın meta verileri temizlenemedi
+</string>
+    <string name="exif_no_browser_for_map">
+Konumu açmak için tarayıcı veya harita uygulaması yok
+</string>
+    <string name="vid_speed_025">
+0,25× Ultra Yavaş
+</string>
+    <string name="vid_mute_audio_on">
+Sesi kapat: AÇIK
+</string>
+    <string name="vid_mute_audio_off">
+Sesi kapat: KAPALI
+</string>
+    <string name="media_duration_label">
+Süre: %1$s
+</string>
+    <string name="media_invalid_time_range">
+Bitiş zamanı başlangıç ​​zamanından büyük olmalı ve dosya süresi içinde olmalıdır
+</string>
+    <string name="media_gif_duration_capped">
+GIF aralığı 60 saniyeyle sınırlandı
+</string>
+    <string name="aud_all_silence_removed">
+Ses parçasının tamamı sessizlik eşiğinin altına düştü; dB eşiğini düşürmeyi deneyin
+</string>
+    <string name="aud_convert_failed">
+Bu dosya için ses dönüştürme işlemi başarısız oldu
+</string>
+    <string name="scanner_tv_not_supported">
+Belge Tarayıcı bir kamera gerektirir ve yalnızca mobil cihazlarda kullanılabilir
+</string>
+    <string name="gif_add_images">
+Resim Ekle
+</string>
+    <string name="tools_hub_no_results_in_category">
+%2$s içinde \"%1$s\" ile eşleşen araç yok
 </string>
 
     <!-- Favorite Folder Notification Badges (Issue #107) -->

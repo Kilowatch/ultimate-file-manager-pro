@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -20,20 +19,20 @@ import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolImageDecoder
 import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
 import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
-import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.tools.ocr.OfflineOcrEngine
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
-import java.io.File
 
 class ImageOcrActivity : AppCompatActivity() {
 
@@ -90,7 +89,7 @@ class ImageOcrActivity : AppCompatActivity() {
         setContentView(if (isTv) R.layout.activity_image_ocr_tv else R.layout.activity_image_ocr)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
@@ -109,12 +108,18 @@ class ImageOcrActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btnPickFile).setOnClickListener {
             pickImage.launch(
-                ToolPickerHelper.buildFilePickerIntent(this, ToolCatalog.IMAGE_EXTENSIONS, multiSelect = false)
+                ToolPickerHelper.buildFilePickerIntent(
+                    this,
+                    ToolImageDecoder.DECODABLE_IMAGE_EXTENSIONS,
+                    multiSelect = false
+                )
             )
         }
         findViewById<View>(R.id.btnCopy).setOnClickListener {
             val txt = edtExtractedText.text?.toString().orEmpty()
-            if (txt.isNotBlank()) {
+            if (txt.isBlank()) {
+                Toast.makeText(this, R.string.ocr_empty_text_warning, Toast.LENGTH_SHORT).show()
+            } else {
                 val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("OCR", txt))
                 Toast.makeText(this, R.string.ocr_copied_clipboard, Toast.LENGTH_SHORT).show()
@@ -133,6 +138,7 @@ class ImageOcrActivity : AppCompatActivity() {
         imgPreview.setImageDrawable(null)
         previewBitmap?.recycle()
         previewBitmap = null
+        selectedPath?.let { ToolFileStagingHelper.cleanupUnifiedPickerFiles(this, listOf(it)) }
         super.onDestroy()
     }
 
@@ -140,7 +146,7 @@ class ImageOcrActivity : AppCompatActivity() {
         ocrJob?.cancel()
         progressBar.visibility = View.VISIBLE
         ocrJob = lifecycleScope.launch(Dispatchers.IO) {
-            val bmp = decodeBounded(path, 2200)
+            val bmp = ToolImageDecoder.decodeBounded(this@ImageOcrActivity, path, maxDim = 2200)
             if (bmp == null) {
                 withContext(Dispatchers.Main) {
                     progressBar.visibility = View.GONE
@@ -148,21 +154,42 @@ class ImageOcrActivity : AppCompatActivity() {
                 }
                 return@launch
             }
-            val text = try {
-                OfflineOcrEngine.extractText(this@ImageOcrActivity, bmp)
-            } catch (e: CancellationException) {
-                bmp.recycle()
-                throw e
-            }
-            withContext(Dispatchers.Main) {
-                val old = previewBitmap
-                imgPreview.setImageBitmap(bmp)
-                previewBitmap = bmp
-                old?.recycle()
-                progressBar.visibility = View.GONE
-                edtExtractedText.setText(text)
-                if (text.isBlank()) {
-                    Toast.makeText(this@ImageOcrActivity, R.string.ocr_no_text_detected, Toast.LENGTH_LONG).show()
+            var handedOffToUi = false
+            try {
+                val result = OfflineOcrEngine.recognizeTextResult(this@ImageOcrActivity, bmp) { !isActive }
+                if (!isActive) return@launch
+                withContext(Dispatchers.Main) {
+                    val old = previewBitmap
+                    imgPreview.setImageBitmap(bmp)
+                    previewBitmap = bmp
+                    handedOffToUi = true
+                    old?.recycle()
+                    progressBar.visibility = View.GONE
+                    when (result) {
+                        is OfflineOcrEngine.OcrResult.Success -> {
+                            edtExtractedText.setText(result.text)
+                        }
+                        is OfflineOcrEngine.OcrResult.NoText -> {
+                            edtExtractedText.setText("")
+                            Toast.makeText(
+                                this@ImageOcrActivity,
+                                R.string.ocr_no_text_detected,
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                        is OfflineOcrEngine.OcrResult.Error -> {
+                            edtExtractedText.setText("")
+                            Toast.makeText(
+                                this@ImageOcrActivity,
+                                getString(R.string.ocr_engine_error, result.message),
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
+            } finally {
+                if (!handedOffToUi && !bmp.isRecycled) {
+                    bmp.recycle()
                 }
             }
         }
@@ -170,7 +197,10 @@ class ImageOcrActivity : AppCompatActivity() {
 
     private fun saveText() {
         val text = edtExtractedText.text?.toString().orEmpty()
-        if (text.isBlank()) return
+        if (text.isBlank()) {
+            Toast.makeText(this, R.string.ocr_empty_text_warning, Toast.LENGTH_SHORT).show()
+            return
+        }
         val customName = ToolPickerHelper.readCustomOutputName(this)
         btnSaveTxt.isEnabled = false
         progressBar.visibility = View.VISIBLE
@@ -200,7 +230,11 @@ class ImageOcrActivity : AppCompatActivity() {
                 throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@ImageOcrActivity, getString(R.string.tool_error_generic, e.message ?: ""), Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        this@ImageOcrActivity,
+                        getString(R.string.tool_error_generic, e.message ?: ""),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             } finally {
                 ToolFileStagingHelper.cleanupDir(tempDir)
@@ -220,15 +254,5 @@ class ImageOcrActivity : AppCompatActivity() {
         previewBitmap = null
         edtExtractedText.setText("")
         ToolPickerHelper.clearOutputName(this)
-    }
-
-    private fun decodeBounded(path: String, maxDim: Int): Bitmap? {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        ToolFileStagingHelper.openInput(this, path)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) sample *= 2
-        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-        return ToolFileStagingHelper.openInput(this, path)?.use { BitmapFactory.decodeStream(it, null, opts) }
     }
 }

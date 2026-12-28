@@ -23171,7 +23171,7 @@ GIF FPS: %1$d
 </string>
     <string name="vid_rot_180">180°</string>
     <string name="vid_rot_270">
-270° против часовой стрелки
+270° по часовой стрелке
 </string>
     <string name="vid_rot_flip">
 Перевернуть Гориз
@@ -23202,6 +23202,170 @@ GIF FPS: %1$d
 </string>
     <string name="pdf_watermark_default">
 КОНФИДЕНЦИАЛЬНО
+</string>
+    <string name="tool_error_unsupported_abi">
+Механизм обработки мультимедиа не поддерживается на этом устройстве. Архитектура ЦП.
+</string>
+    <string name="tool_open_file">
+Открыть файл
+</string>
+    <string name="tool_more_files_count">
+• +%1$d еще
+</string>
+    <string name="tool_error_write_failed">
+Не удалось сохранить выходной файл
+</string>
+    <string name="tool_error_network_share_missing">
+Выбранный сетевой ресурс больше не доступен.
+</string>
+    <string name="tool_error_upload_failed">
+Не удалось загрузить выходной файл в место назначения.
+</string>
+    <string name="tool_error_insufficient_space">
+Недостаточно свободного места для этой операции.
+</string>
+    <string name="tool_error_empty_output">
+Операция не дала действительных результатов
+</string>
+    <string name="tool_choose_file">
+Выберите файл
+</string>
+    <string name="tool_clear_files">
+Прозрачный
+</string>
+    <string name="pdf_password_dialog_title">
+PDF-файл, защищенный паролем
+</string>
+    <string name="pdf_password_dialog_subtitle">
+Введите пароль, чтобы разблокировать этот PDF-файл для обработки.
+</string>
+    <string name="pdf_already_encrypted">
+Этот PDF-файл уже защищен паролем
+</string>
+    <string name="pdf_not_encrypted">
+Этот PDF-файл не защищен паролем
+</string>
+    <string name="pdf_total_pages_label">
+Всего страниц: %1$d
+</string>
+    <string name="pdf_no_extractable_text">
+В этом PDF-файле не найден извлекаемый текст. Попробуйте PDF-файл с функцией распознавания текста с возможностью поиска для отсканированных документов.
+</string>
+    <string name="pdf_all_pages_blank">
+Все страницы кажутся пустыми — ничего не было удалено
+</string>
+    <string name="pdf_removed_blank_count">
+Удалены пустые страницы %1$d
+</string>
+    <string name="pdf_watermark_opacity_label">
+Непрозрачность: %1$d%%
+</string>
+    <string name="pdf_watermark_style_center">
+Центрировано
+</string>
+    <string name="pdf_watermark_style_tiled">
+Плиточный
+</string>
+    <string name="pdf_watermark_style_corners">
+Углы
+</string>
+    <string name="pdf_watermark_color_gray">
+Серый
+</string>
+    <string name="pdf_watermark_color_red">
+Красный
+</string>
+    <string name="pdf_watermark_color_black">
+Черный
+</string>
+    <string name="pdf_watermark_color_blue">
+Синий
+</string>
+    <string name="pdf_crop_invalid_margin">
+Введите допустимую вставку поля, превышающую 0.
+</string>
+    <string name="pdf_format_png">PNG</string>
+    <string name="pdf_format_jpeg">JPEG</string>
+    <string name="pdf_sign_tv_touch_notice">
+Для рисования от руки требуется сенсорный ввод. Вы по-прежнему можете добавлять текстовые аннотации на ТВ.
+</string>
+    <string name="pdf_sign_acroform_filled">
+Заполнено %1$d полей формы.
+</string>
+    <string name="ocr_engine_error">
+Механизм OCR не удалось инициализировать: %1$s
+</string>
+    <string name="ocr_empty_text_warning">
+Нет извлеченного текста для копирования или сохранения.
+</string>
+    <string name="qr_open_link_failed">
+Не найдено приложение, позволяющее открыть эту ссылку
+</string>
+    <string name="collage_photo_count">
+Выбрано: %1$d / 9 фотографий • %2$s
+</string>
+    <string name="collage_some_images_unreadable">
+Некоторые выбранные изображения не удалось декодировать и были пропущены.
+</string>
+    <string name="compress_invalid_target_size">
+Введите допустимый размер целевого файла больше 0.
+</string>
+    <string name="compress_already_under_target">
+Изображение уже меньше целевого размера
+</string>
+    <string name="compress_invalid_dimensions">
+Введите допустимую положительную ширину или высоту.
+</string>
+    <string name="compress_lock_aspect">
+Блокировка соотношения сторон
+</string>
+    <string name="compress_source_dims">
+Исходное: %1$d × %2$d пикселей.
+</string>
+    <string name="exif_select_folder_first">
+Пожалуйста, сначала выберите папку назначения
+</string>
+    <string name="exif_unsupported_write_format">
+Формат %1$s не поддерживает прямую запись EXIF.
+</string>
+    <string name="exif_single_clean_failed">
+Не удалось очистить метаданные этой фотографии.
+</string>
+    <string name="exif_no_browser_for_map">
+Ни браузер, ни приложение карт не доступны для открытия местоположения.
+</string>
+    <string name="vid_speed_025">
+0,25× Ультрамедленный
+</string>
+    <string name="vid_mute_audio_on">
+Отключить звук: ВКЛ.
+</string>
+    <string name="vid_mute_audio_off">
+Отключить звук: ВЫКЛ.
+</string>
+    <string name="media_duration_label">
+Продолжительность: %1$s
+</string>
+    <string name="media_invalid_time_range">
+Время окончания должно быть больше времени начала и находиться в пределах продолжительности файла.
+</string>
+    <string name="media_gif_duration_capped">
+Диапазон GIF ограничен 60 секундами.
+</string>
+    <string name="aud_all_silence_removed">
+Вся звуковая дорожка упала ниже порога тишины — попробуйте снизить порог в дБ.
+</string>
+    <string name="aud_convert_failed">
+Не удалось преобразовать аудио для этого файла.
+</string>
+    <string name="scanner_tv_not_supported">
+Для сканера документов требуется камера и он доступен только на мобильных устройствах.
+</string>
+    <string name="gif_add_images">
+Добавить изображения
+</string>
+    <string name="tools_hub_no_results_in_category">
+Нет инструментов, соответствующих \"%1$s\" в %2$s
 </string>
 
     <!-- Favorite Folder Notification Badges (Issue #107) -->

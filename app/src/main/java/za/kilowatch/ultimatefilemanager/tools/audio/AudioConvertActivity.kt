@@ -40,6 +40,7 @@ class AudioConvertActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_DEFAULT_FORMAT = "extra_default_format"
         const val EXTRA_TITLE_OVERRIDE = "extra_title_override"
+        const val EXTRA_IS_VIDEO_TO_MP3 = "extra_is_video_to_mp3"
     }
 
     private var isTv = false
@@ -54,6 +55,8 @@ class AudioConvertActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var btnProcess: MaterialButton
     private lateinit var btnCancelOp: MaterialButton
+    private var mobileBitrateGroup: ChipGroup? = null
+    private var tvBitrateButtons: List<Pair<MaterialButton, Int>> = emptyList()
 
     private val pickMediaLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -96,7 +99,7 @@ class AudioConvertActivity : AppCompatActivity() {
         setContentView(if (isTv) R.layout.activity_audio_convert_tv else R.layout.activity_audio_convert)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
@@ -105,7 +108,7 @@ class AudioConvertActivity : AppCompatActivity() {
         intent.getStringExtra(EXTRA_TITLE_OVERRIDE)?.let {
             findViewById<TextView>(R.id.txtTitle).text = it
         }
-        selectedFormat = intent.getStringExtra(EXTRA_DEFAULT_FORMAT) ?: "mp3"
+        selectedFormat = (intent.getStringExtra(EXTRA_DEFAULT_FORMAT) ?: "mp3").lowercase()
 
         txtSelectedFile = findViewById(R.id.txtSelectedFile)
         progressBar = findViewById(R.id.progressBar)
@@ -122,32 +125,60 @@ class AudioConvertActivity : AppCompatActivity() {
             pickFolderLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
         }
 
-        val isVideoToMp3 = intent.getStringExtra(EXTRA_TITLE_OVERRIDE) ==
-            getString(R.string.tool_aud_video_to_mp3_title)
+        val isVideoToMp3 = intent.getBooleanExtra(EXTRA_IS_VIDEO_TO_MP3, false) ||
+            intent.getStringExtra(EXTRA_TITLE_OVERRIDE) == getString(R.string.tool_aud_video_to_mp3_title)
         val allowedExts = if (isVideoToMp3) {
             ToolCatalog.VIDEO_EXTENSIONS
         } else {
             ToolCatalog.AUDIO_EXTENSIONS + ToolCatalog.VIDEO_EXTENSIONS
         }
-        findViewById<View>(R.id.btnPickFile).setOnClickListener {
+        val btnPickFile = findViewById<View>(R.id.btnPickFile)
+        btnPickFile.setOnClickListener {
             pickMediaLauncher.launch(
                 ToolPickerHelper.buildFilePickerIntent(this, allowedExts, multiSelect = false)
             )
         }
 
         if (isTv) {
-            val buttons = listOf(
+            val fmtButtons = listOf(
                 findViewById<MaterialButton>(R.id.btnTvMp3) to "mp3",
                 findViewById<MaterialButton>(R.id.btnTvM4a) to "m4a",
                 findViewById<MaterialButton>(R.id.btnTvWav) to "wav",
                 findViewById<MaterialButton>(R.id.btnTvFlac) to "flac",
                 findViewById<MaterialButton>(R.id.btnTvOgg) to "ogg"
             )
-            fun sync() = buttons.forEach { (b, f) -> b.isSelected = (f == selectedFormat) }
-            buttons.forEach { (b, f) -> b.setOnClickListener { selectedFormat = f; sync() } }
-            sync()
+            fun syncFmt() {
+                fmtButtons.forEach { (b, f) -> b.isSelected = (f == selectedFormat) }
+                syncBitrateEnabled()
+            }
+            fmtButtons.forEach { (b, f) -> b.setOnClickListener { selectedFormat = f; syncFmt() } }
+
+            tvBitrateButtons = listOf(
+                findViewById<MaterialButton>(R.id.btnTvBr128) to 128,
+                findViewById<MaterialButton>(R.id.btnTvBr192) to 192,
+                findViewById<MaterialButton>(R.id.btnTvBr256) to 256,
+                findViewById<MaterialButton>(R.id.btnTvBr320) to 320
+            )
+            fun syncBr() = tvBitrateButtons.forEach { (b, br) -> b.isSelected = (br == selectedBitrate) }
+            tvBitrateButtons.forEach { (b, br) -> b.setOnClickListener { selectedBitrate = br; syncBr() } }
+            syncBr()
+            syncFmt()
+            btnPickFile.post { btnPickFile.requestFocus() }
         } else {
             val fmtGroup = findViewById<ChipGroup>(R.id.chipGroupFormat)
+            val brGroup = findViewById<ChipGroup>(R.id.chipGroupBitrate)
+            mobileBitrateGroup = brGroup
+
+            val initialChipId = when (selectedFormat) {
+                "m4a" -> R.id.chipFmtM4a
+                "wav" -> R.id.chipFmtWav
+                "flac" -> R.id.chipFmtFlac
+                "ogg" -> R.id.chipFmtOgg
+                else -> R.id.chipFmtMp3
+            }
+            fmtGroup.check(initialChipId)
+            syncBitrateEnabled()
+
             fmtGroup.setOnCheckedStateChangeListener { _, checkedIds ->
                 selectedFormat = when (checkedIds.firstOrNull()) {
                     R.id.chipFmtM4a -> "m4a"
@@ -156,8 +187,8 @@ class AudioConvertActivity : AppCompatActivity() {
                     R.id.chipFmtOgg -> "ogg"
                     else -> "mp3"
                 }
+                syncBitrateEnabled()
             }
-            val brGroup = findViewById<ChipGroup>(R.id.chipGroupBitrate)
             brGroup.setOnCheckedStateChangeListener { _, checkedIds ->
                 selectedBitrate = when (checkedIds.firstOrNull()) {
                     R.id.chipBr128 -> 128
@@ -172,6 +203,24 @@ class AudioConvertActivity : AppCompatActivity() {
         btnProcess.setOnClickListener { runConvert() }
     }
 
+    private fun syncBitrateEnabled() {
+        val isLossless = selectedFormat == "wav" || selectedFormat == "flac"
+        val enabled = !isLossless
+        val alpha = if (enabled) 1.0f else 0.45f
+        mobileBitrateGroup?.let { group ->
+            group.isEnabled = enabled
+            group.alpha = alpha
+            for (i in 0 until group.childCount) {
+                group.getChildAt(i).isEnabled = enabled
+            }
+        }
+        tvBitrateButtons.forEach { (btn, _) ->
+            btn.isEnabled = enabled
+            btn.isFocusable = enabled
+            btn.alpha = alpha
+        }
+    }
+
     override fun onDestroy() {
         cancelFlag.set(true)
         super.onDestroy()
@@ -184,7 +233,7 @@ class AudioConvertActivity : AppCompatActivity() {
             return
         }
         if (!FFmpegMediaHelper.isAvailable()) {
-            Toast.makeText(this, R.string.tool_error_invalid_file, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.tool_error_unsupported_abi, Toast.LENGTH_LONG).show()
             return
         }
 
@@ -194,9 +243,11 @@ class AudioConvertActivity : AppCompatActivity() {
         progressBar.progress = 0
         progressBar.visibility = View.VISIBLE
         btnCancelOp.visibility = View.VISIBLE
+        if (isTv) btnCancelOp.requestFocus()
 
         lifecycleScope.launch(Dispatchers.IO) {
             val tempDir = ToolFileStagingHelper.createSessionTempDir(this@AudioConvertActivity, "aud_conv")
+            var outFile: File? = null
             try {
                 val staged = ToolFileStagingHelper.stageToLocalFile(this@AudioConvertActivity, src, tempDir)
                 if (staged == null) {
@@ -208,10 +259,20 @@ class AudioConvertActivity : AppCompatActivity() {
                 val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
                     this@AudioConvertActivity, outputDestination, tempDir
                 )
+                val estMultiplier = if (selectedFormat == "wav") 10L else 2L
+                val requiredBytes = (staged.localFile.length() * estMultiplier).coerceAtLeast(2L * 1024L * 1024L)
+                if (!ToolFileStagingHelper.hasEnoughSpace(outDir, requiredBytes)) {
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@AudioConvertActivity, R.string.tool_error_insufficient_space, Toast.LENGTH_LONG).show()
+                    }
+                    return@launch
+                }
+
                 val desiredName = ToolOutputDestination.buildCustomFileName(
                     customName, staged.localFile.nameWithoutExtension, selectedFormat
                 )
-                val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
+                val targetFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
+                outFile = targetFile
                 val cb = object : FFmpegMediaHelper.ProgressCallback {
                     override fun onProgress(percent: Int) {
                         runOnUiThread { progressBar.progress = percent }
@@ -220,14 +281,14 @@ class AudioConvertActivity : AppCompatActivity() {
                 }
                 val ok = FFmpegMediaHelper.nativeConvertAudio(
                     staged.localFile.absolutePath,
-                    outFile.absolutePath,
+                    targetFile.absolutePath,
                     selectedFormat,
                     selectedBitrate,
                     cb
                 )
-                if (ok && !cancelFlag.get() && outFile.exists() && outFile.length() > 0L) {
+                if (ok && !cancelFlag.get() && targetFile.exists() && targetFile.length() > 0L) {
                     val pub = ToolFileStagingHelper.publishOutputFiles(
-                        this@AudioConvertActivity, listOf(outFile), outputDestination
+                        this@AudioConvertActivity, listOf(targetFile), outputDestination
                     )
                     withContext(Dispatchers.Main) {
                         ToolPickerHelper.showCompletionDialog(
@@ -237,15 +298,24 @@ class AudioConvertActivity : AppCompatActivity() {
                         ) { resetToolState() }
                     }
                 } else {
-                    outFile.delete()
+                    targetFile.delete()
+                    val probe = FFmpegMediaHelper.nativeProbeMedia(staged.localFile.absolutePath)
+                    val hasAudioStream = probe == null || probe.size < 6 || probe[5] != 0L
                     withContext(Dispatchers.Main) {
-                        val msg = if (cancelFlag.get()) R.string.tool_cancelled else R.string.media_no_audio_stream
+                        val msg = when {
+                            cancelFlag.get() -> R.string.tool_cancelled
+                            ok -> R.string.tool_error_empty_output
+                            !hasAudioStream -> R.string.media_no_audio_stream
+                            else -> R.string.aud_convert_failed
+                        }
                         Toast.makeText(this@AudioConvertActivity, msg, Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: CancellationException) {
+                outFile?.delete()
                 throw e
             } catch (e: Exception) {
+                outFile?.delete()
                 withContext(Dispatchers.Main) {
                     Toast.makeText(
                         this@AudioConvertActivity,
@@ -255,10 +325,12 @@ class AudioConvertActivity : AppCompatActivity() {
                 }
             } finally {
                 ToolFileStagingHelper.cleanupDir(tempDir)
+                ToolFileStagingHelper.cleanupUnifiedPickerFiles(this@AudioConvertActivity, listOf(src))
                 withContext(Dispatchers.Main) {
                     progressBar.visibility = View.GONE
                     btnCancelOp.visibility = View.GONE
                     btnProcess.isEnabled = true
+                    if (isTv) btnProcess.requestFocus()
                 }
             }
         }

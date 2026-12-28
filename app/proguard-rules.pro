@@ -293,10 +293,42 @@
 -keep class com.amazon.device.drm.** { *; }
 -keepattributes *Annotation*
 
-# ── PDFBox-Android (PDF Conversion) ──────────────────────────────────────────
--keep class com.tom_roush.pdfbox.** { *; }
+# ── PDFBox-Android (Relies on bundled consumer rules; surgical keeps only) ───
+-keep class com.tom_roush.pdfbox.pdmodel.encryption.SecurityHandler { *; }
+-keep class * extends com.tom_roush.pdfbox.pdmodel.encryption.SecurityHandler {
+    public <init>(...);
+}
 -dontwarn javax.xml.stream.**
 -dontwarn javax.xml.namespace.**
+
+# ── ONNX Runtime Android (Surgical JNI FindClass / Constructor Keeps) ────────
+-keepclasseswithmembernames class ai.onnxruntime.** {
+    native <methods>;
+}
+-keep class ai.onnxruntime.MapInfo { <init>(...); }
+-keep class ai.onnxruntime.NodeInfo { <init>(...); }
+-keep class ai.onnxruntime.OnnxMap { <init>(...); }
+-keep class ai.onnxruntime.OnnxModelMetadata { <init>(...); }
+-keep class ai.onnxruntime.OnnxSequence { <init>(...); }
+-keep class ai.onnxruntime.OnnxSparseTensor { <init>(...); }
+-keep class ai.onnxruntime.OnnxTensor { <init>(...); }
+-keep class ai.onnxruntime.OnnxValue { *; }
+-keep class ai.onnxruntime.OrtException { <init>(...); }
+-keep class ai.onnxruntime.SequenceInfo { <init>(...); }
+-keep class ai.onnxruntime.TensorInfo { <init>(...); }
+-keep class ai.onnxruntime.ValueInfo { *; }
+-keep class ai.onnxruntime.OrtSession$SessionOptions$EpContextDataReadCallbackRegistration { <init>(...); }
+
+# ── Tesseract4Android / Leptonica (Surgical JNI Callback & Native Keeps) ─────
+-keepclasseswithmembernames class com.googlecode.tesseract.android.** {
+    native <methods>;
+}
+-keepclasseswithmembernames class com.googlecode.leptonica.android.** {
+    native <methods>;
+}
+-keep class com.googlecode.tesseract.android.TessBaseAPI {
+    void onProgressValues(int, int, int, int, int, int, int, int, int);
+}
 
 # ── Tools Hub JNI Progress/Cancel Callback (Surgical Keep Only) ──────────────
 -keep interface za.kilowatch.ultimatefilemanager.media.FFmpegMediaHelper$ProgressCallback {

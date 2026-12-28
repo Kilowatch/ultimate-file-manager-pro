@@ -71,8 +71,7 @@ sealed class ToolOutputDestination {
          * and rejecting path traversal segments ("." and "..").
          */
         fun joinRemotePath(baseDir: String, fileName: String): String {
-            val rawClean = fileName.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim()
-            val cleanName = if (rawClean.isEmpty() || rawClean == "." || rawClean == "..") "output" else rawClean
+            val cleanName = sanitizeFileName(fileName)
             val safeSegments = baseDir.trim()
                 .split('/', '\\')
                 .filter { it.isNotEmpty() && it != "." && it != ".." }
@@ -88,8 +87,7 @@ sealed class ToolOutputDestination {
          * appending `_1`, `_2`, ... before the file extension.
          */
         fun uniqueFileName(desiredName: String, existingNames: Set<String>): String {
-            val rawClean = desiredName.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim()
-            val cleanName = if (rawClean.isEmpty() || rawClean == "." || rawClean == "..") "output" else rawClean
+            val cleanName = sanitizeFileName(desiredName)
             val lowerSet = existingNames.map { it.lowercase() }.toSet()
             if (cleanName.lowercase() !in lowerSet) return cleanName
 
@@ -98,10 +96,45 @@ sealed class ToolOutputDestination {
             val ext = if (dotIdx > 0) cleanName.substring(dotIdx) else ""
             var counter = 1
             while (true) {
-                val candidate = "${base}_$counter$ext"
+                val candidate = clampUtf8Length("${base}_$counter", ext)
                 if (candidate.lowercase() !in lowerSet) return candidate
                 counter++
             }
+        }
+
+        /**
+         * Sanitizes a filename: removes invalid filesystem & ASCII control chars, trims trailing
+         * dots/spaces (invalid on FAT32/exFAT/SMB), and clamps UTF-8 length to <= 255 bytes.
+         */
+        fun sanitizeFileName(rawName: String): String {
+            val cleaned = rawName
+                .replace(Regex("[\\u0000-\\u001F\\u007F\\\\/:*?\"<>|]"), "_")
+                .trim()
+                .trimEnd('.', ' ')
+            if (cleaned.isEmpty() || cleaned == "." || cleaned == "..") return "output"
+            val dotIdx = cleaned.lastIndexOf('.')
+            return if (dotIdx > 0) {
+                clampUtf8Length(cleaned.substring(0, dotIdx), cleaned.substring(dotIdx))
+            } else {
+                clampUtf8Length(cleaned, "")
+            }
+        }
+
+        private fun clampUtf8Length(base: String, extWithDot: String, maxBytes: Int = 255): String {
+            val full = base + extWithDot
+            if (full.toByteArray(Charsets.UTF_8).size <= maxBytes) return full
+            val extBytes = extWithDot.toByteArray(Charsets.UTF_8).size
+            val budget = (maxBytes - extBytes).coerceAtLeast(1)
+            val sb = StringBuilder()
+            var used = 0
+            for (ch in base) {
+                val b = ch.toString().toByteArray(Charsets.UTF_8).size
+                if (used + b > budget) break
+                sb.append(ch)
+                used += b
+            }
+            val safeBase = sb.toString().trimEnd('.', ' ').ifEmpty { "output" }
+            return safeBase + extWithDot
         }
 
         /**
@@ -113,10 +146,11 @@ sealed class ToolOutputDestination {
             defaultBaseName: String,
             extension: String
         ): String {
-            val cleanExt = extension.trim().trimStart('.').replace(Regex("[\\\\/:*?\"<>|]"), "")
+            val cleanExt = extension.trim().trimStart('.')
+                .replace(Regex("[\\u0000-\\u001F\\u007F\\\\/:*?\"<>|]"), "")
             val sanitizedCustom = sanitizeBaseName(customInput, cleanExt)
             val base = sanitizedCustom ?: sanitizeBaseName(defaultBaseName, cleanExt) ?: "output"
-            return if (cleanExt.isEmpty()) base else "$base.$cleanExt"
+            return if (cleanExt.isEmpty()) clampUtf8Length(base, "") else clampUtf8Length(base, ".$cleanExt")
         }
 
         /**
@@ -126,11 +160,14 @@ sealed class ToolOutputDestination {
 
         private fun sanitizeBaseName(raw: String?, extensionToStrip: String): String? {
             if (raw.isNullOrBlank()) return null
-            var cleaned = raw.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_").trim()
+            var cleaned = raw.trim()
+                .replace(Regex("[\\u0000-\\u001F\\u007F\\\\/:*?\"<>|]"), "_")
+                .trim()
+                .trimEnd('.', ' ')
             if (extensionToStrip.isNotEmpty() &&
                 cleaned.endsWith(".$extensionToStrip", ignoreCase = true)
             ) {
-                cleaned = cleaned.dropLast(extensionToStrip.length + 1).trim()
+                cleaned = cleaned.dropLast(extensionToStrip.length + 1).trim().trimEnd('.', ' ')
             }
             if (cleaned.isEmpty() || cleaned == "." || cleaned == "..") return null
             return cleaned

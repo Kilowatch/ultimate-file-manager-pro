@@ -31,6 +31,7 @@ import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
 import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import za.kilowatch.ultimatefilemanager.util.PdfConverter
+import za.kilowatch.ultimatefilemanager.util.PdfLockOutcome
 import java.io.File
 
 class PdfLockUnlockActivity : AppCompatActivity() {
@@ -89,7 +90,9 @@ class PdfLockUnlockActivity : AppCompatActivity() {
         setContentView(if (isTv) R.layout.activity_pdf_lock_unlock_tv else R.layout.activity_pdf_lock_unlock)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            )
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
@@ -147,6 +150,11 @@ class PdfLockUnlockActivity : AppCompatActivity() {
         btnProcess.setOnClickListener { runLockUnlock() }
     }
 
+    override fun onDestroy() {
+        ToolFileStagingHelper.cleanupUnifiedPickerFiles(this, listOfNotNull(selectedPath))
+        super.onDestroy()
+    }
+
     private fun runLockUnlock() {
         val src = selectedPath
         if (src.isNullOrBlank()) {
@@ -170,6 +178,7 @@ class PdfLockUnlockActivity : AppCompatActivity() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             val tempDir = ToolFileStagingHelper.createSessionTempDir(this@PdfLockUnlockActivity, "pdf_lock")
+            var pendingOutFile: File? = null
             try {
                 val staged = ToolFileStagingHelper.stageToLocalFile(this@PdfLockUnlockActivity, src, tempDir)
                 if (staged == null) {
@@ -185,39 +194,45 @@ class PdfLockUnlockActivity : AppCompatActivity() {
                 val desiredName = ToolOutputDestination.buildCustomFileName(
                     customName, "${staged.localFile.nameWithoutExtension}_$suffix", "pdf"
                 )
-                val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
+                val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName).also { pendingOutFile = it }
                 val converter = PdfConverter(this@PdfLockUnlockActivity)
-                val ok = if (lockMode) {
-                    converter.lockPdf(staged.localFile.absolutePath, outFile.absolutePath, pwd)
+                val outcome = if (lockMode) {
+                    converter.lockPdfWithOutcome(staged.localFile.absolutePath, outFile.absolutePath, pwd)
                 } else {
-                    converter.unlockPdf(staged.localFile.absolutePath, outFile.absolutePath, pwd)
+                    converter.unlockPdfWithOutcome(staged.localFile.absolutePath, outFile.absolutePath, pwd)
                 }
-                val pubResult = if (ok) {
-                    ToolFileStagingHelper.publishOutputFiles(
+
+                if (outcome == PdfLockOutcome.SUCCESS) {
+                    pendingOutFile = null
+                    val pubResult = ToolFileStagingHelper.publishOutputFiles(
                         this@PdfLockUnlockActivity, listOf(outFile), outputDestination
                     )
-                } else {
-                    outFile.delete()
-                    null
-                }
-                withContext(Dispatchers.Main) {
-                    if (pubResult != null) {
+                    withContext(Dispatchers.Main) {
                         ToolPickerHelper.showCompletionDialog(
                             this@PdfLockUnlockActivity,
                             pubResult,
                             outputDestination
                         ) { resetToolState() }
-                    } else {
-                        Toast.makeText(
-                            this@PdfLockUnlockActivity,
-                            if (lockMode) R.string.tool_error_invalid_file else R.string.tool_password_wrong,
-                            Toast.LENGTH_LONG
-                        ).show()
+                    }
+                } else {
+                    runCatching { outFile.delete() }
+                    pendingOutFile = null
+                    val errRes = when (outcome) {
+                        PdfLockOutcome.ALREADY_ENCRYPTED -> R.string.pdf_already_encrypted
+                        PdfLockOutcome.NOT_ENCRYPTED -> R.string.pdf_not_encrypted
+                        PdfLockOutcome.WRONG_PASSWORD -> R.string.tool_password_wrong
+                        PdfLockOutcome.IO_ERROR -> R.string.tool_error_write_failed
+                        else -> R.string.tool_error_invalid_file
+                    }
+                    withContext(Dispatchers.Main) {
+                        Toast.makeText(this@PdfLockUnlockActivity, errRes, Toast.LENGTH_LONG).show()
                     }
                 }
             } catch (e: CancellationException) {
+                pendingOutFile?.let { runCatching { it.delete() } }
                 throw e
             } catch (e: Exception) {
+                pendingOutFile?.let { runCatching { it.delete() } }
                 withContext(Dispatchers.Main) {
                     Toast.makeText(
                         this@PdfLockUnlockActivity,
@@ -236,6 +251,7 @@ class PdfLockUnlockActivity : AppCompatActivity() {
     }
 
     private fun resetToolState() {
+        ToolFileStagingHelper.cleanupUnifiedPickerFiles(this, listOfNotNull(selectedPath))
         selectedPath = null
         txtSelectedFile.setText(R.string.tool_error_no_files)
         edtPassword.setText("")

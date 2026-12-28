@@ -158,11 +158,20 @@
                     android:textColor="@color/tv_text_primary" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <TextView
+                android:id="@+id/txtTvTouchNotice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/pdf_sign_tv_touch_notice"
+                android:textColor="@color/tv_text_secondary"
+                android:textSize="14sp" />
+
             <za.kilowatch.ultimatefilemanager.tools.pdf.SignaturePadView
                 android:id="@+id/signaturePad"
                 android:layout_width="match_parent"
                 android:layout_height="120dp"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:background="@android:color/white" />
 
             <com.google.android.material.button.MaterialButton

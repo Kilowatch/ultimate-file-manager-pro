@@ -1,4 +1,4 @@
-﻿#include <jni.h>
+#include <jni.h>
 #include <android/bitmap.h>
 #include <android/log.h>
 #include <libavcodec/avcodec.h>
@@ -13,8 +13,10 @@
 #include <libavutil/channel_layout.h>
 #include <libavutil/opt.h>
 #include <libavutil/imgutils.h>
+#include <libavutil/display.h>
 #include <libavutil/log.h>
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 #include <lame.h>
 #include <rnnoise.h>
@@ -1261,6 +1263,327 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeConvertToMp4
     return JNI_TRUE;
 }
 
+/* Shared helpers for media tools */
+static int get_stream_rotation_deg(AVStream *st) {
+    if (!st || !st->codecpar) return 0;
+    const AVPacketSideData *sd = av_packet_side_data_get(
+        st->codecpar->coded_side_data,
+        st->codecpar->nb_coded_side_data,
+        AV_PKT_DATA_DISPLAYMATRIX);
+    if (!sd || !sd->data || sd->size < 9 * (int)sizeof(int32_t)) return 0;
+    double theta = av_display_rotation_get((const int32_t *)sd->data);
+    if (isnan(theta)) return 0;
+    int cw = ((int)lrint(-theta)) % 360;
+    if (cw < 0) cw += 360;
+    if (cw >= 45 && cw < 135) return 90;
+    if (cw >= 135 && cw < 225) return 180;
+    if (cw >= 225 && cw < 315) return 270;
+    return 0;
+}
+
+static const char *get_display_rotation_filter(AVStream *st) {
+    int cw = get_stream_rotation_deg(st);
+    if (cw == 90) return "transpose=1";
+    if (cw == 270) return "transpose=2";
+    if (cw == 180) return "hflip,vflip";
+    return NULL;
+}
+
+static int clamp_aac_sample_rate(int sr) {
+    static const int valid_rates[] = {
+        8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000, 64000, 88200, 96000
+    };
+    const int n = (int)(sizeof(valid_rates) / sizeof(valid_rates[0]));
+    if (sr <= 0) return 44100;
+    int best = valid_rates[0];
+    int best_diff = abs(sr - best);
+    for (int i = 1; i < n; i++) {
+        int diff = abs(sr - valid_rates[i]);
+        if (diff < best_diff) {
+            best_diff = diff;
+            best = valid_rates[i];
+        }
+    }
+    return best;
+}
+
+static int is_mp4_audio_codec(enum AVCodecID id) {
+    return id == AV_CODEC_ID_AAC || id == AV_CODEC_ID_MP3;
+}
+
+static int is_mp4_video_codec(enum AVCodecID id) {
+    return id == AV_CODEC_ID_H264 || id == AV_CODEC_ID_HEVC || id == AV_CODEC_ID_MPEG4;
+}
+
+static int write_header_faststart(AVFormatContext *out_ctx) {
+    AVDictionary *opts = NULL;
+    av_dict_set(&opts, "movflags", "+faststart", 0);
+    int ret = avformat_write_header(out_ctx, &opts);
+    av_dict_free(&opts);
+    return ret;
+}
+
+static int is_mp4_like_format(const AVOutputFormat *ofmt) {
+    if (!ofmt || !ofmt->name) return 0;
+    return strstr(ofmt->name, "mp4") != NULL ||
+           strstr(ofmt->name, "ipod") != NULL ||
+           strstr(ofmt->name, "mov") != NULL;
+}
+
+static int find_real_video_stream(AVFormatContext *ctx) {
+    int v_idx = av_find_best_stream(ctx, AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
+    if (v_idx >= 0 && !(ctx->streams[v_idx]->disposition & AV_DISPOSITION_ATTACHED_PIC)) {
+        return v_idx;
+    }
+    for (unsigned i = 0; i < ctx->nb_streams; i++) {
+        if (ctx->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_VIDEO &&
+            !(ctx->streams[i]->disposition & AV_DISPOSITION_ATTACHED_PIC)) {
+            return (int)i;
+        }
+    }
+    return -1;
+}
+
+static int encode_audio_frame_to_out(
+    AVCodecContext *enc_ctx, AVFormatContext *out_ctx, AVStream *out_st,
+    AVFrame *frame, AVPacket *out_pkt, int64_t *written_packets
+) {
+    int ret = avcodec_send_frame(enc_ctx, frame);
+    if (ret == AVERROR(EAGAIN)) {
+        while (avcodec_receive_packet(enc_ctx, out_pkt) == 0) {
+            out_pkt->stream_index = out_st->index;
+            av_packet_rescale_ts(out_pkt, enc_ctx->time_base, out_st->time_base);
+            if (av_interleaved_write_frame(out_ctx, out_pkt) >= 0 && written_packets) {
+                (*written_packets)++;
+            }
+            av_packet_unref(out_pkt);
+        }
+        ret = avcodec_send_frame(enc_ctx, frame);
+    }
+    if (ret < 0 && ret != AVERROR_EOF) return ret;
+    while (avcodec_receive_packet(enc_ctx, out_pkt) == 0) {
+        out_pkt->stream_index = out_st->index;
+        av_packet_rescale_ts(out_pkt, enc_ctx->time_base, out_st->time_base);
+        if (av_interleaved_write_frame(out_ctx, out_pkt) >= 0 && written_packets) {
+            (*written_packets)++;
+        }
+        av_packet_unref(out_pkt);
+    }
+    return 0;
+}
+
+static int encode_video_frame_to_out(
+    AVCodecContext *enc_ctx, AVFormatContext *out_ctx, AVStream *out_st,
+    AVFrame *frame, AVPacket *out_pkt, int64_t *written_packets
+) {
+    int ret = avcodec_send_frame(enc_ctx, frame);
+    if (ret == AVERROR(EAGAIN)) {
+        while (avcodec_receive_packet(enc_ctx, out_pkt) == 0) {
+            out_pkt->stream_index = out_st->index;
+            av_packet_rescale_ts(out_pkt, enc_ctx->time_base, out_st->time_base);
+            if (av_interleaved_write_frame(out_ctx, out_pkt) >= 0 && written_packets) {
+                (*written_packets)++;
+            }
+            av_packet_unref(out_pkt);
+        }
+        ret = avcodec_send_frame(enc_ctx, frame);
+    }
+    if (ret < 0 && ret != AVERROR_EOF) return ret;
+    while (avcodec_receive_packet(enc_ctx, out_pkt) == 0) {
+        out_pkt->stream_index = out_st->index;
+        av_packet_rescale_ts(out_pkt, enc_ctx->time_base, out_st->time_base);
+        if (av_interleaved_write_frame(out_ctx, out_pkt) >= 0 && written_packets) {
+            (*written_packets)++;
+        }
+        av_packet_unref(out_pkt);
+    }
+    return 0;
+}
+
+static void drain_audio_fifo_to_encoder(
+    AVAudioFifo *fifo, AVCodecContext *enc_ctx, AVFormatContext *out_ctx,
+    AVStream *out_st, AVFrame *out_f, AVPacket *out_pkt,
+    int frame_size, int64_t *next_pts, int64_t *written_packets
+) {
+    int can_small = (enc_ctx->codec &&
+        ((enc_ctx->codec->capabilities & AV_CODEC_CAP_SMALL_LAST_FRAME) ||
+         (enc_ctx->codec->capabilities & AV_CODEC_CAP_VARIABLE_FRAME_SIZE)));
+    while (av_audio_fifo_size(fifo) > 0) {
+        int avail = av_audio_fifo_size(fifo);
+        int to_read = avail >= frame_size ? frame_size : avail;
+        int alloc_n = (to_read < frame_size && !can_small) ? frame_size : to_read;
+        out_f->nb_samples = alloc_n;
+        av_channel_layout_copy(&out_f->ch_layout, &enc_ctx->ch_layout);
+        out_f->format = enc_ctx->sample_fmt;
+        out_f->sample_rate = enc_ctx->sample_rate;
+        if (av_frame_get_buffer(out_f, 0) >= 0) {
+            if (alloc_n > to_read) {
+                av_samples_set_silence(out_f->data, to_read, alloc_n - to_read,
+                                       enc_ctx->ch_layout.nb_channels, enc_ctx->sample_fmt);
+            }
+            av_audio_fifo_read(fifo, (void **)out_f->data, to_read);
+            out_f->pts = *next_pts;
+            *next_pts += alloc_n;
+            encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, out_f, out_pkt, written_packets);
+        }
+        av_frame_unref(out_f);
+    }
+}
+
+/* Probe first video frame to obtain true pixel format & dimensions, then rewind */
+static int probe_first_video_frame(
+    AVFormatContext *in_ctx, int v_idx, AVCodecContext *dec_ctx,
+    int *out_w, int *out_h, enum AVPixelFormat *out_pix_fmt, AVRational *out_sar
+) {
+    AVPacket *pkt = av_packet_alloc();
+    AVFrame *f = av_frame_alloc();
+    int found = 0;
+    if (pkt && f) {
+        int packets_checked = 0;
+        while (!found && av_read_frame(in_ctx, pkt) >= 0 && packets_checked < 500) {
+            if (pkt->stream_index == v_idx) {
+                packets_checked++;
+                if (avcodec_send_packet(dec_ctx, pkt) >= 0) {
+                    if (avcodec_receive_frame(dec_ctx, f) == 0) {
+                        *out_w = f->width;
+                        *out_h = f->height;
+                        *out_pix_fmt = (enum AVPixelFormat)f->format;
+                        *out_sar = f->sample_aspect_ratio;
+                        found = 1;
+                    }
+                }
+            }
+            av_packet_unref(pkt);
+        }
+        if (!found) {
+            avcodec_send_packet(dec_ctx, NULL);
+            if (avcodec_receive_frame(dec_ctx, f) == 0) {
+                *out_w = f->width;
+                *out_h = f->height;
+                *out_pix_fmt = (enum AVPixelFormat)f->format;
+                *out_sar = f->sample_aspect_ratio;
+                found = 1;
+            }
+        }
+    }
+    av_frame_free(&f);
+    av_packet_free(&pkt);
+    int64_t start_ts = (in_ctx->start_time != AV_NOPTS_VALUE) ? in_ctx->start_time : 0;
+    av_seek_frame(in_ctx, -1, start_ts, AVSEEK_FLAG_BACKWARD);
+    avcodec_flush_buffers(dec_ctx);
+    return found;
+}
+
+/* Probe first audio frame to obtain true sample_fmt, ch_layout, sample_rate, then rewind */
+static int probe_first_audio_frame(
+    AVFormatContext *in_ctx, int a_idx, AVCodecContext *dec_ctx,
+    int *out_sr, enum AVSampleFormat *out_fmt, AVChannelLayout *out_ch
+) {
+    AVPacket *pkt = av_packet_alloc();
+    AVFrame *f = av_frame_alloc();
+    int found = 0;
+    if (pkt && f) {
+        int packets_checked = 0;
+        while (!found && av_read_frame(in_ctx, pkt) >= 0 && packets_checked < 500) {
+            if (pkt->stream_index == a_idx) {
+                packets_checked++;
+                if (avcodec_send_packet(dec_ctx, pkt) >= 0) {
+                    if (avcodec_receive_frame(dec_ctx, f) == 0) {
+                        *out_sr = f->sample_rate > 0 ? f->sample_rate : (dec_ctx->sample_rate > 0 ? dec_ctx->sample_rate : 44100);
+                        *out_fmt = (enum AVSampleFormat)f->format;
+                        if (f->ch_layout.nb_channels > 0) {
+                            av_channel_layout_copy(out_ch, &f->ch_layout);
+                        } else if (dec_ctx->ch_layout.nb_channels > 0) {
+                            av_channel_layout_copy(out_ch, &dec_ctx->ch_layout);
+                        } else {
+                            av_channel_layout_default(out_ch, 2);
+                        }
+                        found = 1;
+                    }
+                }
+            }
+            av_packet_unref(pkt);
+        }
+        if (!found) {
+            avcodec_send_packet(dec_ctx, NULL);
+            if (avcodec_receive_frame(dec_ctx, f) == 0) {
+                *out_sr = f->sample_rate > 0 ? f->sample_rate : 44100;
+                *out_fmt = (enum AVSampleFormat)f->format;
+                if (f->ch_layout.nb_channels > 0) av_channel_layout_copy(out_ch, &f->ch_layout);
+                else av_channel_layout_default(out_ch, 2);
+                found = 1;
+            }
+        }
+    }
+    av_frame_free(&f);
+    av_packet_free(&pkt);
+    int64_t start_ts = (in_ctx->start_time != AV_NOPTS_VALUE) ? in_ctx->start_time : 0;
+    av_seek_frame(in_ctx, -1, start_ts, AVSEEK_FLAG_BACKWARD);
+    avcodec_flush_buffers(dec_ctx);
+    return found;
+}
+
+/* ── 0. Fast Media Probe [durationMs, width, height, fpsX100, rotationDeg, hasAudio] ── */
+JNIEXPORT jlongArray JNICALL
+Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeProbeMedia(
+    JNIEnv *env, jobject thiz, jstring media_path
+) {
+    const char *in_path = (*env)->GetStringUTFChars(env, media_path, NULL);
+    if (!in_path) return NULL;
+
+    AVFormatContext *in_ctx = NULL;
+    if (avformat_open_input(&in_ctx, in_path, NULL, NULL) < 0 ||
+        avformat_find_stream_info(in_ctx, NULL) < 0) {
+        if (in_ctx) avformat_close_input(&in_ctx);
+        (*env)->ReleaseStringUTFChars(env, media_path, in_path);
+        return NULL;
+    }
+    (*env)->ReleaseStringUTFChars(env, media_path, in_path);
+
+    int v_idx = find_real_video_stream(in_ctx);
+    int a_idx = av_find_best_stream(in_ctx, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
+
+    jlong duration_ms = 0;
+    if (in_ctx->duration > 0 && in_ctx->duration != AV_NOPTS_VALUE) {
+        duration_ms = (jlong)(in_ctx->duration / 1000);
+    } else if (v_idx >= 0 && in_ctx->streams[v_idx]->duration > 0 &&
+               in_ctx->streams[v_idx]->duration != AV_NOPTS_VALUE) {
+        duration_ms = (jlong)av_rescale_q(in_ctx->streams[v_idx]->duration,
+                                          in_ctx->streams[v_idx]->time_base,
+                                          (AVRational){1, 1000});
+    } else if (a_idx >= 0 && in_ctx->streams[a_idx]->duration > 0 &&
+               in_ctx->streams[a_idx]->duration != AV_NOPTS_VALUE) {
+        duration_ms = (jlong)av_rescale_q(in_ctx->streams[a_idx]->duration,
+                                          in_ctx->streams[a_idx]->time_base,
+                                          (AVRational){1, 1000});
+    }
+
+    jlong width = 0, height = 0, fps_x100 = 0, rot_deg = 0;
+    if (v_idx >= 0) {
+        AVStream *vs = in_ctx->streams[v_idx];
+        width = vs->codecpar->width;
+        height = vs->codecpar->height;
+        AVRational fr = av_guess_frame_rate(in_ctx, vs, NULL);
+        if (fr.num > 0 && fr.den > 0) {
+            double fps = av_q2d(fr);
+            if (!isnan(fps) && fps > 0.0 && fps <= 240.0) {
+                fps_x100 = (jlong)lrint(fps * 100.0);
+            }
+        }
+        rot_deg = get_stream_rotation_deg(vs);
+    }
+    jlong has_audio = (a_idx >= 0) ? 1 : 0;
+
+    avformat_close_input(&in_ctx);
+
+    jlong out_vals[6] = { duration_ms, width, height, fps_x100, rot_deg, has_audio };
+    jlongArray arr = (*env)->NewLongArray(env, 6);
+    if (arr) {
+        (*env)->SetLongArrayRegion(env, arr, 0, 6, out_vals);
+    }
+    return arr;
+}
+
 /**
  * Converts any audio or video file's audio track to MP3 (via bundled libmp3lame)
  * or M4A/AAC, WAV, FLAC, OGG, or OPUS (via bundled FFmpeg native encoders).
@@ -1317,42 +1640,44 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeConvertAudio
         return JNI_FALSE;
     }
 
+    int in_sr = dec_ctx->sample_rate > 0 ? dec_ctx->sample_rate : 44100;
     int64_t total_us = in_ctx->duration > 0 ? in_ctx->duration : 0;
     int is_mp3 = (strcasecmp(fmt, "mp3") == 0);
     int br = bitrate_kbps > 0 ? bitrate_kbps : 192;
     jboolean ok = JNI_FALSE;
 
     if (is_mp3) {
-        // â”€â”€ MP3 path via bundled libmp3lame â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         FILE *fp = fopen(out_path, "wb");
         lame_global_flags *gfp = fp ? lame_init() : NULL;
         if (fp && gfp) {
-            int out_sr = dec_ctx->sample_rate > 0 ? dec_ctx->sample_rate : 44100;
+            int out_sr = in_sr;
             if (out_sr > 48000) out_sr = 48000;
             lame_set_num_channels(gfp, 2);
             lame_set_in_samplerate(gfp, out_sr);
             lame_set_brate(gfp, br);
             lame_set_mode(gfp, JOINT_STEREO);
             lame_set_quality(gfp, 2);
+            lame_set_bWriteVbrTag(gfp, 0);
 
             if (lame_init_params(gfp) >= 0) {
                 SwrContext *swr = NULL;
                 AVChannelLayout out_ch = AV_CHANNEL_LAYOUT_STEREO;
-                AVChannelLayout in_ch;
+                AVChannelLayout in_ch = {0};
                 if (dec_ctx->ch_layout.nb_channels > 0) {
                     av_channel_layout_copy(&in_ch, &dec_ctx->ch_layout);
                 } else {
                     av_channel_layout_default(&in_ch, 2);
                 }
                 if (swr_alloc_set_opts2(&swr, &out_ch, AV_SAMPLE_FMT_S16, out_sr,
-                                        &in_ch, dec_ctx->sample_fmt, dec_ctx->sample_rate, 0, NULL) >= 0 &&
+                                        &in_ch, dec_ctx->sample_fmt, in_sr, 0, NULL) >= 0 &&
                     swr_init(swr) >= 0) {
                     AVPacket *pkt = av_packet_alloc();
                     AVFrame *frame = av_frame_alloc();
                     unsigned char mp3buf[32768];
-                    int cancelled = 0;
+                    int64_t written_bytes = 0;
+                    int cancelled = (!pkt || !frame) ? 1 : 0;
 
-                    while (av_read_frame(in_ctx, pkt) >= 0) {
+                    while (!cancelled && av_read_frame(in_ctx, pkt) >= 0) {
                         if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_packet_unref(pkt); break; }
                         if (pkt->stream_index == audio_idx) {
                             if (total_us > 0 && pkt->pts != AV_NOPTS_VALUE) {
@@ -1375,7 +1700,10 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeConvertAudio
                                                 size_t buf_sz = req_buf > sizeof(mp3buf) ? req_buf : sizeof(mp3buf);
                                                 if (dyn_buf) {
                                                     int written = lame_encode_buffer_interleaved(gfp, pcm, n, dyn_buf, (int)buf_sz);
-                                                    if (written > 0) fwrite(dyn_buf, 1, (size_t)written, fp);
+                                                    if (written > 0) {
+                                                        fwrite(dyn_buf, 1, (size_t)written, fp);
+                                                        written_bytes += written;
+                                                    }
                                                     if (dyn_buf != mp3buf) free(dyn_buf);
                                                 }
                                             }
@@ -1389,10 +1717,64 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeConvertAudio
                         av_packet_unref(pkt);
                     }
                     if (!cancelled) {
+                        avcodec_send_packet(dec_ctx, NULL);
+                        while (avcodec_receive_frame(dec_ctx, frame) >= 0) {
+                            int est = swr_get_out_samples(swr, frame->nb_samples);
+                            if (est >= 0) {
+                                int max_out = est + 64;
+                                int16_t *pcm = (int16_t *)malloc((size_t)max_out * 2 * sizeof(int16_t));
+                                if (pcm) {
+                                    uint8_t *out_planes[1] = { (uint8_t *)pcm };
+                                    int n = swr_convert(swr, out_planes, max_out,
+                                                        (const uint8_t **)frame->extended_data, frame->nb_samples);
+                                    if (n > 0) {
+                                        size_t req_buf = (size_t)n * 5 / 4 + 7200;
+                                        unsigned char *dyn_buf = req_buf > sizeof(mp3buf) ? (unsigned char *)malloc(req_buf) : mp3buf;
+                                        size_t buf_sz = req_buf > sizeof(mp3buf) ? req_buf : sizeof(mp3buf);
+                                        if (dyn_buf) {
+                                            int written = lame_encode_buffer_interleaved(gfp, pcm, n, dyn_buf, (int)buf_sz);
+                                            if (written > 0) {
+                                                fwrite(dyn_buf, 1, (size_t)written, fp);
+                                                written_bytes += written;
+                                            }
+                                            if (dyn_buf != mp3buf) free(dyn_buf);
+                                        }
+                                    }
+                                    free(pcm);
+                                }
+                            }
+                            av_frame_unref(frame);
+                        }
+                        int swr_rem = swr_get_out_samples(swr, 0);
+                        if (swr_rem > 0) {
+                            int max_out = swr_rem + 64;
+                            int16_t *pcm = (int16_t *)malloc((size_t)max_out * 2 * sizeof(int16_t));
+                            if (pcm) {
+                                uint8_t *out_planes[1] = { (uint8_t *)pcm };
+                                int n = swr_convert(swr, out_planes, max_out, NULL, 0);
+                                if (n > 0) {
+                                    size_t req_buf = (size_t)n * 5 / 4 + 7200;
+                                    unsigned char *dyn_buf = req_buf > sizeof(mp3buf) ? (unsigned char *)malloc(req_buf) : mp3buf;
+                                    size_t buf_sz = req_buf > sizeof(mp3buf) ? req_buf : sizeof(mp3buf);
+                                    if (dyn_buf) {
+                                        int written = lame_encode_buffer_interleaved(gfp, pcm, n, dyn_buf, (int)buf_sz);
+                                        if (written > 0) {
+                                            fwrite(dyn_buf, 1, (size_t)written, fp);
+                                            written_bytes += written;
+                                        }
+                                        if (dyn_buf != mp3buf) free(dyn_buf);
+                                    }
+                                }
+                                free(pcm);
+                            }
+                        }
                         int flush = lame_encode_flush(gfp, mp3buf, sizeof(mp3buf));
-                        if (flush > 0) fwrite(mp3buf, 1, (size_t)flush, fp);
+                        if (flush > 0) {
+                            fwrite(mp3buf, 1, (size_t)flush, fp);
+                            written_bytes += flush;
+                        }
                         native_bridge_report_progress(&bridge, 100);
-                        ok = JNI_TRUE;
+                        ok = (written_bytes > 0) ? JNI_TRUE : JNI_FALSE;
                     }
                     av_frame_free(&frame);
                     av_packet_free(&pkt);
@@ -1405,20 +1787,19 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeConvertAudio
         if (gfp) lame_close(gfp);
         if (fp) fclose(fp);
     } else {
-        // â”€â”€ Native FFmpeg audio encoder path (M4A/AAC, WAV, FLAC, OGG, OPUS) â”€â”€
         enum AVCodecID codec_id = AV_CODEC_ID_AAC;
         const char *mux_name = "ipod";
         enum AVSampleFormat enc_fmt = AV_SAMPLE_FMT_FLTP;
-        int out_sr = dec_ctx->sample_rate > 0 ? dec_ctx->sample_rate : 44100;
+        int out_sr = clamp_aac_sample_rate(in_sr);
 
         if (strcasecmp(fmt, "wav") == 0) {
-            codec_id = AV_CODEC_ID_PCM_S16LE; mux_name = "wav"; enc_fmt = AV_SAMPLE_FMT_S16;
+            codec_id = AV_CODEC_ID_PCM_S16LE; mux_name = "wav"; enc_fmt = AV_SAMPLE_FMT_S16; out_sr = in_sr;
         } else if (strcasecmp(fmt, "flac") == 0) {
-            codec_id = AV_CODEC_ID_FLAC; mux_name = "flac"; enc_fmt = AV_SAMPLE_FMT_S16;
+            codec_id = AV_CODEC_ID_FLAC; mux_name = "flac"; enc_fmt = AV_SAMPLE_FMT_S16; out_sr = in_sr;
         } else if (strcasecmp(fmt, "ogg") == 0) {
-            codec_id = AV_CODEC_ID_VORBIS; mux_name = "ogg"; enc_fmt = AV_SAMPLE_FMT_FLTP;
+            codec_id = AV_CODEC_ID_VORBIS; mux_name = "ogg"; enc_fmt = AV_SAMPLE_FMT_FLTP; out_sr = in_sr;
         } else if (strcasecmp(fmt, "opus") == 0) {
-            codec_id = AV_CODEC_ID_OPUS; mux_name = "ogg"; enc_fmt = AV_SAMPLE_FMT_FLT; out_sr = 48000;
+            codec_id = AV_CODEC_ID_OPUS; mux_name = "ogg"; enc_fmt = AV_SAMPLE_FMT_FLTP; out_sr = 48000;
         }
 
         const AVCodec *enc = avcodec_find_encoder(codec_id);
@@ -1438,18 +1819,23 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeConvertAudio
                 enc_ctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
             }
             AVStream *out_st = avformat_new_stream(out_ctx, NULL);
+            int header_ok = 0;
             if (out_st && avcodec_open2(enc_ctx, enc, NULL) >= 0 &&
                 avcodec_parameters_from_context(out_st->codecpar, enc_ctx) >= 0 &&
-                avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0 &&
-                avformat_write_header(out_ctx, NULL) >= 0) {
-
+                avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0) {
+                int hdr_ret = is_mp4_like_format(out_ctx->oformat)
+                    ? write_header_faststart(out_ctx)
+                    : avformat_write_header(out_ctx, NULL);
+                header_ok = (hdr_ret >= 0);
+            }
+            if (header_ok) {
                 SwrContext *swr = NULL;
-                AVChannelLayout in_ch;
+                AVChannelLayout in_ch = {0};
                 if (dec_ctx->ch_layout.nb_channels > 0) av_channel_layout_copy(&in_ch, &dec_ctx->ch_layout);
                 else av_channel_layout_default(&in_ch, 2);
 
                 if (swr_alloc_set_opts2(&swr, &enc_ctx->ch_layout, enc_ctx->sample_fmt, enc_ctx->sample_rate,
-                                        &in_ch, dec_ctx->sample_fmt, dec_ctx->sample_rate, 0, NULL) >= 0 &&
+                                        &in_ch, dec_ctx->sample_fmt, in_sr, 0, NULL) >= 0 &&
                     swr_init(swr) >= 0) {
                     int frame_size = enc_ctx->frame_size > 0 ? enc_ctx->frame_size : 1024;
                     AVAudioFifo *fifo = av_audio_fifo_alloc(enc_ctx->sample_fmt, 2, frame_size * 4);
@@ -1458,6 +1844,7 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeConvertAudio
                     AVFrame *in_f = av_frame_alloc();
                     AVFrame *out_f = av_frame_alloc();
                     int64_t next_pts = 0;
+                    int64_t written_packets = 0;
                     int cancelled = (!fifo || !pkt || !out_pkt || !in_f || !out_f) ? 1 : 0;
 
                     while (!cancelled && av_read_frame(in_ctx, pkt) >= 0) {
@@ -1469,9 +1856,10 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeConvertAudio
                             }
                             if (avcodec_send_packet(dec_ctx, pkt) >= 0) {
                                 while (avcodec_receive_frame(dec_ctx, in_f) >= 0) {
-                                    int max_out = swr_get_out_samples(swr, in_f->nb_samples) + 64;
+                                    int est = swr_get_out_samples(swr, in_f->nb_samples);
+                                    int max_out = est >= 0 ? est + 64 : 0;
                                     uint8_t **conv = NULL;
-                                    if (av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, enc_ctx->sample_fmt, 0) >= 0) {
+                                    if (max_out > 0 && av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, enc_ctx->sample_fmt, 0) >= 0) {
                                         int n = swr_convert(swr, conv, max_out, (const uint8_t **)in_f->extended_data, in_f->nb_samples);
                                         if (n > 0) av_audio_fifo_write(fifo, (void **)conv, n);
                                         av_freep(&conv[0]);
@@ -1486,14 +1874,7 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeConvertAudio
                                             av_audio_fifo_read(fifo, (void **)out_f->data, frame_size);
                                             out_f->pts = next_pts;
                                             next_pts += frame_size;
-                                            if (avcodec_send_frame(enc_ctx, out_f) >= 0) {
-                                                while (avcodec_receive_packet(enc_ctx, out_pkt) >= 0) {
-                                                    out_pkt->stream_index = out_st->index;
-                                                    av_packet_rescale_ts(out_pkt, enc_ctx->time_base, out_st->time_base);
-                                                    av_interleaved_write_frame(out_ctx, out_pkt);
-                                                    av_packet_unref(out_pkt);
-                                                }
-                                            }
+                                            encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, out_f, out_pkt, &written_packets);
                                         }
                                         av_frame_unref(out_f);
                                     }
@@ -1504,16 +1885,36 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeConvertAudio
                         av_packet_unref(pkt);
                     }
                     if (!cancelled) {
-                        avcodec_send_frame(enc_ctx, NULL);
-                        while (avcodec_receive_packet(enc_ctx, out_pkt) >= 0) {
-                            out_pkt->stream_index = out_st->index;
-                            av_packet_rescale_ts(out_pkt, enc_ctx->time_base, out_st->time_base);
-                            av_interleaved_write_frame(out_ctx, out_pkt);
-                            av_packet_unref(out_pkt);
+                        avcodec_send_packet(dec_ctx, NULL);
+                        while (avcodec_receive_frame(dec_ctx, in_f) >= 0) {
+                            int est = swr_get_out_samples(swr, in_f->nb_samples);
+                            int max_out = est >= 0 ? est + 64 : 0;
+                            uint8_t **conv = NULL;
+                            if (max_out > 0 && av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, enc_ctx->sample_fmt, 0) >= 0) {
+                                int n = swr_convert(swr, conv, max_out, (const uint8_t **)in_f->extended_data, in_f->nb_samples);
+                                if (n > 0) av_audio_fifo_write(fifo, (void **)conv, n);
+                                av_freep(&conv[0]);
+                                av_freep(&conv);
+                            }
+                            av_frame_unref(in_f);
                         }
+                        int swr_rem = swr_get_out_samples(swr, 0);
+                        if (swr_rem > 0) {
+                            int max_out = swr_rem + 64;
+                            uint8_t **conv = NULL;
+                            if (av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, enc_ctx->sample_fmt, 0) >= 0) {
+                                int n = swr_convert(swr, conv, max_out, NULL, 0);
+                                if (n > 0) av_audio_fifo_write(fifo, (void **)conv, n);
+                                av_freep(&conv[0]);
+                                av_freep(&conv);
+                            }
+                        }
+                        drain_audio_fifo_to_encoder(fifo, enc_ctx, out_ctx, out_st, out_f, out_pkt,
+                                                    frame_size, &next_pts, &written_packets);
+                        encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, NULL, out_pkt, &written_packets);
                         av_write_trailer(out_ctx);
                         native_bridge_report_progress(&bridge, 100);
-                        ok = JNI_TRUE;
+                        ok = (written_packets > 0) ? JNI_TRUE : JNI_FALSE;
                     }
                     av_frame_free(&out_f);
                     av_frame_free(&in_f);
@@ -1538,30 +1939,7 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeConvertAudio
     return ok;
 }
 
-/* â”€â”€ Helper: encode an AVFrame into an AAC/M4A output stream â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-static void encode_audio_frame_to_out(
-    AVCodecContext *enc_ctx, AVFormatContext *out_ctx, AVStream *out_st,
-    AVFrame *frame, AVPacket *out_pkt
-) {
-    if (avcodec_send_frame(enc_ctx, frame) >= 0) {
-        while (avcodec_receive_packet(enc_ctx, out_pkt) >= 0) {
-            out_pkt->stream_index = out_st->index;
-            av_packet_rescale_ts(out_pkt, enc_ctx->time_base, out_st->time_base);
-            av_interleaved_write_frame(out_ctx, out_pkt);
-            av_packet_unref(out_pkt);
-        }
-    }
-}
-
-/* â”€â”€ 1. Trim Video / Cut Audio (lossless remux range) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-static int write_header_faststart(AVFormatContext *out_ctx) {
-    AVDictionary *opts = NULL;
-    av_dict_set(&opts, "movflags", "+faststart", 0);
-    int ret = avformat_write_header(out_ctx, &opts);
-    av_dict_free(&opts);
-    return ret;
-}
-
+/* ── 1. Trim Video / Cut Audio (lossless remux range) ───────────────────── */
 JNIEXPORT jboolean JNICALL
 Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTrimMedia(
     JNIEnv *env, jobject thiz,
@@ -1596,20 +1974,26 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTrimMedia(
     }
 
     int *stream_map = (int *)calloc(in_ctx->nb_streams, sizeof(int));
-    int64_t *first_dts = (int64_t *)malloc(in_ctx->nb_streams * sizeof(int64_t));
-    if (!stream_map || !first_dts) {
+    int64_t *last_dts = (int64_t *)malloc(in_ctx->nb_streams * sizeof(int64_t));
+    int64_t *acc_us = (int64_t *)calloc(in_ctx->nb_streams, sizeof(int64_t));
+    if (!stream_map || !last_dts || !acc_us) {
         free(stream_map);
-        free(first_dts);
+        free(last_dts);
+        free(acc_us);
         avformat_free_context(out_ctx);
         avformat_close_input(&in_ctx);
         (*env)->ReleaseStringUTFChars(env, media_path, in_path);
         (*env)->ReleaseStringUTFChars(env, output_path, out_path);
         return JNI_FALSE;
     }
+
+    int has_video = 0;
+    int mapped_count = 0;
     for (unsigned i = 0; i < in_ctx->nb_streams; i++) {
         stream_map[i] = -1;
-        first_dts[i] = AV_NOPTS_VALUE;
+        last_dts[i] = AV_NOPTS_VALUE;
         AVStream *in_st = in_ctx->streams[i];
+        if (in_st->disposition & AV_DISPOSITION_ATTACHED_PIC) continue;
         enum AVMediaType mt = in_st->codecpar->codec_type;
         if (mt == AVMEDIA_TYPE_VIDEO || (mt == AVMEDIA_TYPE_AUDIO && !drop_audio)) {
             AVStream *out_st = avformat_new_stream(out_ctx, NULL);
@@ -1617,70 +2001,137 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTrimMedia(
                 avcodec_parameters_copy(out_st->codecpar, in_st->codecpar);
                 out_st->codecpar->codec_tag = 0;
                 stream_map[i] = out_st->index;
+                if (mt == AVMEDIA_TYPE_VIDEO) has_video = 1;
+                mapped_count++;
             }
         }
     }
 
     jboolean ok = JNI_FALSE;
-    if (avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0 &&
-        avformat_write_header(out_ctx, NULL) >= 0) {
-        if (start_sec > 0.0) {
-            av_seek_frame(in_ctx, -1, (int64_t)(start_sec * AV_TIME_BASE), AVSEEK_FLAG_BACKWARD);
-        }
-        double total_dur = (end_sec > start_sec) ? (end_sec - start_sec)
-            : (in_ctx->duration > 0 ? (double)in_ctx->duration / AV_TIME_BASE : 1.0);
-        if (total_dur <= 0.0) total_dur = 1.0;
-
-        AVPacket *pkt = av_packet_alloc();
-        int cancelled = 0;
-        while (av_read_frame(in_ctx, pkt) >= 0) {
-            if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_packet_unref(pkt); break; }
-            int out_idx = stream_map[pkt->stream_index];
-            if (out_idx >= 0) {
-                AVStream *in_st = in_ctx->streams[pkt->stream_index];
-                AVStream *out_st = out_ctx->streams[out_idx];
-                int64_t raw_ts = (pkt->pts != AV_NOPTS_VALUE) ? pkt->pts : pkt->dts;
-                double sec = (raw_ts != AV_NOPTS_VALUE) ? raw_ts * av_q2d(in_st->time_base) : start_sec;
-                if (end_sec > start_sec && sec > end_sec + 1.0) {
-                    av_packet_unref(pkt);
-                    break;
-                }
-                if (end_sec > start_sec && sec > end_sec) {
-                    av_packet_unref(pkt);
-                    continue;
-                }
-                if (sec < start_sec - 0.5) {
-                    av_packet_unref(pkt);
-                    continue;
-                }
-                if (first_dts[pkt->stream_index] == AV_NOPTS_VALUE) {
-                    first_dts[pkt->stream_index] = (pkt->dts != AV_NOPTS_VALUE) ? pkt->dts : (pkt->pts != AV_NOPTS_VALUE ? pkt->pts : 0);
-                }
-                int64_t base = first_dts[pkt->stream_index];
-                if (pkt->pts != AV_NOPTS_VALUE) pkt->pts = pkt->pts >= base ? pkt->pts - base : 0;
-                if (pkt->dts != AV_NOPTS_VALUE) pkt->dts = pkt->dts >= base ? pkt->dts - base : 0;
-                if (pkt->pts != AV_NOPTS_VALUE && pkt->dts != AV_NOPTS_VALUE && pkt->pts < pkt->dts) pkt->pts = pkt->dts;
-                pkt->stream_index = out_idx;
-                pkt->pos = -1;
-                av_packet_rescale_ts(pkt, in_st->time_base, out_st->time_base);
-                av_interleaved_write_frame(out_ctx, pkt);
-
-                int pct = (int)(((sec - start_sec) * 100.0) / total_dur);
-                native_bridge_report_progress(&bridge, pct);
+    if (mapped_count > 0 && avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0) {
+        int hdr_ret = is_mp4_like_format(out_ctx->oformat)
+            ? write_header_faststart(out_ctx)
+            : avformat_write_header(out_ctx, NULL);
+        if (hdr_ret >= 0) {
+            int64_t container_start_us = (in_ctx->start_time != AV_NOPTS_VALUE) ? in_ctx->start_time : 0;
+            if (start_sec > 0.0) {
+                int64_t seek_target = container_start_us + (int64_t)(start_sec * AV_TIME_BASE);
+                av_seek_frame(in_ctx, -1, seek_target, AVSEEK_FLAG_BACKWARD);
             }
-            av_packet_unref(pkt);
-        }
-        av_packet_free(&pkt);
-        if (!cancelled) {
-            av_write_trailer(out_ctx);
-            native_bridge_report_progress(&bridge, 100);
-            ok = JNI_TRUE;
+            double total_dur = (end_sec > start_sec) ? (end_sec - start_sec)
+                : (in_ctx->duration > 0 ? (double)in_ctx->duration / AV_TIME_BASE : 1.0);
+            if (total_dur <= 0.0) total_dur = 1.0;
+
+            AVPacket *pkt = av_packet_alloc();
+            int64_t common_base_us = AV_NOPTS_VALUE;
+            int got_video_key = 0;
+            int64_t written_packets = 0;
+            int cancelled = (pkt == NULL) ? 1 : 0;
+
+            while (!cancelled && av_read_frame(in_ctx, pkt) >= 0) {
+                if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_packet_unref(pkt); break; }
+                int out_idx = stream_map[pkt->stream_index];
+                if (out_idx >= 0) {
+                    AVStream *in_st = in_ctx->streams[pkt->stream_index];
+                    AVStream *out_st = out_ctx->streams[out_idx];
+                    int64_t raw_ts = (pkt->pts != AV_NOPTS_VALUE) ? pkt->pts : pkt->dts;
+                    int64_t pkt_us;
+                    if (raw_ts != AV_NOPTS_VALUE) {
+                        pkt_us = av_rescale_q(raw_ts, in_st->time_base, AV_TIME_BASE_Q);
+                    } else {
+                        pkt_us = container_start_us + acc_us[pkt->stream_index];
+                    }
+                    int64_t pkt_dur_us = (pkt->duration > 0)
+                        ? av_rescale_q(pkt->duration, in_st->time_base, AV_TIME_BASE_Q)
+                        : 20000;
+                    acc_us[pkt->stream_index] = (pkt_us - container_start_us) + pkt_dur_us;
+
+                    double sec = (double)(pkt_us - container_start_us) / (double)AV_TIME_BASE;
+                    if (end_sec > start_sec && sec > end_sec + 1.0) {
+                        av_packet_unref(pkt);
+                        break;
+                    }
+                    if (end_sec > start_sec && sec > end_sec) {
+                        av_packet_unref(pkt);
+                        continue;
+                    }
+
+                    if (has_video) {
+                        if (in_st->codecpar->codec_type == AVMEDIA_TYPE_VIDEO) {
+                            if (!got_video_key) {
+                                if (start_sec > 0.0 && sec < start_sec - 0.5) {
+                                    av_packet_unref(pkt);
+                                    continue;
+                                }
+                                if (!(pkt->flags & AV_PKT_FLAG_KEY)) {
+                                    av_packet_unref(pkt);
+                                    continue;
+                                }
+                                got_video_key = 1;
+                                common_base_us = pkt_us;
+                            }
+                        } else {
+                            if (!got_video_key) {
+                                av_packet_unref(pkt);
+                                continue;
+                            }
+                        }
+                    } else {
+                        if (sec < start_sec) {
+                            av_packet_unref(pkt);
+                            continue;
+                        }
+                        if (common_base_us == AV_NOPTS_VALUE) {
+                            common_base_us = pkt_us;
+                        }
+                    }
+
+                    int64_t base_in_tb = av_rescale_q(common_base_us, AV_TIME_BASE_Q, in_st->time_base);
+                    if (pkt->pts == AV_NOPTS_VALUE && pkt->dts == AV_NOPTS_VALUE) {
+                        int64_t est_tb = av_rescale_q(pkt_us - common_base_us, AV_TIME_BASE_Q, in_st->time_base);
+                        pkt->pts = est_tb >= 0 ? est_tb : 0;
+                        pkt->dts = pkt->pts;
+                    } else {
+                        if (pkt->pts != AV_NOPTS_VALUE) pkt->pts = pkt->pts >= base_in_tb ? pkt->pts - base_in_tb : 0;
+                        if (pkt->dts != AV_NOPTS_VALUE) pkt->dts = pkt->dts >= base_in_tb ? pkt->dts - base_in_tb : 0;
+                        if (pkt->dts == AV_NOPTS_VALUE) pkt->dts = pkt->pts;
+                        if (pkt->pts == AV_NOPTS_VALUE) pkt->pts = pkt->dts;
+                    }
+
+                    pkt->stream_index = out_idx;
+                    pkt->pos = -1;
+                    av_packet_rescale_ts(pkt, in_st->time_base, out_st->time_base);
+
+                    if (last_dts[out_idx] != AV_NOPTS_VALUE && pkt->dts <= last_dts[out_idx]) {
+                        pkt->dts = last_dts[out_idx] + 1;
+                    }
+                    if (pkt->pts < pkt->dts) {
+                        pkt->pts = pkt->dts;
+                    }
+                    last_dts[out_idx] = pkt->dts;
+
+                    if (av_interleaved_write_frame(out_ctx, pkt) >= 0) {
+                        written_packets++;
+                    }
+
+                    int pct = (int)(((sec - start_sec) * 100.0) / total_dur);
+                    native_bridge_report_progress(&bridge, pct);
+                }
+                av_packet_unref(pkt);
+            }
+            av_packet_free(&pkt);
+            if (!cancelled && written_packets > 0) {
+                av_write_trailer(out_ctx);
+                native_bridge_report_progress(&bridge, 100);
+                ok = JNI_TRUE;
+            }
         }
     }
 
     if (out_ctx->pb) avio_closep(&out_ctx->pb);
     free(stream_map);
-    free(first_dts);
+    free(last_dts);
+    free(acc_us);
     avformat_free_context(out_ctx);
     avformat_close_input(&in_ctx);
     (*env)->ReleaseStringUTFChars(env, media_path, in_path);
@@ -1688,7 +2139,19 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTrimMedia(
     return ok;
 }
 
-/* â”€â”€ 2. Join Videos (sequential stream-copy concat with PTS offset) â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 2. Join Videos (fast stream-copy if identical, else normalized transcode) ── */
+typedef struct {
+    enum AVCodecID v_codec;
+    int width;
+    int height;
+    enum AVPixelFormat pix_fmt;
+    int rot_deg;
+    int has_audio;
+    enum AVCodecID a_codec;
+    int a_sr;
+    int a_ch;
+} JoinClipInfo;
+
 JNIEXPORT jboolean JNICALL
 Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeJoinVideos(
     JNIEnv *env, jobject thiz,
@@ -1702,29 +2165,115 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeJoinVideos(
     NativeProgressBridge bridge;
     native_bridge_init(&bridge, env, callback);
 
-    AVFormatContext *out_ctx = NULL;
-    if (avformat_alloc_output_context2(&out_ctx, NULL, "mp4", out_path) < 0 || !out_ctx) {
+    JoinClipInfo *clips = (JoinClipInfo *)calloc((size_t)count, sizeof(JoinClipInfo));
+    if (!clips) {
         (*env)->ReleaseStringUTFChars(env, output_path, out_path);
         return JNI_FALSE;
     }
 
-    int out_v_idx = -1, out_a_idx = -1;
-    int64_t v_pts_offset = 0, a_pts_offset = 0;
-    int header_written = 0;
-    int cancelled = 0;
-    jboolean ok = JNI_FALSE;
-
+    int any_has_audio = 0;
+    int probe_failed = 0;
     for (jsize i = 0; i < count; i++) {
-        if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; break; }
         jstring jpath = (jstring)(*env)->GetObjectArrayElement(env, input_paths, i);
-        if (!jpath) continue;
+        if (!jpath) { probe_failed = 1; break; }
         const char *in_path = (*env)->GetStringUTFChars(env, jpath, NULL);
-        if (!in_path) { (*env)->DeleteLocalRef(env, jpath); continue; }
-        AVFormatContext *in_ctx = NULL;
+        if (!in_path) { (*env)->DeleteLocalRef(env, jpath); probe_failed = 1; break; }
 
-        if (avformat_open_input(&in_ctx, in_path, NULL, NULL) == 0) {
-            if (avformat_find_stream_info(in_ctx, NULL) >= 0) {
-            int in_v = av_find_best_stream(in_ctx, AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
+        AVFormatContext *in_ctx = NULL;
+        if (avformat_open_input(&in_ctx, in_path, NULL, NULL) < 0 ||
+            avformat_find_stream_info(in_ctx, NULL) < 0) {
+            if (in_ctx) avformat_close_input(&in_ctx);
+            (*env)->ReleaseStringUTFChars(env, jpath, in_path);
+            (*env)->DeleteLocalRef(env, jpath);
+            probe_failed = 1;
+            break;
+        }
+        int in_v = find_real_video_stream(in_ctx);
+        int in_a = av_find_best_stream(in_ctx, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
+        if (in_v < 0) {
+            avformat_close_input(&in_ctx);
+            (*env)->ReleaseStringUTFChars(env, jpath, in_path);
+            (*env)->DeleteLocalRef(env, jpath);
+            probe_failed = 1;
+            break;
+        }
+        AVStream *vs = in_ctx->streams[in_v];
+        clips[i].v_codec = vs->codecpar->codec_id;
+        clips[i].width = vs->codecpar->width;
+        clips[i].height = vs->codecpar->height;
+        clips[i].pix_fmt = (enum AVPixelFormat)vs->codecpar->format;
+        clips[i].rot_deg = get_stream_rotation_deg(vs);
+        clips[i].has_audio = (in_a >= 0) ? 1 : 0;
+        if (in_a >= 0) {
+            any_has_audio = 1;
+            AVStream *as = in_ctx->streams[in_a];
+            clips[i].a_codec = as->codecpar->codec_id;
+            clips[i].a_sr = as->codecpar->sample_rate;
+            clips[i].a_ch = as->codecpar->ch_layout.nb_channels;
+        }
+        avformat_close_input(&in_ctx);
+        (*env)->ReleaseStringUTFChars(env, jpath, in_path);
+        (*env)->DeleteLocalRef(env, jpath);
+    }
+
+    if (probe_failed) {
+        free(clips);
+        (*env)->ReleaseStringUTFChars(env, output_path, out_path);
+        return JNI_FALSE;
+    }
+
+    int can_stream_copy = is_mp4_video_codec(clips[0].v_codec) &&
+                          (!clips[0].has_audio || is_mp4_audio_codec(clips[0].a_codec));
+    for (jsize i = 1; i < count && can_stream_copy; i++) {
+        if (clips[i].v_codec != clips[0].v_codec ||
+            clips[i].width != clips[0].width ||
+            clips[i].height != clips[0].height ||
+            clips[i].pix_fmt != clips[0].pix_fmt ||
+            clips[i].rot_deg != clips[0].rot_deg ||
+            clips[i].has_audio != clips[0].has_audio) {
+            can_stream_copy = 0;
+        } else if (clips[i].has_audio &&
+                   (clips[i].a_codec != clips[0].a_codec ||
+                    clips[i].a_sr != clips[0].a_sr ||
+                    clips[i].a_ch != clips[0].a_ch)) {
+            can_stream_copy = 0;
+        }
+    }
+
+    AVFormatContext *out_ctx = NULL;
+    if (avformat_alloc_output_context2(&out_ctx, NULL, "mp4", out_path) < 0 || !out_ctx) {
+        free(clips);
+        (*env)->ReleaseStringUTFChars(env, output_path, out_path);
+        return JNI_FALSE;
+    }
+
+    jboolean ok = JNI_FALSE;
+    int cancelled = 0;
+
+    if (can_stream_copy) {
+        int out_v_idx = -1, out_a_idx = -1;
+        int64_t clip_offset_us = 0;
+        int64_t last_v_dts = AV_NOPTS_VALUE, last_a_dts = AV_NOPTS_VALUE;
+        int64_t written_packets = 0;
+        int header_written = 0;
+        int failed = 0;
+
+        for (jsize i = 0; i < count && !cancelled && !failed; i++) {
+            if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; break; }
+            jstring jpath = (jstring)(*env)->GetObjectArrayElement(env, input_paths, i);
+            const char *in_path = jpath ? (*env)->GetStringUTFChars(env, jpath, NULL) : NULL;
+            if (!in_path) { if (jpath) (*env)->DeleteLocalRef(env, jpath); failed = 1; break; }
+
+            AVFormatContext *in_ctx = NULL;
+            if (avformat_open_input(&in_ctx, in_path, NULL, NULL) < 0 ||
+                avformat_find_stream_info(in_ctx, NULL) < 0) {
+                if (in_ctx) avformat_close_input(&in_ctx);
+                (*env)->ReleaseStringUTFChars(env, jpath, in_path);
+                (*env)->DeleteLocalRef(env, jpath);
+                failed = 1;
+                break;
+            }
+            int in_v = find_real_video_stream(in_ctx);
             int in_a = av_find_best_stream(in_ctx, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
 
             if (!header_written) {
@@ -1744,76 +2293,473 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeJoinVideos(
                         out_a_idx = st->index;
                     }
                 }
-                if (avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0 &&
+                if (out_v_idx >= 0 && avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0 &&
                     write_header_faststart(out_ctx) >= 0) {
                     header_written = 1;
+                } else {
+                    failed = 1;
                 }
             }
 
-            if (header_written) {
+            if (header_written && !failed) {
                 AVPacket *pkt = av_packet_alloc();
-                int64_t max_v_pts = 0, max_a_pts = 0;
-                while (av_read_frame(in_ctx, pkt) >= 0) {
+                int64_t clip_base_us = AV_NOPTS_VALUE;
+                int64_t max_v_end_us = clip_offset_us;
+                int64_t max_a_end_us = clip_offset_us;
+
+                while (pkt && av_read_frame(in_ctx, pkt) >= 0) {
                     if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_packet_unref(pkt); break; }
                     int target_idx = -1;
-                    int64_t offset = 0;
-                    if (pkt->stream_index == in_v && out_v_idx >= 0) {
-                        target_idx = out_v_idx; offset = v_pts_offset;
-                    } else if (pkt->stream_index == in_a && out_a_idx >= 0) {
-                        target_idx = out_a_idx; offset = a_pts_offset;
-                    }
+                    if (pkt->stream_index == in_v && out_v_idx >= 0) target_idx = out_v_idx;
+                    else if (pkt->stream_index == in_a && out_a_idx >= 0) target_idx = out_a_idx;
+
                     if (target_idx >= 0) {
                         AVStream *in_st = in_ctx->streams[pkt->stream_index];
                         AVStream *out_st = out_ctx->streams[target_idx];
+                        int64_t raw_ts = (pkt->dts != AV_NOPTS_VALUE) ? pkt->dts : pkt->pts;
+                        if (clip_base_us == AV_NOPTS_VALUE) {
+                            clip_base_us = (raw_ts != AV_NOPTS_VALUE)
+                                ? av_rescale_q(raw_ts, in_st->time_base, AV_TIME_BASE_Q)
+                                : 0;
+                        }
+                        int64_t base_in_tb = av_rescale_q(clip_base_us, AV_TIME_BASE_Q, in_st->time_base);
+                        if (pkt->pts != AV_NOPTS_VALUE) pkt->pts = pkt->pts >= base_in_tb ? pkt->pts - base_in_tb : 0;
+                        if (pkt->dts != AV_NOPTS_VALUE) pkt->dts = pkt->dts >= base_in_tb ? pkt->dts - base_in_tb : 0;
+                        if (pkt->dts == AV_NOPTS_VALUE) pkt->dts = pkt->pts != AV_NOPTS_VALUE ? pkt->pts : 0;
+                        if (pkt->pts == AV_NOPTS_VALUE) pkt->pts = pkt->dts;
+
                         av_packet_rescale_ts(pkt, in_st->time_base, out_st->time_base);
-                        if (pkt->pts != AV_NOPTS_VALUE) pkt->pts += offset;
-                        if (pkt->dts != AV_NOPTS_VALUE) pkt->dts += offset;
-                        if (pkt->pts != AV_NOPTS_VALUE && pkt->dts != AV_NOPTS_VALUE && pkt->pts < pkt->dts) pkt->pts = pkt->dts;
-                        int64_t end_pts = (pkt->pts != AV_NOPTS_VALUE ? pkt->pts : 0) + (pkt->duration > 0 ? pkt->duration : 1);
-                        if (target_idx == out_v_idx && end_pts > max_v_pts) max_v_pts = end_pts;
-                        if (target_idx == out_a_idx && end_pts > max_a_pts) max_a_pts = end_pts;
+                        int64_t off_out_tb = av_rescale_q(clip_offset_us, AV_TIME_BASE_Q, out_st->time_base);
+                        pkt->pts += off_out_tb;
+                        pkt->dts += off_out_tb;
+
+                        int64_t *last_d = (target_idx == out_v_idx) ? &last_v_dts : &last_a_dts;
+                        if (*last_d != AV_NOPTS_VALUE && pkt->dts <= *last_d) {
+                            pkt->dts = *last_d + 1;
+                        }
+                        if (pkt->pts < pkt->dts) pkt->pts = pkt->dts;
+                        *last_d = pkt->dts;
+
+                        int64_t end_tb = pkt->pts + (pkt->duration > 0 ? pkt->duration : 1);
+                        int64_t end_us = av_rescale_q(end_tb, out_st->time_base, AV_TIME_BASE_Q);
+                        if (target_idx == out_v_idx && end_us > max_v_end_us) max_v_end_us = end_us;
+                        if (target_idx == out_a_idx && end_us > max_a_end_us) max_a_end_us = end_us;
+
                         pkt->stream_index = target_idx;
                         pkt->pos = -1;
-                        av_interleaved_write_frame(out_ctx, pkt);
+                        if (av_interleaved_write_frame(out_ctx, pkt) >= 0) {
+                            written_packets++;
+                        }
                     }
                     av_packet_unref(pkt);
                 }
                 av_packet_free(&pkt);
-                if (max_v_pts > v_pts_offset) v_pts_offset = max_v_pts;
-                if (max_a_pts > a_pts_offset) a_pts_offset = max_a_pts;
-            }
+                clip_offset_us = (max_v_end_us > max_a_end_us) ? max_v_end_us : max_a_end_us;
             }
             avformat_close_input(&in_ctx);
+            (*env)->ReleaseStringUTFChars(env, jpath, in_path);
+            (*env)->DeleteLocalRef(env, jpath);
+            native_bridge_report_progress(&bridge, ((i + 1) * 100) / count);
         }
-        (*env)->ReleaseStringUTFChars(env, jpath, in_path);
-        (*env)->DeleteLocalRef(env, jpath);
-        native_bridge_report_progress(&bridge, ((i + 1) * 100) / count);
+
+        if (header_written && !cancelled && !failed && written_packets > 0) {
+            av_write_trailer(out_ctx);
+            ok = JNI_TRUE;
+        }
+    } else {
+        // Normalized transcode path: common upright WxH from clip 0, 30fps H.264 + 44.1kHz stereo AAC
+        int target_w = (clips[0].rot_deg == 90 || clips[0].rot_deg == 270) ? clips[0].height : clips[0].width;
+        int target_h = (clips[0].rot_deg == 90 || clips[0].rot_deg == 270) ? clips[0].width : clips[0].height;
+        if (target_w < 2) target_w = 1280;
+        if (target_h < 2) target_h = 720;
+        if (target_w > 1920 || target_h > 1920) {
+            double sc = 1920.0 / (target_w > target_h ? target_w : target_h);
+            target_w = (int)(target_w * sc);
+            target_h = (int)(target_h * sc);
+        }
+        target_w &= ~1;
+        target_h &= ~1;
+        if (target_w < 2) target_w = 2;
+        if (target_h < 2) target_h = 2;
+
+        const AVCodec *v_enc = avcodec_find_encoder_by_name("h264_mediacodec");
+        if (!v_enc) v_enc = avcodec_find_encoder(AV_CODEC_ID_MPEG4);
+        AVCodecContext *v_enc_ctx = v_enc ? avcodec_alloc_context3(v_enc) : NULL;
+        if (v_enc_ctx) {
+            v_enc_ctx->width = target_w;
+            v_enc_ctx->height = target_h;
+            v_enc_ctx->pix_fmt = AV_PIX_FMT_YUV420P;
+            v_enc_ctx->time_base = (AVRational){1, 30};
+            v_enc_ctx->framerate = (AVRational){30, 1};
+            v_enc_ctx->bit_rate = 4000000;
+            if (out_ctx->oformat->flags & AVFMT_GLOBALHEADER) v_enc_ctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+            if (avcodec_open2(v_enc_ctx, v_enc, NULL) < 0) {
+                avcodec_free_context(&v_enc_ctx);
+                v_enc = avcodec_find_encoder(AV_CODEC_ID_MPEG4);
+                v_enc_ctx = v_enc ? avcodec_alloc_context3(v_enc) : NULL;
+                if (v_enc_ctx) {
+                    v_enc_ctx->width = target_w;
+                    v_enc_ctx->height = target_h;
+                    v_enc_ctx->pix_fmt = AV_PIX_FMT_YUV420P;
+                    v_enc_ctx->time_base = (AVRational){1, 30};
+                    v_enc_ctx->framerate = (AVRational){30, 1};
+                    v_enc_ctx->bit_rate = 4000000;
+                    if (out_ctx->oformat->flags & AVFMT_GLOBALHEADER) v_enc_ctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+                    if (avcodec_open2(v_enc_ctx, v_enc, NULL) < 0) avcodec_free_context(&v_enc_ctx);
+                }
+            }
+        }
+
+        const AVCodec *a_enc = any_has_audio ? avcodec_find_encoder(AV_CODEC_ID_AAC) : NULL;
+        AVCodecContext *a_enc_ctx = a_enc ? avcodec_alloc_context3(a_enc) : NULL;
+        if (a_enc_ctx) {
+            a_enc_ctx->sample_rate = 44100;
+            av_channel_layout_default(&a_enc_ctx->ch_layout, 2);
+            a_enc_ctx->sample_fmt = AV_SAMPLE_FMT_FLTP;
+            a_enc_ctx->bit_rate = 192000;
+            if (out_ctx->oformat->flags & AVFMT_GLOBALHEADER) a_enc_ctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+            if (avcodec_open2(a_enc_ctx, a_enc, NULL) < 0) avcodec_free_context(&a_enc_ctx);
+        }
+
+        AVStream *out_v = v_enc_ctx ? avformat_new_stream(out_ctx, NULL) : NULL;
+        if (out_v) {
+            avcodec_parameters_from_context(out_v->codecpar, v_enc_ctx);
+            out_v->time_base = v_enc_ctx->time_base;
+            out_v->avg_frame_rate = (AVRational){30, 1};
+        }
+        AVStream *out_a = (out_v && a_enc_ctx) ? avformat_new_stream(out_ctx, NULL) : NULL;
+        if (out_a) {
+            avcodec_parameters_from_context(out_a->codecpar, a_enc_ctx);
+            out_a->time_base = (AVRational){1, 44100};
+        }
+
+        if (out_v && avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0 &&
+            write_header_faststart(out_ctx) >= 0) {
+            int a_frame_size = (a_enc_ctx && a_enc_ctx->frame_size > 0) ? a_enc_ctx->frame_size : 1024;
+            AVAudioFifo *a_fifo = a_enc_ctx ? av_audio_fifo_alloc(AV_SAMPLE_FMT_FLTP, 2, a_frame_size * 8) : NULL;
+            AVPacket *out_pkt = av_packet_alloc();
+            AVFrame *yuv_f = av_frame_alloc();
+            AVFrame *a_out_f = av_frame_alloc();
+            if (yuv_f) {
+                yuv_f->format = AV_PIX_FMT_YUV420P;
+                yuv_f->width = target_w;
+                yuv_f->height = target_h;
+            }
+            int init_ok = (out_pkt && yuv_f && a_out_f && av_frame_get_buffer(yuv_f, 32) >= 0);
+
+            int64_t total_v_pts = 0;
+            int64_t total_a_pts = 0;
+            int64_t written_v_pkts = 0;
+            int64_t written_a_pkts = 0;
+            int failed = init_ok ? 0 : 1;
+
+            for (jsize i = 0; i < count && !cancelled && !failed; i++) {
+                if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; break; }
+                jstring jpath = (jstring)(*env)->GetObjectArrayElement(env, input_paths, i);
+                const char *in_path = jpath ? (*env)->GetStringUTFChars(env, jpath, NULL) : NULL;
+                if (!in_path) { if (jpath) (*env)->DeleteLocalRef(env, jpath); failed = 1; break; }
+
+                AVFormatContext *in_ctx = NULL;
+                if (avformat_open_input(&in_ctx, in_path, NULL, NULL) < 0 ||
+                    avformat_find_stream_info(in_ctx, NULL) < 0) {
+                    if (in_ctx) avformat_close_input(&in_ctx);
+                    (*env)->ReleaseStringUTFChars(env, jpath, in_path);
+                    (*env)->DeleteLocalRef(env, jpath);
+                    failed = 1;
+                    break;
+                }
+
+                int in_v = find_real_video_stream(in_ctx);
+                int in_a = av_find_best_stream(in_ctx, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
+                AVStream *vs = (in_v >= 0) ? in_ctx->streams[in_v] : NULL;
+                const AVCodec *v_dec = vs ? avcodec_find_decoder(vs->codecpar->codec_id) : NULL;
+                AVCodecContext *v_dec_ctx = v_dec ? avcodec_alloc_context3(v_dec) : NULL;
+
+                int first_w = 0, first_h = 0;
+                enum AVPixelFormat first_pf = AV_PIX_FMT_NONE;
+                AVRational first_sar = {1, 1};
+                if (!v_dec_ctx || avcodec_parameters_to_context(v_dec_ctx, vs->codecpar) < 0 ||
+                    avcodec_open2(v_dec_ctx, v_dec, NULL) < 0 ||
+                    !probe_first_video_frame(in_ctx, in_v, v_dec_ctx, &first_w, &first_h, &first_pf, &first_sar)) {
+                    if (v_dec_ctx) avcodec_free_context(&v_dec_ctx);
+                    avformat_close_input(&in_ctx);
+                    (*env)->ReleaseStringUTFChars(env, jpath, in_path);
+                    (*env)->DeleteLocalRef(env, jpath);
+                    failed = 1;
+                    break;
+                }
+
+                // Build video normalization graph: [rot,]fps=30,scale=W:H:force_original_aspect_ratio=decrease,pad=W:H:(ow-iw)/2:(oh-ih)/2,setsar=1
+                AVFilterGraph *v_graph = avfilter_graph_alloc();
+                AVFilterContext *v_src = NULL, *v_sink = NULL;
+                char v_args[256];
+                snprintf(v_args, sizeof(v_args),
+                         "video_size=%dx%d:pix_fmt=%d:time_base=%d/%d:pixel_aspect=%d/%d",
+                         first_w, first_h, first_pf,
+                         vs->time_base.num, vs->time_base.den,
+                         first_sar.num > 0 ? first_sar.num : 1,
+                         first_sar.den > 0 ? first_sar.den : 1);
+                const char *rot = get_display_rotation_filter(vs);
+                char v_desc[512];
+                if (rot) {
+                    snprintf(v_desc, sizeof(v_desc),
+                             "%s,fps=30,scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,setsar=1",
+                             rot, target_w, target_h, target_w, target_h);
+                } else {
+                    snprintf(v_desc, sizeof(v_desc),
+                             "fps=30,scale=%d:%d:force_original_aspect_ratio=decrease,pad=%d:%d:(ow-iw)/2:(oh-ih)/2,setsar=1",
+                             target_w, target_h, target_w, target_h);
+                }
+
+                AVFilterInOut *v_outputs = avfilter_inout_alloc();
+                AVFilterInOut *v_inputs = avfilter_inout_alloc();
+                int v_graph_ok = 0;
+                if (v_graph && v_outputs && v_inputs &&
+                    avfilter_graph_create_filter(&v_src, avfilter_get_by_name("buffer"), "in", v_args, NULL, v_graph) >= 0 &&
+                    avfilter_graph_create_filter(&v_sink, avfilter_get_by_name("buffersink"), "out", NULL, NULL, v_graph) >= 0) {
+                    v_outputs->name = av_strdup("in"); v_outputs->filter_ctx = v_src; v_outputs->pad_idx = 0; v_outputs->next = NULL;
+                    v_inputs->name = av_strdup("out"); v_inputs->filter_ctx = v_sink; v_inputs->pad_idx = 0; v_inputs->next = NULL;
+                    if (avfilter_graph_parse_ptr(v_graph, v_desc, &v_inputs, &v_outputs, NULL) >= 0 &&
+                        avfilter_graph_config(v_graph, NULL) >= 0) {
+                        v_graph_ok = 1;
+                    }
+                }
+                avfilter_inout_free(&v_inputs);
+                avfilter_inout_free(&v_outputs);
+
+                // Optional audio decoder + resampler for this clip
+                AVCodecContext *a_dec_ctx = NULL;
+                SwrContext *a_swr = NULL;
+                if (v_graph_ok && out_a && in_a >= 0) {
+                    const AVCodec *a_dec = avcodec_find_decoder(in_ctx->streams[in_a]->codecpar->codec_id);
+                    a_dec_ctx = a_dec ? avcodec_alloc_context3(a_dec) : NULL;
+                    if (a_dec_ctx && avcodec_parameters_to_context(a_dec_ctx, in_ctx->streams[in_a]->codecpar) >= 0 &&
+                        avcodec_open2(a_dec_ctx, a_dec, NULL) >= 0) {
+                        int a_sr = a_dec_ctx->sample_rate > 0 ? a_dec_ctx->sample_rate : 44100;
+                        AVChannelLayout in_ch = {0};
+                        if (a_dec_ctx->ch_layout.nb_channels > 0) av_channel_layout_copy(&in_ch, &a_dec_ctx->ch_layout);
+                        else av_channel_layout_default(&in_ch, 2);
+                        if (swr_alloc_set_opts2(&a_swr, &a_enc_ctx->ch_layout, a_enc_ctx->sample_fmt, a_enc_ctx->sample_rate,
+                                                &in_ch, a_dec_ctx->sample_fmt, a_sr, 0, NULL) < 0 ||
+                            swr_init(a_swr) < 0) {
+                            if (a_swr) swr_free(&a_swr);
+                            avcodec_free_context(&a_dec_ctx);
+                        }
+                        av_channel_layout_uninit(&in_ch);
+                    } else if (a_dec_ctx) {
+                        avcodec_free_context(&a_dec_ctx);
+                    }
+                }
+
+                if (!v_graph_ok) {
+                    failed = 1;
+                } else {
+                    struct SwsContext *sws = NULL;
+                    AVPacket *pkt = av_packet_alloc();
+                    AVFrame *dec_f = av_frame_alloc();
+                    AVFrame *filt_f = av_frame_alloc();
+                    int64_t clip_v_frames = 0;
+                    int64_t clip_a_samples = 0;
+
+                    while (pkt && dec_f && filt_f && av_read_frame(in_ctx, pkt) >= 0) {
+                        if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_packet_unref(pkt); break; }
+                        if (pkt->stream_index == in_v) {
+                            if (avcodec_send_packet(v_dec_ctx, pkt) >= 0) {
+                                while (avcodec_receive_frame(v_dec_ctx, dec_f) >= 0) {
+                                    if (av_buffersrc_add_frame_flags(v_src, dec_f, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0) {
+                                        while (av_buffersink_get_frame(v_sink, filt_f) >= 0) {
+                                            if (!sws) {
+                                                sws = sws_getContext(filt_f->width, filt_f->height, filt_f->format,
+                                                                     target_w, target_h, AV_PIX_FMT_YUV420P, SWS_BILINEAR, NULL, NULL, NULL);
+                                            }
+                                            if (sws) {
+                                                av_frame_make_writable(yuv_f);
+                                                sws_scale(sws, (const uint8_t *const *)filt_f->data, filt_f->linesize,
+                                                          0, filt_f->height, yuv_f->data, yuv_f->linesize);
+                                                yuv_f->pts = total_v_pts++;
+                                                clip_v_frames++;
+                                                encode_video_frame_to_out(v_enc_ctx, out_ctx, out_v, yuv_f, out_pkt, &written_v_pkts);
+                                            }
+                                            av_frame_unref(filt_f);
+                                        }
+                                    }
+                                    av_frame_unref(dec_f);
+                                }
+                            }
+                        } else if (pkt->stream_index == in_a && a_dec_ctx && a_swr && a_fifo) {
+                            if (avcodec_send_packet(a_dec_ctx, pkt) >= 0) {
+                                while (avcodec_receive_frame(a_dec_ctx, dec_f) >= 0) {
+                                    int est = swr_get_out_samples(a_swr, dec_f->nb_samples);
+                                    int max_out = est >= 0 ? est + 64 : 0;
+                                    uint8_t **conv = NULL;
+                                    if (max_out > 0 && av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, a_enc_ctx->sample_fmt, 0) >= 0) {
+                                        int n = swr_convert(a_swr, conv, max_out, (const uint8_t **)dec_f->extended_data, dec_f->nb_samples);
+                                        if (n > 0) {
+                                            av_audio_fifo_write(a_fifo, (void **)conv, n);
+                                            clip_a_samples += n;
+                                        }
+                                        av_freep(&conv[0]); av_freep(&conv);
+                                    }
+                                    while (av_audio_fifo_size(a_fifo) >= a_frame_size) {
+                                        a_out_f->nb_samples = a_frame_size;
+                                        av_channel_layout_copy(&a_out_f->ch_layout, &a_enc_ctx->ch_layout);
+                                        a_out_f->format = a_enc_ctx->sample_fmt;
+                                        a_out_f->sample_rate = a_enc_ctx->sample_rate;
+                                        if (av_frame_get_buffer(a_out_f, 0) >= 0) {
+                                            av_audio_fifo_read(a_fifo, (void **)a_out_f->data, a_frame_size);
+                                            a_out_f->pts = total_a_pts; total_a_pts += a_frame_size;
+                                            encode_audio_frame_to_out(a_enc_ctx, out_ctx, out_a, a_out_f, out_pkt, &written_a_pkts);
+                                        }
+                                        av_frame_unref(a_out_f);
+                                    }
+                                    av_frame_unref(dec_f);
+                                }
+                            }
+                        }
+                        av_packet_unref(pkt);
+                    }
+
+                    // Flush clip video decoder & filtergraph
+                    if (!cancelled) {
+                        avcodec_send_packet(v_dec_ctx, NULL);
+                        while (avcodec_receive_frame(v_dec_ctx, dec_f) >= 0) {
+                            av_buffersrc_add_frame_flags(v_src, dec_f, AV_BUFFERSRC_FLAG_KEEP_REF);
+                            av_frame_unref(dec_f);
+                        }
+                        av_buffersrc_add_frame_flags(v_src, NULL, 0);
+                        while (av_buffersink_get_frame(v_sink, filt_f) >= 0) {
+                            if (!sws) {
+                                sws = sws_getContext(filt_f->width, filt_f->height, filt_f->format,
+                                                     target_w, target_h, AV_PIX_FMT_YUV420P, SWS_BILINEAR, NULL, NULL, NULL);
+                            }
+                            if (sws) {
+                                av_frame_make_writable(yuv_f);
+                                sws_scale(sws, (const uint8_t *const *)filt_f->data, filt_f->linesize,
+                                          0, filt_f->height, yuv_f->data, yuv_f->linesize);
+                                yuv_f->pts = total_v_pts++;
+                                clip_v_frames++;
+                                encode_video_frame_to_out(v_enc_ctx, out_ctx, out_v, yuv_f, out_pkt, &written_v_pkts);
+                            }
+                            av_frame_unref(filt_f);
+                        }
+
+                        // Flush clip audio decoder & swr
+                        if (a_dec_ctx && a_swr && a_fifo) {
+                            avcodec_send_packet(a_dec_ctx, NULL);
+                            while (avcodec_receive_frame(a_dec_ctx, dec_f) >= 0) {
+                                int est = swr_get_out_samples(a_swr, dec_f->nb_samples);
+                                int max_out = est >= 0 ? est + 64 : 0;
+                                uint8_t **conv = NULL;
+                                if (max_out > 0 && av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, a_enc_ctx->sample_fmt, 0) >= 0) {
+                                    int n = swr_convert(a_swr, conv, max_out, (const uint8_t **)dec_f->extended_data, dec_f->nb_samples);
+                                    if (n > 0) { av_audio_fifo_write(a_fifo, (void **)conv, n); clip_a_samples += n; }
+                                    av_freep(&conv[0]); av_freep(&conv);
+                                }
+                                av_frame_unref(dec_f);
+                            }
+                            int rem = swr_get_out_samples(a_swr, 0);
+                            if (rem > 0) {
+                                uint8_t **conv = NULL;
+                                if (av_samples_alloc_array_and_samples(&conv, NULL, 2, rem + 64, a_enc_ctx->sample_fmt, 0) >= 0) {
+                                    int n = swr_convert(a_swr, conv, rem + 64, NULL, 0);
+                                    if (n > 0) { av_audio_fifo_write(a_fifo, (void **)conv, n); clip_a_samples += n; }
+                                    av_freep(&conv[0]); av_freep(&conv);
+                                }
+                            }
+                        }
+
+                        // Pad silence if output has audio and this clip lacked audio (or was shorter than video)
+                        if (out_a && a_fifo && clip_v_frames > 0) {
+                            int64_t expected_a = (clip_v_frames * 44100) / 30;
+                            int64_t missing = expected_a - clip_a_samples;
+                            if (missing > 0) {
+                                uint8_t **sil = NULL;
+                                int chunk = 4096;
+                                if (av_samples_alloc_array_and_samples(&sil, NULL, 2, chunk, a_enc_ctx->sample_fmt, 0) >= 0) {
+                                    av_samples_set_silence(sil, 0, chunk, 2, a_enc_ctx->sample_fmt);
+                                    while (missing > 0) {
+                                        int w = (int)(missing > chunk ? chunk : missing);
+                                        av_audio_fifo_write(a_fifo, (void **)sil, w);
+                                        missing -= w;
+                                    }
+                                    av_freep(&sil[0]); av_freep(&sil);
+                                }
+                            }
+                            while (av_audio_fifo_size(a_fifo) >= a_frame_size) {
+                                a_out_f->nb_samples = a_frame_size;
+                                av_channel_layout_copy(&a_out_f->ch_layout, &a_enc_ctx->ch_layout);
+                                a_out_f->format = a_enc_ctx->sample_fmt;
+                                a_out_f->sample_rate = a_enc_ctx->sample_rate;
+                                if (av_frame_get_buffer(a_out_f, 0) >= 0) {
+                                    av_audio_fifo_read(a_fifo, (void **)a_out_f->data, a_frame_size);
+                                    a_out_f->pts = total_a_pts; total_a_pts += a_frame_size;
+                                    encode_audio_frame_to_out(a_enc_ctx, out_ctx, out_a, a_out_f, out_pkt, &written_a_pkts);
+                                }
+                                av_frame_unref(a_out_f);
+                            }
+                        }
+                    }
+
+                    if (sws) sws_freeContext(sws);
+                    av_frame_free(&filt_f);
+                    av_frame_free(&dec_f);
+                    av_packet_free(&pkt);
+                }
+
+                if (a_swr) swr_free(&a_swr);
+                if (a_dec_ctx) avcodec_free_context(&a_dec_ctx);
+                avfilter_graph_free(&v_graph);
+                avcodec_free_context(&v_dec_ctx);
+                avformat_close_input(&in_ctx);
+                (*env)->ReleaseStringUTFChars(env, jpath, in_path);
+                (*env)->DeleteLocalRef(env, jpath);
+                native_bridge_report_progress(&bridge, ((i + 1) * 100) / count);
+            }
+
+            if (!cancelled && !failed) {
+                encode_video_frame_to_out(v_enc_ctx, out_ctx, out_v, NULL, out_pkt, &written_v_pkts);
+                if (out_a && a_enc_ctx && a_fifo) {
+                    drain_audio_fifo_to_encoder(a_fifo, a_enc_ctx, out_ctx, out_a, a_out_f, out_pkt,
+                                                a_frame_size, &total_a_pts, &written_a_pkts);
+                    encode_audio_frame_to_out(a_enc_ctx, out_ctx, out_a, NULL, out_pkt, &written_a_pkts);
+                }
+                if (written_v_pkts > 0) {
+                    av_write_trailer(out_ctx);
+                    ok = JNI_TRUE;
+                }
+            }
+            if (a_fifo) av_audio_fifo_free(a_fifo);
+            av_frame_free(&a_out_f);
+            av_frame_free(&yuv_f);
+            av_packet_free(&out_pkt);
+        }
+        if (a_enc_ctx) avcodec_free_context(&a_enc_ctx);
+        if (v_enc_ctx) avcodec_free_context(&v_enc_ctx);
     }
 
-    if (header_written && !cancelled) {
-        av_write_trailer(out_ctx);
-        ok = JNI_TRUE;
-    }
     if (out_ctx->pb) avio_closep(&out_ctx->pb);
     avformat_free_context(out_ctx);
+    free(clips);
     (*env)->ReleaseStringUTFChars(env, output_path, out_path);
     return ok;
 }
 
-/* â”€â”€ 3. Transform Video via libavfilter (Crop, Rotate, Speed) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 3. Transform Video via libavfilter (Crop, Rotate, Speed + Optional Audio Filter) ── */
 JNIEXPORT jboolean JNICALL
-Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVideo(
+Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVideoWithAudio(
     JNIEnv *env, jobject thiz,
     jstring media_path, jstring output_path,
-    jstring vfilter_str, jboolean mute_audio, jobject callback
+    jstring vfilter_str, jstring afilter_str, jboolean mute_audio, jobject callback
 ) {
     const char *in_path = (*env)->GetStringUTFChars(env, media_path, NULL);
     const char *out_path = (*env)->GetStringUTFChars(env, output_path, NULL);
     const char *vfilter = (*env)->GetStringUTFChars(env, vfilter_str, NULL);
+    const char *afilter = afilter_str ? (*env)->GetStringUTFChars(env, afilter_str, NULL) : NULL;
     if (!in_path || !out_path || !vfilter) {
         if (in_path) (*env)->ReleaseStringUTFChars(env, media_path, in_path);
         if (out_path) (*env)->ReleaseStringUTFChars(env, output_path, out_path);
         if (vfilter) (*env)->ReleaseStringUTFChars(env, vfilter_str, vfilter);
+        if (afilter) (*env)->ReleaseStringUTFChars(env, afilter_str, afilter);
         return JNI_FALSE;
     }
 
@@ -1827,16 +2773,18 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVid
         (*env)->ReleaseStringUTFChars(env, media_path, in_path);
         (*env)->ReleaseStringUTFChars(env, output_path, out_path);
         (*env)->ReleaseStringUTFChars(env, vfilter_str, vfilter);
+        if (afilter) (*env)->ReleaseStringUTFChars(env, afilter_str, afilter);
         return JNI_FALSE;
     }
 
-    int v_idx = av_find_best_stream(in_ctx, AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
+    int v_idx = find_real_video_stream(in_ctx);
     int a_idx = mute_audio ? -1 : av_find_best_stream(in_ctx, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
     if (v_idx < 0) {
         avformat_close_input(&in_ctx);
         (*env)->ReleaseStringUTFChars(env, media_path, in_path);
         (*env)->ReleaseStringUTFChars(env, output_path, out_path);
         (*env)->ReleaseStringUTFChars(env, vfilter_str, vfilter);
+        if (afilter) (*env)->ReleaseStringUTFChars(env, afilter_str, afilter);
         return JNI_FALSE;
     }
 
@@ -1845,18 +2793,45 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVid
     AVCodecContext *dec_ctx = dec ? avcodec_alloc_context3(dec) : NULL;
     jboolean ok = JNI_FALSE;
 
+    int first_w = 0, first_h = 0;
+    enum AVPixelFormat first_pix_fmt = AV_PIX_FMT_NONE;
+    AVRational first_sar = {1, 1};
+
     if (dec_ctx && avcodec_parameters_to_context(dec_ctx, in_v->codecpar) >= 0 &&
-        avcodec_open2(dec_ctx, dec, NULL) >= 0) {
+        avcodec_open2(dec_ctx, dec, NULL) >= 0 &&
+        probe_first_video_frame(in_ctx, v_idx, dec_ctx, &first_w, &first_h, &first_pix_fmt, &first_sar)) {
+
+        // Prepend display rotation filter so portrait videos are always upright first
+        const char *rot = get_display_rotation_filter(in_v);
+        char full_vfilter[1024];
+        if (rot && vfilter[0] != '\0') {
+            snprintf(full_vfilter, sizeof(full_vfilter), "%s,%s", rot, vfilter);
+        } else if (rot) {
+            snprintf(full_vfilter, sizeof(full_vfilter), "%s", rot);
+        } else if (vfilter[0] != '\0') {
+            snprintf(full_vfilter, sizeof(full_vfilter), "%s", vfilter);
+        } else {
+            snprintf(full_vfilter, sizeof(full_vfilter), "null");
+        }
+
+        AVRational target_fps = av_guess_frame_rate(in_ctx, in_v, NULL);
+        if (target_fps.num <= 0 || target_fps.den <= 0) {
+            target_fps = (AVRational){30, 1};
+        } else {
+            double fps_d = av_q2d(target_fps);
+            if (isnan(fps_d) || fps_d < 1.0) target_fps = (AVRational){30, 1};
+            else if (fps_d > 60.0) target_fps = (AVRational){60, 1};
+        }
 
         AVFilterGraph *graph = avfilter_graph_alloc();
         AVFilterContext *src_ctx = NULL, *sink_ctx = NULL;
         char args[256];
         snprintf(args, sizeof(args),
                  "video_size=%dx%d:pix_fmt=%d:time_base=%d/%d:pixel_aspect=%d/%d",
-                 dec_ctx->width, dec_ctx->height, dec_ctx->pix_fmt,
+                 first_w, first_h, first_pix_fmt,
                  in_v->time_base.num, in_v->time_base.den,
-                 dec_ctx->sample_aspect_ratio.num > 0 ? dec_ctx->sample_aspect_ratio.num : 1,
-                 dec_ctx->sample_aspect_ratio.den > 0 ? dec_ctx->sample_aspect_ratio.den : 1);
+                 first_sar.num > 0 ? first_sar.num : 1,
+                 first_sar.den > 0 ? first_sar.den : 1);
 
         AVFilterInOut *outputs = avfilter_inout_alloc();
         AVFilterInOut *inputs = avfilter_inout_alloc();
@@ -1874,13 +2849,15 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVid
             inputs->pad_idx = 0;
             inputs->next = NULL;
 
-            if (avfilter_graph_parse_ptr(graph, vfilter, &inputs, &outputs, NULL) >= 0 &&
+            if (avfilter_graph_parse_ptr(graph, full_vfilter, &inputs, &outputs, NULL) >= 0 &&
                 avfilter_graph_config(graph, NULL) >= 0) {
 
                 int out_w = av_buffersink_get_w(sink_ctx) & ~1;
                 int out_h = av_buffersink_get_h(sink_ctx) & ~1;
                 if (out_w < 2) out_w = 2;
                 if (out_h < 2) out_h = 2;
+                AVRational sink_sar = av_buffersink_get_sample_aspect_ratio(sink_ctx);
+                AVRational sink_tb = av_buffersink_get_time_base(sink_ctx);
 
                 const AVCodec *enc = avcodec_find_encoder_by_name("h264_mediacodec");
                 if (!enc) enc = avcodec_find_encoder(AV_CODEC_ID_MPEG4);
@@ -1890,14 +2867,14 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVid
                     enc_ctx->width = out_w;
                     enc_ctx->height = out_h;
                     enc_ctx->pix_fmt = AV_PIX_FMT_YUV420P;
-                    enc_ctx->time_base = (AVRational){1, 30};
-                    enc_ctx->framerate = (AVRational){30, 1};
+                    enc_ctx->time_base = (AVRational){1, 90000};
+                    enc_ctx->framerate = target_fps;
+                    if (sink_sar.num > 0 && sink_sar.den > 0) enc_ctx->sample_aspect_ratio = sink_sar;
                     enc_ctx->bit_rate = 4000000;
                     if (out_ctx->oformat->flags & AVFMT_GLOBALHEADER) {
                         enc_ctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
                     }
                     if (avcodec_open2(enc_ctx, enc, NULL) < 0) {
-                        // Fallback to software MPEG4 if MediaCodec rejects parameters
                         avcodec_free_context(&enc_ctx);
                         enc = avcodec_find_encoder(AV_CODEC_ID_MPEG4);
                         enc_ctx = enc ? avcodec_alloc_context3(enc) : NULL;
@@ -1905,8 +2882,9 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVid
                             enc_ctx->width = out_w;
                             enc_ctx->height = out_h;
                             enc_ctx->pix_fmt = AV_PIX_FMT_YUV420P;
-                            enc_ctx->time_base = (AVRational){1, 30};
-                            enc_ctx->framerate = (AVRational){30, 1};
+                            enc_ctx->time_base = (AVRational){1, 90000};
+                            enc_ctx->framerate = target_fps;
+                            if (sink_sar.num > 0 && sink_sar.den > 0) enc_ctx->sample_aspect_ratio = sink_sar;
                             enc_ctx->bit_rate = 4000000;
                             if (out_ctx->oformat->flags & AVFMT_GLOBALHEADER) enc_ctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
                             if (avcodec_open2(enc_ctx, enc, NULL) < 0) avcodec_free_context(&enc_ctx);
@@ -1918,14 +2896,60 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVid
                         if (out_v) {
                             avcodec_parameters_from_context(out_v->codecpar, enc_ctx);
                             out_v->time_base = enc_ctx->time_base;
+                            out_v->avg_frame_rate = target_fps;
                         }
 
+                        // Setup audio stream: transcode if afilter provided OR non-MP4 audio codec
+                        int transcode_audio = 0;
                         AVStream *out_a = NULL;
+                        AVCodecContext *a_dec_ctx = NULL;
+                        AVCodecContext *a_enc_ctx = NULL;
+                        AVFilterGraph *a_graph = NULL;
+                        AVFilterContext *a_src_ctx = NULL, *a_sink_ctx = NULL;
+                        SwrContext *a_swr = NULL;
+                        AVAudioFifo *a_fifo = NULL;
+                        int a_frame_size = 1024;
+
                         if (a_idx >= 0) {
-                            out_a = avformat_new_stream(out_ctx, NULL);
-                            if (out_a) {
-                                avcodec_parameters_copy(out_a->codecpar, in_ctx->streams[a_idx]->codecpar);
-                                out_a->codecpar->codec_tag = 0;
+                            AVStream *in_a = in_ctx->streams[a_idx];
+                            transcode_audio = ((afilter && afilter[0] != '\0') || !is_mp4_audio_codec(in_a->codecpar->codec_id)) ? 1 : 0;
+                            if (transcode_audio) {
+                                const AVCodec *a_dec = avcodec_find_decoder(in_a->codecpar->codec_id);
+                                const AVCodec *a_enc = avcodec_find_encoder(AV_CODEC_ID_AAC);
+                                a_dec_ctx = a_dec ? avcodec_alloc_context3(a_dec) : NULL;
+                                a_enc_ctx = a_enc ? avcodec_alloc_context3(a_enc) : NULL;
+                                if (a_dec_ctx && a_enc_ctx &&
+                                    avcodec_parameters_to_context(a_dec_ctx, in_a->codecpar) >= 0 &&
+                                    avcodec_open2(a_dec_ctx, a_dec, NULL) >= 0) {
+                                    a_enc_ctx->sample_rate = 44100;
+                                    av_channel_layout_default(&a_enc_ctx->ch_layout, 2);
+                                    a_enc_ctx->sample_fmt = AV_SAMPLE_FMT_FLTP;
+                                    a_enc_ctx->bit_rate = 192000;
+                                    if (out_ctx->oformat->flags & AVFMT_GLOBALHEADER) a_enc_ctx->flags |= AV_CODEC_FLAG_GLOBAL_HEADER;
+                                    if (avcodec_open2(a_enc_ctx, a_enc, NULL) >= 0) {
+                                        out_a = avformat_new_stream(out_ctx, NULL);
+                                        if (out_a) {
+                                            avcodec_parameters_from_context(out_a->codecpar, a_enc_ctx);
+                                            out_a->time_base = (AVRational){1, a_enc_ctx->sample_rate};
+                                            a_frame_size = a_enc_ctx->frame_size > 0 ? a_enc_ctx->frame_size : 1024;
+                                            a_fifo = av_audio_fifo_alloc(a_enc_ctx->sample_fmt, 2, a_frame_size * 8);
+                                        }
+                                    }
+                                }
+                                if (!out_a || !a_fifo) {
+                                    // Could not initialize audio transcoder -> drop audio cleanly
+                                    if (a_fifo) { av_audio_fifo_free(a_fifo); a_fifo = NULL; }
+                                    if (a_enc_ctx) avcodec_free_context(&a_enc_ctx);
+                                    if (a_dec_ctx) avcodec_free_context(&a_dec_ctx);
+                                    transcode_audio = 0;
+                                    a_idx = -1;
+                                }
+                            } else {
+                                out_a = avformat_new_stream(out_ctx, NULL);
+                                if (out_a) {
+                                    avcodec_parameters_copy(out_a->codecpar, in_a->codecpar);
+                                    out_a->codecpar->codec_tag = 0;
+                                }
                             }
                         }
 
@@ -1937,20 +2961,37 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVid
                             AVFrame *dec_f = av_frame_alloc();
                             AVFrame *filt_f = av_frame_alloc();
                             AVFrame *yuv_f = av_frame_alloc();
-                            yuv_f->format = AV_PIX_FMT_YUV420P;
-                            yuv_f->width = out_w;
-                            yuv_f->height = out_h;
-                            int buf_ok = (av_frame_get_buffer(yuv_f, 32) >= 0);
+                            AVFrame *a_dec_f = av_frame_alloc();
+                            AVFrame *a_filt_f = av_frame_alloc();
+                            AVFrame *a_out_f = av_frame_alloc();
+                            if (yuv_f) {
+                                yuv_f->format = AV_PIX_FMT_YUV420P;
+                                yuv_f->width = out_w;
+                                yuv_f->height = out_h;
+                            }
+                            int buf_ok = (pkt && out_pkt && dec_f && filt_f && yuv_f && a_dec_f && a_filt_f && a_out_f &&
+                                          av_frame_get_buffer(yuv_f, 32) >= 0);
 
                             int64_t total_us = in_ctx->duration > 0 ? in_ctx->duration : 0;
-                            int64_t frame_pts = 0;
+                            int64_t container_start_us = (in_ctx->start_time != AV_NOPTS_VALUE) ? in_ctx->start_time : 0;
+                            int64_t first_v_out_pts = AV_NOPTS_VALUE;
+                            int64_t last_v_pts = AV_NOPTS_VALUE;
+                            int64_t frame_step_90k = av_rescale_q(1, av_inv_q(target_fps), enc_ctx->time_base);
+                            if (frame_step_90k <= 0) frame_step_90k = 3000;
+                            int64_t written_v_packets = 0;
+                            int64_t written_a_packets = 0;
+                            int64_t first_a_ts = AV_NOPTS_VALUE;
+                            int64_t last_a_dts = AV_NOPTS_VALUE;
+                            int64_t a_next_pts = 0;
+                            int a_graph_failed = 0;
                             int cancelled = buf_ok ? 0 : 1;
 
+                            // Helper macro-style inline logic for emitting filtered video frames
                             while (!cancelled && av_read_frame(in_ctx, pkt) >= 0) {
                                 if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_packet_unref(pkt); break; }
                                 if (pkt->stream_index == v_idx) {
                                     if (total_us > 0 && pkt->pts != AV_NOPTS_VALUE) {
-                                        int64_t cur_us = av_rescale_q(pkt->pts, in_v->time_base, AV_TIME_BASE_Q);
+                                        int64_t cur_us = av_rescale_q(pkt->pts, in_v->time_base, AV_TIME_BASE_Q) - container_start_us;
                                         native_bridge_report_progress(&bridge, (int)((cur_us * 100) / total_us));
                                     }
                                     if (avcodec_send_packet(dec_ctx, pkt) >= 0) {
@@ -1965,15 +3006,21 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVid
                                                         av_frame_make_writable(yuv_f);
                                                         sws_scale(sws, (const uint8_t *const *)filt_f->data, filt_f->linesize,
                                                                   0, filt_f->height, yuv_f->data, yuv_f->linesize);
-                                                        yuv_f->pts = frame_pts++;
-                                                        if (avcodec_send_frame(enc_ctx, yuv_f) >= 0) {
-                                                            while (avcodec_receive_packet(enc_ctx, out_pkt) >= 0) {
-                                                                out_pkt->stream_index = out_v->index;
-                                                                av_packet_rescale_ts(out_pkt, enc_ctx->time_base, out_v->time_base);
-                                                                av_interleaved_write_frame(out_ctx, out_pkt);
-                                                                av_packet_unref(out_pkt);
-                                                            }
+                                                        int64_t pts;
+                                                        if (filt_f->pts != AV_NOPTS_VALUE) {
+                                                            int64_t scaled = av_rescale_q(filt_f->pts, sink_tb, enc_ctx->time_base);
+                                                            if (first_v_out_pts == AV_NOPTS_VALUE) first_v_out_pts = scaled;
+                                                            pts = scaled - first_v_out_pts;
+                                                            if (pts < 0) pts = 0;
+                                                        } else {
+                                                            pts = (last_v_pts == AV_NOPTS_VALUE) ? 0 : (last_v_pts + frame_step_90k);
                                                         }
+                                                        if (last_v_pts != AV_NOPTS_VALUE && pts <= last_v_pts) {
+                                                            pts = last_v_pts + 1;
+                                                        }
+                                                        last_v_pts = pts;
+                                                        yuv_f->pts = pts;
+                                                        encode_video_frame_to_out(enc_ctx, out_ctx, out_v, yuv_f, out_pkt, &written_v_packets);
                                                     }
                                                     av_frame_unref(filt_f);
                                                 }
@@ -1982,32 +3029,202 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVid
                                         }
                                     }
                                 } else if (pkt->stream_index == a_idx && out_a) {
-                                    pkt->stream_index = out_a->index;
-                                    av_packet_rescale_ts(pkt, in_ctx->streams[a_idx]->time_base, out_a->time_base);
-                                    av_interleaved_write_frame(out_ctx, pkt);
+                                    if (transcode_audio && a_dec_ctx && a_enc_ctx && a_fifo) {
+                                        if (avcodec_send_packet(a_dec_ctx, pkt) >= 0) {
+                                            while (avcodec_receive_frame(a_dec_ctx, a_dec_f) >= 0) {
+                                                // Delay audio filtergraph init until first decoded audio frame
+                                                if (!a_graph && !a_graph_failed) {
+                                                    a_graph = avfilter_graph_alloc();
+                                                    char ch_desc[64] = "stereo";
+                                                    if (a_dec_f->ch_layout.nb_channels > 0) {
+                                                        av_channel_layout_describe(&a_dec_f->ch_layout, ch_desc, sizeof(ch_desc));
+                                                    }
+                                                    int a_sr = a_dec_f->sample_rate > 0 ? a_dec_f->sample_rate : 44100;
+                                                    const char *sf_name = av_get_sample_fmt_name((enum AVSampleFormat)a_dec_f->format);
+                                                    if (!sf_name) sf_name = "fltp";
+                                                    char a_args[256];
+                                                    snprintf(a_args, sizeof(a_args),
+                                                             "time_base=1/%d:sample_rate=%d:sample_fmt=%s:channel_layout=%s",
+                                                             a_sr, a_sr, sf_name, ch_desc);
+                                                    AVFilterInOut *ao = avfilter_inout_alloc();
+                                                    AVFilterInOut *ai = avfilter_inout_alloc();
+                                                    const char *af_desc = (afilter && afilter[0] != '\0') ? afilter : "anull";
+                                                    if (a_graph && ao && ai &&
+                                                        avfilter_graph_create_filter(&a_src_ctx, avfilter_get_by_name("abuffer"), "in", a_args, NULL, a_graph) >= 0 &&
+                                                        avfilter_graph_create_filter(&a_sink_ctx, avfilter_get_by_name("abuffersink"), "out", NULL, NULL, a_graph) >= 0) {
+                                                        ao->name = av_strdup("in"); ao->filter_ctx = a_src_ctx; ao->pad_idx = 0; ao->next = NULL;
+                                                        ai->name = av_strdup("out"); ai->filter_ctx = a_sink_ctx; ai->pad_idx = 0; ai->next = NULL;
+                                                        if (avfilter_graph_parse_ptr(a_graph, af_desc, &ai, &ao, NULL) < 0 ||
+                                                            avfilter_graph_config(a_graph, NULL) < 0) {
+                                                            avfilter_graph_free(&a_graph);
+                                                            a_src_ctx = NULL; a_sink_ctx = NULL;
+                                                            a_graph_failed = 1;
+                                                        }
+                                                    } else {
+                                                        avfilter_graph_free(&a_graph);
+                                                        a_src_ctx = NULL; a_sink_ctx = NULL;
+                                                        a_graph_failed = 1;
+                                                    }
+                                                    avfilter_inout_free(&ai);
+                                                    avfilter_inout_free(&ao);
+                                                }
+                                                if (a_src_ctx && a_sink_ctx &&
+                                                    av_buffersrc_add_frame_flags(a_src_ctx, a_dec_f, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0) {
+                                                    while (av_buffersink_get_frame(a_sink_ctx, a_filt_f) >= 0) {
+                                                        if (!a_swr) {
+                                                            int f_sr = a_filt_f->sample_rate > 0 ? a_filt_f->sample_rate : 44100;
+                                                            if (swr_alloc_set_opts2(&a_swr, &a_enc_ctx->ch_layout, a_enc_ctx->sample_fmt, a_enc_ctx->sample_rate,
+                                                                                    &a_filt_f->ch_layout, a_filt_f->format, f_sr, 0, NULL) < 0 ||
+                                                                !a_swr || swr_init(a_swr) < 0) {
+                                                                if (a_swr) swr_free(&a_swr);
+                                                                av_frame_unref(a_filt_f);
+                                                                break;
+                                                            }
+                                                        }
+                                                        int est = swr_get_out_samples(a_swr, a_filt_f->nb_samples);
+                                                        int max_out = est >= 0 ? est + 64 : 0;
+                                                        uint8_t **conv = NULL;
+                                                        if (max_out > 0 && av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, a_enc_ctx->sample_fmt, 0) >= 0) {
+                                                            int n = swr_convert(a_swr, conv, max_out, (const uint8_t **)a_filt_f->extended_data, a_filt_f->nb_samples);
+                                                            if (n > 0) av_audio_fifo_write(a_fifo, (void **)conv, n);
+                                                            av_freep(&conv[0]); av_freep(&conv);
+                                                        }
+                                                        while (av_audio_fifo_size(a_fifo) >= a_frame_size) {
+                                                            a_out_f->nb_samples = a_frame_size;
+                                                            av_channel_layout_copy(&a_out_f->ch_layout, &a_enc_ctx->ch_layout);
+                                                            a_out_f->format = a_enc_ctx->sample_fmt;
+                                                            a_out_f->sample_rate = a_enc_ctx->sample_rate;
+                                                            if (av_frame_get_buffer(a_out_f, 0) >= 0) {
+                                                                av_audio_fifo_read(a_fifo, (void **)a_out_f->data, a_frame_size);
+                                                                a_out_f->pts = a_next_pts; a_next_pts += a_frame_size;
+                                                                encode_audio_frame_to_out(a_enc_ctx, out_ctx, out_a, a_out_f, out_pkt, &written_a_packets);
+                                                            }
+                                                            av_frame_unref(a_out_f);
+                                                        }
+                                                        av_frame_unref(a_filt_f);
+                                                    }
+                                                }
+                                                av_frame_unref(a_dec_f);
+                                            }
+                                        }
+                                    } else {
+                                        // Stream copy audio with start_time rebasing
+                                        AVStream *in_a = in_ctx->streams[a_idx];
+                                        int64_t raw_ts = (pkt->dts != AV_NOPTS_VALUE) ? pkt->dts : pkt->pts;
+                                        if (first_a_ts == AV_NOPTS_VALUE) {
+                                            first_a_ts = (raw_ts != AV_NOPTS_VALUE) ? raw_ts : 0;
+                                        }
+                                        if (pkt->pts != AV_NOPTS_VALUE) pkt->pts = pkt->pts >= first_a_ts ? pkt->pts - first_a_ts : 0;
+                                        if (pkt->dts != AV_NOPTS_VALUE) pkt->dts = pkt->dts >= first_a_ts ? pkt->dts - first_a_ts : 0;
+                                        if (pkt->dts == AV_NOPTS_VALUE) pkt->dts = pkt->pts != AV_NOPTS_VALUE ? pkt->pts : 0;
+                                        if (pkt->pts == AV_NOPTS_VALUE) pkt->pts = pkt->dts;
+                                        pkt->stream_index = out_a->index;
+                                        pkt->pos = -1;
+                                        av_packet_rescale_ts(pkt, in_a->time_base, out_a->time_base);
+                                        if (last_a_dts != AV_NOPTS_VALUE && pkt->dts <= last_a_dts) pkt->dts = last_a_dts + 1;
+                                        if (pkt->pts < pkt->dts) pkt->pts = pkt->dts;
+                                        last_a_dts = pkt->dts;
+                                        av_interleaved_write_frame(out_ctx, pkt);
+                                    }
                                 }
                                 av_packet_unref(pkt);
                             }
 
                             if (!cancelled) {
-                                avcodec_send_frame(enc_ctx, NULL);
-                                while (avcodec_receive_packet(enc_ctx, out_pkt) >= 0) {
-                                    out_pkt->stream_index = out_v->index;
-                                    av_packet_rescale_ts(out_pkt, enc_ctx->time_base, out_v->time_base);
-                                    av_interleaved_write_frame(out_ctx, out_pkt);
-                                    av_packet_unref(out_pkt);
+                                // Flush video decoder -> video filtergraph -> video encoder
+                                avcodec_send_packet(dec_ctx, NULL);
+                                while (avcodec_receive_frame(dec_ctx, dec_f) >= 0) {
+                                    av_buffersrc_add_frame_flags(src_ctx, dec_f, AV_BUFFERSRC_FLAG_KEEP_REF);
+                                    av_frame_unref(dec_f);
                                 }
-                                av_write_trailer(out_ctx);
-                                native_bridge_report_progress(&bridge, 100);
-                                ok = JNI_TRUE;
+                                av_buffersrc_add_frame_flags(src_ctx, NULL, 0);
+                                while (av_buffersink_get_frame(sink_ctx, filt_f) >= 0) {
+                                    if (!sws) {
+                                        sws = sws_getContext(filt_f->width, filt_f->height, filt_f->format,
+                                                             out_w, out_h, AV_PIX_FMT_YUV420P, SWS_BILINEAR, NULL, NULL, NULL);
+                                    }
+                                    if (sws) {
+                                        av_frame_make_writable(yuv_f);
+                                        sws_scale(sws, (const uint8_t *const *)filt_f->data, filt_f->linesize,
+                                                  0, filt_f->height, yuv_f->data, yuv_f->linesize);
+                                        int64_t pts;
+                                        if (filt_f->pts != AV_NOPTS_VALUE) {
+                                            int64_t scaled = av_rescale_q(filt_f->pts, sink_tb, enc_ctx->time_base);
+                                            if (first_v_out_pts == AV_NOPTS_VALUE) first_v_out_pts = scaled;
+                                            pts = scaled - first_v_out_pts;
+                                            if (pts < 0) pts = 0;
+                                        } else {
+                                            pts = (last_v_pts == AV_NOPTS_VALUE) ? 0 : (last_v_pts + frame_step_90k);
+                                        }
+                                        if (last_v_pts != AV_NOPTS_VALUE && pts <= last_v_pts) pts = last_v_pts + 1;
+                                        last_v_pts = pts;
+                                        yuv_f->pts = pts;
+                                        encode_video_frame_to_out(enc_ctx, out_ctx, out_v, yuv_f, out_pkt, &written_v_packets);
+                                    }
+                                    av_frame_unref(filt_f);
+                                }
+                                encode_video_frame_to_out(enc_ctx, out_ctx, out_v, NULL, out_pkt, &written_v_packets);
+
+                                // Flush audio transcoder chain if active
+                                if (transcode_audio && out_a && a_dec_ctx && a_enc_ctx && a_fifo) {
+                                    avcodec_send_packet(a_dec_ctx, NULL);
+                                    while (avcodec_receive_frame(a_dec_ctx, a_dec_f) >= 0) {
+                                        if (a_src_ctx) av_buffersrc_add_frame_flags(a_src_ctx, a_dec_f, AV_BUFFERSRC_FLAG_KEEP_REF);
+                                        av_frame_unref(a_dec_f);
+                                    }
+                                    if (a_src_ctx && a_sink_ctx) {
+                                        av_buffersrc_add_frame_flags(a_src_ctx, NULL, 0);
+                                        while (av_buffersink_get_frame(a_sink_ctx, a_filt_f) >= 0) {
+                                            if (a_swr) {
+                                                int est = swr_get_out_samples(a_swr, a_filt_f->nb_samples);
+                                                int max_out = est >= 0 ? est + 64 : 0;
+                                                uint8_t **conv = NULL;
+                                                if (max_out > 0 && av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, a_enc_ctx->sample_fmt, 0) >= 0) {
+                                                    int n = swr_convert(a_swr, conv, max_out, (const uint8_t **)a_filt_f->extended_data, a_filt_f->nb_samples);
+                                                    if (n > 0) av_audio_fifo_write(a_fifo, (void **)conv, n);
+                                                    av_freep(&conv[0]); av_freep(&conv);
+                                                }
+                                            }
+                                            av_frame_unref(a_filt_f);
+                                        }
+                                    }
+                                    if (a_swr) {
+                                        int rem = swr_get_out_samples(a_swr, 0);
+                                        if (rem > 0) {
+                                            uint8_t **conv = NULL;
+                                            if (av_samples_alloc_array_and_samples(&conv, NULL, 2, rem + 64, a_enc_ctx->sample_fmt, 0) >= 0) {
+                                                int n = swr_convert(a_swr, conv, rem + 64, NULL, 0);
+                                                if (n > 0) av_audio_fifo_write(a_fifo, (void **)conv, n);
+                                                av_freep(&conv[0]); av_freep(&conv);
+                                            }
+                                        }
+                                    }
+                                    drain_audio_fifo_to_encoder(a_fifo, a_enc_ctx, out_ctx, out_a, a_out_f, out_pkt,
+                                                                a_frame_size, &a_next_pts, &written_a_packets);
+                                    encode_audio_frame_to_out(a_enc_ctx, out_ctx, out_a, NULL, out_pkt, &written_a_packets);
+                                }
+
+                                if (written_v_packets > 0) {
+                                    av_write_trailer(out_ctx);
+                                    native_bridge_report_progress(&bridge, 100);
+                                    ok = JNI_TRUE;
+                                }
                             }
                             if (sws) sws_freeContext(sws);
+                            av_frame_free(&a_out_f);
+                            av_frame_free(&a_filt_f);
+                            av_frame_free(&a_dec_f);
                             av_frame_free(&yuv_f);
                             av_frame_free(&filt_f);
                             av_frame_free(&dec_f);
                             av_packet_free(&out_pkt);
                             av_packet_free(&pkt);
                         }
+                        if (a_swr) swr_free(&a_swr);
+                        if (a_graph) avfilter_graph_free(&a_graph);
+                        if (a_fifo) av_audio_fifo_free(a_fifo);
+                        if (a_enc_ctx) avcodec_free_context(&a_enc_ctx);
+                        if (a_dec_ctx) avcodec_free_context(&a_dec_ctx);
                         avcodec_free_context(&enc_ctx);
                     }
                     if (out_ctx->pb) avio_closep(&out_ctx->pb);
@@ -2027,10 +3244,11 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeTransformVid
     (*env)->ReleaseStringUTFChars(env, media_path, in_path);
     (*env)->ReleaseStringUTFChars(env, output_path, out_path);
     (*env)->ReleaseStringUTFChars(env, vfilter_str, vfilter);
+    if (afilter) (*env)->ReleaseStringUTFChars(env, afilter_str, afilter);
     return ok;
 }
 
-/* â”€â”€ 4. Video to GIF via libavfilter + ff_gif_encoder â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 4. Video to GIF via libavfilter palettegen/paletteuse + ff_gif_encoder ── */
 JNIEXPORT jboolean JNICALL
 Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeVideoToGif(
     JNIEnv *env, jobject thiz,
@@ -2057,7 +3275,7 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeVideoToGif(
         return JNI_FALSE;
     }
 
-    int v_idx = av_find_best_stream(in_ctx, AVMEDIA_TYPE_VIDEO, -1, -1, NULL, 0);
+    int v_idx = find_real_video_stream(in_ctx);
     if (v_idx < 0) {
         avformat_close_input(&in_ctx);
         (*env)->ReleaseStringUTFChars(env, media_path, in_path);
@@ -2070,96 +3288,164 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeVideoToGif(
     AVCodecContext *dec_ctx = dec ? avcodec_alloc_context3(dec) : NULL;
     jboolean ok = JNI_FALSE;
 
+    int first_w = 0, first_h = 0;
+    enum AVPixelFormat first_pix_fmt = AV_PIX_FMT_NONE;
+    AVRational first_sar = {1, 1};
+
     if (dec_ctx && avcodec_parameters_to_context(dec_ctx, in_v->codecpar) >= 0 &&
-        avcodec_open2(dec_ctx, dec, NULL) >= 0) {
+        avcodec_open2(dec_ctx, dec, NULL) >= 0 &&
+        probe_first_video_frame(in_ctx, v_idx, dec_ctx, &first_w, &first_h, &first_pix_fmt, &first_sar)) {
+
         int out_fps = fps > 0 ? fps : 10;
-        int out_w = target_w > 0 ? (target_w & ~1) : 480;
-        int out_h = (int)((double)dec_ctx->height * out_w / (dec_ctx->width > 0 ? dec_ctx->width : 1)) & ~1;
-        if (out_h < 2) out_h = 2;
+        int out_w_req = target_w > 0 ? (target_w & ~1) : 480;
+        if (out_w_req < 2) out_w_req = 480;
 
-        const AVCodec *enc = avcodec_find_encoder(AV_CODEC_ID_GIF);
-        AVCodecContext *enc_ctx = enc ? avcodec_alloc_context3(enc) : NULL;
-        if (enc_ctx && avformat_alloc_output_context2(&out_ctx, NULL, "gif", out_path) >= 0) {
-            enc_ctx->width = out_w;
-            enc_ctx->height = out_h;
-            enc_ctx->pix_fmt = AV_PIX_FMT_RGB8;
-            enc_ctx->time_base = (AVRational){1, out_fps};
-            AVStream *out_st = avformat_new_stream(out_ctx, NULL);
-            if (out_st && avcodec_open2(enc_ctx, enc, NULL) >= 0 &&
-                avcodec_parameters_from_context(out_st->codecpar, enc_ctx) >= 0 &&
-                avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0 &&
-                avformat_write_header(out_ctx, NULL) >= 0) {
+        AVFilterGraph *graph = avfilter_graph_alloc();
+        AVFilterContext *src_ctx = NULL, *sink_ctx = NULL;
+        char args[256];
+        snprintf(args, sizeof(args),
+                 "video_size=%dx%d:pix_fmt=%d:time_base=%d/%d:pixel_aspect=%d/%d",
+                 first_w, first_h, first_pix_fmt,
+                 in_v->time_base.num, in_v->time_base.den,
+                 first_sar.num > 0 ? first_sar.num : 1,
+                 first_sar.den > 0 ? first_sar.den : 1);
 
-                if (start_sec > 0.0) {
-                    av_seek_frame(in_ctx, -1, (int64_t)(start_sec * AV_TIME_BASE), AVSEEK_FLAG_BACKWARD);
-                }
-                struct SwsContext *sws = sws_getContext(dec_ctx->width, dec_ctx->height, dec_ctx->pix_fmt,
-                                                        out_w, out_h, AV_PIX_FMT_RGB8, SWS_BILINEAR, NULL, NULL, NULL);
-                AVPacket *pkt = av_packet_alloc();
-                AVPacket *out_pkt = av_packet_alloc();
-                AVFrame *dec_f = av_frame_alloc();
-                AVFrame *gif_f = av_frame_alloc();
-                gif_f->format = AV_PIX_FMT_RGB8;
-                gif_f->width = out_w;
-                gif_f->height = out_h;
-                int buf_ok = (sws != NULL && av_frame_get_buffer(gif_f, 32) >= 0);
-
-                double step = 1.0 / (double)out_fps;
-                double next_t = start_sec;
-                double dur = (end_sec > start_sec) ? (end_sec - start_sec) : 10.0;
-                int64_t pts = 0;
-                int cancelled = buf_ok ? 0 : 1;
-
-                while (!cancelled && av_read_frame(in_ctx, pkt) >= 0) {
-                    if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_packet_unref(pkt); break; }
-                    if (pkt->stream_index == v_idx && avcodec_send_packet(dec_ctx, pkt) >= 0) {
-                        while (avcodec_receive_frame(dec_ctx, dec_f) >= 0) {
-                            double sec = dec_f->pts != AV_NOPTS_VALUE ? dec_f->pts * av_q2d(in_v->time_base) : next_t;
-                            if (end_sec > start_sec && sec > end_sec) { av_frame_unref(dec_f); continue; }
-                            if (sec >= next_t) {
-                                av_frame_make_writable(gif_f);
-                                sws_scale(sws, (const uint8_t *const *)dec_f->data, dec_f->linesize,
-                                          0, dec_f->height, gif_f->data, gif_f->linesize);
-                                gif_f->pts = pts++;
-                                next_t = sec + step;
-                                if (avcodec_send_frame(enc_ctx, gif_f) >= 0) {
-                                    while (avcodec_receive_packet(enc_ctx, out_pkt) >= 0) {
-                                        out_pkt->stream_index = out_st->index;
-                                        av_packet_rescale_ts(out_pkt, enc_ctx->time_base, out_st->time_base);
-                                        av_interleaved_write_frame(out_ctx, out_pkt);
-                                        av_packet_unref(out_pkt);
-                                    }
-                                }
-                                native_bridge_report_progress(&bridge, (int)(((sec - start_sec) * 100.0) / dur));
-                            }
-                            av_frame_unref(dec_f);
-                        }
-                    }
-                    av_packet_unref(pkt);
-                }
-
-                if (!cancelled) {
-                    avcodec_send_frame(enc_ctx, NULL);
-                    while (avcodec_receive_packet(enc_ctx, out_pkt) >= 0) {
-                        out_pkt->stream_index = out_st->index;
-                        av_packet_rescale_ts(out_pkt, enc_ctx->time_base, out_st->time_base);
-                        av_interleaved_write_frame(out_ctx, out_pkt);
-                        av_packet_unref(out_pkt);
-                    }
-                    av_write_trailer(out_ctx);
-                    native_bridge_report_progress(&bridge, 100);
-                    ok = JNI_TRUE;
-                }
-                if (sws) sws_freeContext(sws);
-                av_frame_free(&gif_f);
-                av_frame_free(&dec_f);
-                av_packet_free(&out_pkt);
-                av_packet_free(&pkt);
-            }
-            if (out_ctx->pb) avio_closep(&out_ctx->pb);
-            avformat_free_context(out_ctx);
+        const char *rot = get_display_rotation_filter(in_v);
+        char gif_filter[512];
+        if (rot) {
+            snprintf(gif_filter, sizeof(gif_filter),
+                     "%s,fps=%d,scale=%d:-1:flags=lanczos,split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer",
+                     rot, out_fps, out_w_req);
+        } else {
+            snprintf(gif_filter, sizeof(gif_filter),
+                     "fps=%d,scale=%d:-1:flags=lanczos,split[s0][s1];[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer",
+                     out_fps, out_w_req);
         }
-        if (enc_ctx) avcodec_free_context(&enc_ctx);
+
+        AVFilterInOut *outputs = avfilter_inout_alloc();
+        AVFilterInOut *inputs = avfilter_inout_alloc();
+
+        if (graph && outputs && inputs &&
+            avfilter_graph_create_filter(&src_ctx, avfilter_get_by_name("buffer"), "in", args, NULL, graph) >= 0 &&
+            avfilter_graph_create_filter(&sink_ctx, avfilter_get_by_name("buffersink"), "out", NULL, NULL, graph) >= 0) {
+            outputs->name = av_strdup("in"); outputs->filter_ctx = src_ctx; outputs->pad_idx = 0; outputs->next = NULL;
+            inputs->name = av_strdup("out"); inputs->filter_ctx = sink_ctx; inputs->pad_idx = 0; inputs->next = NULL;
+
+            if (avfilter_graph_parse_ptr(graph, gif_filter, &inputs, &outputs, NULL) >= 0 &&
+                avfilter_graph_config(graph, NULL) >= 0) {
+                int out_w = av_buffersink_get_w(sink_ctx);
+                int out_h = av_buffersink_get_h(sink_ctx);
+                if (out_w < 2) out_w = out_w_req;
+                if (out_h < 2) out_h = (int)((double)first_h * out_w / (first_w > 0 ? first_w : 1));
+                if (out_h < 2) out_h = 2;
+
+                const AVCodec *enc = avcodec_find_encoder(AV_CODEC_ID_GIF);
+                AVCodecContext *enc_ctx = enc ? avcodec_alloc_context3(enc) : NULL;
+                if (enc_ctx && avformat_alloc_output_context2(&out_ctx, NULL, "gif", out_path) >= 0) {
+                    enc_ctx->width = out_w;
+                    enc_ctx->height = out_h;
+                    enc_ctx->pix_fmt = AV_PIX_FMT_PAL8;
+                    enc_ctx->time_base = (AVRational){1, out_fps};
+                    AVStream *out_st = avformat_new_stream(out_ctx, NULL);
+                    if (out_st && avcodec_open2(enc_ctx, enc, NULL) >= 0 &&
+                        avcodec_parameters_from_context(out_st->codecpar, enc_ctx) >= 0 &&
+                        avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0 &&
+                        avformat_write_header(out_ctx, NULL) >= 0) {
+
+                        int64_t container_start_us = (in_ctx->start_time != AV_NOPTS_VALUE) ? in_ctx->start_time : 0;
+                        if (start_sec > 0.0) {
+                            int64_t seek_target = container_start_us + (int64_t)(start_sec * AV_TIME_BASE);
+                            av_seek_frame(in_ctx, -1, seek_target, AVSEEK_FLAG_BACKWARD);
+                            avcodec_flush_buffers(dec_ctx);
+                        }
+
+                        AVPacket *pkt = av_packet_alloc();
+                        AVPacket *out_pkt = av_packet_alloc();
+                        AVFrame *dec_f = av_frame_alloc();
+                        AVFrame *filt_f = av_frame_alloc();
+                        double dur = (end_sec > start_sec) ? (end_sec - start_sec) : 10.0;
+                        if (dur <= 0.0) dur = 1.0;
+                        int64_t gif_pts = 0;
+                        int64_t written_gif_frames = 0;
+                        int reached_end = 0;
+                        int cancelled = (!pkt || !out_pkt || !dec_f || !filt_f) ? 1 : 0;
+
+                        while (!cancelled && !reached_end && av_read_frame(in_ctx, pkt) >= 0) {
+                            if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_packet_unref(pkt); break; }
+                            if (pkt->stream_index == v_idx && avcodec_send_packet(dec_ctx, pkt) >= 0) {
+                                while (avcodec_receive_frame(dec_ctx, dec_f) >= 0) {
+                                    int64_t frame_us = (dec_f->pts != AV_NOPTS_VALUE)
+                                        ? av_rescale_q(dec_f->pts, in_v->time_base, AV_TIME_BASE_Q)
+                                        : container_start_us;
+                                    double sec = (double)(frame_us - container_start_us) / (double)AV_TIME_BASE;
+                                    if (end_sec > start_sec && sec > end_sec) {
+                                        reached_end = 1;
+                                        av_frame_unref(dec_f);
+                                        break;
+                                    }
+                                    if (sec >= start_sec) {
+                                        av_buffersrc_add_frame_flags(src_ctx, dec_f, AV_BUFFERSRC_FLAG_KEEP_REF);
+                                        while (av_buffersink_get_frame(sink_ctx, filt_f) >= 0) {
+                                            filt_f->pts = gif_pts++;
+                                            encode_video_frame_to_out(enc_ctx, out_ctx, out_st, filt_f, out_pkt, &written_gif_frames);
+                                            av_frame_unref(filt_f);
+                                        }
+                                        int pct = (int)(((sec - start_sec) * 80.0) / dur);
+                                        if (pct > 80) pct = 80;
+                                        native_bridge_report_progress(&bridge, pct);
+                                    }
+                                    av_frame_unref(dec_f);
+                                }
+                            }
+                            av_packet_unref(pkt);
+                        }
+
+                        if (!cancelled) {
+                            if (!reached_end) {
+                                avcodec_send_packet(dec_ctx, NULL);
+                                while (avcodec_receive_frame(dec_ctx, dec_f) >= 0) {
+                                    int64_t frame_us = (dec_f->pts != AV_NOPTS_VALUE)
+                                        ? av_rescale_q(dec_f->pts, in_v->time_base, AV_TIME_BASE_Q)
+                                        : container_start_us;
+                                    double sec = (double)(frame_us - container_start_us) / (double)AV_TIME_BASE;
+                                    if (sec >= start_sec && !(end_sec > start_sec && sec > end_sec)) {
+                                        av_buffersrc_add_frame_flags(src_ctx, dec_f, AV_BUFFERSRC_FLAG_KEEP_REF);
+                                    }
+                                    av_frame_unref(dec_f);
+                                }
+                            }
+                            // Flush palettegen/paletteuse filtergraph
+                            av_buffersrc_add_frame_flags(src_ctx, NULL, 0);
+                            while (av_buffersink_get_frame(sink_ctx, filt_f) >= 0) {
+                                if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_frame_unref(filt_f); break; }
+                                filt_f->pts = gif_pts++;
+                                encode_video_frame_to_out(enc_ctx, out_ctx, out_st, filt_f, out_pkt, &written_gif_frames);
+                                av_frame_unref(filt_f);
+                            }
+                            if (!cancelled) {
+                                encode_video_frame_to_out(enc_ctx, out_ctx, out_st, NULL, out_pkt, &written_gif_frames);
+                                if (written_gif_frames > 0) {
+                                    av_write_trailer(out_ctx);
+                                    native_bridge_report_progress(&bridge, 100);
+                                    ok = JNI_TRUE;
+                                }
+                            }
+                        }
+
+                        av_frame_free(&filt_f);
+                        av_frame_free(&dec_f);
+                        av_packet_free(&out_pkt);
+                        av_packet_free(&pkt);
+                    }
+                    if (out_ctx->pb) avio_closep(&out_ctx->pb);
+                    avformat_free_context(out_ctx);
+                }
+                if (enc_ctx) avcodec_free_context(&enc_ctx);
+            }
+        }
+        avfilter_inout_free(&inputs);
+        avfilter_inout_free(&outputs);
+        avfilter_graph_free(&graph);
     }
 
     if (dec_ctx) avcodec_free_context(&dec_ctx);
@@ -2169,7 +3455,7 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeVideoToGif(
     return ok;
 }
 
-/* â”€â”€ 5. Join Audio (decode/resample all inputs -> AAC .m4a) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 5. Join Audio (decode/resample all inputs -> AAC .m4a) ─────────────── */
 JNIEXPORT jboolean JNICALL
 Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeJoinAudio(
     JNIEnv *env, jobject thiz,
@@ -2199,87 +3485,160 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeJoinAudio(
         if (out_st && avcodec_open2(enc_ctx, enc, NULL) >= 0 &&
             avcodec_parameters_from_context(out_st->codecpar, enc_ctx) >= 0 &&
             avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0 &&
-            avformat_write_header(out_ctx, NULL) >= 0) {
+            write_header_faststart(out_ctx) >= 0) {
 
             int frame_size = enc_ctx->frame_size > 0 ? enc_ctx->frame_size : 1024;
             AVAudioFifo *fifo = av_audio_fifo_alloc(enc_ctx->sample_fmt, 2, frame_size * 4);
             AVPacket *out_pkt = av_packet_alloc();
             AVFrame *out_f = av_frame_alloc();
             int64_t next_pts = 0;
-            int cancelled = 0;
+            int64_t written_packets = 0;
+            int cancelled = (!fifo || !out_pkt || !out_f) ? 1 : 0;
+            int failed = 0;
 
-            for (jsize i = 0; i < count && !cancelled; i++) {
+            for (jsize i = 0; i < count && !cancelled && !failed; i++) {
                 jstring jpath = (jstring)(*env)->GetObjectArrayElement(env, input_paths, i);
+                if (!jpath) { failed = 1; break; }
                 const char *in_path = (*env)->GetStringUTFChars(env, jpath, NULL);
+                if (!in_path) { (*env)->DeleteLocalRef(env, jpath); failed = 1; break; }
+
                 AVFormatContext *in_ctx = NULL;
-                if (avformat_open_input(&in_ctx, in_path, NULL, NULL) == 0 &&
-                    avformat_find_stream_info(in_ctx, NULL) >= 0) {
-                    int a_idx = av_find_best_stream(in_ctx, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
-                    if (a_idx >= 0) {
-                        const AVCodec *dec = avcodec_find_decoder(in_ctx->streams[a_idx]->codecpar->codec_id);
-                        AVCodecContext *dec_ctx = dec ? avcodec_alloc_context3(dec) : NULL;
-                        if (dec_ctx && avcodec_parameters_to_context(dec_ctx, in_ctx->streams[a_idx]->codecpar) >= 0 &&
-                            avcodec_open2(dec_ctx, dec, NULL) >= 0) {
-                            SwrContext *swr = NULL;
-                            AVChannelLayout in_ch;
-                            if (dec_ctx->ch_layout.nb_channels > 0) av_channel_layout_copy(&in_ch, &dec_ctx->ch_layout);
-                            else av_channel_layout_default(&in_ch, 2);
-                            if (swr_alloc_set_opts2(&swr, &enc_ctx->ch_layout, enc_ctx->sample_fmt, enc_ctx->sample_rate,
-                                                    &in_ch, dec_ctx->sample_fmt, dec_ctx->sample_rate, 0, NULL) >= 0 &&
-                                swr_init(swr) >= 0) {
-                                AVPacket *pkt = av_packet_alloc();
-                                AVFrame *in_f = av_frame_alloc();
-                                while (av_read_frame(in_ctx, pkt) >= 0) {
-                                    if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_packet_unref(pkt); break; }
-                                    if (pkt->stream_index == a_idx && avcodec_send_packet(dec_ctx, pkt) >= 0) {
-                                        while (avcodec_receive_frame(dec_ctx, in_f) >= 0) {
-                                            int max_out = swr_get_out_samples(swr, in_f->nb_samples) + 64;
-                                            uint8_t **conv = NULL;
-                                            if (av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, enc_ctx->sample_fmt, 0) >= 0) {
-                                                int n = swr_convert(swr, conv, max_out, (const uint8_t **)in_f->extended_data, in_f->nb_samples);
-                                                if (n > 0) av_audio_fifo_write(fifo, (void **)conv, n);
-                                                av_freep(&conv[0]); av_freep(&conv);
-                                            }
-                                            while (av_audio_fifo_size(fifo) >= frame_size) {
-                                                out_f->nb_samples = frame_size;
-                                                av_channel_layout_copy(&out_f->ch_layout, &enc_ctx->ch_layout);
-                                                out_f->format = enc_ctx->sample_fmt;
-                                                out_f->sample_rate = enc_ctx->sample_rate;
-                                                if (av_frame_get_buffer(out_f, 0) >= 0) {
-                                                    av_audio_fifo_read(fifo, (void **)out_f->data, frame_size);
-                                                    out_f->pts = next_pts; next_pts += frame_size;
-                                                    encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, out_f, out_pkt);
-                                                }
-                                                av_frame_unref(out_f);
-                                            }
-                                            av_frame_unref(in_f);
-                                        }
-                                    }
-                                    av_packet_unref(pkt);
-                                }
-                                av_frame_free(&in_f);
-                                av_packet_free(&pkt);
-                            }
-                            if (swr) swr_free(&swr);
-                            av_channel_layout_uninit(&in_ch);
-                        }
-                        if (dec_ctx) avcodec_free_context(&dec_ctx);
-                    }
-                    avformat_close_input(&in_ctx);
+                if (avformat_open_input(&in_ctx, in_path, NULL, NULL) < 0 ||
+                    avformat_find_stream_info(in_ctx, NULL) < 0) {
+                    if (in_ctx) avformat_close_input(&in_ctx);
+                    (*env)->ReleaseStringUTFChars(env, jpath, in_path);
+                    (*env)->DeleteLocalRef(env, jpath);
+                    failed = 1;
+                    break;
                 }
+
+                int a_idx = av_find_best_stream(in_ctx, AVMEDIA_TYPE_AUDIO, -1, -1, NULL, 0);
+                if (a_idx < 0) {
+                    avformat_close_input(&in_ctx);
+                    (*env)->ReleaseStringUTFChars(env, jpath, in_path);
+                    (*env)->DeleteLocalRef(env, jpath);
+                    failed = 1;
+                    break;
+                }
+
+                const AVCodec *dec = avcodec_find_decoder(in_ctx->streams[a_idx]->codecpar->codec_id);
+                AVCodecContext *dec_ctx = dec ? avcodec_alloc_context3(dec) : NULL;
+                if (!dec_ctx || avcodec_parameters_to_context(dec_ctx, in_ctx->streams[a_idx]->codecpar) < 0 ||
+                    avcodec_open2(dec_ctx, dec, NULL) < 0) {
+                    if (dec_ctx) avcodec_free_context(&dec_ctx);
+                    avformat_close_input(&in_ctx);
+                    (*env)->ReleaseStringUTFChars(env, jpath, in_path);
+                    (*env)->DeleteLocalRef(env, jpath);
+                    failed = 1;
+                    break;
+                }
+
+                int dec_sr = dec_ctx->sample_rate > 0 ? dec_ctx->sample_rate : 44100;
+                SwrContext *swr = NULL;
+                AVChannelLayout in_ch = {0};
+                if (dec_ctx->ch_layout.nb_channels > 0) av_channel_layout_copy(&in_ch, &dec_ctx->ch_layout);
+                else av_channel_layout_default(&in_ch, 2);
+
+                if (swr_alloc_set_opts2(&swr, &enc_ctx->ch_layout, enc_ctx->sample_fmt, enc_ctx->sample_rate,
+                                        &in_ch, dec_ctx->sample_fmt, dec_sr, 0, NULL) >= 0 &&
+                    swr_init(swr) >= 0) {
+                    AVPacket *pkt = av_packet_alloc();
+                    AVFrame *in_f = av_frame_alloc();
+                    if (!pkt || !in_f) {
+                        failed = 1;
+                    } else {
+                        while (av_read_frame(in_ctx, pkt) >= 0) {
+                            if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_packet_unref(pkt); break; }
+                            if (pkt->stream_index == a_idx && avcodec_send_packet(dec_ctx, pkt) >= 0) {
+                                while (avcodec_receive_frame(dec_ctx, in_f) >= 0) {
+                                    int est = swr_get_out_samples(swr, in_f->nb_samples);
+                                    int max_out = est >= 0 ? est + 64 : 0;
+                                    uint8_t **conv = NULL;
+                                    if (max_out > 0 && av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, enc_ctx->sample_fmt, 0) >= 0) {
+                                        int n = swr_convert(swr, conv, max_out, (const uint8_t **)in_f->extended_data, in_f->nb_samples);
+                                        if (n > 0) av_audio_fifo_write(fifo, (void **)conv, n);
+                                        av_freep(&conv[0]); av_freep(&conv);
+                                    }
+                                    while (av_audio_fifo_size(fifo) >= frame_size) {
+                                        out_f->nb_samples = frame_size;
+                                        av_channel_layout_copy(&out_f->ch_layout, &enc_ctx->ch_layout);
+                                        out_f->format = enc_ctx->sample_fmt;
+                                        out_f->sample_rate = enc_ctx->sample_rate;
+                                        if (av_frame_get_buffer(out_f, 0) >= 0) {
+                                            av_audio_fifo_read(fifo, (void **)out_f->data, frame_size);
+                                            out_f->pts = next_pts; next_pts += frame_size;
+                                            encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, out_f, out_pkt, &written_packets);
+                                        }
+                                        av_frame_unref(out_f);
+                                    }
+                                    av_frame_unref(in_f);
+                                }
+                            }
+                            av_packet_unref(pkt);
+                        }
+                        if (!cancelled) {
+                            // Flush decoder & swr for this track
+                            avcodec_send_packet(dec_ctx, NULL);
+                            while (avcodec_receive_frame(dec_ctx, in_f) >= 0) {
+                                int est = swr_get_out_samples(swr, in_f->nb_samples);
+                                int max_out = est >= 0 ? est + 64 : 0;
+                                uint8_t **conv = NULL;
+                                if (max_out > 0 && av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, enc_ctx->sample_fmt, 0) >= 0) {
+                                    int n = swr_convert(swr, conv, max_out, (const uint8_t **)in_f->extended_data, in_f->nb_samples);
+                                    if (n > 0) av_audio_fifo_write(fifo, (void **)conv, n);
+                                    av_freep(&conv[0]); av_freep(&conv);
+                                }
+                                av_frame_unref(in_f);
+                            }
+                            int rem = swr_get_out_samples(swr, 0);
+                            if (rem > 0) {
+                                uint8_t **conv = NULL;
+                                if (av_samples_alloc_array_and_samples(&conv, NULL, 2, rem + 64, enc_ctx->sample_fmt, 0) >= 0) {
+                                    int n = swr_convert(swr, conv, rem + 64, NULL, 0);
+                                    if (n > 0) av_audio_fifo_write(fifo, (void **)conv, n);
+                                    av_freep(&conv[0]); av_freep(&conv);
+                                }
+                            }
+                            while (av_audio_fifo_size(fifo) >= frame_size) {
+                                out_f->nb_samples = frame_size;
+                                av_channel_layout_copy(&out_f->ch_layout, &enc_ctx->ch_layout);
+                                out_f->format = enc_ctx->sample_fmt;
+                                out_f->sample_rate = enc_ctx->sample_rate;
+                                if (av_frame_get_buffer(out_f, 0) >= 0) {
+                                    av_audio_fifo_read(fifo, (void **)out_f->data, frame_size);
+                                    out_f->pts = next_pts; next_pts += frame_size;
+                                    encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, out_f, out_pkt, &written_packets);
+                                }
+                                av_frame_unref(out_f);
+                            }
+                        }
+                    }
+                    av_frame_free(&in_f);
+                    av_packet_free(&pkt);
+                } else {
+                    failed = 1;
+                }
+                if (swr) swr_free(&swr);
+                av_channel_layout_uninit(&in_ch);
+                avcodec_free_context(&dec_ctx);
+                avformat_close_input(&in_ctx);
                 (*env)->ReleaseStringUTFChars(env, jpath, in_path);
                 (*env)->DeleteLocalRef(env, jpath);
                 native_bridge_report_progress(&bridge, ((i + 1) * 100) / count);
             }
 
-            if (!cancelled) {
-                encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, NULL, out_pkt);
-                av_write_trailer(out_ctx);
-                ok = JNI_TRUE;
+            if (!cancelled && !failed) {
+                drain_audio_fifo_to_encoder(fifo, enc_ctx, out_ctx, out_st, out_f, out_pkt,
+                                            frame_size, &next_pts, &written_packets);
+                encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, NULL, out_pkt, &written_packets);
+                if (written_packets > 0) {
+                    av_write_trailer(out_ctx);
+                    ok = JNI_TRUE;
+                }
             }
             av_frame_free(&out_f);
             av_packet_free(&out_pkt);
-            av_audio_fifo_free(fifo);
+            if (fifo) av_audio_fifo_free(fifo);
         }
         if (out_ctx->pb) avio_closep(&out_ctx->pb);
         avformat_free_context(out_ctx);
@@ -2289,7 +3648,7 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeJoinAudio(
     return ok;
 }
 
-/* â”€â”€ 6. Filter Audio via libavfilter (Remove Silence, Speed & Pitch) â”€â”€â”€â”€â”€â”€ */
+/* ── 6. Filter Audio via libavfilter (Remove Silence, Speed & Pitch) ────── */
 JNIEXPORT jboolean JNICALL
 Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeFilterAudio(
     JNIEnv *env, jobject thiz,
@@ -2333,22 +3692,26 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeFilterAudio(
     AVCodecContext *dec_ctx = dec ? avcodec_alloc_context3(dec) : NULL;
     jboolean ok = JNI_FALSE;
 
+    int first_sr = 44100;
+    enum AVSampleFormat first_fmt = AV_SAMPLE_FMT_FLTP;
+    AVChannelLayout first_ch = {0};
+
     if (dec_ctx && avcodec_parameters_to_context(dec_ctx, in_st->codecpar) >= 0 &&
-        avcodec_open2(dec_ctx, dec, NULL) >= 0) {
+        avcodec_open2(dec_ctx, dec, NULL) >= 0 &&
+        probe_first_audio_frame(in_ctx, a_idx, dec_ctx, &first_sr, &first_fmt, &first_ch)) {
+
         AVFilterGraph *graph = avfilter_graph_alloc();
         AVFilterContext *src_ctx = NULL, *sink_ctx = NULL;
         char ch_desc[64] = "stereo";
-        if (dec_ctx->ch_layout.nb_channels > 0) {
-            av_channel_layout_describe(&dec_ctx->ch_layout, ch_desc, sizeof(ch_desc));
+        if (first_ch.nb_channels > 0) {
+            av_channel_layout_describe(&first_ch, ch_desc, sizeof(ch_desc));
         }
-            const char *fmt_name = av_get_sample_fmt_name(dec_ctx->sample_fmt);
-        if (!fmt_name) fmt_name = "s16";
+        const char *fmt_name = av_get_sample_fmt_name(first_fmt);
+        if (!fmt_name) fmt_name = "fltp";
         char args[256];
         snprintf(args, sizeof(args),
-                 "time_base=%d/%d:sample_rate=%d:sample_fmt=%s:channel_layout=%s",
-                 1, dec_ctx->sample_rate > 0 ? dec_ctx->sample_rate : 44100,
-                 dec_ctx->sample_rate > 0 ? dec_ctx->sample_rate : 44100,
-                 fmt_name, ch_desc);
+                 "time_base=1/%d:sample_rate=%d:sample_fmt=%s:channel_layout=%s",
+                 first_sr, first_sr, fmt_name, ch_desc);
 
         AVFilterInOut *outputs = avfilter_inout_alloc();
         AVFilterInOut *inputs = avfilter_inout_alloc();
@@ -2374,7 +3737,7 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeFilterAudio(
                     if (out_st && avcodec_open2(enc_ctx, enc, NULL) >= 0 &&
                         avcodec_parameters_from_context(out_st->codecpar, enc_ctx) >= 0 &&
                         avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0 &&
-                        avformat_write_header(out_ctx, NULL) >= 0) {
+                        write_header_faststart(out_ctx) >= 0) {
 
                         int frame_size = enc_ctx->frame_size > 0 ? enc_ctx->frame_size : 1024;
                         AVAudioFifo *fifo = av_audio_fifo_alloc(enc_ctx->sample_fmt, 2, frame_size * 4);
@@ -2384,14 +3747,15 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeFilterAudio(
                         AVFrame *dec_f = av_frame_alloc();
                         AVFrame *filt_f = av_frame_alloc();
                         AVFrame *out_f = av_frame_alloc();
-                        int64_t total_us = in_ctx->duration > 0 ? in_ctx->duration : 1;
+                        int64_t total_us = in_ctx->duration > 0 ? in_ctx->duration : 0;
                         int64_t next_pts = 0;
-                        int cancelled = 0;
+                        int64_t written_packets = 0;
+                        int cancelled = (!fifo || !pkt || !out_pkt || !dec_f || !filt_f || !out_f) ? 1 : 0;
 
-                        while (av_read_frame(in_ctx, pkt) >= 0) {
+                        while (!cancelled && av_read_frame(in_ctx, pkt) >= 0) {
                             if (native_bridge_is_cancelled(&bridge)) { cancelled = 1; av_packet_unref(pkt); break; }
                             if (pkt->stream_index == a_idx) {
-                                if (pkt->pts != AV_NOPTS_VALUE) {
+                                if (total_us > 0 && pkt->pts != AV_NOPTS_VALUE) {
                                     int64_t cur_us = av_rescale_q(pkt->pts, in_st->time_base, AV_TIME_BASE_Q);
                                     native_bridge_report_progress(&bridge, (int)((cur_us * 100) / total_us));
                                 }
@@ -2400,8 +3764,9 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeFilterAudio(
                                         if (av_buffersrc_add_frame_flags(src_ctx, dec_f, AV_BUFFERSRC_FLAG_KEEP_REF) >= 0) {
                                             while (av_buffersink_get_frame(sink_ctx, filt_f) >= 0) {
                                                 if (!swr) {
+                                                    int f_sr = filt_f->sample_rate > 0 ? filt_f->sample_rate : 44100;
                                                     if (swr_alloc_set_opts2(&swr, &enc_ctx->ch_layout, enc_ctx->sample_fmt, enc_ctx->sample_rate,
-                                                                            &filt_f->ch_layout, filt_f->format, filt_f->sample_rate, 0, NULL) < 0 ||
+                                                                            &filt_f->ch_layout, filt_f->format, f_sr, 0, NULL) < 0 ||
                                                         !swr || swr_init(swr) < 0) {
                                                         if (swr) swr_free(&swr);
                                                         av_frame_unref(filt_f);
@@ -2424,7 +3789,7 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeFilterAudio(
                                                     if (av_frame_get_buffer(out_f, 0) >= 0) {
                                                         av_audio_fifo_read(fifo, (void **)out_f->data, frame_size);
                                                         out_f->pts = next_pts; next_pts += frame_size;
-                                                        encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, out_f, out_pkt);
+                                                        encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, out_f, out_pkt, &written_packets);
                                                     }
                                                     av_frame_unref(out_f);
                                                 }
@@ -2438,10 +3803,53 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeFilterAudio(
                             av_packet_unref(pkt);
                         }
                         if (!cancelled) {
-                            encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, NULL, out_pkt);
-                            av_write_trailer(out_ctx);
-                            native_bridge_report_progress(&bridge, 100);
-                            ok = JNI_TRUE;
+                            // Flush decoder -> send EOF to filtergraph -> drain sink -> flush swr -> drain FIFO -> flush encoder
+                            avcodec_send_packet(dec_ctx, NULL);
+                            while (avcodec_receive_frame(dec_ctx, dec_f) >= 0) {
+                                av_buffersrc_add_frame_flags(src_ctx, dec_f, AV_BUFFERSRC_FLAG_KEEP_REF);
+                                av_frame_unref(dec_f);
+                            }
+                            av_buffersrc_add_frame_flags(src_ctx, NULL, 0);
+                            while (av_buffersink_get_frame(sink_ctx, filt_f) >= 0) {
+                                if (!swr) {
+                                    int f_sr = filt_f->sample_rate > 0 ? filt_f->sample_rate : 44100;
+                                    if (swr_alloc_set_opts2(&swr, &enc_ctx->ch_layout, enc_ctx->sample_fmt, enc_ctx->sample_rate,
+                                                            &filt_f->ch_layout, filt_f->format, f_sr, 0, NULL) < 0 ||
+                                        !swr || swr_init(swr) < 0) {
+                                        if (swr) swr_free(&swr);
+                                        av_frame_unref(filt_f);
+                                        break;
+                                    }
+                                }
+                                int est = swr_get_out_samples(swr, filt_f->nb_samples);
+                                int max_out = est >= 0 ? est + 64 : 0;
+                                uint8_t **conv = NULL;
+                                if (max_out > 0 && av_samples_alloc_array_and_samples(&conv, NULL, 2, max_out, enc_ctx->sample_fmt, 0) >= 0) {
+                                    int n = swr_convert(swr, conv, max_out, (const uint8_t **)filt_f->extended_data, filt_f->nb_samples);
+                                    if (n > 0) av_audio_fifo_write(fifo, (void **)conv, n);
+                                    av_freep(&conv[0]); av_freep(&conv);
+                                }
+                                av_frame_unref(filt_f);
+                            }
+                            if (swr) {
+                                int rem = swr_get_out_samples(swr, 0);
+                                if (rem > 0) {
+                                    uint8_t **conv = NULL;
+                                    if (av_samples_alloc_array_and_samples(&conv, NULL, 2, rem + 64, enc_ctx->sample_fmt, 0) >= 0) {
+                                        int n = swr_convert(swr, conv, rem + 64, NULL, 0);
+                                        if (n > 0) av_audio_fifo_write(fifo, (void **)conv, n);
+                                        av_freep(&conv[0]); av_freep(&conv);
+                                    }
+                                }
+                            }
+                            drain_audio_fifo_to_encoder(fifo, enc_ctx, out_ctx, out_st, out_f, out_pkt,
+                                                        frame_size, &next_pts, &written_packets);
+                            encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, NULL, out_pkt, &written_packets);
+                            if (written_packets > 0) {
+                                av_write_trailer(out_ctx);
+                                native_bridge_report_progress(&bridge, 100);
+                                ok = JNI_TRUE;
+                            }
                         }
                         if (swr) swr_free(&swr);
                         av_frame_free(&out_f);
@@ -2449,12 +3857,10 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeFilterAudio(
                         av_frame_free(&dec_f);
                         av_packet_free(&out_pkt);
                         av_packet_free(&pkt);
-                        av_audio_fifo_free(fifo);
+                        if (fifo) av_audio_fifo_free(fifo);
                     }
                     if (out_ctx->pb) avio_closep(&out_ctx->pb);
                     avformat_free_context(out_ctx);
-                } else if (enc_ctx) {
-                    avcodec_free_context(&enc_ctx);
                 }
                 if (enc_ctx) avcodec_free_context(&enc_ctx);
             }
@@ -2464,6 +3870,7 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeFilterAudio(
         avfilter_graph_free(&graph);
     }
 
+    av_channel_layout_uninit(&first_ch);
     if (dec_ctx) avcodec_free_context(&dec_ctx);
     avformat_close_input(&in_ctx);
     (*env)->ReleaseStringUTFChars(env, media_path, in_path);
@@ -2472,7 +3879,7 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeFilterAudio(
     return ok;
 }
 
-/* â”€â”€ 7. Offline Neural Voice Cleaner via bundled RNNoise (48 kHz) â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── 7. Offline Neural Voice Cleaner via bundled RNNoise (48 kHz) ───────── */
 JNIEXPORT jboolean JNICALL
 Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeDenoiseAudio(
     JNIEnv *env, jobject thiz,
@@ -2534,16 +3941,17 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeDenoiseAudio
         if (out_st && avcodec_open2(enc_ctx, enc, NULL) >= 0 &&
             avcodec_parameters_from_context(out_st->codecpar, enc_ctx) >= 0 &&
             avio_open(&out_ctx->pb, out_path, AVIO_FLAG_WRITE) >= 0 &&
-            avformat_write_header(out_ctx, NULL) >= 0) {
+            write_header_faststart(out_ctx) >= 0) {
 
+            int in_sr = dec_ctx->sample_rate > 0 ? dec_ctx->sample_rate : 48000;
             SwrContext *swr = NULL;
-            AVChannelLayout in_ch;
+            AVChannelLayout in_ch = {0};
             if (dec_ctx->ch_layout.nb_channels > 0) av_channel_layout_copy(&in_ch, &dec_ctx->ch_layout);
             else av_channel_layout_default(&in_ch, 1);
             AVChannelLayout mono = AV_CHANNEL_LAYOUT_MONO;
 
             if (swr_alloc_set_opts2(&swr, &mono, AV_SAMPLE_FMT_FLT, 48000,
-                                    &in_ch, dec_ctx->sample_fmt, dec_ctx->sample_rate, 0, NULL) >= 0 &&
+                                    &in_ch, dec_ctx->sample_fmt, in_sr, 0, NULL) >= 0 &&
                 swr_init(swr) >= 0) {
 
                 DenoiseState *st = rnnoise_create(NULL);
@@ -2556,9 +3964,11 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeDenoiseAudio
                 AVPacket *out_pkt = av_packet_alloc();
                 AVFrame *dec_f = av_frame_alloc();
                 AVFrame *out_f = av_frame_alloc();
-                float rnn_in[480], rnn_out[480], blended[480];
+                float rnn_in[480], rnn_out[480], prev_in[480], blended[480];
+                memset(prev_in, 0, sizeof(prev_in));
                 int64_t total_us = in_ctx->duration > 0 ? in_ctx->duration : 0;
                 int64_t next_pts = 0;
+                int64_t written_packets = 0;
                 int cancelled = (!st || !in_fifo || !out_fifo || !pkt || !out_pkt || !dec_f || !out_f) ? 1 : 0;
 
                 while (!cancelled && av_read_frame(in_ctx, pkt) >= 0) {
@@ -2585,12 +3995,16 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeDenoiseAudio
                                 while (av_audio_fifo_size(in_fifo) >= rnn_n) {
                                     void *r_ptrs[1] = { rnn_in };
                                     av_audio_fifo_read(in_fifo, r_ptrs, rnn_n);
-                                    // RNNoise expects 16-bit PCM range (-32768..32767) in float
                                     for (int k = 0; k < rnn_n; k++) rnn_in[k] *= 32768.0f;
                                     rnnoise_process_frame(st, rnn_out, rnn_in);
+                                    // Delay-compensated dry/wet blend eliminates 10ms comb-filter echo
                                     for (int k = 0; k < rnn_n; k++) {
-                                        blended[k] = ((rnn_out[k] * wet) + (rnn_in[k] * dry)) / 32768.0f;
+                                        float s = ((rnn_out[k] * wet) + (prev_in[k] * dry)) / 32768.0f;
+                                        if (s > 1.0f) s = 1.0f;
+                                        else if (s < -1.0f) s = -1.0f;
+                                        blended[k] = s;
                                     }
+                                    memcpy(prev_in, rnn_in, sizeof(prev_in));
                                     void *w_ptrs[1] = { blended };
                                     av_audio_fifo_write(out_fifo, w_ptrs, rnn_n);
 
@@ -2602,7 +4016,7 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeDenoiseAudio
                                         if (av_frame_get_buffer(out_f, 0) >= 0) {
                                             av_audio_fifo_read(out_fifo, (void **)out_f->data, enc_n);
                                             out_f->pts = next_pts; next_pts += enc_n;
-                                            encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, out_f, out_pkt);
+                                            encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, out_f, out_pkt, &written_packets);
                                         }
                                         av_frame_unref(out_f);
                                     }
@@ -2615,10 +4029,84 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeDenoiseAudio
                 }
 
                 if (!cancelled) {
-                    encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, NULL, out_pkt);
-                    av_write_trailer(out_ctx);
-                    native_bridge_report_progress(&bridge, 100);
-                    ok = JNI_TRUE;
+                    // Flush decoder
+                    avcodec_send_packet(dec_ctx, NULL);
+                    while (avcodec_receive_frame(dec_ctx, dec_f) >= 0) {
+                        int est = swr_get_out_samples(swr, dec_f->nb_samples);
+                        int max_out = est >= 0 ? est + 64 : 0;
+                        float *pcm = max_out > 0 ? (float *)malloc((size_t)max_out * sizeof(float)) : NULL;
+                        if (pcm) {
+                            uint8_t *planes[1] = { (uint8_t *)pcm };
+                            int n = swr_convert(swr, planes, max_out, (const uint8_t **)dec_f->extended_data, dec_f->nb_samples);
+                            if (n > 0) { void *ptrs[1] = { pcm }; av_audio_fifo_write(in_fifo, ptrs, n); }
+                            free(pcm);
+                        }
+                        av_frame_unref(dec_f);
+                    }
+                    // Flush swr
+                    int swr_rem = swr_get_out_samples(swr, 0);
+                    if (swr_rem > 0) {
+                        int max_out = swr_rem + 64;
+                        float *pcm = (float *)malloc((size_t)max_out * sizeof(float));
+                        if (pcm) {
+                            uint8_t *planes[1] = { (uint8_t *)pcm };
+                            int n = swr_convert(swr, planes, max_out, NULL, 0);
+                            if (n > 0) { void *ptrs[1] = { pcm }; av_audio_fifo_write(in_fifo, ptrs, n); }
+                            free(pcm);
+                        }
+                    }
+                    // Process all full 480-sample frames remaining in in_fifo
+                    while (av_audio_fifo_size(in_fifo) >= rnn_n) {
+                        void *r_ptrs[1] = { rnn_in };
+                        av_audio_fifo_read(in_fifo, r_ptrs, rnn_n);
+                        for (int k = 0; k < rnn_n; k++) rnn_in[k] *= 32768.0f;
+                        rnnoise_process_frame(st, rnn_out, rnn_in);
+                        for (int k = 0; k < rnn_n; k++) {
+                            float s = ((rnn_out[k] * wet) + (prev_in[k] * dry)) / 32768.0f;
+                            if (s > 1.0f) s = 1.0f; else if (s < -1.0f) s = -1.0f;
+                            blended[k] = s;
+                        }
+                        memcpy(prev_in, rnn_in, sizeof(prev_in));
+                        void *w_ptrs[1] = { blended };
+                        av_audio_fifo_write(out_fifo, w_ptrs, rnn_n);
+                    }
+                    // Zero-pad and process remaining < 480 samples
+                    int rem_in = av_audio_fifo_size(in_fifo);
+                    if (rem_in > 0) {
+                        memset(rnn_in, 0, sizeof(rnn_in));
+                        void *r_ptrs[1] = { rnn_in };
+                        av_audio_fifo_read(in_fifo, r_ptrs, rem_in);
+                        for (int k = 0; k < rem_in; k++) rnn_in[k] *= 32768.0f;
+                        rnnoise_process_frame(st, rnn_out, rnn_in);
+                        for (int k = 0; k < rnn_n; k++) {
+                            float s = ((rnn_out[k] * wet) + (prev_in[k] * dry)) / 32768.0f;
+                            if (s > 1.0f) s = 1.0f; else if (s < -1.0f) s = -1.0f;
+                            blended[k] = s;
+                        }
+                        memcpy(prev_in, rnn_in, sizeof(prev_in));
+                        void *w_ptrs[1] = { blended };
+                        av_audio_fifo_write(out_fifo, w_ptrs, rnn_n);
+                    }
+                    // 1 zero-padded synthesis tail frame to flush RNNoise's 10ms lookahead
+                    memset(rnn_in, 0, sizeof(rnn_in));
+                    rnnoise_process_frame(st, rnn_out, rnn_in);
+                    for (int k = 0; k < rnn_n; k++) {
+                        float s = ((rnn_out[k] * wet) + (prev_in[k] * dry)) / 32768.0f;
+                        if (s > 1.0f) s = 1.0f; else if (s < -1.0f) s = -1.0f;
+                        blended[k] = s;
+                    }
+                    void *w_tail[1] = { blended };
+                    av_audio_fifo_write(out_fifo, w_tail, rnn_n);
+
+                    // Drain all remaining samples in out_fifo and flush encoder
+                    drain_audio_fifo_to_encoder(out_fifo, enc_ctx, out_ctx, out_st, out_f, out_pkt,
+                                                enc_n, &next_pts, &written_packets);
+                    encode_audio_frame_to_out(enc_ctx, out_ctx, out_st, NULL, out_pkt, &written_packets);
+                    if (written_packets > 0) {
+                        av_write_trailer(out_ctx);
+                        native_bridge_report_progress(&bridge, 100);
+                        ok = JNI_TRUE;
+                    }
                 }
                 if (st) rnnoise_destroy(st);
                 av_frame_free(&out_f);
@@ -2643,7 +4131,3 @@ Java_za_kilowatch_ultimatefilemanager_media_FFmpegMediaHelper_nativeDenoiseAudio
     (*env)->ReleaseStringUTFChars(env, output_path, out_path);
     return ok;
 }
-
-
-
-

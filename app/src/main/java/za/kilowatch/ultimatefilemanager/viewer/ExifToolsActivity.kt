@@ -1,5 +1,6 @@
 package za.kilowatch.ultimatefilemanager.viewer
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -22,13 +23,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil3.load
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.Dispatchers
@@ -37,9 +36,14 @@ import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
-import za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity
-import za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity
-import za.kilowatch.ultimatefilemanager.util.ExifMetadataDetails
+import za.kilowatch.ultimatefilemanager.storage.SafFile
+import za.kilowatch.ultimatefilemanager.storage.SafTreeManager
+import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolImageDecoder
+import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
+import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
+import za.kilowatch.ultimatefilemanager.util.DeviceUtils
+import za.kilowatch.ultimatefilemanager.util.ExifCleanDestinationMode
 import za.kilowatch.ultimatefilemanager.util.ExifPrivacyManager
 import za.kilowatch.ultimatefilemanager.util.ExifPrivacyOptions
 import za.kilowatch.ultimatefilemanager.util.ExifRenamePreviewItem
@@ -50,7 +54,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Mobile-only Activity for Photo EXIF Inspection, Privacy Scrubbing, and Batch EXIF Renaming.
+ * Activity for Photo EXIF Inspection, Privacy Scrubbing, and Batch EXIF Renaming (Mobile & Android TV).
  */
 class ExifToolsActivity : AppCompatActivity() {
 
@@ -62,10 +66,15 @@ class ExifToolsActivity : AppCompatActivity() {
         const val PRESET_FULL = "full"
     }
 
+    private var isTv = false
     private var pickerTempDir: File? = null
+    private val pickedSourcePaths = mutableListOf<String>()
+    private val tempStagedPaths = mutableSetOf<String>()
+    private var defaultPickedDestination: ToolOutputDestination? = null
 
     override fun onDestroy() {
-        za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.cleanupDir(pickerTempDir)
+        ToolFileStagingHelper.cleanupDir(pickerTempDir)
+        ToolFileStagingHelper.cleanupUnifiedPickerFiles(this, pickedSourcePaths)
         super.onDestroy()
     }
 
@@ -73,20 +82,29 @@ class ExifToolsActivity : AppCompatActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         val picked = if (result.resultCode == RESULT_OK) {
-            za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper.extractPickedPaths(result.data)
+            ToolPickerHelper.extractPickedPaths(result.data)
         } else {
             emptyList()
         }
         if (picked.isNotEmpty()) {
+            pickedSourcePaths.addAll(picked)
+            defaultPickedDestination = ToolFileStagingHelper.resolveDefaultDestination(this, picked.firstOrNull())
             lifecycleScope.launch(Dispatchers.IO) {
-                val tempDir = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.createSessionTempDir(this@ExifToolsActivity, "exif")
-                pickerTempDir = tempDir
+                val tempDir = pickerTempDir ?: ToolFileStagingHelper.createSessionTempDir(
+                    this@ExifToolsActivity,
+                    "exif"
+                ).also { pickerTempDir = it }
                 val staged = picked.mapNotNull { path ->
-                    za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.stageToLocalFile(this@ExifToolsActivity, path, tempDir)?.localFile
+                    ToolFileStagingHelper.stageToLocalFile(this@ExifToolsActivity, path, tempDir)
                 }
                 withContext(Dispatchers.Main) {
                     if (staged.isNotEmpty()) {
-                        files.addAll(staged)
+                        for (sf in staged) {
+                            files.add(sf.localFile)
+                            if (sf.isTempCopy) {
+                                tempStagedPaths.add(sf.localFile.absolutePath)
+                            }
+                        }
                         bindLoadedFiles()
                     } else if (files.isEmpty()) {
                         finish()
@@ -100,7 +118,7 @@ class ExifToolsActivity : AppCompatActivity() {
 
     private val files = mutableListOf<File>()
     private var selectedIndex = 0
-    private var customOutputDir: File? = null
+    private var customDestination: ToolOutputDestination? = null
 
     // UI References
     private lateinit var txtPhotoCount: TextView
@@ -115,6 +133,7 @@ class ExifToolsActivity : AppCompatActivity() {
 
     // Inspect Tab Views
     private lateinit var cardRawReadOnlyNotice: MaterialCardView
+    private lateinit var txtRawReadOnlyNotice: TextView
     private lateinit var txtCoordinates: TextView
     private lateinit var layoutLocationActions: LinearLayout
     private lateinit var btnViewMap: MaterialButton
@@ -161,10 +180,9 @@ class ExifToolsActivity : AppCompatActivity() {
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == RESULT_OK) {
-            val path = result.data?.getStringExtra(FileBrowserActivity.RESULT_SELECTED_LOCAL_PATH)
-            if (path != null) {
-                customOutputDir = File(path)
-                txtOutputFolderPath.text = path
+            ToolPickerHelper.extractOutputDestination(this, result.data)?.let { dest ->
+                customDestination = dest
+                txtOutputFolderPath.text = dest.displayLabel
                 layoutOutputFolder.visibility = View.VISIBLE
             }
         }
@@ -178,10 +196,11 @@ class ExifToolsActivity : AppCompatActivity() {
         ThemeHelper.applyTheme(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContentView(R.layout.activity_exif_tools)
+        isTv = DeviceUtils.isTvDevice(this)
+        setContentView(if (isTv) R.layout.activity_exif_tools_tv else R.layout.activity_exif_tools)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
@@ -202,6 +221,7 @@ class ExifToolsActivity : AppCompatActivity() {
 
         // Inspect
         cardRawReadOnlyNotice = findViewById(R.id.cardRawReadOnlyNotice)
+        txtRawReadOnlyNotice = findViewById(R.id.txtRawReadOnlyNotice)
         txtCoordinates = findViewById(R.id.txtCoordinates)
         layoutLocationActions = findViewById(R.id.layoutLocationActions)
         btnViewMap = findViewById(R.id.btnViewMap)
@@ -253,10 +273,9 @@ class ExifToolsActivity : AppCompatActivity() {
         val paths = intent.getStringArrayListExtra(EXTRA_FILE_PATHS) ?: emptyList()
         files.clear()
         for (p in paths) {
-            val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(p) ||
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, p)
-            val f = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafFile(p) else File(p)
-            val exists = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.exists(this, p) else (f.exists() && f.isFile)
+            val isSaf = SafTreeManager.isSaf(this, p)
+            val f = if (isSaf) SafFile(p) else File(p)
+            val exists = if (isSaf) SafTreeManager.exists(this, p) else (f.exists() && f.isFile)
             if (exists) {
                 files.add(f)
             }
@@ -264,9 +283,9 @@ class ExifToolsActivity : AppCompatActivity() {
 
         if (files.isEmpty()) {
             addPhotosLauncher.launch(
-                za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper.buildFilePickerIntent(
+                ToolPickerHelper.buildFilePickerIntent(
                     this,
-                    za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog.IMAGE_EXTENSIONS,
+                    ToolImageDecoder.DECODABLE_IMAGE_EXTENSIONS,
                     multiSelect = true
                 )
             )
@@ -336,7 +355,19 @@ class ExifToolsActivity : AppCompatActivity() {
 
             withContext(Dispatchers.Main) {
                 val writable = ExifPrivacyManager.isWritableFormat(currentFile)
-                cardRawReadOnlyNotice.visibility = if (writable) View.GONE else View.VISIBLE
+                if (writable) {
+                    cardRawReadOnlyNotice.visibility = View.GONE
+                } else {
+                    cardRawReadOnlyNotice.visibility = View.VISIBLE
+                    txtRawReadOnlyNotice.text = if (ExifPrivacyManager.isRawFormat(currentFile)) {
+                        getString(R.string.exif_write_unsupported_raw)
+                    } else {
+                        getString(
+                            R.string.exif_unsupported_write_format,
+                            currentFile.extension.uppercase(Locale.US).ifBlank { "FILE" }
+                        )
+                    }
+                }
                 btnRemoveGpsSingle.isEnabled = writable
                 btnRemoveGpsSingle.alpha = if (writable) 1.0f else 0.45f
                 btnWipeSingle.isEnabled = writable
@@ -349,24 +380,37 @@ class ExifToolsActivity : AppCompatActivity() {
                     layoutLocationActions.visibility = View.VISIBLE
 
                     btnViewMap.setOnClickListener {
-                        val geoUri = Uri.parse("geo:${details.latitude},${details.longitude}?q=${details.latitude},${details.longitude}(${Uri.encode(currentFile.name)})")
-                        val mapIntent = Intent(Intent.ACTION_VIEW, geoUri)
-                        if (mapIntent.resolveActivity(packageManager) != null) {
-                            startActivity(mapIntent)
-                        } else {
-                            // Fallback to browser Google Maps
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/?api=1&query=${details.latitude},${details.longitude}")))
-                        }
+                        openCoordinatesOnMap(details.latitude, details.longitude, currentFile.name)
                     }
 
                     btnRemoveGpsSingle.setOnClickListener {
                         lifecycleScope.launch(Dispatchers.IO) {
                             val success = ExifPrivacyManager.removeGpsOnly(this@ExifToolsActivity, currentFile)
+                            var publishedMsg: String? = null
+                            if (success && currentFile.absolutePath in tempStagedPaths) {
+                                val dest = customDestination
+                                    ?: defaultPickedDestination
+                                    ?: ToolFileStagingHelper.resolveDefaultDestination(this@ExifToolsActivity, null)
+                                val pub = ToolFileStagingHelper.publishOutputFiles(
+                                    this@ExifToolsActivity,
+                                    listOf(currentFile),
+                                    dest
+                                )
+                                publishedMsg = ToolPickerHelper.formatPublishMessage(this@ExifToolsActivity, pub)
+                            }
                             withContext(Dispatchers.Main) {
                                 if (success) {
-                                    Toast.makeText(this@ExifToolsActivity, getString(R.string.exif_single_photo_cleaned, currentFile.name), Toast.LENGTH_SHORT).show()
+                                    val msg = publishedMsg
+                                        ?: getString(R.string.exif_single_photo_cleaned, currentFile.name)
+                                    Toast.makeText(this@ExifToolsActivity, msg, Toast.LENGTH_SHORT).show()
                                     thumbAdapter.notifyItemChanged(selectedIndex)
                                     displayCurrentPhotoMetadata()
+                                } else {
+                                    Toast.makeText(
+                                        this@ExifToolsActivity,
+                                        R.string.exif_single_clean_failed,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                 }
                             }
                         }
@@ -421,38 +465,78 @@ class ExifToolsActivity : AppCompatActivity() {
         }
     }
 
+    private fun openCoordinatesOnMap(lat: Double, lng: Double, label: String) {
+        val geoUri = Uri.parse("geo:$lat,$lng?q=$lat,$lng(${Uri.encode(label)})")
+        val mapIntent = Intent(Intent.ACTION_VIEW, geoUri)
+        try {
+            if (mapIntent.resolveActivity(packageManager) != null) {
+                startActivity(mapIntent)
+            } else {
+                val webIntent = Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://www.google.com/maps/search/?api=1&query=$lat,$lng")
+                )
+                startActivity(webIntent)
+            }
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.exif_no_browser_for_map, Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.exif_no_browser_for_map, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun setupInspectActions() {
         btnWipeSingle.setOnClickListener {
             if (selectedIndex !in files.indices) return@setOnClickListener
             val target = files[selectedIndex]
 
             za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showConfirmation(
-                    context = this,
-                    title = getString(R.string.exif_confirm_overwrite_title),
-                    message = getString(R.string.exif_confirm_overwrite_msg, 1),
-                    iconRes = R.drawable.ic_warning,
-                    positiveText = getString(R.string.compress_btn_start),
-                    negativeText = getString(R.string.cancel),
-                    onPositive = {
-                        lifecycleScope.launch(Dispatchers.IO) {
-                            val options = ExifPrivacyOptions(
-                                stripGps = true,
-                                stripDevice = true,
-                                stripAuthor = true,
-                                stripDates = false,
-                                stripCameraSettings = false
+                context = this,
+                title = getString(R.string.exif_confirm_overwrite_title),
+                message = getString(R.string.exif_confirm_overwrite_msg, 1),
+                iconRes = R.drawable.ic_warning,
+                positiveText = getString(R.string.compress_btn_start),
+                negativeText = getString(R.string.cancel),
+                onPositive = {
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        val options = ExifPrivacyOptions(
+                            stripGps = true,
+                            stripDevice = true,
+                            stripAuthor = true,
+                            stripDates = false,
+                            stripCameraSettings = false
+                        )
+                        val success = ExifPrivacyManager.stripMetadata(this@ExifToolsActivity, target, target, options)
+                        var publishedMsg: String? = null
+                        if (success && target.absolutePath in tempStagedPaths) {
+                            val dest = customDestination
+                                ?: defaultPickedDestination
+                                ?: ToolFileStagingHelper.resolveDefaultDestination(this@ExifToolsActivity, null)
+                            val pub = ToolFileStagingHelper.publishOutputFiles(
+                                this@ExifToolsActivity,
+                                listOf(target),
+                                dest
                             )
-                            val success = ExifPrivacyManager.stripMetadata(this@ExifToolsActivity, target, target, options)
-                            withContext(Dispatchers.Main) {
-                                if (success) {
-                                    Toast.makeText(this@ExifToolsActivity, getString(R.string.exif_single_photo_cleaned, target.name), Toast.LENGTH_SHORT).show()
-                                    thumbAdapter.notifyItemChanged(selectedIndex)
-                                    displayCurrentPhotoMetadata()
-                                }
+                            publishedMsg = ToolPickerHelper.formatPublishMessage(this@ExifToolsActivity, pub)
+                        }
+                        withContext(Dispatchers.Main) {
+                            if (success) {
+                                val msg = publishedMsg
+                                    ?: getString(R.string.exif_single_photo_cleaned, target.name)
+                                Toast.makeText(this@ExifToolsActivity, msg, Toast.LENGTH_SHORT).show()
+                                thumbAdapter.notifyItemChanged(selectedIndex)
+                                displayCurrentPhotoMetadata()
+                            } else {
+                                Toast.makeText(
+                                    this@ExifToolsActivity,
+                                    R.string.exif_single_clean_failed,
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
                     }
-                )
+                }
+            )
         }
     }
 
@@ -466,10 +550,7 @@ class ExifToolsActivity : AppCompatActivity() {
         }
 
         btnPickOutputFolder.setOnClickListener {
-            val intent = Intent(this, StorageBrowserActivity::class.java).apply {
-                putExtra(StorageBrowserActivity.EXTRA_IMAGE_COMPRESS_DEST_PICKER, true)
-            }
-            folderPickerLauncher.launch(intent)
+            folderPickerLauncher.launch(ToolPickerHelper.buildFolderPickerIntent(this))
         }
 
         btnStartClean.setOnClickListener {
@@ -497,29 +578,40 @@ class ExifToolsActivity : AppCompatActivity() {
                 )
             }
 
-            val isOverwrite = rgDestination.checkedRadioButtonId == R.id.rbDestOverwrite
-            if (isOverwrite) {
-                za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showConfirmation(
-                    context = this,
-                    title = getString(R.string.exif_confirm_overwrite_title),
-                    message = getString(R.string.exif_confirm_overwrite_msg, files.size),
-                    iconRes = R.drawable.ic_warning,
-                    positiveText = getString(R.string.compress_btn_start),
-                    negativeText = getString(R.string.cancel),
-                    onPositive = { performBatchClean(options, null) }
-                )
-            } else {
-                val targetDir = if (rgDestination.checkedRadioButtonId == R.id.rbDestFolder) {
-                    customOutputDir
-                } else {
-                    null // Will generate _cleaned in same directory
+            when (rgDestination.checkedRadioButtonId) {
+                R.id.rbDestOverwrite -> {
+                    za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showConfirmation(
+                        context = this,
+                        title = getString(R.string.exif_confirm_overwrite_title),
+                        message = getString(R.string.exif_confirm_overwrite_msg, files.size),
+                        iconRes = R.drawable.ic_warning,
+                        positiveText = getString(R.string.compress_btn_start),
+                        negativeText = getString(R.string.cancel),
+                        onPositive = {
+                            performBatchClean(options, ExifCleanDestinationMode.OVERWRITE_IN_PLACE, null)
+                        }
+                    )
                 }
-                performBatchClean(options, targetDir)
+                R.id.rbDestCopy -> {
+                    performBatchClean(options, ExifCleanDestinationMode.SAVE_COPY_SAME_DIR, null)
+                }
+                R.id.rbDestFolder -> {
+                    val chosen = customDestination
+                    if (chosen == null) {
+                        Toast.makeText(this, R.string.exif_select_folder_first, Toast.LENGTH_SHORT).show()
+                        return@setOnClickListener
+                    }
+                    performBatchClean(options, ExifCleanDestinationMode.SAVE_TO_CUSTOM_DIR, chosen)
+                }
             }
         }
     }
 
-    private fun performBatchClean(options: ExifPrivacyOptions, outputDir: File?) {
+    private fun performBatchClean(
+        options: ExifPrivacyOptions,
+        mode: ExifCleanDestinationMode,
+        destination: ToolOutputDestination?
+    ) {
         val progressDialog = za.kilowatch.ultimatefilemanager.media.MediaOperationProgressDialog(
             this,
             getString(R.string.exif_tab_clean),
@@ -529,20 +621,92 @@ class ExifToolsActivity : AppCompatActivity() {
         progressDialog.show()
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val skippedRawCount = files.count { !ExifPrivacyManager.isWritableFormat(it) }
-            val (successCount, errors) = ExifPrivacyManager.batchStripMetadata(this@ExifToolsActivity, files, options, outputDir) { current, total ->
-                lifecycleScope.launch(Dispatchers.Main) {
-                    progressDialog.setMessage(getString(R.string.exif_cleaning_progress, current, total))
+            val skippedUnsupportedCount = files.count { !ExifPrivacyManager.isWritableFormat(it) }
+            val hasTempStagedFiles = files.any { it.absolutePath in tempStagedPaths }
+            val needsPublishPipeline = destination is ToolOutputDestination.Network ||
+                (destination is ToolOutputDestination.Local && SafTreeManager.isSaf(this@ExifToolsActivity, destination.dirPath)) ||
+                hasTempStagedFiles
+
+            var successCount = 0
+            val errors = mutableListOf<String>()
+            var publishResult: ToolFileStagingHelper.PublishResult? = null
+            var effectivePublishDest: ToolOutputDestination? = null
+
+            if (needsPublishPipeline) {
+                val stagingOutDir = ToolFileStagingHelper.createSessionTempDir(this@ExifToolsActivity, "exif_clean_out")
+                try {
+                    val produced = mutableListOf<File>()
+                    files.forEachIndexed { idx, file ->
+                        withContext(Dispatchers.Main) {
+                            progressDialog.setMessage(getString(R.string.exif_cleaning_progress, idx + 1, files.size))
+                        }
+                        if (!ExifPrivacyManager.isWritableFormat(file)) return@forEachIndexed
+                        val outName = if (mode == ExifCleanDestinationMode.SAVE_COPY_SAME_DIR) {
+                            val ext = file.extension
+                            if (ext.isNotEmpty()) "${file.nameWithoutExtension}_cleaned.$ext"
+                            else "${file.nameWithoutExtension}_cleaned"
+                        } else {
+                            file.name
+                        }
+                        val tempOut = ToolFileStagingHelper.uniqueFile(stagingOutDir, outName)
+                        if (ExifPrivacyManager.stripMetadata(this@ExifToolsActivity, file, tempOut, options)) {
+                            produced.add(tempOut)
+                            successCount++
+                        } else {
+                            errors.add(file.name)
+                        }
+                    }
+                    if (produced.isNotEmpty()) {
+                        val targetDest = destination
+                            ?: defaultPickedDestination
+                            ?: ToolFileStagingHelper.resolveDefaultDestination(this@ExifToolsActivity, null)
+                        effectivePublishDest = targetDest
+                        publishResult = ToolFileStagingHelper.publishOutputFiles(
+                            this@ExifToolsActivity,
+                            produced,
+                            targetDest
+                        )
+                    }
+                } finally {
+                    ToolFileStagingHelper.cleanupDir(stagingOutDir)
                 }
+            } else {
+                val localCustomDir = (destination as? ToolOutputDestination.Local)?.let { File(it.dirPath) }
+                val (count, errs) = ExifPrivacyManager.batchStripMetadata(
+                    context = this@ExifToolsActivity,
+                    files = files,
+                    options = options,
+                    outputDir = localCustomDir,
+                    mode = mode
+                ) { current, total ->
+                    lifecycleScope.launch(Dispatchers.Main) {
+                        progressDialog.setMessage(getString(R.string.exif_cleaning_progress, current, total))
+                    }
+                }
+                successCount = count
+                errors.addAll(errs)
             }
 
             withContext(Dispatchers.Main) {
                 progressDialog.dismiss()
-                if (skippedRawCount > 0) {
+                if (publishResult != null && effectivePublishDest != null) {
+                    val pubMsg = ToolPickerHelper.formatPublishMessage(this@ExifToolsActivity, publishResult!!)
+                    Toast.makeText(this@ExifToolsActivity, pubMsg, Toast.LENGTH_LONG).show()
+                    thumbAdapter.notifyDataSetChanged()
+                    displayCurrentPhotoMetadata()
+                } else if (skippedUnsupportedCount > 0) {
                     val msg = if (successCount > 0) {
-                        getString(R.string.exif_batch_skipped_raw, successCount, skippedRawCount)
+                        getString(R.string.exif_batch_skipped_raw, successCount, skippedUnsupportedCount)
                     } else {
-                        getString(R.string.exif_write_unsupported_raw)
+                        val firstUnsupported = files.firstOrNull { !ExifPrivacyManager.isWritableFormat(it) }
+                        if (firstUnsupported != null && !ExifPrivacyManager.isRawFormat(firstUnsupported)) {
+                            getString(
+                                R.string.exif_unsupported_write_format,
+                                firstUnsupported.extension.uppercase(Locale.US).ifBlank { "FILE" }
+                            )
+                        } else {
+                            getString(R.string.exif_write_unsupported_raw)
+                        }
                     }
                     Toast.makeText(this@ExifToolsActivity, msg, Toast.LENGTH_LONG).show()
                     if (successCount > 0) {
@@ -627,7 +791,7 @@ class ExifToolsActivity : AppCompatActivity() {
         progressDialog.show()
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val (successCount, errors) = ExifRenameResolver.executeBatchRename(items) { current, total ->
+            val (successCount, errors) = ExifRenameResolver.executeBatchRename(items, this@ExifToolsActivity) { current, total ->
                 lifecycleScope.launch(Dispatchers.Main) {
                     progressDialog.setMessage(getString(R.string.exif_renaming_progress, current, total))
                 }
@@ -673,11 +837,13 @@ class ExifToolsActivity : AppCompatActivity() {
 
         override fun onBindViewHolder(holder: ThumbViewHolder, position: Int) {
             val file = list[position]
-            val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@ExifToolsActivity, file.absolutePath)
+            val boundPath = file.absolutePath
+            holder.itemView.tag = boundPath
+            holder.txtGpsBadge.visibility = View.GONE
+
+            val isSaf = file is SafFile || SafTreeManager.isSaf(this@ExifToolsActivity, boundPath)
             val model: Any = if (isSaf) {
-                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this@ExifToolsActivity, file.absolutePath) ?: file
+                SafTreeManager.getDocumentUriForPath(this@ExifToolsActivity, boundPath) ?: file
             } else {
                 file
             }
@@ -686,25 +852,32 @@ class ExifToolsActivity : AppCompatActivity() {
             val isSelected = position == selectedPos
             holder.cardThumb.strokeWidth = if (isSelected) (3 * resources.displayMetrics.density).toInt() else 0
 
-            // Check GPS asynchronously or via fast tag inspection
+            // Check GPS asynchronously with ViewHolder recycling guard
             lifecycleScope.launch(Dispatchers.IO) {
                 val hasGps = try {
                     val exif = if (isSaf) {
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this@ExifToolsActivity, file.absolutePath)?.use { inStream ->
+                        SafTreeManager.openInputStream(this@ExifToolsActivity, boundPath)?.use { inStream ->
                             androidx.exifinterface.media.ExifInterface(inStream)
                         }
                     } else {
-                        androidx.exifinterface.media.ExifInterface(file.absolutePath)
+                        androidx.exifinterface.media.ExifInterface(boundPath)
                     }
                     exif?.latLong != null
                 } catch (_: Exception) { false }
 
                 withContext(Dispatchers.Main) {
-                    holder.txtGpsBadge.visibility = if (hasGps) View.VISIBLE else View.GONE
+                    if (holder.itemView.tag == boundPath) {
+                        holder.txtGpsBadge.visibility = if (hasGps) View.VISIBLE else View.GONE
+                    }
                 }
             }
 
-            holder.itemView.setOnClickListener { onSelect(position) }
+            holder.itemView.setOnClickListener {
+                val adapterPos = holder.bindingAdapterPosition
+                if (adapterPos != RecyclerView.NO_POSITION) {
+                    onSelect(adapterPos)
+                }
+            }
         }
 
         override fun getItemCount(): Int = list.size
@@ -735,11 +908,9 @@ class ExifToolsActivity : AppCompatActivity() {
         override fun onBindViewHolder(holder: PreviewViewHolder, position: Int) {
             val item = items[position]
             val orig = item.originalFile
-            val isSaf = orig is za.kilowatch.ultimatefilemanager.storage.SafFile ||
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(orig.absolutePath) ||
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(holder.itemView.context, orig.absolutePath)
+            val isSaf = orig is SafFile || SafTreeManager.isSaf(holder.itemView.context, orig.absolutePath)
             val model: Any = if (isSaf) {
-                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(holder.itemView.context, orig.absolutePath) ?: orig
+                SafTreeManager.getDocumentUriForPath(holder.itemView.context, orig.absolutePath) ?: orig
             } else {
                 orig
             }
@@ -747,11 +918,7 @@ class ExifToolsActivity : AppCompatActivity() {
             holder.txtOriginalName.text = item.originalName
             holder.txtNewName.text = item.newName
 
-            if (item.hasConflict) {
-                holder.txtConflictBadge.visibility = View.VISIBLE
-            } else {
-                holder.txtConflictBadge.visibility = View.GONE
-            }
+            holder.txtConflictBadge.visibility = if (item.hasConflict) View.VISIBLE else View.GONE
         }
 
         override fun getItemCount(): Int = items.size

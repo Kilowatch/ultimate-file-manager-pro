@@ -24,11 +24,16 @@ typedef double ieee754_float64_t;
 #define SIZEOF_DOUBLE 8
 #define SIZEOF_FLOAT 4
 #define SIZEOF_INT 4
+#ifdef __LP64__
 #define SIZEOF_LONG 8
+#define SIZEOF_UNSIGNED_LONG 8
+#else
+#define SIZEOF_LONG 4
+#define SIZEOF_UNSIGNED_LONG 4
+#endif
 #define SIZEOF_LONG_LONG 8
 #define SIZEOF_SHORT 2
 #define SIZEOF_UNSIGNED_INT 4
-#define SIZEOF_UNSIGNED_LONG 8
 #define SIZEOF_UNSIGNED_LONG_LONG 8
 #define SIZEOF_UNSIGNED_SHORT 2
 

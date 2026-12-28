@@ -31,7 +31,7 @@ class ToolOperationWorker(
 ) : CoroutineWorker(appContext, params) {
 
     fun interface ToolJob {
-        fun execute(
+        suspend fun execute(
             context: Context,
             onProgress: (Int) -> Unit,
             isCancelled: () -> Boolean
@@ -59,11 +59,15 @@ class ToolOperationWorker(
         fun enqueue(
             context: Context,
             title: String,
+            tempDirToCleanup: File? = null,
             job: ToolJob
         ): Pair<UUID, String> {
             val jobId = UUID.randomUUID().toString()
             pendingJobs[jobId] = job
             cancelFlags[jobId] = AtomicBoolean(false)
+            if (tempDirToCleanup != null) {
+                tempDirs[jobId] = tempDirToCleanup
+            }
 
             val request = OneTimeWorkRequestBuilder<ToolOperationWorker>()
                 .setInputData(
@@ -81,8 +85,15 @@ class ToolOperationWorker(
 
         fun cancelJob(context: Context, workId: UUID, jobId: String) {
             cancelFlags[jobId]?.set(true)
+            // If the job hasn't started yet, remove pending reference immediately to prevent leaks
+            pendingJobs.remove(jobId)?.let {
+                cancelFlags.remove(jobId)
+                tempDirs.remove(jobId)?.let { dir -> ToolFileStagingHelper.cleanupDir(dir) }
+            }
             WorkManager.getInstance(context.applicationContext).cancelWorkById(workId)
         }
+
+        private val tempDirs = ConcurrentHashMap<String, File>()
     }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
@@ -92,10 +103,16 @@ class ToolOperationWorker(
             workDataOf(KEY_MESSAGE to applicationContext.getString(R.string.tool_cancelled))
         )
         val cancelFlag = cancelFlags[jobId] ?: AtomicBoolean(false)
-        val notificationId = (jobId.hashCode() and 0x7FFFFFFF) + 41000
+        // Always positive, non-overflowing notification ID in [41000..1073782823]
+        val notificationId = (jobId.hashCode() and 0x3FFFFFFF) + 41000
 
         try {
-            setForeground(createForegroundInfo(notificationId, title, 0))
+            try {
+                setForeground(createForegroundInfo(notificationId, title, 0))
+            } catch (fgErr: Exception) {
+                // Android 12+ ForegroundServiceStartNotAllowedException or missing POST_NOTIFICATIONS
+                GoRoLog.w(TAG, "Unable to promote ToolOperationWorker to foreground: ${fgErr.message}")
+            }
             var lastReported = -1
             val result = job.execute(
                 applicationContext,
@@ -117,10 +134,13 @@ class ToolOperationWorker(
             }
 
             if (result.success) {
-                ToolFileStagingHelper.notifyMediaScanner(
-                    applicationContext,
-                    result.outputPaths.map { File(it) }
-                )
+                val localFiles = result.outputPaths
+                    .filter { !it.startsWith("content://") && !it.contains(":/") }
+                    .map { File(it) }
+                    .filter { it.exists() && it.isFile }
+                if (localFiles.isNotEmpty()) {
+                    ToolFileStagingHelper.notifyMediaScanner(applicationContext, localFiles)
+                }
                 Result.success(
                     workDataOf(
                         KEY_OUTPUT_PATHS to result.outputPaths.toTypedArray(),
@@ -137,6 +157,7 @@ class ToolOperationWorker(
             Result.failure(workDataOf(KEY_MESSAGE to (e.message ?: applicationContext.getString(R.string.tool_error_invalid_file))))
         } finally {
             cancelFlags.remove(jobId)
+            tempDirs.remove(jobId)?.let { dir -> ToolFileStagingHelper.cleanupDir(dir) }
         }
     }
 

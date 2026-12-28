@@ -23171,7 +23171,7 @@ Ganti Tata Letak
 </string>
     <string name="vid_rot_180">180°</string>
     <string name="vid_rot_270">
-270°CCW
+270°CW
 </string>
     <string name="vid_rot_flip">
 Balik Horiz
@@ -23202,6 +23202,170 @@ Balik Horiz
 </string>
     <string name="pdf_watermark_default">
 RAHASIA
+</string>
+    <string name="tool_error_unsupported_abi">
+Mesin pemrosesan media tidak didukung pada arsitektur CPU perangkat ini
+</string>
+    <string name="tool_open_file">
+Buka Berkas
+</string>
+    <string name="tool_more_files_count">
+• +%1$d lainnya
+</string>
+    <string name="tool_error_write_failed">
+Gagal menyimpan file keluaran
+</string>
+    <string name="tool_error_network_share_missing">
+Berbagi jaringan yang dipilih tidak lagi tersedia
+</string>
+    <string name="tool_error_upload_failed">
+Gagal mengunggah file keluaran ke tujuan
+</string>
+    <string name="tool_error_insufficient_space">
+Ruang penyimpanan kosong tidak cukup untuk operasi ini
+</string>
+    <string name="tool_error_empty_output">
+Operasi tidak menghasilkan keluaran yang valid
+</string>
+    <string name="tool_choose_file">
+Pilih File
+</string>
+    <string name="tool_clear_files">
+Jernih
+</string>
+    <string name="pdf_password_dialog_title">
+PDF yang Dilindungi Kata Sandi
+</string>
+    <string name="pdf_password_dialog_subtitle">
+Masukkan kata sandi untuk membuka kunci PDF ini untuk diproses
+</string>
+    <string name="pdf_already_encrypted">
+PDF ini sudah dilindungi kata sandi
+</string>
+    <string name="pdf_not_encrypted">
+PDF ini tidak dilindungi kata sandi
+</string>
+    <string name="pdf_total_pages_label">
+Jumlah halaman: %1$d
+</string>
+    <string name="pdf_no_extractable_text">
+Tidak ada teks yang dapat diekstraksi ditemukan dalam PDF ini. Coba OCR PDF yang Dapat Dicari untuk dokumen yang dipindai.
+</string>
+    <string name="pdf_all_pages_blank">
+Semua halaman tampak kosong — tidak ada yang dihapus
+</string>
+    <string name="pdf_removed_blank_count">
+Menghapus %1$d halaman kosong
+</string>
+    <string name="pdf_watermark_opacity_label">
+Opasitas: %1$d%%
+</string>
+    <string name="pdf_watermark_style_center">
+terpusat
+</string>
+    <string name="pdf_watermark_style_tiled">
+Ubin
+</string>
+    <string name="pdf_watermark_style_corners">
+Sudut
+</string>
+    <string name="pdf_watermark_color_gray">
+Abu-abu
+</string>
+    <string name="pdf_watermark_color_red">
+Merah
+</string>
+    <string name="pdf_watermark_color_black">
+Hitam
+</string>
+    <string name="pdf_watermark_color_blue">
+Biru
+</string>
+    <string name="pdf_crop_invalid_margin">
+Masukkan sisipan margin valid yang lebih besar dari 0
+</string>
+    <string name="pdf_format_png">PNG</string>
+    <string name="pdf_format_jpeg">JPEG</string>
+    <string name="pdf_sign_tv_touch_notice">
+Gambar tangan bebas memerlukan masukan sentuhan. Anda masih dapat menambahkan anotasi teks di TV.
+</string>
+    <string name="pdf_sign_acroform_filled">
+Mengisi %1$d kolom formulir
+</string>
+    <string name="ocr_engine_error">
+Mesin OCR gagal diinisialisasi: %1$s
+</string>
+    <string name="ocr_empty_text_warning">
+Tidak ada teks yang diekstraksi untuk disalin atau disimpan
+</string>
+    <string name="qr_open_link_failed">
+Tidak ditemukan aplikasi untuk membuka tautan ini
+</string>
+    <string name="collage_photo_count">
+Terpilih: %1$d / 9 foto • %2$s
+</string>
+    <string name="collage_some_images_unreadable">
+Beberapa gambar yang dipilih tidak dapat didekodekan dan dilewati
+</string>
+    <string name="compress_invalid_target_size">
+Masukkan ukuran file target yang valid lebih besar dari 0
+</string>
+    <string name="compress_already_under_target">
+Gambar sudah lebih kecil dari ukuran target
+</string>
+    <string name="compress_invalid_dimensions">
+Masukkan lebar atau tinggi positif yang valid
+</string>
+    <string name="compress_lock_aspect">
+Kunci rasio aspek
+</string>
+    <string name="compress_source_dims">
+Asli: %1$d × %2$d piksel
+</string>
+    <string name="exif_select_folder_first">
+Silakan pilih folder tujuan terlebih dahulu
+</string>
+    <string name="exif_unsupported_write_format">
+Format %1$s tidak mendukung penulisan EXIF ​​langsung
+</string>
+    <string name="exif_single_clean_failed">
+Tidak dapat membersihkan metadata untuk foto ini
+</string>
+    <string name="exif_no_browser_for_map">
+Tidak ada browser atau aplikasi peta yang tersedia untuk membuka lokasi
+</string>
+    <string name="vid_speed_025">
+0,25× Sangat Lambat
+</string>
+    <string name="vid_mute_audio_on">
+Bisukan audio: AKTIF
+</string>
+    <string name="vid_mute_audio_off">
+Bisukan audio: MATI
+</string>
+    <string name="media_duration_label">
+Durasi: %1$s
+</string>
+    <string name="media_invalid_time_range">
+Waktu berakhir harus lebih lama dari waktu mulai dan dalam durasi file
+</string>
+    <string name="media_gif_duration_capped">
+Rentang GIF dibatasi hingga 60 detik
+</string>
+    <string name="aud_all_silence_removed">
+Seluruh trek audio berada di bawah ambang batas keheningan — coba turunkan ambang batas dB
+</string>
+    <string name="aud_convert_failed">
+Konversi audio gagal untuk file ini
+</string>
+    <string name="scanner_tv_not_supported">
+Pemindai Dokumen memerlukan kamera dan hanya tersedia di perangkat seluler
+</string>
+    <string name="gif_add_images">
+Tambahkan Gambar
+</string>
+    <string name="tools_hub_no_results_in_category">
+Tidak ada alat yang cocok dengan \"%1$s\" di %2$s
 </string>
 
     <!-- Favorite Folder Notification Badges (Issue #107) -->

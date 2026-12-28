@@ -486,7 +486,7 @@ object ToolCatalog {
             titleRes = R.string.tool_util_analyzer_title,
             subtitleRes = R.string.tool_util_analyzer_desc,
             keywordsRes = R.string.tool_util_analyzer_kw,
-            iconRes = R.drawable.ic_tools_hub,
+            iconRes = R.drawable.ic_analyzer,
             category = ToolCategory.UTILITY,
             inputMode = ToolInputMode.NONE,
             allowedExtensions = emptySet(),

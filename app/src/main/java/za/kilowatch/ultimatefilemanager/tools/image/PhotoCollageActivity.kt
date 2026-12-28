@@ -2,7 +2,6 @@ package za.kilowatch.ultimatefilemanager.tools.image
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -12,7 +11,9 @@ import android.graphics.RectF
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,6 +23,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -29,12 +32,12 @@ import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolImageDecoder
 import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
 import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
 import za.kilowatch.ultimatefilemanager.tools.model.CollageLayoutTemplates
-import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import java.io.FileOutputStream
 
@@ -48,9 +51,11 @@ class PhotoCollageActivity : AppCompatActivity() {
     private var spacingPx = 12
     private var radiusPx = 16
     private var previewBitmap: Bitmap? = null
-    private var previewJob: kotlinx.coroutines.Job? = null
+    private var previewJob: Job? = null
 
     private lateinit var imgCollagePreview: ImageView
+    private lateinit var txtPhotoCount: TextView
+    private lateinit var progressBar: ProgressBar
     private lateinit var seekSpacing: SeekBar
     private lateinit var seekRadius: SeekBar
     private lateinit var btnSave: View
@@ -70,6 +75,7 @@ class PhotoCollageActivity : AppCompatActivity() {
                     ToolPickerHelper.updateSaveLocationLabel(this, outputDestination)
                 }
                 templateIndex = 0
+                updatePhotoCountLabel()
                 renderPreview()
             }
         }
@@ -100,13 +106,15 @@ class PhotoCollageActivity : AppCompatActivity() {
         setContentView(if (isTv) R.layout.activity_photo_collage_tv else R.layout.activity_photo_collage)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         imgCollagePreview = findViewById(R.id.imgCollagePreview)
+        txtPhotoCount = findViewById(R.id.txtPhotoCount)
+        progressBar = findViewById(R.id.progressBar)
         seekSpacing = findViewById(R.id.seekSpacing)
         seekRadius = findViewById(R.id.seekRadius)
 
@@ -126,7 +134,7 @@ class PhotoCollageActivity : AppCompatActivity() {
                 pickPhotos.launch(
                     ToolPickerHelper.buildFilePickerIntent(
                         this,
-                        ToolCatalog.IMAGE_EXTENSIONS,
+                        ToolImageDecoder.DECODABLE_IMAGE_EXTENSIONS,
                         multiSelect = true,
                         maxCount = remaining
                     )
@@ -137,9 +145,11 @@ class PhotoCollageActivity : AppCompatActivity() {
             if (selectedPaths.size >= 2) {
                 val templates = CollageLayoutTemplates.templatesForCount(selectedPaths.size)
                 templateIndex = (templateIndex + 1) % templates.size
+                updatePhotoCountLabel()
                 renderPreview()
             }
         }
+        findViewById<View>(R.id.btnClear)?.setOnClickListener { resetToolState() }
         btnSave = findViewById(R.id.btnSave)
         btnSave.setOnClickListener { saveCollage() }
 
@@ -147,7 +157,7 @@ class PhotoCollageActivity : AppCompatActivity() {
             override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
                 spacingPx = seekSpacing.progress
                 radiusPx = seekRadius.progress
-                if (fromUser && isTv) renderPreview()
+                if (fromUser && isTv) renderPreview(debounceMs = 150L)
             }
             override fun onStartTrackingTouch(sb: SeekBar?) = Unit
             override fun onStopTrackingTouch(sb: SeekBar?) { renderPreview() }
@@ -155,6 +165,7 @@ class PhotoCollageActivity : AppCompatActivity() {
         seekSpacing.setOnSeekBarChangeListener(seekListener)
         seekRadius.setOnSeekBarChangeListener(seekListener)
 
+        updatePhotoCountLabel()
         if (selectedPaths.size >= 2) renderPreview()
     }
 
@@ -163,14 +174,26 @@ class PhotoCollageActivity : AppCompatActivity() {
         imgCollagePreview.setImageDrawable(null)
         previewBitmap?.recycle()
         previewBitmap = null
+        ToolFileStagingHelper.cleanupUnifiedPickerFiles(this, selectedPaths)
         super.onDestroy()
     }
 
-    private fun renderPreview() {
+    private fun updatePhotoCountLabel() {
+        val templateLabel = if (selectedPaths.size >= 2) {
+            val templates = CollageLayoutTemplates.templatesForCount(selectedPaths.size)
+            templates[templateIndex % templates.size].label
+        } else {
+            "—"
+        }
+        txtPhotoCount.text = getString(R.string.collage_photo_count, selectedPaths.size, templateLabel)
+    }
+
+    private fun renderPreview(debounceMs: Long = 0L) {
         if (selectedPaths.size < 2) return
         previewJob?.cancel()
         previewJob = lifecycleScope.launch(Dispatchers.IO) {
-            val bmp = buildCollageBitmap(1080)
+            if (debounceMs > 0L) delay(debounceMs)
+            val (bmp, failedCount) = buildCollageBitmap(1080) { isActive }
             if (!isActive) {
                 bmp?.recycle()
                 return@launch
@@ -181,6 +204,13 @@ class PhotoCollageActivity : AppCompatActivity() {
                     imgCollagePreview.setImageBitmap(bmp)
                     previewBitmap = bmp
                     old?.recycle()
+                }
+                if (failedCount > 0) {
+                    Toast.makeText(
+                        this@PhotoCollageActivity,
+                        R.string.collage_some_images_unreadable,
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
@@ -193,11 +223,24 @@ class PhotoCollageActivity : AppCompatActivity() {
         }
         val customName = ToolPickerHelper.readCustomOutputName(this)
         btnSave.isEnabled = false
+        progressBar.visibility = View.VISIBLE
         lifecycleScope.launch(Dispatchers.IO) {
-            val bmp = buildCollageBitmap(2048)
+            val (bmp, failedCount) = buildCollageBitmap(2048) { isActive }
             if (bmp == null) {
-                withContext(Dispatchers.Main) { btnSave.isEnabled = true }
+                withContext(Dispatchers.Main) {
+                    progressBar.visibility = View.GONE
+                    btnSave.isEnabled = true
+                }
                 return@launch
+            }
+            if (failedCount > 0) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        this@PhotoCollageActivity,
+                        R.string.collage_some_images_unreadable,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
             val tempDir = ToolFileStagingHelper.createSessionTempDir(this@PhotoCollageActivity, "collage")
             try {
@@ -223,12 +266,19 @@ class PhotoCollageActivity : AppCompatActivity() {
                 throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@PhotoCollageActivity, getString(R.string.tool_error_generic, e.message ?: ""), Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        this@PhotoCollageActivity,
+                        getString(R.string.tool_error_generic, e.message ?: ""),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             } finally {
                 ToolFileStagingHelper.cleanupDir(tempDir)
                 bmp.recycle()
-                withContext(Dispatchers.Main) { btnSave.isEnabled = true }
+                withContext(Dispatchers.Main) {
+                    progressBar.visibility = View.GONE
+                    btnSave.isEnabled = true
+                }
             }
         }
     }
@@ -240,63 +290,84 @@ class PhotoCollageActivity : AppCompatActivity() {
         imgCollagePreview.setImageDrawable(null)
         previewBitmap?.recycle()
         previewBitmap = null
+        updatePhotoCountLabel()
         ToolPickerHelper.clearOutputName(this)
     }
 
-    private fun buildCollageBitmap(canvasSize: Int): Bitmap? {
-        val count = selectedPaths.size.coerceIn(2, 9)
+    private fun buildCollageBitmap(
+        canvasSize: Int,
+        isStillActive: () -> Boolean
+    ): Pair<Bitmap?, Int> {
+        val snapshot = selectedPaths.toList()
+        if (snapshot.size < 2) return Pair(null, 0)
+        val count = snapshot.size.coerceIn(2, 9)
         val templates = CollageLayoutTemplates.templatesForCount(count)
         val template = templates[templateIndex % templates.size]
         val scale = canvasSize / 1080f
         val pad = spacingPx * scale
         val rad = radiusPx * scale
 
-        val out = Bitmap.createBitmap(canvasSize, canvasSize, Bitmap.Config.ARGB_8888)
+        val out = try {
+            Bitmap.createBitmap(canvasSize, canvasSize, Bitmap.Config.ARGB_8888)
+        } catch (_: OutOfMemoryError) {
+            return Pair(null, count)
+        }
         val canvas = Canvas(out)
         canvas.drawColor(Color.WHITE)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        var failedCount = 0
 
         for (i in 0 until minOf(count, template.cells.size)) {
+            if (!isStillActive()) {
+                out.recycle()
+                return Pair(null, failedCount)
+            }
             val cell = template.cells[i]
+            // Outer edges inset by pad; shared interior edges inset by pad/2 on each side => uniform gap = pad
+            val leftInset = if (cell.left <= 0.001f) pad else pad / 2f
+            val topInset = if (cell.top <= 0.001f) pad else pad / 2f
+            val rightInset = if (cell.right >= 0.999f) pad else pad / 2f
+            val bottomInset = if (cell.bottom >= 0.999f) pad else pad / 2f
+
             val dst = RectF(
-                cell.left * canvasSize + pad,
-                cell.top * canvasSize + pad,
-                cell.right * canvasSize - pad,
-                cell.bottom * canvasSize - pad
+                cell.left * canvasSize + leftInset,
+                cell.top * canvasSize + topInset,
+                cell.right * canvasSize - rightInset,
+                cell.bottom * canvasSize - bottomInset
             )
             if (dst.width() <= 1f || dst.height() <= 1f) continue
-            val photo = decodeBounded(selectedPaths[i], canvasSize) ?: continue
-            val src = centerCropRect(photo.width, photo.height, dst.width() / dst.height())
-            canvas.save()
-            val clip = Path().apply { addRoundRect(dst, rad, rad, Path.Direction.CW) }
-            canvas.clipPath(clip)
-            canvas.drawBitmap(photo, src, dst, paint)
-            canvas.restore()
-            photo.recycle()
+            val photo = ToolImageDecoder.decodeBounded(this, snapshot[i], maxDim = canvasSize)
+            if (photo == null) {
+                failedCount++
+                continue
+            }
+            try {
+                val src = centerCropRect(photo.width, photo.height, dst.width() / dst.height())
+                canvas.save()
+                val clip = Path().apply { addRoundRect(dst, rad, rad, Path.Direction.CW) }
+                canvas.clipPath(clip)
+                canvas.drawBitmap(photo, src, dst, paint)
+                canvas.restore()
+            } finally {
+                photo.recycle()
+            }
         }
-        return out
+        return Pair(out, failedCount)
     }
 
     private fun centerCropRect(srcW: Int, srcH: Int, targetAspect: Float): Rect {
-        val srcAspect = srcW.toFloat() / srcH.coerceAtLeast(1)
-        return if (srcAspect > targetAspect) {
-            val newW = (srcH * targetAspect).toInt()
-            val x = (srcW - newW) / 2
-            Rect(x, 0, x + newW, srcH)
+        val safeW = srcW.coerceAtLeast(1)
+        val safeH = srcH.coerceAtLeast(1)
+        val safeAspect = targetAspect.coerceAtLeast(0.01f)
+        val srcAspect = safeW.toFloat() / safeH
+        return if (srcAspect > safeAspect) {
+            val newW = (safeH * safeAspect).toInt().coerceIn(1, safeW)
+            val x = ((safeW - newW) / 2).coerceAtLeast(0)
+            Rect(x, 0, (x + newW).coerceAtMost(safeW), safeH)
         } else {
-            val newH = (srcW / targetAspect).toInt()
-            val y = (srcH - newH) / 2
-            Rect(0, y, srcW, y + newH)
+            val newH = (safeW / safeAspect).toInt().coerceIn(1, safeH)
+            val y = ((safeH - newH) / 2).coerceAtLeast(0)
+            Rect(0, y, safeW, (y + newH).coerceAtMost(safeH))
         }
-    }
-
-    private fun decodeBounded(path: String, maxDim: Int): Bitmap? {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        ToolFileStagingHelper.openInput(this, path)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) sample *= 2
-        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-        return ToolFileStagingHelper.openInput(this, path)?.use { BitmapFactory.decodeStream(it, null, opts) }
     }
 }

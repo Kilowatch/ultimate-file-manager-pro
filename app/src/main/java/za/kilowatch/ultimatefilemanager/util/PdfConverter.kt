@@ -3,19 +3,28 @@ package za.kilowatch.ultimatefilemanager.util
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Matrix
-import android.media.ExifInterface
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
+import com.tom_roush.pdfbox.pdmodel.encryption.InvalidPasswordException
 import com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
 import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
+import za.kilowatch.ultimatefilemanager.tools.common.ToolImageDecoder
 import java.io.File
+import java.io.IOException
+
+enum class PdfLockOutcome {
+    SUCCESS,
+    ALREADY_ENCRYPTED,
+    NOT_ENCRYPTED,
+    WRONG_PASSWORD,
+    INVALID_FILE,
+    IO_ERROR
+}
 
 /**
  * Service to handle PDF conversion using PDFBox-Android.
@@ -58,114 +67,45 @@ class PdfConverter(private val context: Context) {
     }
 
     fun convertImageToPdf(sourcePath: String, outputPath: String, password: String?): Boolean {
+        val document = PDDocument()
         return try {
-            val ext = sourcePath.substringAfterLast('.', "").lowercase()
-            val isRaw = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS
-
-            val raw: Bitmap = if (isRaw) {
-                val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(context, sourcePath)
-                val safUri = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(context, sourcePath) else null
-                za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.decodeForViewer(
-                    context,
-                    if (isSaf) null else File(sourcePath),
-                    safUri,
-                    MAX_DIM
-                ) ?: return false
-            } else if (ext == "jxl") {
-                // BitmapFactory cannot decode JXL — use JxlCoder.decodeSampled()
-                try {
-                    val bytes = openInput(sourcePath)?.use { it.readBytes() } ?: return false
-                    com.awxkee.jxlcoder.JxlCoder.decodeSampled(bytes, MAX_DIM, MAX_DIM)
-                } catch (_: Exception) { return false }
-            } else {
-                // ── Step 1: measure raw dimensions without allocating the full bitmap ──
-                val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                openInput(sourcePath)?.use { stream ->
-                    BitmapFactory.decodeStream(stream, null, boundsOpts)
-                }
-                val rawWidth  = boundsOpts.outWidth
-                val rawHeight = boundsOpts.outHeight
-                if (rawWidth <= 0 || rawHeight <= 0) return false
-
-                // ── Step 2: calculate inSampleSize to cap longest side at MAX_DIM ──────
-                var inSampleSize = 1
-                while (rawWidth / inSampleSize > MAX_DIM || rawHeight / inSampleSize > MAX_DIM) {
-                    inSampleSize *= 2
-                }
-
-                // ── Step 3: decode downsampled bitmap ────────────────────────────────
-                val decodeOpts = BitmapFactory.Options().apply { this.inSampleSize = inSampleSize }
-                openInput(sourcePath)?.use { stream ->
-                    BitmapFactory.decodeStream(stream, null, decodeOpts)
-                } ?: return false
-            }
-
-            // ── Step 4: apply EXIF orientation so the PDF is always upright ──────
-            val rotation = if (isRaw) 0 else readExifRotation(sourcePath)
-            val bitmap = if (rotation != 0) {
-                val matrix = Matrix().apply { postRotate(rotation.toFloat()) }
-                Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)
-                    .also { raw.recycle() }
-            } else {
-                raw
-            }
-
-            // ── Step 5: encode as JPEG inside the PDF document ───────────────────
-            val document   = PDDocument()
-            val image      = JPEGFactory.createFromImage(document, bitmap, 0.85f)
+            val bitmap = decodeOrientedImage(sourcePath) ?: return false
+            val image = JPEGFactory.createFromImage(document, bitmap, 0.85f)
             bitmap.recycle()
 
-            // ── Step 6: create page sized to the (possibly rotated) image ────────
-            val pageWidth  = image.width.toFloat()
-            val pageHeight = image.height.toFloat()
-            val page       = PDPage(PDRectangle(pageWidth, pageHeight))
+            val (pageWidth, pageHeight) = computeA4ProportionalSize(image.width, image.height)
+            val page = PDPage(PDRectangle(pageWidth, pageHeight))
             document.addPage(page)
 
-            // ── Step 7: draw, encrypt (optional), save ───────────────────────────
-            val contentStream = PDPageContentStream(document, page)
-            contentStream.drawImage(image, 0f, 0f, pageWidth, pageHeight)
-            contentStream.close()
+            PDPageContentStream(document, page).use { cs ->
+                cs.drawImage(image, 0f, 0f, pageWidth, pageHeight)
+            }
 
             if (!password.isNullOrEmpty()) {
-                val ap  = AccessPermission()
+                val ap = AccessPermission()
                 val spp = StandardProtectionPolicy(password, password, ap)
                 spp.setEncryptionKeyLength(256)
                 document.protect(spp)
             }
 
             val out = openOutput(outputPath) ?: return false
-            out.use { stream ->
-                document.save(stream)
-            }
-            document.close()
+            out.use { stream -> document.save(stream) }
             true
         } catch (e: Exception) {
             e.printStackTrace()
             false
+        } finally {
+            try { document.close() } catch (_: Exception) {}
         }
     }
 
-    /**
-     * Returns the clockwise rotation in degrees encoded in the image's EXIF data,
-     * or 0 if the orientation is normal / unreadable.
-     * Uses [android.media.ExifInterface] (built-in, no extra dependency, minSdk 26+).
-     */
-    private fun readExifRotation(sourcePath: String): Int {
-        return try {
-            val exif = if (za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(context, sourcePath)) {
-                openInput(sourcePath)?.use { ExifInterface(it) } ?: return 0
-            } else {
-                ExifInterface(sourcePath)
-            }
-            when (exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
-                ExifInterface.ORIENTATION_ROTATE_90  -> 90
-                ExifInterface.ORIENTATION_ROTATE_180 -> 180
-                ExifInterface.ORIENTATION_ROTATE_270 -> 270
-                else                                 -> 0
-            }
-        } catch (e: Exception) {
-            0
-        }
+    private fun computeA4ProportionalSize(imgW: Int, imgH: Int): Pair<Float, Float> {
+        val w = imgW.coerceAtLeast(1).toFloat()
+        val h = imgH.coerceAtLeast(1).toFloat()
+        val maxW = if (w > h) PDRectangle.A4.height else PDRectangle.A4.width
+        val maxH = if (w > h) PDRectangle.A4.width else PDRectangle.A4.height
+        val scale = minOf(maxW / w, maxH / h)
+        return Pair(w * scale, h * scale)
     }
 
     fun convertTextToPdf(textFile: File, outputFile: File, password: String?): Boolean {
@@ -287,8 +227,7 @@ class PdfConverter(private val context: Context) {
                 val image = JPEGFactory.createFromImage(document, bitmap, 0.85f)
                 bitmap.recycle()
 
-                val pageWidth = image.width.toFloat()
-                val pageHeight = image.height.toFloat()
+                val (pageWidth, pageHeight) = computeA4ProportionalSize(image.width, image.height)
                 val page = PDPage(PDRectangle(pageWidth, pageHeight))
                 document.addPage(page)
 
@@ -331,27 +270,67 @@ class PdfConverter(private val context: Context) {
     }
 
     /**
-     * Encrypts an existing PDF with 256-bit AES password protection.
+     * Encrypts an existing PDF with 256-bit AES password protection, returning a typed [PdfLockOutcome].
      */
-    fun lockPdf(sourcePath: String, outputPath: String, password: String): Boolean {
-        if (password.isEmpty()) return false
+    fun lockPdfWithOutcome(sourcePath: String, outputPath: String, password: String): PdfLockOutcome {
+        if (password.isEmpty()) return PdfLockOutcome.INVALID_FILE
         return try {
-            val input = openInput(sourcePath) ?: return false
+            val input = openInput(sourcePath) ?: return PdfLockOutcome.INVALID_FILE
             input.use { stream ->
                 PDDocument.load(stream).use { doc ->
+                    if (doc.isEncrypted) return PdfLockOutcome.ALREADY_ENCRYPTED
                     val ap = AccessPermission()
                     val spp = StandardProtectionPolicy(password, password, ap)
                     spp.setEncryptionKeyLength(256)
                     doc.protect(spp)
-                    val out = openOutput(outputPath) ?: return false
+                    val out = openOutput(outputPath) ?: return PdfLockOutcome.IO_ERROR
                     out.use { outStream -> doc.save(outStream) }
                 }
             }
-            true
+            PdfLockOutcome.SUCCESS
+        } catch (_: InvalidPasswordException) {
+            PdfLockOutcome.ALREADY_ENCRYPTED
+        } catch (e: IOException) {
+            e.printStackTrace()
+            PdfLockOutcome.IO_ERROR
         } catch (e: Exception) {
             e.printStackTrace()
-            false
+            PdfLockOutcome.INVALID_FILE
         }
+    }
+
+    /**
+     * Permanently removes password protection from an encrypted PDF after verifying [password],
+     * returning a typed [PdfLockOutcome].
+     */
+    fun unlockPdfWithOutcome(sourcePath: String, outputPath: String, password: String): PdfLockOutcome {
+        return try {
+            val input = openInput(sourcePath) ?: return PdfLockOutcome.INVALID_FILE
+            input.use { stream ->
+                PDDocument.load(stream, password).use { doc ->
+                    if (!doc.isEncrypted) return PdfLockOutcome.NOT_ENCRYPTED
+                    doc.isAllSecurityToBeRemoved = true
+                    val out = openOutput(outputPath) ?: return PdfLockOutcome.IO_ERROR
+                    out.use { outStream -> doc.save(outStream) }
+                }
+            }
+            PdfLockOutcome.SUCCESS
+        } catch (_: InvalidPasswordException) {
+            PdfLockOutcome.WRONG_PASSWORD
+        } catch (e: IOException) {
+            e.printStackTrace()
+            PdfLockOutcome.IO_ERROR
+        } catch (e: Exception) {
+            e.printStackTrace()
+            PdfLockOutcome.INVALID_FILE
+        }
+    }
+
+    /**
+     * Encrypts an existing PDF with 256-bit AES password protection.
+     */
+    fun lockPdf(sourcePath: String, outputPath: String, password: String): Boolean {
+        return lockPdfWithOutcome(sourcePath, outputPath, password) == PdfLockOutcome.SUCCESS
     }
 
     /**
@@ -359,59 +338,15 @@ class PdfConverter(private val context: Context) {
      * Returns false if password is wrong or IO fails.
      */
     fun unlockPdf(sourcePath: String, outputPath: String, password: String): Boolean {
-        return try {
-            val input = openInput(sourcePath) ?: return false
-            input.use { stream ->
-                PDDocument.load(stream, password).use { doc ->
-                    doc.isAllSecurityToBeRemoved = true
-                    val out = openOutput(outputPath) ?: return false
-                    out.use { outStream -> doc.save(outStream) }
-                }
-            }
-            true
-        } catch (e: Exception) {
-            e.printStackTrace()
-            false
-        }
+        return unlockPdfWithOutcome(sourcePath, outputPath, password) == PdfLockOutcome.SUCCESS
     }
 
     private fun decodeOrientedImage(sourcePath: String): Bitmap? {
-        val ext = sourcePath.substringAfterLast('.', "").lowercase()
-        val isRaw = ext in za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.RAW_EXTENSIONS
-        val raw: Bitmap = if (isRaw) {
-            val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(context, sourcePath)
-            val safUri = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(context, sourcePath) else null
-            za.kilowatch.ultimatefilemanager.viewer.DngDecodeHelper.decodeForViewer(
-                context,
-                if (isSaf) null else File(sourcePath),
-                safUri,
-                MAX_DIM
-            ) ?: return null
-        } else if (ext == "jxl") {
-            try {
-                val bytes = openInput(sourcePath)?.use { it.readBytes() } ?: return null
-                com.awxkee.jxlcoder.JxlCoder.decodeSampled(bytes, MAX_DIM, MAX_DIM)
-            } catch (_: Exception) { return null }
-        } else {
-            val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            openInput(sourcePath)?.use { stream -> BitmapFactory.decodeStream(stream, null, boundsOpts) }
-            val rawWidth = boundsOpts.outWidth
-            val rawHeight = boundsOpts.outHeight
-            if (rawWidth <= 0 || rawHeight <= 0) return null
-            var inSampleSize = 1
-            while (rawWidth / inSampleSize > MAX_DIM || rawHeight / inSampleSize > MAX_DIM) {
-                inSampleSize *= 2
-            }
-            val decodeOpts = BitmapFactory.Options().apply { this.inSampleSize = inSampleSize }
-            openInput(sourcePath)?.use { stream -> BitmapFactory.decodeStream(stream, null, decodeOpts) } ?: return null
-        }
-
-        val rotation = if (isRaw) 0 else readExifRotation(sourcePath)
-        return if (rotation != 0) {
-            val matrix = Matrix().apply { postRotate(rotation.toFloat()) }
-            Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true).also { raw.recycle() }
-        } else {
-            raw
-        }
+        return ToolImageDecoder.decodeBounded(
+            context = context,
+            pathOrUri = sourcePath,
+            maxDim = MAX_DIM,
+            matteWhiteForOpaque = true
+        )
     }
 }

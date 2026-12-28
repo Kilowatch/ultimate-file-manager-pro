@@ -23171,7 +23171,7 @@ GIF 너비: %1$d픽셀
 </string>
     <string name="vid_rot_180">180°</string>
     <string name="vid_rot_270">
-270° CCW
+270° 시계방향
 </string>
     <string name="vid_rot_flip">
 수평 뒤집기
@@ -23202,6 +23202,170 @@ GIF 너비: %1$d픽셀
 </string>
     <string name="pdf_watermark_default">
 비밀의
+</string>
+    <string name="tool_error_unsupported_abi">
+이 장치 CPU 아키텍처에서는 미디어 처리 엔진이 지원되지 않습니다.
+</string>
+    <string name="tool_open_file">
+파일 열기
+</string>
+    <string name="tool_more_files_count">
+• +%1$d개 더보기
+</string>
+    <string name="tool_error_write_failed">
+출력 파일을 저장하지 못했습니다.
+</string>
+    <string name="tool_error_network_share_missing">
+선택한 네트워크 공유를 더 이상 사용할 수 없습니다.
+</string>
+    <string name="tool_error_upload_failed">
+출력 파일을 대상에 업로드하지 못했습니다.
+</string>
+    <string name="tool_error_insufficient_space">
+이 작업을 위한 여유 저장 공간이 충분하지 않습니다.
+</string>
+    <string name="tool_error_empty_output">
+작업에서 유효한 출력이 생성되지 않았습니다.
+</string>
+    <string name="tool_choose_file">
+파일 선택
+</string>
+    <string name="tool_clear_files">
+분명한
+</string>
+    <string name="pdf_password_dialog_title">
+비밀번호로 보호된 PDF
+</string>
+    <string name="pdf_password_dialog_subtitle">
+처리를 위해 이 PDF를 잠금 해제하려면 비밀번호를 입력하세요.
+</string>
+    <string name="pdf_already_encrypted">
+이 PDF는 이미 비밀번호로 보호되어 있습니다.
+</string>
+    <string name="pdf_not_encrypted">
+이 PDF는 비밀번호로 보호되어 있지 않습니다.
+</string>
+    <string name="pdf_total_pages_label">
+총 페이지: %1$d
+</string>
+    <string name="pdf_no_extractable_text">
+이 PDF에는 추출 가능한 텍스트가 없습니다. 스캔한 문서에 대해 검색 가능한 OCR PDF를 사용해 보세요.
+</string>
+    <string name="pdf_all_pages_blank">
+모든 페이지가 공백으로 나타납니다. 아무것도 제거되지 않았습니다.
+</string>
+    <string name="pdf_removed_blank_count">
+%1$d 빈 페이지를 제거했습니다.
+</string>
+    <string name="pdf_watermark_opacity_label">
+불투명도: %1$d%%
+</string>
+    <string name="pdf_watermark_style_center">
+가운데 맞춤
+</string>
+    <string name="pdf_watermark_style_tiled">
+타일
+</string>
+    <string name="pdf_watermark_style_corners">
+코너
+</string>
+    <string name="pdf_watermark_color_gray">
+회색
+</string>
+    <string name="pdf_watermark_color_red">
+빨간색
+</string>
+    <string name="pdf_watermark_color_black">
+검은색
+</string>
+    <string name="pdf_watermark_color_blue">
+파란색
+</string>
+    <string name="pdf_crop_invalid_margin">
+0보다 큰 유효한 여백 인세트를 입력하세요.
+</string>
+    <string name="pdf_format_png">PNG</string>
+    <string name="pdf_format_jpeg">JPEG</string>
+    <string name="pdf_sign_tv_touch_notice">
+자유형 그리기에는 터치 입력이 필요합니다. TV에서는 여전히 텍스트 주석을 추가할 수 있습니다.
+</string>
+    <string name="pdf_sign_acroform_filled">
+%1$d 양식 필드를 채웠습니다.
+</string>
+    <string name="ocr_engine_error">
+OCR 엔진 초기화 실패: %1$s
+</string>
+    <string name="ocr_empty_text_warning">
+복사하거나 저장할 추출된 텍스트가 없습니다.
+</string>
+    <string name="qr_open_link_failed">
+이 링크를 열 수 있는 앱을 찾을 수 없습니다.
+</string>
+    <string name="collage_photo_count">
+선택됨: %1$d / 사진 9개 • %2$s
+</string>
+    <string name="collage_some_images_unreadable">
+선택한 일부 이미지를 디코딩할 수 없어 건너뛰었습니다.
+</string>
+    <string name="compress_invalid_target_size">
+0보다 큰 유효한 대상 파일 크기를 입력하세요.
+</string>
+    <string name="compress_already_under_target">
+이미지가 이미 대상 크기보다 작습니다.
+</string>
+    <string name="compress_invalid_dimensions">
+유효한 양수 너비 또는 높이를 입력하세요.
+</string>
+    <string name="compress_lock_aspect">
+가로 세로 비율 잠금
+</string>
+    <string name="compress_source_dims">
+원본: %1$d × %2$d px
+</string>
+    <string name="exif_select_folder_first">
+먼저 대상 폴더를 선택하십시오
+</string>
+    <string name="exif_unsupported_write_format">
+%1$s 형식은 직접 EXIF ​​쓰기를 지원하지 않습니다.
+</string>
+    <string name="exif_single_clean_failed">
+이 사진의 메타데이터를 정리할 수 없습니다.
+</string>
+    <string name="exif_no_browser_for_map">
+위치를 열 수 있는 브라우저나 지도 앱이 없습니다.
+</string>
+    <string name="vid_speed_025">
+0.25× 매우 느림
+</string>
+    <string name="vid_mute_audio_on">
+오디오 음소거: 켜짐
+</string>
+    <string name="vid_mute_audio_off">
+오디오 음소거: 꺼짐
+</string>
+    <string name="media_duration_label">
+기간: %1$s
+</string>
+    <string name="media_invalid_time_range">
+종료 시간은 시작 시간보다 이후여야 하며 파일 기간 내에 있어야 합니다.
+</string>
+    <string name="media_gif_duration_capped">
+GIF 범위는 60초로 제한됩니다.
+</string>
+    <string name="aud_all_silence_removed">
+전체 오디오 트랙이 무음 임계값 아래로 떨어졌습니다. dB 임계값을 낮춰보세요.
+</string>
+    <string name="aud_convert_failed">
+이 파일에 대한 오디오 변환에 실패했습니다.
+</string>
+    <string name="scanner_tv_not_supported">
+문서 스캐너에는 카메라가 필요하며 모바일 장치에서만 사용할 수 있습니다.
+</string>
+    <string name="gif_add_images">
+이미지 추가
+</string>
+    <string name="tools_hub_no_results_in_category">
+%2$s의 \"%1$s\"와 일치하는 도구가 없습니다.
 </string>
 
     <!-- Favorite Folder Notification Badges (Issue #107) -->

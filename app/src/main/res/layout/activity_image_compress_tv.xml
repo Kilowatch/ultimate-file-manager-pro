@@ -42,6 +42,7 @@
             android:layout_marginHorizontal="@dimen/margin_md">
 
             <TextView
+                android:id="@+id/txtHeaderTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/compress_image_title"
@@ -157,7 +158,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
+                        android:background="@drawable/selector_tv_icon_btn"
                         android:focusable="true"
+                        android:paddingHorizontal="10dp"
                         android:text="@string/compress_mode_exact_size"
                         android:textColor="@color/tv_text_primary"
                         android:textSize="18sp" />
@@ -186,7 +189,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:focusable="true"
-                                android:inputType="number"
+                                android:inputType="numberDecimal"
                                 android:text="100"
                                 android:textColor="@color/tv_text_primary" />
                         </com.google.android.material.textfield.TextInputLayout>
@@ -195,11 +198,23 @@
                             android:id="@+id/chkTargetUnitMb"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
+                            android:background="@drawable/selector_tv_icon_btn"
                             android:focusable="true"
+                            android:paddingHorizontal="10dp"
                             android:text="@string/compress_unit_mb"
                             android:textColor="@color/tv_text_primary"
                             android:textSize="16sp" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtExactSizePngNote"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="@string/compress_exact_size_png_note"
+                        android:textColor="@color/tv_text_secondary"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -225,6 +240,8 @@
                         android:id="@+id/chkResize"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="@drawable/selector_tv_icon_btn"
+                        android:paddingHorizontal="10dp"
                         android:text="@string/compress_image_resize"
                         android:textColor="@color/tv_text_primary"
                         android:textSize="18sp"
@@ -234,54 +251,86 @@
                         android:id="@+id/layoutResizeFields"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
+                        android:orientation="vertical"
                         android:layout_marginTop="12dp"
                         android:visibility="gone"
                         tools:visibility="visible">
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/layoutWidth"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="12dp"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:hint="@string/compress_image_width">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/editWidth"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="number"
-                                android:focusable="true"
-                                android:textColor="@color/tv_text_primary" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
                         <TextView
+                            android:id="@+id/txtSourceDims"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="×"
+                            android:layout_marginBottom="8dp"
                             android:textColor="@color/tv_text_secondary"
-                            android:textSize="24sp"
-                            android:layout_marginEnd="12dp" />
+                            android:textSize="14sp"
+                            android:visibility="gone" />
 
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/layoutHeight"
-                            android:layout_width="0dp"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:hint="@string/compress_image_height">
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
 
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/editHeight"
-                                android:layout_width="match_parent"
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/layoutWidth"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:inputType="number"
-                                android:focusable="true"
-                                android:textColor="@color/tv_text_primary" />
-                        </com.google.android.material.textfield.TextInputLayout>
+                                android:layout_weight="1"
+                                android:layout_marginEnd="12dp"
+                                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                                android:hint="@string/compress_image_width"
+                                app:boxBackgroundColor="@android:color/transparent"
+                                app:hintTextColor="@color/tv_text_hint">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/editWidth"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:inputType="number"
+                                    android:focusable="true"
+                                    android:textColor="@color/tv_text_primary" />
+                            </com.google.android.material.textfield.TextInputLayout>
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="×"
+                                android:textColor="@color/tv_text_secondary"
+                                android:textSize="24sp"
+                                android:layout_marginEnd="12dp" />
+
+                            <com.google.android.material.textfield.TextInputLayout
+                                android:id="@+id/layoutHeight"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                                android:hint="@string/compress_image_height"
+                                app:boxBackgroundColor="@android:color/transparent"
+                                app:hintTextColor="@color/tv_text_hint">
+
+                                <com.google.android.material.textfield.TextInputEditText
+                                    android:id="@+id/editHeight"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:inputType="number"
+                                    android:focusable="true"
+                                    android:textColor="@color/tv_text_primary" />
+                            </com.google.android.material.textfield.TextInputLayout>
+                        </LinearLayout>
+
+                        <CheckBox
+                            android:id="@+id/chkLockAspect"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:background="@drawable/selector_tv_icon_btn"
+                            android:checked="true"
+                            android:focusable="true"
+                            android:paddingHorizontal="10dp"
+                            android:text="@string/compress_lock_aspect"
+                            android:textColor="@color/tv_text_primary"
+                            android:textSize="16sp" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

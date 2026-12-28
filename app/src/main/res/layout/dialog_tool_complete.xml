@@ -94,16 +94,31 @@
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnCompleteOpenFolder"
+        android:id="@+id/btnCompleteOpenFile"
         style="@style/Widget.Material3Expressive.Button"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginTop="18dp"
         android:fontFamily="sans-serif-bold"
-        android:text="@string/tool_complete_open_folder"
+        android:text="@string/tool_open_file"
         android:textColor="@android:color/white"
+        android:visibility="gone"
         app:backgroundTint="?attr/colorPrimary"
         app:cornerRadius="12dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCompleteOpenFolder"
+        style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="8dp"
+        android:fontFamily="sans-serif-bold"
+        android:text="@string/tool_complete_open_folder"
+        android:textColor="@color/mobile_text_primary"
+        app:backgroundTint="@color/mobile_glass_card"
+        app:cornerRadius="12dp"
+        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeWidth="1.5dp" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCompleteDone"

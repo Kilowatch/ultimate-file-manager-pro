@@ -23170,7 +23170,7 @@ GIF 宽度：%1$d 像素
 </string>
     <string name="vid_rot_180">180°</string>
     <string name="vid_rot_270">
-逆时针270°
+270° 顺时针
 </string>
     <string name="vid_rot_flip">
 水平翻转
@@ -23201,6 +23201,170 @@ GIF 宽度：%1$d 像素
 </string>
     <string name="pdf_watermark_default">
 机密的
+</string>
+    <string name="tool_error_unsupported_abi">
+此设备 CPU 架构不支持媒体处理引擎
+</string>
+    <string name="tool_open_file">
+打开文件
+</string>
+    <string name="tool_more_files_count">
+• +%1$d 更多
+</string>
+    <string name="tool_error_write_failed">
+无法保存输出文件
+</string>
+    <string name="tool_error_network_share_missing">
+选定的网络共享不再可用
+</string>
+    <string name="tool_error_upload_failed">
+无法将输出文件上传到目标
+</string>
+    <string name="tool_error_insufficient_space">
+没有足够的可用存储空间用于此操作
+</string>
+    <string name="tool_error_empty_output">
+操作未产生有效输出
+</string>
+    <string name="tool_choose_file">
+选择文件
+</string>
+    <string name="tool_clear_files">
+清除
+</string>
+    <string name="pdf_password_dialog_title">
+受密码保护的 PDF
+</string>
+    <string name="pdf_password_dialog_subtitle">
+输入密码以解锁此 PDF 以进行处理
+</string>
+    <string name="pdf_already_encrypted">
+此 PDF 已受密码保护
+</string>
+    <string name="pdf_not_encrypted">
+此 PDF 不受密码保护
+</string>
+    <string name="pdf_total_pages_label">
+总页数：%1$d
+</string>
+    <string name="pdf_no_extractable_text">
+此 PDF 中未找到可提取的文本。尝试扫描文档的可搜索 OCR PDF。
+</string>
+    <string name="pdf_all_pages_blank">
+所有页面均显示为空白——没有任何内容被删除
+</string>
+    <string name="pdf_removed_blank_count">
+已删除 %1$d 个空白页
+</string>
+    <string name="pdf_watermark_opacity_label">
+不透明度：%1$d%%
+</string>
+    <string name="pdf_watermark_style_center">
+居中
+</string>
+    <string name="pdf_watermark_style_tiled">
+平铺的
+</string>
+    <string name="pdf_watermark_style_corners">
+角球
+</string>
+    <string name="pdf_watermark_color_gray">
+灰色的
+</string>
+    <string name="pdf_watermark_color_red">
+红色的
+</string>
+    <string name="pdf_watermark_color_black">
+黑色的
+</string>
+    <string name="pdf_watermark_color_blue">
+蓝色的
+</string>
+    <string name="pdf_crop_invalid_margin">
+输入大于 0 的有效边距插入
+</string>
+    <string name="pdf_format_png">PNG</string>
+    <string name="pdf_format_jpeg">JPEG</string>
+    <string name="pdf_sign_tv_touch_notice">
+手绘图需要触摸输入。您仍然可以在电视上添加文本注释。
+</string>
+    <string name="pdf_sign_acroform_filled">
+已填写 %1$d 个表单字段
+</string>
+    <string name="ocr_engine_error">
+OCR 引擎初始化失败：%1$s
+</string>
+    <string name="ocr_empty_text_warning">
+没有要复制或保存的提取文本
+</string>
+    <string name="qr_open_link_failed">
+找不到可以打开此链接的应用程序
+</string>
+    <string name="collage_photo_count">
+已选择：%1$d / 9 张照片 • %2$s
+</string>
+    <string name="collage_some_images_unreadable">
+某些选定的图像无法解码并被跳过
+</string>
+    <string name="compress_invalid_target_size">
+输入大于 0 的有效目标文件大小
+</string>
+    <string name="compress_already_under_target">
+图像已经小于目标尺寸
+</string>
+    <string name="compress_invalid_dimensions">
+输入有效的正宽度或高度
+</string>
+    <string name="compress_lock_aspect">
+锁定纵横比
+</string>
+    <string name="compress_source_dims">
+原件：%1$d × %2$d 像素
+</string>
+    <string name="exif_select_folder_first">
+请先选择目标文件夹
+</string>
+    <string name="exif_unsupported_write_format">
+格式%1$s不支持直接写入EXIF
+</string>
+    <string name="exif_single_clean_failed">
+无法清除这张照片的元数据
+</string>
+    <string name="exif_no_browser_for_map">
+没有浏览器或地图应用程序可用于打开位置
+</string>
+    <string name="vid_speed_025">
+0.25× 超慢
+</string>
+    <string name="vid_mute_audio_on">
+静音音频：开
+</string>
+    <string name="vid_mute_audio_off">
+静音音频：关闭
+</string>
+    <string name="media_duration_label">
+持续时间：%1$s
+</string>
+    <string name="media_invalid_time_range">
+结束时间必须大于开始时间且在文件持续时间内
+</string>
+    <string name="media_gif_duration_capped">
+GIF 范围上限为 60 秒
+</string>
+    <string name="aud_all_silence_removed">
+整个音轨低于静音阈值 - 尝试降低 dB 阈值
+</string>
+    <string name="aud_convert_failed">
+该文件的音频转换失败
+</string>
+    <string name="scanner_tv_not_supported">
+文档扫描仪需要相机，并且仅在移动设备上可用
+</string>
+    <string name="gif_add_images">
+添加图片
+</string>
+    <string name="tools_hub_no_results_in_category">
+没有工具与 %2$s 中的“%1$s”匹配
 </string>
 
     <!-- Favorite Folder Notification Badges (Issue #107) -->

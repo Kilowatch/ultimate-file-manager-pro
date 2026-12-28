@@ -80,6 +80,15 @@
                 app:strokeColor="@color/mobile_glass_stroke"
                 app:strokeWidth="1.5dp" />
 
+            <ProgressBar
+                android:id="@+id/progressBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:indeterminate="true"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/txtQrResult"
                 android:layout_width="match_parent"

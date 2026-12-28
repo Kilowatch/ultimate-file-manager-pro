@@ -194,7 +194,9 @@
         "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4",
         "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32",
         "epub_theme_system": "6725e7bbcd28f3a8a586fa34bf191fd72dde8b61756932cd3237c17a6f196f1a",
-        "epub_theme_sepia": "7464e26f387097b342f2e00df8c86f2d10701d5ace894665087deddb4fa76427"
+        "epub_theme_sepia": "7464e26f387097b342f2e00df8c86f2d10701d5ace894665087deddb4fa76427",
+        "compress_source_dims": "5fcab7b4789b43320355754271e869e160061095f62fb48f05e85b025451a1de",
+        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -390,7 +392,7 @@
         "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c",
         "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32",
         "vid_rot_90": "2da5b5c23d0135ccbe9c269a72a207b7b521156dba104a2b20321bb07de5cf1b",
-        "vid_rot_270": "b071b7ec64a7dac99c573552435b4e0ff76d82747120b7aa3515922c2bdb598b"
+        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -760,7 +762,8 @@
         "dialog_claim_gpa_hint": "66e724a6f0441c1390fa8cc188d5657a5f0f8f6dc3a64bb5379484983170191e",
         "onboarding_tv_storage_usb": "61f0acff1735aac46ba11f249dd555a22fd09193d54e6383809d3cce12780408",
         "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e",
-        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3"
+        "canvas_frame_polaroid": "22c90b340c7460eceb7a0ce33b21c6736df60e31dd9537a6e6bd5a8fcca5b7e3",
+        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -1348,8 +1351,7 @@
         "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e",
         "player_lyrics_badge_sidecar": "115021a21d5ae06693a24c2304e84201c0d44a0327b5b763da073a7a4663421a",
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
-        "media_gif_fps_label": "22173fc73ee9a3218f219cf15225231f531a5c418f0817f61582d7ab16f00702",
-        "vid_rot_270": "b071b7ec64a7dac99c573552435b4e0ff76d82747120b7aa3515922c2bdb598b"
+        "media_gif_fps_label": "22173fc73ee9a3218f219cf15225231f531a5c418f0817f61582d7ab16f00702"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -1535,11 +1537,11 @@
         "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32",
         "epub_theme_sepia": "7464e26f387097b342f2e00df8c86f2d10701d5ace894665087deddb4fa76427",
         "vid_rot_90": "2da5b5c23d0135ccbe9c269a72a207b7b521156dba104a2b20321bb07de5cf1b",
-        "vid_rot_270": "b071b7ec64a7dac99c573552435b4e0ff76d82747120b7aa3515922c2bdb598b",
         "vid_gif_preset_1": "8075742037d6ccaba8aca598030d13726949dec3ad3141d31a01adec9d0587a6",
         "vid_gif_preset_2": "4e5b1abb01074a41627eb1a1c7096e5efd3a6b2723eee15bf40d74ebf307dad0",
         "vid_gif_preset_3": "9d2db16e8f9effde78601c1dbe7dabd0d8488e2fa01a8b562f71a27801c2b814",
-        "vid_gif_preset_4": "64bb95db97204229496081b080538136fa55879ebfd1e4236f2e5e80cacf7987"
+        "vid_gif_preset_4": "64bb95db97204229496081b080538136fa55879ebfd1e4236f2e5e80cacf7987",
+        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -2001,7 +2003,9 @@
         "vid_gif_preset_1": "8075742037d6ccaba8aca598030d13726949dec3ad3141d31a01adec9d0587a6",
         "vid_gif_preset_2": "4e5b1abb01074a41627eb1a1c7096e5efd3a6b2723eee15bf40d74ebf307dad0",
         "vid_gif_preset_3": "9d2db16e8f9effde78601c1dbe7dabd0d8488e2fa01a8b562f71a27801c2b814",
-        "vid_gif_preset_4": "64bb95db97204229496081b080538136fa55879ebfd1e4236f2e5e80cacf7987"
+        "vid_gif_preset_4": "64bb95db97204229496081b080538136fa55879ebfd1e4236f2e5e80cacf7987",
+        "compress_source_dims": "5fcab7b4789b43320355754271e869e160061095f62fb48f05e85b025451a1de",
+        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -2130,7 +2134,7 @@
         "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4",
         "background_tasks_eta": "03294cffd02364d01c0c4883079ea767d0a6369a8301557c0b0df1872d83d29c",
         "vid_rot_90": "2da5b5c23d0135ccbe9c269a72a207b7b521156dba104a2b20321bb07de5cf1b",
-        "vid_rot_270": "b071b7ec64a7dac99c573552435b4e0ff76d82747120b7aa3515922c2bdb598b"
+        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -2248,7 +2252,8 @@
         "tile_corner_radius_dp": "7210e84a2a6ee2cbca1ffe37cb4f4d5c69b5dcd2ec3dc0cd6de97e83eb270e8b",
         "theme_mocha_dusk": "dc5a1b6686dfc95439ce0f852b80df6215a0b238bf0472d96017510701fa9209",
         "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32",
-        "vid_rot_90": "2da5b5c23d0135ccbe9c269a72a207b7b521156dba104a2b20321bb07de5cf1b"
+        "vid_rot_90": "2da5b5c23d0135ccbe9c269a72a207b7b521156dba104a2b20321bb07de5cf1b",
+        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -2409,7 +2414,8 @@
         "onboarding_canvas_sub": "1e8fd0adf2f77a61f5f342aa1e8103e3f3ee596147722c99b0eb63d406861db4",
         "epub_theme_system": "6725e7bbcd28f3a8a586fa34bf191fd72dde8b61756932cd3237c17a6f196f1a",
         "epub_theme_sepia": "7464e26f387097b342f2e00df8c86f2d10701d5ace894665087deddb4fa76427",
-        "vid_rot_90": "2da5b5c23d0135ccbe9c269a72a207b7b521156dba104a2b20321bb07de5cf1b"
+        "vid_rot_90": "2da5b5c23d0135ccbe9c269a72a207b7b521156dba104a2b20321bb07de5cf1b",
+        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190"
       },
       "strings_policy.xml": {
         "policy_contact_email": "0db175d5669fe7db35d2c597adb0b43e844eb84f3061ded107dbf4c6dd4d2b26",

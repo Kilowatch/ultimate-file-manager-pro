@@ -3219,10 +3219,12 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
             // Tools Hub (PDF, Image, Video & Audio Suite)
             if (pm.isIconEnabled(this, pm.KEY_TOOLS_HUB)) {
                 list.add(FileToolsBottomSheet.ActionItem("tools_hub", getString(R.string.tools_hub_title), R.drawable.ic_tools_hub, "toolbar_tools_hub") {
+                    val paths = ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
+                    fileAdapter.exitSelectionMode()
                     startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java).apply {
                         putStringArrayListExtra(
                             za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity.EXTRA_PRESELECTED_PATHS,
-                            ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
+                            paths
                         )
                     })
                 })
@@ -4098,10 +4100,12 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 })
             }
             pm.ACTION_TOOLS_HUB -> {
+                val paths = ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
+                fileAdapter.exitSelectionMode()
                 startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java).apply {
                     putStringArrayListExtra(
                         za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity.EXTRA_PRESELECTED_PATHS,
-                        ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
+                        paths
                     )
                 })
             }

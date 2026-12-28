@@ -102,6 +102,11 @@ object FFmpegMediaHelper {
     }
 
     external fun nativeGetMediaInfo(mediaPath: String): String?
+    /**
+     * Fast media probe returning `[durationMs, width, height, fpsX100, rotationDeg, hasAudio]`
+     * or `null` if the file cannot be opened.
+     */
+    external fun nativeProbeMedia(mediaPath: String): LongArray?
     external fun nativeExtractSubtitle(mediaPath: String, streamIndex: Int, outputPath: String): Boolean
     external fun nativeExtractAudio(mediaPath: String, targetStreamIdx: Int, outputPath: String): Boolean
     external fun nativeTranscodeAudio(mediaPath: String, targetStreamIdx: Int, outputPath: String): Boolean
@@ -126,13 +131,22 @@ object FFmpegMediaHelper {
         outputPath: String,
         callback: ProgressCallback?
     ): Boolean
-    external fun nativeTransformVideo(
+    external fun nativeTransformVideoWithAudio(
+        mediaPath: String,
+        outputPath: String,
+        vfilter: String,
+        afilter: String?,
+        muteAudio: Boolean,
+        callback: ProgressCallback?
+    ): Boolean
+
+    fun nativeTransformVideo(
         mediaPath: String,
         outputPath: String,
         vfilter: String,
         muteAudio: Boolean,
         callback: ProgressCallback?
-    ): Boolean
+    ): Boolean = nativeTransformVideoWithAudio(mediaPath, outputPath, vfilter, null, muteAudio, callback)
     external fun nativeVideoToGif(
         mediaPath: String,
         outputPath: String,

@@ -82,22 +82,24 @@ class ToolsHubActivity : AppCompatActivity() {
         setContentView(if (isTv) R.layout.activity_tools_hub_tv else R.layout.activity_tools_hub)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
 
         preselectedPaths = intent.getStringArrayListExtra(EXTRA_PRESELECTED_PATHS) ?: arrayListOf()
 
-        allSearchableTools = ToolCatalog.allTools.map { def ->
-            SearchableTool(
-                definition = def,
-                title = getString(def.titleRes),
-                subtitle = getString(def.subtitleRes),
-                keywords = getString(def.keywordsRes),
-                categoryLabel = categoryTitle(def.category)
-            )
-        }
+        allSearchableTools = ToolCatalog.allTools
+            .filter { !isTv || it.id != ToolIds.UTIL_SCANNER }
+            .map { def ->
+                SearchableTool(
+                    definition = def,
+                    title = getString(def.titleRes),
+                    subtitle = getString(def.subtitleRes),
+                    keywords = getString(def.keywordsRes),
+                    categoryLabel = categoryTitle(def.category)
+                )
+            }
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         edtSearch = findViewById(R.id.edtSearch)
@@ -123,7 +125,16 @@ class ToolsHubActivity : AppCompatActivity() {
 
         setupSearch()
         setupCategories()
+        if (isTv && tvCategoryButtons.isNotEmpty()) {
+            tvCategoryButtons.first().first.post {
+                if (!isFinishing && !isDestroyed) {
+                    tvCategoryButtons.first().first.requestFocus()
+                }
+            }
+        }
     }
+
+    private var lastSubmittedIds: List<String> = emptyList()
 
     override fun onResume() {
         super.onResume()
@@ -229,7 +240,13 @@ class ToolsHubActivity : AppCompatActivity() {
         if (filtered.isEmpty()) {
             recyclerTools.visibility = View.GONE
             layoutEmptyState.visibility = View.VISIBLE
-            txtEmptyMessage.text = getString(R.string.tools_hub_no_results, currentQuery.trim())
+            val cat = selectedCategory
+            txtEmptyMessage.text = if (cat != null && currentQuery.isNotBlank()) {
+                getString(R.string.tools_hub_no_results_in_category, currentQuery.trim(), categoryTitle(cat))
+            } else {
+                getString(R.string.tools_hub_no_results, currentQuery.trim())
+            }
+            lastSubmittedIds = emptyList()
             return
         }
 
@@ -238,33 +255,48 @@ class ToolsHubActivity : AppCompatActivity() {
 
         val rows = mutableListOf<ToolsHubRow>()
 
-        // Show "Recently Used" quick section only on unfiltered "All" view
-        if (currentQuery.isBlank() && selectedCategory == null) {
-            val recentIds = ToolPreferencesManager.getRecentToolIds(this)
-            val recentTools = recentIds.mapNotNull { id -> allSearchableTools.firstOrNull { it.definition.id == id } }
-            if (recentTools.isNotEmpty()) {
-                rows.add(ToolsHubRow.SectionHeader(getString(R.string.tools_hub_section_recent)))
-                recentTools.forEach { rows.add(ToolsHubRow.ToolCard(it, isRecent = true)) }
+        // When user typed a search query, preserve ToolSearchEngine relevance ordering directly
+        // so an exact title match in Audio/Utility isn't buried beneath weak keyword matches in PDF.
+        if (currentQuery.isNotBlank()) {
+            filtered.forEach { rows.add(ToolsHubRow.ToolCard(it)) }
+        } else {
+            // Show "Recently Used" quick section only on unfiltered "All" view
+            if (selectedCategory == null) {
+                val recentIds = ToolPreferencesManager.getRecentToolIds(this)
+                val recentTools = recentIds.mapNotNull { id -> allSearchableTools.firstOrNull { it.definition.id == id } }
+                if (recentTools.isNotEmpty()) {
+                    rows.add(ToolsHubRow.SectionHeader(getString(R.string.tools_hub_section_recent)))
+                    recentTools.forEach { rows.add(ToolsHubRow.ToolCard(it, isRecent = true)) }
+                }
+            }
+
+            // Group remaining tools by category in canonical order
+            val orderedCategories = listOf(
+                ToolCategory.PDF,
+                ToolCategory.IMAGE,
+                ToolCategory.VIDEO,
+                ToolCategory.AUDIO,
+                ToolCategory.UTILITY
+            )
+            for (cat in orderedCategories) {
+                val catTools = filtered.filter { it.definition.category == cat }
+                if (catTools.isNotEmpty()) {
+                    rows.add(ToolsHubRow.SectionHeader(categoryTitle(cat)))
+                    catTools.forEach { rows.add(ToolsHubRow.ToolCard(it)) }
+                }
             }
         }
 
-        // Group remaining tools by category in canonical order
-        val orderedCategories = listOf(
-            ToolCategory.PDF,
-            ToolCategory.IMAGE,
-            ToolCategory.VIDEO,
-            ToolCategory.AUDIO,
-            ToolCategory.UTILITY
-        )
-        for (cat in orderedCategories) {
-            val catTools = filtered.filter { it.definition.category == cat }
-            if (catTools.isNotEmpty()) {
-                rows.add(ToolsHubRow.SectionHeader(categoryTitle(cat)))
-                catTools.forEach { rows.add(ToolsHubRow.ToolCard(it)) }
+        val newKeys = rows.map {
+            when (it) {
+                is ToolsHubRow.SectionHeader -> "H:${it.title}"
+                is ToolsHubRow.ToolCard -> "${if (it.isRecent) "R:" else "T:"}${it.tool.definition.id}"
             }
         }
-
-        adapter.submitRows(rows)
+        if (newKeys != lastSubmittedIds) {
+            lastSubmittedIds = newKeys
+            adapter.submitRows(rows)
+        }
     }
 
     private fun categoryTitle(category: ToolCategory): String = when (category) {

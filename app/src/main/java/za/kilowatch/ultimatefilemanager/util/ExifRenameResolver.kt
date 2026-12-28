@@ -1,6 +1,8 @@
 package za.kilowatch.ultimatefilemanager.util
 
+import android.content.Context
 import androidx.exifinterface.media.ExifInterface
+import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -28,7 +30,7 @@ object ExifRenameResolver {
     const val PRESET_DATE_ONLY = "{YYYY}{MM}{DD}_{hh}{mm}{ss}"
     const val PRESET_CAMERA_DATE = "{MODEL}_{YYYY}{MM}{DD}_{#}"
 
-    private val EXIF_DATE_FORMAT = SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US)
+    private const val EXIF_DATE_PATTERN = "yyyy:MM:dd HH:mm:ss"
     private val ILLEGAL_CHARS_REGEX = Regex("""[\\/:*?"<>|]""")
 
     /**
@@ -45,7 +47,7 @@ object ExifRenameResolver {
                 ?: exif.getAttribute(ExifInterface.TAG_DATETIME)
 
             if (!dateStr.isNullOrBlank()) {
-                date = EXIF_DATE_FORMAT.parse(dateStr)
+                date = SimpleDateFormat(EXIF_DATE_PATTERN, Locale.US).parse(dateStr)
             }
             make = exif.getAttribute(ExifInterface.TAG_MAKE)?.trim()
             model = exif.getAttribute(ExifInterface.TAG_MODEL)?.trim()
@@ -153,10 +155,12 @@ object ExifRenameResolver {
      */
     fun executeBatchRename(
         items: List<ExifRenamePreviewItem>,
+        context: Context? = null,
         onProgress: (Int, Int) -> Unit
     ): Pair<Int, List<String>> {
         var successCount = 0
         val errors = mutableListOf<String>()
+        val renamedFiles = mutableListOf<File>()
 
         items.forEachIndexed { index, item ->
             onProgress(index + 1, items.size)
@@ -169,12 +173,17 @@ object ExifRenameResolver {
             try {
                 if (item.originalFile.renameTo(item.targetFile)) {
                     successCount++
+                    renamedFiles.add(item.targetFile)
                 } else {
                     errors.add("${item.originalName} → ${item.newName}")
                 }
             } catch (e: Exception) {
                 errors.add("${item.originalName}: ${e.message}")
             }
+        }
+
+        if (context != null && renamedFiles.isNotEmpty()) {
+            ToolFileStagingHelper.notifyMediaScanner(context, renamedFiles)
         }
 
         return Pair(successCount, errors)

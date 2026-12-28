@@ -57,10 +57,18 @@
                 android:id="@+id/imgCollagePreview"
                 android:layout_width="match_parent"
                 android:layout_height="240dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginBottom="8dp"
                 android:background="@color/tv_glass_white_10"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter" />
+
+            <TextView
+                android:id="@+id/txtPhotoCount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:textColor="@color/tv_text_secondary"
+                android:textSize="15sp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -89,6 +97,7 @@
                     style="@style/Widget.Material3.Button"
                     android:layout_width="wrap_content"
                     android:layout_height="46dp"
+                    android:layout_marginEnd="12dp"
                     android:background="@drawable/selector_tv_button"
                     android:focusable="true"
                     android:fontFamily="sans-serif-bold"
@@ -96,6 +105,21 @@
                     android:insetBottom="0dp"
                     android:paddingHorizontal="20dp"
                     android:text="@string/collage_cycle_layout"
+                    android:textColor="@color/tv_button_text_selector"
+                    app:backgroundTint="@null" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnClear"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="46dp"
+                    android:background="@drawable/selector_tv_button"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-bold"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:paddingHorizontal="20dp"
+                    android:text="@string/tool_clear_files"
                     android:textColor="@color/tv_button_text_selector"
                     app:backgroundTint="@null" />
             </LinearLayout>
@@ -133,6 +157,15 @@
                 android:focusable="true"
                 android:max="60"
                 android:progress="16" />
+
+            <ProgressBar
+                android:id="@+id/progressBar"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:indeterminate="true"
+                android:visibility="gone" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSave"

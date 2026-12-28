@@ -85,11 +85,27 @@
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnCompleteOpenFolder"
+        android:id="@+id/btnCompleteOpenFile"
         style="@style/Widget.Material3.Button"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:layout_marginTop="20dp"
+        android:background="@drawable/selector_tv_button"
+        android:focusable="true"
+        android:fontFamily="sans-serif-bold"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="@string/tool_open_file"
+        android:textColor="@color/tv_button_text_selector"
+        android:visibility="gone"
+        app:backgroundTint="@null" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCompleteOpenFolder"
+        style="@style/Widget.Material3.Button"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="10dp"
         android:background="@drawable/selector_tv_button"
         android:focusable="true"
         android:fontFamily="sans-serif-bold"

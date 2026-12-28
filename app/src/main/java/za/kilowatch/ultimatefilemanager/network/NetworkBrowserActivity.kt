@@ -865,7 +865,8 @@ class NetworkBrowserActivity : AppCompatActivity() {
     fun recordCurrentLocation() {
         val isAnyPicker = isPickerMode || isAdvancedSyncFolderPickerMode || isSyncFolderPickerMode ||
                 isQuickTransferPickerMode || isCompressDestPickerMode || isShareDestPickerMode ||
-                isLocationPickerMode
+                isLocationPickerMode || isToolDestPicker || isScannerFolderPicker ||
+                isViewerDestPicker || isAutoBackupFolderPicker || isImageCompressDestPickerMode
 
         val isFavoriteShortcut = za.kilowatch.ultimatefilemanager.storage.LastLocationManager.isFromFavoriteShortcut(intent)
 
@@ -2144,7 +2145,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
             updateFabPositions()
             return
         }
-        if (share.type == ShareType.SMB && share.isServerMode && currentPath.isEmpty()) {
+        if (((share.type == ShareType.SMB && share.isServerMode) || share.type == ShareType.TV) && currentPath.isEmpty()) {
             fabPaste.visibility = View.GONE
             updateFabPositions()
             return
@@ -3080,6 +3081,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 }
             }
             pm.ACTION_TOOLS_HUB -> {
+                fileAdapter.exitSelectionMode()
                 startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java))
             }
             pm.ACTION_SET_HOME_WALLPAPER -> {
@@ -3346,6 +3348,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
             // Tools Hub (PDF, Image, Video & Audio Suite)
             if (pm.isIconEnabled(this, pm.KEY_TOOLS_HUB)) {
                 list.add(FileToolsBottomSheet.ActionItem("tools_hub", getString(R.string.tools_hub_title), R.drawable.ic_tools_hub, "toolbar_tools_hub") {
+                    fileAdapter.exitSelectionMode()
                     startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java))
                 })
             }
@@ -8127,7 +8130,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
             try {
                 val tempDir = java.io.File(cacheDir, "unified_picker")
                 tempDir.mkdirs()
-                val tempFile = java.io.File(tempDir, file.name)
+                val tempFile = za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper.uniqueFile(tempDir, file.name)
                 
                 val inp = when (share.type) {
                     ShareType.SMB -> SmbShareClient.openInputStream(share, file.path)

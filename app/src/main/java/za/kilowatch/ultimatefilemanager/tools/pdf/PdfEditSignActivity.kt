@@ -24,6 +24,7 @@ import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
 import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
+import com.tom_roush.pdfbox.pdmodel.interactive.form.PDTextField
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -50,9 +51,13 @@ class PdfEditSignActivity : AppCompatActivity() {
     private var isTv = false
     private lateinit var outputDestination: ToolOutputDestination
     private var userChoseDestination = false
+    private var selectedPath: String? = null
     private var stagedFile: File? = null
+    private var renderFile: File? = null
+    private var resolvedPassword: String? = null
     private var sessionTempDir: File? = null
     private var previewJob: Job? = null
+    private var renderJob: Job? = null
     private var currentPageIndex = 0
     private var totalPages = 0
     private var previewBitmap: Bitmap? = null
@@ -102,7 +107,9 @@ class PdfEditSignActivity : AppCompatActivity() {
         setContentView(if (isTv) R.layout.activity_pdf_edit_sign_tv else R.layout.activity_pdf_edit_sign)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            )
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
@@ -149,19 +156,23 @@ class PdfEditSignActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         previewJob?.cancel()
+        renderJob?.cancel()
         imgPagePreview.setImageDrawable(null)
         previewBitmap?.recycle()
         previewBitmap = null
         ToolFileStagingHelper.cleanupDir(sessionTempDir)
+        ToolFileStagingHelper.cleanupUnifiedPickerFiles(this, listOfNotNull(selectedPath))
         super.onDestroy()
     }
 
     private fun loadPdfForPreview(pathOrUri: String) {
+        selectedPath = pathOrUri
         if (!userChoseDestination) {
             outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, pathOrUri)
             ToolPickerHelper.updateSaveLocationLabel(this, outputDestination)
         }
         previewJob?.cancel()
+        renderJob?.cancel()
         previewJob = lifecycleScope.launch(Dispatchers.IO) {
             ToolFileStagingHelper.cleanupDir(sessionTempDir)
             val tempDir = ToolFileStagingHelper.createSessionTempDir(this@PdfEditSignActivity, "pdf_sign")
@@ -173,7 +184,30 @@ class PdfEditSignActivity : AppCompatActivity() {
                 }
                 return@launch
             }
+
+            val pwd = PdfPasswordPromptHelper.resolvePasswordIfNeeded(this@PdfEditSignActivity, staged.localFile)
+            if (pwd == null) {
+                withContext(Dispatchers.Main) { resetToolState() }
+                return@launch
+            }
+
+            resolvedPassword = pwd.ifEmpty { null }
             stagedFile = staged.localFile
+            renderFile = if (pwd.isNotEmpty()) {
+                val decFile = File(tempDir, "preview_decrypted.pdf")
+                try {
+                    PDFBoxResourceLoader.init(applicationContext)
+                    PDDocument.load(staged.localFile, pwd).use { doc ->
+                        doc.isAllSecurityToBeRemoved = true
+                        doc.save(decFile)
+                    }
+                    decFile
+                } catch (_: Exception) {
+                    staged.localFile
+                }
+            } else {
+                staged.localFile
+            }
             currentPageIndex = 0
             withContext(Dispatchers.Main) {
                 txtSelectedFile.text = staged.localFile.name
@@ -183,8 +217,9 @@ class PdfEditSignActivity : AppCompatActivity() {
     }
 
     private fun renderCurrentPage() {
-        val file = stagedFile ?: return
-        lifecycleScope.launch(Dispatchers.IO) {
+        val file = renderFile ?: stagedFile ?: return
+        renderJob?.cancel()
+        renderJob = lifecycleScope.launch(Dispatchers.IO) {
             try {
                 ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
                     PdfRenderer(pfd).use { renderer ->
@@ -238,6 +273,7 @@ class PdfEditSignActivity : AppCompatActivity() {
 
         lifecycleScope.launch(Dispatchers.IO) {
             val saveTempDir = ToolFileStagingHelper.createSessionTempDir(this@PdfEditSignActivity, "pdf_sign_out")
+            var pendingOutFile: File? = null
             try {
                 PDFBoxResourceLoader.init(applicationContext)
                 val outDir = ToolFileStagingHelper.prepareWorkingOutputDir(
@@ -246,37 +282,79 @@ class PdfEditSignActivity : AppCompatActivity() {
                 val desiredName = ToolOutputDestination.buildCustomFileName(
                     customName, "${file.nameWithoutExtension}_signed", "pdf"
                 )
-                val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName)
+                val outFile = ToolFileStagingHelper.uniqueFile(outDir, desiredName).also { pendingOutFile = it }
+                var acroFormFilledCount = 0
 
-                PDDocument.load(file).use { doc ->
-                    val pageIdx = currentPageIndex.coerceIn(0, (doc.numberOfPages - 1).coerceAtLeast(0))
-                    val page = doc.getPage(pageIdx)
-                    val box = page.mediaBox
+                val doc = if (resolvedPassword.isNullOrEmpty()) {
+                    PDDocument.load(file)
+                } else {
+                    PDDocument.load(file, resolvedPassword)
+                }
 
-                    PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
-                        if (textNote.isNotEmpty()) {
-                            val clean = textNote.map { if (it.code in 32..126 || it.code in 160..255) it else ' ' }.joinToString("")
-                            cs.beginText()
-                            cs.setFont(PDType1Font.HELVETICA, 14f)
-                            cs.setNonStrokingColor(0, 0, 0)
-                            cs.newLineAtOffset(48f, 120f)
-                            cs.showText(clean)
-                            cs.endText()
-                        }
-                        if (sigBmp != null) {
-                            val pdImg = LosslessFactory.createFromImage(doc, sigBmp)
-                            val drawW = (box.width * 0.35f).coerceAtLeast(120f)
-                            val drawH = drawW * (sigBmp.height.toFloat() / sigBmp.width.coerceAtLeast(1))
-                            cs.drawImage(pdImg, box.width - drawW - 48f, 48f, drawW, drawH)
+                doc.use { pdDoc ->
+                    var filledAcroField = false
+                    if (textNote.isNotEmpty()) {
+                        val acroForm = pdDoc.documentCatalog.acroForm
+                        if (acroForm != null) {
+                            val firstTextField = acroForm.fields
+                                ?.asSequence()
+                                ?.filterIsInstance<PDTextField>()
+                                ?.firstOrNull { !it.isReadOnly }
+                            if (firstTextField != null) {
+                                firstTextField.value = textNote
+                                acroForm.needAppearances = true
+                                filledAcroField = true
+                                acroFormFilledCount = 1
+                            }
                         }
                     }
-                    doc.save(outFile)
+
+                    val needCanvasOverlay = (textNote.isNotEmpty() && !filledAcroField) || sigBmp != null
+                    if (needCanvasOverlay) {
+                        val pageIdx = currentPageIndex.coerceIn(0, (pdDoc.numberOfPages - 1).coerceAtLeast(0))
+                        val page = pdDoc.getPage(pageIdx)
+                        val box = page.cropBox ?: page.mediaBox
+                        val (visMatrix, visW, visH) = PdfToolboxEngine.visibleToPdfMatrix(box, page.rotation)
+
+                        PDPageContentStream(pdDoc, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                            cs.saveGraphicsState()
+                            cs.transform(visMatrix)
+                            if (textNote.isNotEmpty() && !filledAcroField) {
+                                val clean = PdfToolboxEngine.sanitizeWinAnsi(textNote)
+                                cs.beginText()
+                                cs.setFont(PDType1Font.HELVETICA, 14f)
+                                cs.setNonStrokingColor(0, 0, 0)
+                                cs.newLineAtOffset(48f.coerceAtMost(visW * 0.1f), 120f.coerceAtMost(visH * 0.25f))
+                                cs.showText(clean)
+                                cs.endText()
+                            }
+                            if (sigBmp != null) {
+                                val pdImg = LosslessFactory.createFromImage(pdDoc, sigBmp)
+                                val drawW = (visW * 0.35f).coerceIn(80f, (visW - 48f).coerceAtLeast(80f))
+                                val drawH = (drawW * (sigBmp.height.toFloat() / sigBmp.width.coerceAtLeast(1)))
+                                    .coerceAtMost(visH * 0.35f)
+                                val margin = (minOf(visW, visH) * 0.06f).coerceIn(16f, 48f)
+                                cs.drawImage(pdImg, (visW - drawW - margin).coerceAtLeast(0f), margin, drawW, drawH)
+                            }
+                            cs.restoreGraphicsState()
+                        }
+                    }
+                    pdDoc.save(outFile)
                 }
                 sigBmp?.recycle()
+                pendingOutFile = null
+
                 val pub = ToolFileStagingHelper.publishOutputFiles(
                     this@PdfEditSignActivity, listOf(outFile), outputDestination
                 )
                 withContext(Dispatchers.Main) {
+                    if (acroFormFilledCount > 0) {
+                        Toast.makeText(
+                            this@PdfEditSignActivity,
+                            getString(R.string.pdf_sign_acroform_filled, acroFormFilledCount),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
                     ToolPickerHelper.showCompletionDialog(
                         this@PdfEditSignActivity,
                         pub,
@@ -285,9 +363,11 @@ class PdfEditSignActivity : AppCompatActivity() {
                 }
             } catch (e: CancellationException) {
                 sigBmp?.recycle()
+                pendingOutFile?.let { runCatching { it.delete() } }
                 throw e
             } catch (e: Exception) {
                 sigBmp?.recycle()
+                pendingOutFile?.let { runCatching { it.delete() } }
                 withContext(Dispatchers.Main) {
                     Toast.makeText(this@PdfEditSignActivity, getString(R.string.tool_error_generic, e.message ?: ""), Toast.LENGTH_LONG).show()
                 }
@@ -303,7 +383,12 @@ class PdfEditSignActivity : AppCompatActivity() {
 
     private fun resetToolState() {
         previewJob?.cancel()
+        renderJob?.cancel()
+        ToolFileStagingHelper.cleanupUnifiedPickerFiles(this, listOfNotNull(selectedPath))
+        selectedPath = null
         stagedFile = null
+        renderFile = null
+        resolvedPassword = null
         ToolFileStagingHelper.cleanupDir(sessionTempDir)
         sessionTempDir = null
         currentPageIndex = 0

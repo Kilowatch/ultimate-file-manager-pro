@@ -207,7 +207,9 @@ object LastLocationManager {
         when (activity) {
             is StorageBrowserActivity -> {
                 val isPicker = activity.intent?.getBooleanExtra("isPickerMode", false) == true ||
-                        activity.intent?.getBooleanExtra("EXTRA_PICKER_MODE", false) == true
+                        activity.intent?.getBooleanExtra("EXTRA_PICKER_MODE", false) == true ||
+                        activity.intent?.getBooleanExtra(FileBrowserActivity.EXTRA_PICKER_MODE, false) == true ||
+                        activity.intent?.getBooleanExtra(FileBrowserActivity.EXTRA_TOOL_DEST_PICKER, false) == true
                 if (!isPicker && !isFromFavoriteShortcut(activity.intent)) {
                     recordStorageBrowser(context)
                 }
@@ -268,6 +270,8 @@ object LastLocationManager {
         if (intent != null) {
             if (intent.getBooleanExtra("isPickerMode", false) ||
                 intent.getBooleanExtra("EXTRA_PICKER_MODE", false) ||
+                intent.getBooleanExtra(FileBrowserActivity.EXTRA_PICKER_MODE, false) ||
+                intent.getBooleanExtra(FileBrowserActivity.EXTRA_TOOL_DEST_PICKER, false) ||
                 intent.getBooleanExtra("picker_mode", false)
             ) {
                 return false

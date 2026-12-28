@@ -1803,10 +1803,12 @@ class FileBrowserFragment : Fragment() {
             // Tools Hub (PDF, Image, Video & Audio Suite — self-contained, no Activity cast)
             if (pm.isIconEnabled(context, pm.KEY_TOOLS_HUB)) {
                 list.add(FileToolsBottomSheet.ActionItem("tools_hub", getString(R.string.tools_hub_title), R.drawable.ic_tools_hub, "toolbar_tools_hub") {
+                    val paths = java.util.ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
+                    exitSelectionMode()
                     startActivity(android.content.Intent(requireContext(), za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java).apply {
                         putStringArrayListExtra(
                             za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity.EXTRA_PRESELECTED_PATHS,
-                            java.util.ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
+                            paths
                         )
                     })
                 })
@@ -2735,10 +2737,12 @@ class FileBrowserFragment : Fragment() {
                 })
             }
             pm.ACTION_TOOLS_HUB -> {
+                val paths = ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
+                exitSelectionMode()
                 startActivity(Intent(requireContext(), za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java).apply {
                     putStringArrayListExtra(
                         za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity.EXTRA_PRESELECTED_PATHS,
-                        ArrayList(selected.filter { it.isFile }.map { it.absolutePath })
+                        paths
                     )
                 })
             }

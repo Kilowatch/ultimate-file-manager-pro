@@ -96,9 +96,20 @@ object ToolPickerHelper {
     }
 
     fun configureOutputNameField(activity: AppCompatActivity, isPrefixMode: Boolean) {
-        activity.findViewById<TextInputLayout>(R.id.tilOutputName)?.hint = activity.getString(
-            if (isPrefixMode) R.string.tool_output_prefix_hint else R.string.tool_output_name_hint
-        )
+        activity.findViewById<TextInputLayout>(R.id.tilOutputName)?.let { til ->
+            til.hint = activity.getString(
+                if (isPrefixMode) R.string.tool_output_prefix_hint else R.string.tool_output_name_hint
+            )
+            if (DeviceUtils.isTvDevice(activity)) {
+                activity.findViewById<TextInputEditText>(R.id.edtOutputName)?.setOnFocusChangeListener { _, hasFocus ->
+                    til.boxStrokeColor = if (hasFocus) {
+                        za.kilowatch.ultimatefilemanager.settings.ColorblindPalette.focusFill(activity)
+                    } else {
+                        activity.getColor(R.color.tv_glass_border)
+                    }
+                }
+            }
+        }
     }
 
     fun readCustomOutputName(activity: AppCompatActivity): String? {
@@ -121,7 +132,7 @@ object ToolPickerHelper {
         if (result.fellBackToLocal) {
             return context.getString(
                 R.string.tool_upload_fallback_saved,
-                result.remoteError ?: "error",
+                result.remoteError ?: context.getString(R.string.tool_error_upload_failed),
                 result.destinationLabel
             )
         }
@@ -142,7 +153,7 @@ object ToolPickerHelper {
     /**
      * Displays a UFMStandard glass completion dialog (Mobile & Android TV 3-state compliant)
      * showing the output file name(s) and saved location. Dismissing the dialog via Done,
-     * Open Folder, Back, or outside tap invokes [onReset] so the tool starts fresh.
+     * Open File, Open Folder, Back, or outside tap invokes [onReset] so the tool starts fresh.
      */
     fun showCompletionDialog(
         activity: AppCompatActivity,
@@ -161,6 +172,7 @@ object ToolPickerHelper {
         val txtFileLabel = dialogView.findViewById<TextView>(R.id.txtCompleteFileLabel)
         val txtFileValue = dialogView.findViewById<TextView>(R.id.txtCompleteFileValue)
         val txtLocationValue = dialogView.findViewById<TextView>(R.id.txtCompleteLocationValue)
+        val btnOpenFile = dialogView.findViewById<View?>(R.id.btnCompleteOpenFile)
         val btnOpenFolder = dialogView.findViewById<View>(R.id.btnCompleteOpenFolder)
         val btnDone = dialogView.findViewById<View>(R.id.btnCompleteDone)
 
@@ -169,7 +181,7 @@ object ToolPickerHelper {
             txtWarning.visibility = View.VISIBLE
             txtWarning.text = activity.getString(
                 R.string.tool_upload_fallback_saved,
-                result.remoteError ?: "error",
+                result.remoteError ?: activity.getString(R.string.tool_error_upload_failed),
                 result.destinationLabel
             )
         } else {
@@ -187,16 +199,33 @@ object ToolPickerHelper {
             txtFileLabel.text = activity.getString(R.string.tool_complete_files_label, names.size)
             val preview = names.take(4).joinToString("\n") { "• $it" }
             val extra = names.size - 4
-            txtFileValue.text = if (extra > 0) "$preview\n• +$extra more" else preview
+            txtFileValue.text = if (extra > 0) {
+                "$preview\n${activity.getString(R.string.tool_more_files_count, extra)}"
+            } else {
+                preview
+            }
         }
 
         txtLocationValue.text = result.destinationLabel
+
+        val singleLocalFile: File? = if (result.savedLocations.size == 1 &&
+            (result.fellBackToLocal || destination is ToolOutputDestination.Local)
+        ) {
+            val candidatePath = result.savedLocations.first()
+            if (!candidatePath.startsWith("content://") &&
+                !za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(activity, candidatePath)
+            ) {
+                File(candidatePath).takeIf { it.exists() && it.isFile }
+            } else null
+        } else null
 
         val localDirToOpen: String? = when {
             result.fellBackToLocal -> result.destinationLabel
             destination is ToolOutputDestination.Local -> destination.dirPath
             else -> null
         }
+        val networkDestToOpen: ToolOutputDestination.Network? =
+            if (!result.fellBackToLocal && destination is ToolOutputDestination.Network) destination else null
 
         val dialog = MaterialAlertDialogBuilder(activity, R.style.UFM_Dialog)
             .setView(dialogView)
@@ -211,16 +240,52 @@ object ToolPickerHelper {
             }
         }
 
+        if (btnOpenFile != null && singleLocalFile != null) {
+            btnOpenFile.visibility = View.VISIBLE
+            btnOpenFile.setOnClickListener {
+                dialog.dismiss()
+                invokeResetOnce()
+                za.kilowatch.ultimatefilemanager.viewer.FileViewerRouter.openFile(activity, singleLocalFile)
+            }
+        } else {
+            btnOpenFile?.visibility = View.GONE
+        }
+
         if (!localDirToOpen.isNullOrBlank()) {
             btnOpenFolder.visibility = View.VISIBLE
             btnOpenFolder.setOnClickListener {
                 dialog.dismiss()
                 invokeResetOnce()
-                val folderName = File(localDirToOpen).name.ifBlank { localDirToOpen }
+                val (sid, stype, volumeRoot) =
+                    za.kilowatch.ultimatefilemanager.indexing.IndexingRepository.resolveStorageForPath(localDirToOpen)
                 val openIntent = Intent(activity, FileBrowserActivity::class.java).apply {
-                    putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, localDirToOpen)
+                    putExtra(FileBrowserActivity.EXTRA_MOUNT_PATH, volumeRoot.ifBlank { localDirToOpen })
                     putExtra(FileBrowserActivity.EXTRA_INITIAL_PATH, localDirToOpen)
-                    putExtra(FileBrowserActivity.EXTRA_STORAGE_LABEL, folderName)
+                    if (singleLocalFile != null) {
+                        putExtra(FileBrowserActivity.EXTRA_FOCUS_PATH, singleLocalFile.absolutePath)
+                    }
+                    putExtra(FileBrowserActivity.EXTRA_STORAGE_ID, sid)
+                    putExtra(FileBrowserActivity.EXTRA_STORAGE_TYPE, stype)
+                    putExtra(
+                        FileBrowserActivity.EXTRA_STORAGE_LABEL,
+                        File(volumeRoot.ifBlank { localDirToOpen }).name.ifBlank { localDirToOpen }
+                    )
+                }
+                activity.startActivity(openIntent)
+            }
+        } else if (networkDestToOpen != null) {
+            btnOpenFolder.visibility = View.VISIBLE
+            btnOpenFolder.setOnClickListener {
+                dialog.dismiss()
+                invokeResetOnce()
+                val resolved = ToolFileStagingHelper.resolveShareById(activity, networkDestToOpen.shareId)
+                val openIntent = Intent(activity, NetworkBrowserActivity::class.java).apply {
+                    putExtra(NetworkBrowserActivity.EXTRA_SHARE_ID, networkDestToOpen.shareId)
+                    putExtra(NetworkBrowserActivity.EXTRA_INITIAL_PATH, networkDestToOpen.remotePath)
+                    putExtra(
+                        NetworkBrowserActivity.EXTRA_STORAGE_LABEL,
+                        resolved?.first?.name ?: networkDestToOpen.displayLabel
+                    )
                 }
                 activity.startActivity(openIntent)
             }
@@ -239,7 +304,14 @@ object ToolPickerHelper {
         dialog.show()
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         if (isTv) {
-            (if (btnOpenFolder.visibility == View.VISIBLE) btnOpenFolder else btnDone).requestFocus()
+            val widthPx = (650 * activity.resources.displayMetrics.density).toInt()
+            dialog.window?.setLayout(widthPx, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+            val firstFocus = when {
+                btnOpenFile != null && btnOpenFile.visibility == View.VISIBLE -> btnOpenFile
+                btnOpenFolder.visibility == View.VISIBLE -> btnOpenFolder
+                else -> btnDone
+            }
+            firstFocus.requestFocus()
         }
     }
 }

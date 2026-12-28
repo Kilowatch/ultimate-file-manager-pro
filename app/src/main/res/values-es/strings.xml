@@ -23179,7 +23179,7 @@ Cuadrado 1:1
 </string>
     <string name="vid_rot_180">180°</string>
     <string name="vid_rot_270">
-270° en sentido antihorario
+270° en sentido horario
 </string>
     <string name="vid_rot_flip">
 Voltear Horizontal
@@ -23210,6 +23210,170 @@ Voltear Horizontal
 </string>
     <string name="pdf_watermark_default">
 CONFIDENCIAL
+</string>
+    <string name="tool_error_unsupported_abi">
+El motor de procesamiento de medios no es compatible con la arquitectura de CPU de este dispositivo.
+</string>
+    <string name="tool_open_file">
+Abrir archivo
+</string>
+    <string name="tool_more_files_count">
+• +%1$d más
+</string>
+    <string name="tool_error_write_failed">
+No se pudo guardar el archivo de salida
+</string>
+    <string name="tool_error_network_share_missing">
+El recurso compartido de red seleccionado ya no está disponible
+</string>
+    <string name="tool_error_upload_failed">
+No se pudo cargar el archivo de salida al destino
+</string>
+    <string name="tool_error_insufficient_space">
+No hay suficiente espacio de almacenamiento libre para esta operación
+</string>
+    <string name="tool_error_empty_output">
+La operación no produjo resultados válidos
+</string>
+    <string name="tool_choose_file">
+Elija archivo
+</string>
+    <string name="tool_clear_files">
+Claro
+</string>
+    <string name="pdf_password_dialog_title">
+PDF protegido con contraseña
+</string>
+    <string name="pdf_password_dialog_subtitle">
+Ingrese la contraseña para desbloquear este PDF y procesarlo
+</string>
+    <string name="pdf_already_encrypted">
+Este PDF ya está protegido con contraseña
+</string>
+    <string name="pdf_not_encrypted">
+Este PDF no está protegido con contraseña
+</string>
+    <string name="pdf_total_pages_label">
+Total de páginas: %1$d
+</string>
+    <string name="pdf_no_extractable_text">
+No se encontró ningún texto extraíble en este PDF. Pruebe PDF OCR con capacidad de búsqueda para documentos escaneados.
+</string>
+    <string name="pdf_all_pages_blank">
+Todas las páginas aparecen en blanco: no se eliminó nada
+</string>
+    <string name="pdf_removed_blank_count">
+Se eliminaron %1$d páginas en blanco
+</string>
+    <string name="pdf_watermark_opacity_label">
+Opacidad: %1$d%%
+</string>
+    <string name="pdf_watermark_style_center">
+Centrado
+</string>
+    <string name="pdf_watermark_style_tiled">
+embaldosado
+</string>
+    <string name="pdf_watermark_style_corners">
+Esquinas
+</string>
+    <string name="pdf_watermark_color_gray">
+Gris
+</string>
+    <string name="pdf_watermark_color_red">
+Rojo
+</string>
+    <string name="pdf_watermark_color_black">
+Negro
+</string>
+    <string name="pdf_watermark_color_blue">
+Azul
+</string>
+    <string name="pdf_crop_invalid_margin">
+Introduzca un margen válido mayor que 0
+</string>
+    <string name="pdf_format_png">PNG</string>
+    <string name="pdf_format_jpeg">JPEG</string>
+    <string name="pdf_sign_tv_touch_notice">
+El dibujo a mano alzada requiere entrada táctil. Aún puedes agregar anotaciones de texto en la TV.
+</string>
+    <string name="pdf_sign_acroform_filled">
+Campo(s) del formulario %1$d completados
+</string>
+    <string name="ocr_engine_error">
+El motor de OCR no pudo inicializarse: %1$s
+</string>
+    <string name="ocr_empty_text_warning">
+No hay texto extraído para copiar o guardar
+</string>
+    <string name="qr_open_link_failed">
+No se encontró ninguna aplicación para abrir este enlace.
+</string>
+    <string name="collage_photo_count">
+Seleccionado: %1$d / 9 fotos • %2$s
+</string>
+    <string name="collage_some_images_unreadable">
+Algunas imágenes seleccionadas no se pudieron decodificar y se omitieron
+</string>
+    <string name="compress_invalid_target_size">
+Ingrese un tamaño de archivo de destino válido mayor que 0
+</string>
+    <string name="compress_already_under_target">
+La imagen ya es más pequeña que el tamaño objetivo.
+</string>
+    <string name="compress_invalid_dimensions">
+Introduzca un ancho o alto positivo válido
+</string>
+    <string name="compress_lock_aspect">
+Bloquear relación de aspecto
+</string>
+    <string name="compress_source_dims">
+Original: %1$d × %2$d píxeles
+</string>
+    <string name="exif_select_folder_first">
+Elija primero una carpeta de destino
+</string>
+    <string name="exif_unsupported_write_format">
+El formato %1$s no admite escritura EXIF ​​directa
+</string>
+    <string name="exif_single_clean_failed">
+No se pudieron limpiar los metadatos de esta foto.
+</string>
+    <string name="exif_no_browser_for_map">
+No hay navegador ni aplicación de mapas disponible para abrir la ubicación
+</string>
+    <string name="vid_speed_025">
+0,25× ultralento
+</string>
+    <string name="vid_mute_audio_on">
+Silenciar audio: ENCENDIDO
+</string>
+    <string name="vid_mute_audio_off">
+Silenciar audio: APAGADO
+</string>
+    <string name="media_duration_label">
+Duración: %1$s
+</string>
+    <string name="media_invalid_time_range">
+La hora de finalización debe ser mayor que la hora de inicio y estar dentro de la duración del archivo.
+</string>
+    <string name="media_gif_duration_capped">
+Rango de GIF limitado a 60 segundos
+</string>
+    <string name="aud_all_silence_removed">
+Toda la pista de audio cayó por debajo del umbral de silencio; intente reducir el umbral de dB
+</string>
+    <string name="aud_convert_failed">
+La conversión de audio falló para este archivo
+</string>
+    <string name="scanner_tv_not_supported">
+Document Scanner requiere una cámara y solo está disponible en dispositivos móviles
+</string>
+    <string name="gif_add_images">
+Agregar imágenes
+</string>
+    <string name="tools_hub_no_results_in_category">
+Ninguna herramienta coincide con \"%1$s\" en %2$s
 </string>
 
     <!-- Favorite Folder Notification Badges (Issue #107) -->

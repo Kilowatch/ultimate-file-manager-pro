@@ -23172,7 +23172,7 @@ GIFの幅: %1$d ピクセル
 </string>
     <string name="vid_rot_180">180°</string>
     <string name="vid_rot_270">
-270°反時計回り
+270°CW
 </string>
     <string name="vid_rot_flip">
 水平方向を反転
@@ -23203,6 +23203,170 @@ GIFの幅: %1$d ピクセル
 </string>
     <string name="pdf_watermark_default">
 機密
+</string>
+    <string name="tool_error_unsupported_abi">
+メディア処理エンジンはこのデバイスの CPU アーキテクチャではサポートされていません
+</string>
+    <string name="tool_open_file">
+ファイルを開く
+</string>
+    <string name="tool_more_files_count">
+• +%1$d もっと見る
+</string>
+    <string name="tool_error_write_failed">
+出力ファイルの保存に失敗しました
+</string>
+    <string name="tool_error_network_share_missing">
+選択したネットワーク共有は使用できなくなりました
+</string>
+    <string name="tool_error_upload_failed">
+出力ファイルを宛先にアップロードできませんでした
+</string>
+    <string name="tool_error_insufficient_space">
+この操作には十分な空きストレージ容量がありません
+</string>
+    <string name="tool_error_empty_output">
+操作により有効な出力が生成されませんでした
+</string>
+    <string name="tool_choose_file">
+ファイルを選択
+</string>
+    <string name="tool_clear_files">
+クリア
+</string>
+    <string name="pdf_password_dialog_title">
+パスワードで保護された PDF
+</string>
+    <string name="pdf_password_dialog_subtitle">
+パスワードを入力してこの PDF の処理を​​ロック解除してください
+</string>
+    <string name="pdf_already_encrypted">
+この PDF はすでにパスワードで保護されています
+</string>
+    <string name="pdf_not_encrypted">
+この PDF はパスワードで保護されていません
+</string>
+    <string name="pdf_total_pages_label">
+総ページ数: %1$d
+</string>
+    <string name="pdf_no_extractable_text">
+この PDF には抽出可能なテキストが見つかりません。スキャンしたドキュメントに対して検索可能な OCR PDF を試してください。
+</string>
+    <string name="pdf_all_pages_blank">
+すべてのページが空白で表示されます - 何も削除されていません
+</string>
+    <string name="pdf_removed_blank_count">
+%1$d 個の空白ページを削除しました
+</string>
+    <string name="pdf_watermark_opacity_label">
+不透明度: %1$d%%
+</string>
+    <string name="pdf_watermark_style_center">
+中央揃え
+</string>
+    <string name="pdf_watermark_style_tiled">
+タイル張り
+</string>
+    <string name="pdf_watermark_style_corners">
+コーナー
+</string>
+    <string name="pdf_watermark_color_gray">
+グレー
+</string>
+    <string name="pdf_watermark_color_red">
+赤
+</string>
+    <string name="pdf_watermark_color_black">
+黒
+</string>
+    <string name="pdf_watermark_color_blue">
+青
+</string>
+    <string name="pdf_crop_invalid_margin">
+0 より大きい有効なマージン インセットを入力してください
+</string>
+    <string name="pdf_format_png">PNG</string>
+    <string name="pdf_format_jpeg">JPEG</string>
+    <string name="pdf_sign_tv_touch_notice">
+フリーハンド描画にはタッチ入力が必要です。テレビにテキスト注釈を追加することもできます。
+</string>
+    <string name="pdf_sign_acroform_filled">
+%1$d フォームフィールドが入力されました
+</string>
+    <string name="ocr_engine_error">
+OCR エンジンの初期化に失敗しました: %1$s
+</string>
+    <string name="ocr_empty_text_warning">
+コピーまたは保存する抽出テキストはありません
+</string>
+    <string name="qr_open_link_failed">
+このリンクを開くアプリが見つかりませんでした
+</string>
+    <string name="collage_photo_count">
+選択済み: %1$d / 9 枚の写真 • %2$s
+</string>
+    <string name="collage_some_images_unreadable">
+選択した一部の画像はデコードできずスキップされました
+</string>
+    <string name="compress_invalid_target_size">
+0 より大きい有効なターゲット ファイル サイズを入力してください
+</string>
+    <string name="compress_already_under_target">
+画像はすでにターゲット サイズより小さいです
+</string>
+    <string name="compress_invalid_dimensions">
+有効な正の幅または高さを入力してください
+</string>
+    <string name="compress_lock_aspect">
+アスペクト比をロックする
+</string>
+    <string name="compress_source_dims">
+オリジナル: %1$d × %2$d ピクセル
+</string>
+    <string name="exif_select_folder_first">
+最初に宛先フォルダーを選択してください
+</string>
+    <string name="exif_unsupported_write_format">
+形式 %1$s は EXIF の直接書き込みをサポートしていません
+</string>
+    <string name="exif_single_clean_failed">
+この写真のメタデータをクリーンアップできませんでした
+</string>
+    <string name="exif_no_browser_for_map">
+場所を開くために使用できるブラウザまたは地図アプリがありません
+</string>
+    <string name="vid_speed_025">
+0.25×超低速
+</string>
+    <string name="vid_mute_audio_on">
+音声のミュート: オン
+</string>
+    <string name="vid_mute_audio_off">
+音声ミュート: オフ
+</string>
+    <string name="media_duration_label">
+期間: %1$s
+</string>
+    <string name="media_invalid_time_range">
+終了時間は開始時間より大きく、ファイルの継続時間内である必要があります
+</string>
+    <string name="media_gif_duration_capped">
+GIF 範囲の上限は 60 秒です
+</string>
+    <string name="aud_all_silence_removed">
+オーディオ トラック全体が無音のしきい値を下回りました - dB のしきい値を下げてみてください
+</string>
+    <string name="aud_convert_failed">
+このファイルの音声変換に失敗しました
+</string>
+    <string name="scanner_tv_not_supported">
+ドキュメント スキャナーにはカメラが必要で、モバイル デバイスでのみ利用可能です
+</string>
+    <string name="gif_add_images">
+画像の追加
+</string>
+    <string name="tools_hub_no_results_in_category">
+%2$s の「%1$s」に一致するツールはありません
 </string>
 
     <!-- Favorite Folder Notification Badges (Issue #107) -->

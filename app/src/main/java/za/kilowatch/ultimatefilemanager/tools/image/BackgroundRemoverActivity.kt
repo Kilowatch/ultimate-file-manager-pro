@@ -2,7 +2,6 @@ package za.kilowatch.ultimatefilemanager.tools.image
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -19,19 +18,19 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolImageDecoder
 import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
 import za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper
 import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
 import za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity
-import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
-import java.io.File
 import java.io.FileOutputStream
 
 class BackgroundRemoverActivity : AppCompatActivity() {
@@ -42,7 +41,11 @@ class BackgroundRemoverActivity : AppCompatActivity() {
     private var userChoseDestination = false
     private var displayedBitmap: Bitmap? = null
     private var resultBitmap: Bitmap? = null
+    private var cachedCutout: Bitmap? = null
+    private var cachedAlphaMask: Bitmap? = null
     private var bgColor: Int? = null
+    private var previewJob: Job? = null
+    private var removalJob: Job? = null
 
     private lateinit var imgPreview: ImageView
     private lateinit var progressBar: ProgressBar
@@ -55,6 +58,7 @@ class BackgroundRemoverActivity : AppCompatActivity() {
         if (result.resultCode == RESULT_OK) {
             val picked = ToolPickerHelper.extractPickedPaths(result.data).firstOrNull()
             if (picked != null) {
+                clearPreviousCutout()
                 selectedPath = picked
                 if (!userChoseDestination) {
                     outputDestination = ToolFileStagingHelper.resolveDefaultDestination(this, picked)
@@ -90,7 +94,7 @@ class BackgroundRemoverActivity : AppCompatActivity() {
         setContentView(if (isTv) R.layout.activity_background_remover_tv else R.layout.activity_background_remover)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
@@ -109,7 +113,11 @@ class BackgroundRemoverActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.btnPickFile).setOnClickListener {
             pickImage.launch(
-                ToolPickerHelper.buildFilePickerIntent(this, ToolCatalog.IMAGE_EXTENSIONS, multiSelect = false)
+                ToolPickerHelper.buildFilePickerIntent(
+                    this,
+                    ToolImageDecoder.DECODABLE_IMAGE_EXTENSIONS,
+                    multiSelect = false
+                )
             )
         }
         if (isTv) {
@@ -119,7 +127,13 @@ class BackgroundRemoverActivity : AppCompatActivity() {
                 findViewById<MaterialButton>(R.id.btnTvBgBlack) to Color.BLACK
             )
             fun sync() = tvBtns.forEach { (b, c) -> b.isSelected = (c == bgColor) }
-            tvBtns.forEach { (b, c) -> b.setOnClickListener { bgColor = c; sync() } }
+            tvBtns.forEach { (b, c) ->
+                b.setOnClickListener {
+                    bgColor = c
+                    sync()
+                    recompositeIfReady()
+                }
+            }
             sync()
         } else {
             findViewById<ChipGroup?>(R.id.chipGroupBg)?.setOnCheckedStateChangeListener { _, ids ->
@@ -128,6 +142,7 @@ class BackgroundRemoverActivity : AppCompatActivity() {
                     R.id.chipBgBlack -> Color.BLACK
                     else -> null
                 }
+                recompositeIfReady()
             }
         }
         btnProcess.setOnClickListener { runRemoval() }
@@ -140,12 +155,45 @@ class BackgroundRemoverActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        previewJob?.cancel()
+        removalJob?.cancel()
         imgPreview.setImageDrawable(null)
-        if (displayedBitmap !== resultBitmap) displayedBitmap?.recycle()
-        displayedBitmap = null
-        resultBitmap?.recycle()
-        resultBitmap = null
+        recycleAllBitmaps()
+        selectedPath?.let { ToolFileStagingHelper.cleanupUnifiedPickerFiles(this, listOf(it)) }
         super.onDestroy()
+    }
+
+    private fun recycleAllBitmaps() {
+        val unique = mutableSetOf<Bitmap>()
+        displayedBitmap?.let { unique.add(it) }
+        resultBitmap?.let { unique.add(it) }
+        cachedCutout?.let { unique.add(it) }
+        cachedAlphaMask?.let { unique.add(it) }
+        displayedBitmap = null
+        resultBitmap = null
+        cachedCutout = null
+        cachedAlphaMask = null
+        unique.forEach { if (!it.isRecycled) it.recycle() }
+    }
+
+    private fun clearPreviousCutout() {
+        removalJob?.cancel()
+        val oldResult = resultBitmap
+        val oldCutout = cachedCutout
+        val oldMask = cachedAlphaMask
+        resultBitmap = null
+        cachedCutout = null
+        cachedAlphaMask = null
+        if (oldResult != null && oldResult !== displayedBitmap && !oldResult.isRecycled) {
+            oldResult.recycle()
+        }
+        if (oldCutout != null && oldCutout !== displayedBitmap && oldCutout !== oldResult && !oldCutout.isRecycled) {
+            oldCutout.recycle()
+        }
+        if (oldMask != null && !oldMask.isRecycled) {
+            oldMask.recycle()
+        }
+        btnSave.visibility = View.GONE
     }
 
     private fun swapPreview(newBmp: Bitmap, isResult: Boolean) {
@@ -155,18 +203,53 @@ class BackgroundRemoverActivity : AppCompatActivity() {
         displayedBitmap = newBmp
         if (isResult) {
             resultBitmap = newBmp
-            if (oldResult != null && oldResult !== newBmp) oldResult.recycle()
+            if (oldResult != null && oldResult !== newBmp && oldResult !== cachedCutout && !oldResult.isRecycled) {
+                oldResult.recycle()
+            }
         }
-        if (oldDisplayed != null && oldDisplayed !== newBmp && oldDisplayed !== resultBitmap) {
+        if (oldDisplayed != null &&
+            oldDisplayed !== newBmp &&
+            oldDisplayed !== resultBitmap &&
+            oldDisplayed !== cachedCutout &&
+            !oldDisplayed.isRecycled
+        ) {
             oldDisplayed.recycle()
         }
     }
 
-    private fun loadPreview(path: String) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            val bmp = decodeBounded(path, 1200)
+    private fun recompositeIfReady() {
+        val cutout = cachedCutout ?: return
+        if (cutout.isRecycled) return
+        val chosenColor = bgColor
+        lifecycleScope.launch(Dispatchers.Default) {
+            val composited = try {
+                if (chosenColor == null) cutout else BackgroundRemoverEngine.applyBackground(cutout, chosenColor)
+            } catch (_: OutOfMemoryError) {
+                null
+            }
             withContext(Dispatchers.Main) {
-                if (bmp != null) swapPreview(bmp, isResult = false)
+                if (composited != null && !isFinishing && !isDestroyed) {
+                    swapPreview(composited, isResult = true)
+                    btnSave.visibility = View.VISIBLE
+                }
+            }
+        }
+    }
+
+    private fun loadPreview(path: String) {
+        previewJob?.cancel()
+        previewJob = lifecycleScope.launch(Dispatchers.IO) {
+            val bmp = ToolImageDecoder.decodeBounded(this@BackgroundRemoverActivity, path, maxDim = 1200)
+            withContext(Dispatchers.Main) {
+                if (bmp != null) {
+                    swapPreview(bmp, isResult = false)
+                } else {
+                    Toast.makeText(
+                        this@BackgroundRemoverActivity,
+                        R.string.tool_error_invalid_file,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }
@@ -177,29 +260,65 @@ class BackgroundRemoverActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.tool_error_no_files, Toast.LENGTH_SHORT).show()
             return
         }
+        removalJob?.cancel()
         btnProcess.isEnabled = false
         progressBar.visibility = View.VISIBLE
 
-        lifecycleScope.launch(Dispatchers.IO) {
+        val chosenColor = bgColor
+        removalJob = lifecycleScope.launch(Dispatchers.IO) {
             try {
-                val srcBmp = decodeBounded(src, 1800)
+                val srcBmp = ToolImageDecoder.decodeBounded(this@BackgroundRemoverActivity, src, maxDim = 1800)
                 if (srcBmp == null) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(this@BackgroundRemoverActivity, R.string.tool_error_invalid_file, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            this@BackgroundRemoverActivity,
+                            R.string.tool_error_invalid_file,
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                     return@launch
                 }
-                val outBmp = BackgroundRemoverEngine.removeBackground(this@BackgroundRemoverActivity, srcBmp, bgColor)
-                srcBmp.recycle()
+                val output = try {
+                    BackgroundRemoverEngine.removeBackgroundWithMask(this@BackgroundRemoverActivity, srcBmp)
+                } finally {
+                    srcBmp.recycle()
+                }
+                val initialComposited = if (chosenColor == null) {
+                    output.cutout
+                } else {
+                    BackgroundRemoverEngine.applyBackground(output.cutout, chosenColor)
+                }
                 withContext(Dispatchers.Main) {
-                    swapPreview(outBmp, isResult = true)
+                    val oldCutout = cachedCutout
+                    val oldMask = cachedAlphaMask
+                    cachedCutout = output.cutout
+                    cachedAlphaMask = output.alphaMask
+                    swapPreview(initialComposited, isResult = true)
+                    if (oldCutout != null && oldCutout !== output.cutout && oldCutout !== displayedBitmap && !oldCutout.isRecycled) {
+                        oldCutout.recycle()
+                    }
+                    if (oldMask != null && oldMask !== output.alphaMask && !oldMask.isRecycled) {
+                        oldMask.recycle()
+                    }
                     btnSave.visibility = View.VISIBLE
                 }
             } catch (e: CancellationException) {
                 throw e
+            } catch (oom: OutOfMemoryError) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(
+                        this@BackgroundRemoverActivity,
+                        getString(R.string.tool_error_generic, "Out of memory"),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@BackgroundRemoverActivity, getString(R.string.tool_error_generic, e.message ?: ""), Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        this@BackgroundRemoverActivity,
+                        getString(R.string.tool_error_generic, e.message ?: ""),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             } finally {
                 withContext(Dispatchers.Main) {
@@ -213,7 +332,12 @@ class BackgroundRemoverActivity : AppCompatActivity() {
     private fun saveResult() {
         val src = resultBitmap ?: return
         if (src.isRecycled) return
-        val copy = src.copy(Bitmap.Config.ARGB_8888, false) ?: return
+        val copy = try {
+            src.copy(Bitmap.Config.ARGB_8888, false)
+        } catch (_: OutOfMemoryError) {
+            Toast.makeText(this, getString(R.string.tool_error_generic, "Out of memory"), Toast.LENGTH_LONG).show()
+            return
+        } ?: return
         val customName = ToolPickerHelper.readCustomOutputName(this)
         btnSave.isEnabled = false
         progressBar.visibility = View.VISIBLE
@@ -243,7 +367,11 @@ class BackgroundRemoverActivity : AppCompatActivity() {
                 throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    Toast.makeText(this@BackgroundRemoverActivity, getString(R.string.tool_error_generic, e.message ?: ""), Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        this@BackgroundRemoverActivity,
+                        getString(R.string.tool_error_generic, e.message ?: ""),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
             } finally {
                 ToolFileStagingHelper.cleanupDir(tempDir)
@@ -257,23 +385,12 @@ class BackgroundRemoverActivity : AppCompatActivity() {
     }
 
     private fun resetToolState() {
+        previewJob?.cancel()
+        removalJob?.cancel()
         selectedPath = null
         imgPreview.setImageDrawable(null)
-        if (displayedBitmap !== resultBitmap) displayedBitmap?.recycle()
-        displayedBitmap = null
-        resultBitmap?.recycle()
-        resultBitmap = null
+        recycleAllBitmaps()
         btnSave.visibility = View.GONE
         ToolPickerHelper.clearOutputName(this)
-    }
-
-    private fun decodeBounded(path: String, maxDim: Int): Bitmap? {
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        ToolFileStagingHelper.openInput(this, path)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
-        var sample = 1
-        while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) sample *= 2
-        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-        return ToolFileStagingHelper.openInput(this, path)?.use { BitmapFactory.decodeStream(it, null, opts) }
     }
 }

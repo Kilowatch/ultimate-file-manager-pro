@@ -22865,7 +22865,7 @@ Wissel van lay-out
 </string>
     <string name="vid_rot_180">180°</string>
     <string name="vid_rot_270">
-270° CCW
+270° CW
 </string>
     <string name="vid_rot_flip">
 Draai Horiz
@@ -22896,6 +22896,170 @@ Draai Horiz
 </string>
     <string name="pdf_watermark_default">
 VERTROUWELIJK
+</string>
+    <string name="tool_error_unsupported_abi">
+De mediaverwerkingsengine wordt niet ondersteund op de CPU-architectuur van dit apparaat
+</string>
+    <string name="tool_open_file">
+Bestand openen
+</string>
+    <string name="tool_more_files_count">
+• +%1$d meer
+</string>
+    <string name="tool_error_write_failed">
+Kan het uitvoerbestand niet opslaan
+</string>
+    <string name="tool_error_network_share_missing">
+De geselecteerde netwerkshare is niet langer beschikbaar
+</string>
+    <string name="tool_error_upload_failed">
+Kan het uitvoerbestand niet naar de bestemming uploaden
+</string>
+    <string name="tool_error_insufficient_space">
+Onvoldoende vrije opslagruimte voor deze bewerking
+</string>
+    <string name="tool_error_empty_output">
+De bewerking heeft geen geldige uitvoer opgeleverd
+</string>
+    <string name="tool_choose_file">
+Kies Bestand
+</string>
+    <string name="tool_clear_files">
+Duidelijk
+</string>
+    <string name="pdf_password_dialog_title">
+Met wachtwoord beveiligde PDF
+</string>
+    <string name="pdf_password_dialog_subtitle">
+Voer het wachtwoord in om deze PDF te ontgrendelen voor verwerking
+</string>
+    <string name="pdf_already_encrypted">
+Deze PDF is al met een wachtwoord beveiligd
+</string>
+    <string name="pdf_not_encrypted">
+Deze PDF is niet beveiligd met een wachtwoord
+</string>
+    <string name="pdf_total_pages_label">
+Totaal aantal pagina\'s: %1$d
+</string>
+    <string name="pdf_no_extractable_text">
+Er is geen uittrekbare tekst gevonden in deze pdf. Probeer Searchable OCR PDF voor gescande documenten.
+</string>
+    <string name="pdf_all_pages_blank">
+Alle pagina\'s lijken blanco; er is niets verwijderd
+</string>
+    <string name="pdf_removed_blank_count">
+%1$d blanco pagina(\'s) verwijderd
+</string>
+    <string name="pdf_watermark_opacity_label">
+Dekking: %1$d%%
+</string>
+    <string name="pdf_watermark_style_center">
+Gecentreerd
+</string>
+    <string name="pdf_watermark_style_tiled">
+Betegeld
+</string>
+    <string name="pdf_watermark_style_corners">
+Hoeken
+</string>
+    <string name="pdf_watermark_color_gray">
+Grijs
+</string>
+    <string name="pdf_watermark_color_red">
+Rood
+</string>
+    <string name="pdf_watermark_color_black">
+Zwart
+</string>
+    <string name="pdf_watermark_color_blue">
+Blauw
+</string>
+    <string name="pdf_crop_invalid_margin">
+Voer een geldige marge-inzet groter dan 0 in
+</string>
+    <string name="pdf_format_png">PNG</string>
+    <string name="pdf_format_jpeg">JPEG</string>
+    <string name="pdf_sign_tv_touch_notice">
+Voor tekenen uit de vrije hand is aanraakinvoer vereist. Je kunt nog steeds tekstannotaties toevoegen op tv.
+</string>
+    <string name="pdf_sign_acroform_filled">
+Ingevulde %1$d formulierveld(en)
+</string>
+    <string name="ocr_engine_error">
+OCR-engine kan niet worden geïnitialiseerd: %1$s
+</string>
+    <string name="ocr_empty_text_warning">
+Geen geëxtraheerde tekst om te kopiëren of op te slaan
+</string>
+    <string name="qr_open_link_failed">
+Er is geen app gevonden om deze link te openen
+</string>
+    <string name="collage_photo_count">
+Geselecteerd: %1$d / 9 foto\'s • %2$s
+</string>
+    <string name="collage_some_images_unreadable">
+Sommige geselecteerde afbeeldingen konden niet worden gedecodeerd en werden overgeslagen
+</string>
+    <string name="compress_invalid_target_size">
+Voer een geldige doelbestandsgrootte groter dan 0 in
+</string>
+    <string name="compress_already_under_target">
+Afbeelding is al kleiner dan de doelgrootte
+</string>
+    <string name="compress_invalid_dimensions">
+Voer een geldige positieve breedte of hoogte in
+</string>
+    <string name="compress_lock_aspect">
+Beeldverhouding vergrendelen
+</string>
+    <string name="compress_source_dims">
+Origineel: %1$d × %2$d pixels
+</string>
+    <string name="exif_select_folder_first">
+Kies eerst een doelmap
+</string>
+    <string name="exif_unsupported_write_format">
+Formaat %1$s ondersteunt geen direct EXIF-schrijven
+</string>
+    <string name="exif_single_clean_failed">
+Kan de metadata voor deze foto niet opschonen
+</string>
+    <string name="exif_no_browser_for_map">
+Geen browser of kaarten-app beschikbaar om locatie te openen
+</string>
+    <string name="vid_speed_025">
+0,25× Ultra langzaam
+</string>
+    <string name="vid_mute_audio_on">
+Audio dempen: AAN
+</string>
+    <string name="vid_mute_audio_off">
+Audio dempen: UIT
+</string>
+    <string name="media_duration_label">
+Duur: %1$s
+</string>
+    <string name="media_invalid_time_range">
+De eindtijd moet groter zijn dan de starttijd en moet binnen de bestandsduur liggen
+</string>
+    <string name="media_gif_duration_capped">
+GIF-bereik beperkt tot 60 seconden
+</string>
+    <string name="aud_all_silence_removed">
+De hele audiotrack viel onder de stiltedrempel. Probeer de dB-drempel te verlagen
+</string>
+    <string name="aud_convert_failed">
+Audioconversie is mislukt voor dit bestand
+</string>
+    <string name="scanner_tv_not_supported">
+Documentscanner vereist een camera en is alleen beschikbaar op mobiele apparaten
+</string>
+    <string name="gif_add_images">
+Afbeeldingen toevoegen
+</string>
+    <string name="tools_hub_no_results_in_category">
+Er zijn geen tools die overeenkomen met \'%1$s\' in %2$s
 </string>
 
     <!-- Favorite Folder Notification Badges (Issue #107) -->

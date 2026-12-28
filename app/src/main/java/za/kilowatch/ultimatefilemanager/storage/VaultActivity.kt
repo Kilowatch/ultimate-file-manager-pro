@@ -17,6 +17,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.activity.result.contract.ActivityResultContracts
@@ -68,6 +69,7 @@ class VaultActivity : AppCompatActivity() {
     private lateinit var layoutEmpty: LinearLayout
     private lateinit var btnAddFolder: com.google.android.material.button.MaterialButton
     private lateinit var adapter: VaultAdapter
+    @Volatile
     private var encryptedPrefs: SharedPreferences? = null
     private var legacyPrefs: SharedPreferences? = null
     private var clipboardClearHandler: android.os.Handler? = null
@@ -129,9 +131,6 @@ class VaultActivity : AppCompatActivity() {
         }
 
         legacyPrefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        // Initialize EncryptedSharedPreferences synchronously — this does Keystore
-        // IPC but is acceptable for a user-initiated vault open action.
-        initSecurePrefs()
         toolbar = findViewById(R.id.toolbar)
         recyclerVault = findViewById(R.id.recyclerVault)
         layoutEmpty = findViewById(R.id.layoutEmpty)
@@ -191,7 +190,14 @@ class VaultActivity : AppCompatActivity() {
         }
 
         lockUi()
-        unlockVault()
+        lifecycleScope.launch(Dispatchers.IO) {
+            initSecurePrefs()
+            withContext(Dispatchers.Main) {
+                if (!isFinishing && !isDestroyed) {
+                    unlockVault()
+                }
+            }
+        }
     }
 
     override fun onDestroy() {

@@ -8,6 +8,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.nio.FloatBuffer
 import java.util.Collections
 
@@ -17,6 +20,7 @@ import java.util.Collections
 object BackgroundRemoverEngine {
 
     private const val MODEL_ASSET = "models/u2netp.onnx"
+    private const val MODEL_MIN_BYTES = 1_000_000L
     private const val INPUT_SIZE = 320
 
     @Volatile
@@ -24,6 +28,46 @@ object BackgroundRemoverEngine {
 
     @Volatile
     private var cachedSession: OrtSession? = null
+
+    data class RemovalOutput(
+        val cutout: Bitmap,
+        val alphaMask: Bitmap
+    )
+
+    @Synchronized
+    private fun ensureModelFile(context: Context): File {
+        val modelsDir = File(context.applicationContext.filesDir, "models")
+        if (!modelsDir.exists()) modelsDir.mkdirs()
+
+        val modelFile = File(modelsDir, "u2netp.onnx")
+        if (modelFile.exists() && modelFile.length() >= MODEL_MIN_BYTES) {
+            return modelFile
+        }
+
+        val tmpFile = File(modelsDir, "u2netp.onnx.tmp")
+        try {
+            if (tmpFile.exists()) tmpFile.delete()
+            context.applicationContext.assets.open(MODEL_ASSET).use { input ->
+                FileOutputStream(tmpFile).use { output ->
+                    input.copyTo(output)
+                }
+            }
+            val extractedLen = tmpFile.length()
+            if (extractedLen < MODEL_MIN_BYTES) {
+                tmpFile.delete()
+                throw IOException("Extracted u2netp.onnx is incomplete ($extractedLen bytes)")
+            }
+            if (modelFile.exists()) modelFile.delete()
+            if (!tmpFile.renameTo(modelFile)) {
+                tmpFile.copyTo(modelFile, overwrite = true)
+                tmpFile.delete()
+            }
+            return modelFile
+        } catch (t: Throwable) {
+            runCatching { tmpFile.delete() }
+            throw t
+        }
+    }
 
     @Synchronized
     private fun getSession(context: Context): Pair<OrtEnvironment, OrtSession> {
@@ -33,26 +77,24 @@ object BackgroundRemoverEngine {
             return existingEnv to existingSession
         }
         val env = OrtEnvironment.getEnvironment()
-        val modelBytes = context.applicationContext.assets.open(MODEL_ASSET).use { it.readBytes() }
+        val modelFile = ensureModelFile(context)
         val opts = OrtSession.SessionOptions().apply {
             setIntraOpNumThreads(2)
         }
-        val session = env.createSession(modelBytes, opts)
+        val session = env.createSession(modelFile.absolutePath, opts)
         cachedEnv = env
         cachedSession = session
         return env to session
     }
 
     /**
-     * Produces a foreground cutout Bitmap of the same dimensions as [source].
-     * If [backgroundColor] is null, background pixels are transparent (ARGB PNG);
-     * otherwise the cutout is composited over [backgroundColor].
+     * Runs U²-Net-P inference and returns both the transparent ARGB foreground [RemovalOutput.cutout]
+     * (preserving any existing source alpha) and the full-resolution [RemovalOutput.alphaMask].
      */
-    fun removeBackground(
+    fun removeBackgroundWithMask(
         context: Context,
-        source: Bitmap,
-        backgroundColor: Int? = null
-    ): Bitmap {
+        source: Bitmap
+    ): RemovalOutput {
         val (env, session) = getSession(context)
         val scaled = Bitmap.createScaledBitmap(source, INPUT_SIZE, INPUT_SIZE, true)
         val pixels = IntArray(INPUT_SIZE * INPUT_SIZE)
@@ -92,12 +134,19 @@ object BackgroundRemoverEngine {
                         if (v > maxV) maxV = v
                     }
                 }
-                val range = (maxV - minV).takeIf { it > 1e-6f } ?: 1f
+                val diff = maxV - minV
+                val isDegenerate = diff < 0.05f
                 val maskPixels = IntArray(planeSize)
                 var idx = 0
                 for (y in 0 until INPUT_SIZE) {
                     for (x in 0 until INPUT_SIZE) {
-                        val norm = ((matte[y][x] - minV) / range).coerceIn(0f, 1f)
+                        val rawVal = matte[y][x]
+                        val norm = if (isDegenerate) {
+                            // Avoid amplifying tiny background noise or zeroing uniform foreground
+                            rawVal.coerceIn(0f, 1f)
+                        } else {
+                            ((rawVal - minV) / diff).coerceIn(0f, 1f)
+                        }
                         val a = (norm * 255f).toInt().coerceIn(0, 255)
                         maskPixels[idx++] = Color.argb(a, 255, 255, 255)
                     }
@@ -115,25 +164,51 @@ object BackgroundRemoverEngine {
         val mskPx = IntArray(w * h)
         source.getPixels(srcPx, 0, w, 0, 0, w, h)
         maskFull.getPixels(mskPx, 0, w, 0, 0, w, h)
-        maskFull.recycle()
 
         val cutoutPx = IntArray(w * h)
         for (i in srcPx.indices) {
-            val alpha = (mskPx[i] ushr 24) and 0xFF
+            val maskAlpha = (mskPx[i] ushr 24) and 0xFF
+            val srcAlpha = (srcPx[i] ushr 24) and 0xFF
+            val finalAlpha = (maskAlpha * srcAlpha) / 255
             val rgb = srcPx[i] and 0x00FFFFFF
-            cutoutPx[i] = (alpha shl 24) or rgb
+            cutoutPx[i] = (finalAlpha shl 24) or rgb
         }
 
         val cutout = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         cutout.setPixels(cutoutPx, 0, w, 0, 0, w, h)
+        return RemovalOutput(cutout = cutout, alphaMask = maskFull)
+    }
 
-        if (backgroundColor == null) return cutout
-
-        val composited = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    /**
+     * Composites a transparent foreground [cutout] over [backgroundColor] (or returns a fresh copy
+     * if [backgroundColor] is null).
+     */
+    fun applyBackground(cutout: Bitmap, backgroundColor: Int?): Bitmap {
+        if (backgroundColor == null) {
+            return cutout.copy(Bitmap.Config.ARGB_8888, false)
+        }
+        val composited = Bitmap.createBitmap(cutout.width, cutout.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(composited)
         canvas.drawColor(backgroundColor)
         canvas.drawBitmap(cutout, 0f, 0f, Paint(Paint.ANTI_ALIAS_FLAG))
-        cutout.recycle()
+        return composited
+    }
+
+    /**
+     * Produces a foreground cutout Bitmap of the same dimensions as [source].
+     * If [backgroundColor] is null, background pixels are transparent (ARGB PNG);
+     * otherwise the cutout is composited over [backgroundColor].
+     */
+    fun removeBackground(
+        context: Context,
+        source: Bitmap,
+        backgroundColor: Int? = null
+    ): Bitmap {
+        val output = removeBackgroundWithMask(context, source)
+        output.alphaMask.recycle()
+        if (backgroundColor == null) return output.cutout
+        val composited = applyBackground(output.cutout, backgroundColor)
+        output.cutout.recycle()
         return composited
     }
 }

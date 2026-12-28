@@ -23173,7 +23173,7 @@ PNG بلا فقدان؛ سيتم ترميز الإخراج بتنسيق JPEG ل�
 </string>
     <string name="vid_rot_180">180°</string>
     <string name="vid_rot_270">
-270 درجة اتفاقية الأسلحة التقليدية
+270 درجة سو
 </string>
     <string name="vid_rot_flip">
 فليب هوريز
@@ -23204,6 +23204,170 @@ PNG بلا فقدان؛ سيتم ترميز الإخراج بتنسيق JPEG ل�
 </string>
     <string name="pdf_watermark_default">
 مؤتمن
+</string>
+    <string name="tool_error_unsupported_abi">
+محرك معالجة الوسائط غير مدعوم في بنية وحدة المعالجة المركزية (CPU) لهذا الجهاز
+</string>
+    <string name="tool_open_file">
+افتح الملف
+</string>
+    <string name="tool_more_files_count">
+• +%1$d المزيد
+</string>
+    <string name="tool_error_write_failed">
+فشل في حفظ ملف الإخراج
+</string>
+    <string name="tool_error_network_share_missing">
+مشاركة الشبكة المحددة لم تعد متوفرة
+</string>
+    <string name="tool_error_upload_failed">
+فشل تحميل ملف الإخراج إلى الوجهة
+</string>
+    <string name="tool_error_insufficient_space">
+لا توجد مساحة تخزينية كافية لهذه العملية
+</string>
+    <string name="tool_error_empty_output">
+لم تنتج العملية أي إخراج صالح
+</string>
+    <string name="tool_choose_file">
+اختر ملف
+</string>
+    <string name="tool_clear_files">
+واضح
+</string>
+    <string name="pdf_password_dialog_title">
+ملف PDF محمي بكلمة مرور
+</string>
+    <string name="pdf_password_dialog_subtitle">
+أدخل كلمة المرور لفتح ملف PDF هذا للمعالجة
+</string>
+    <string name="pdf_already_encrypted">
+ملف PDF هذا محمي بالفعل بكلمة مرور
+</string>
+    <string name="pdf_not_encrypted">
+ملف PDF هذا غير محمي بكلمة مرور
+</string>
+    <string name="pdf_total_pages_label">
+إجمالي الصفحات: %1$d
+</string>
+    <string name="pdf_no_extractable_text">
+لم يتم العثور على نص قابل للاستخراج في ملف PDF هذا. حاول البحث في OCR PDF للمستندات الممسوحة ضوئيًا.
+</string>
+    <string name="pdf_all_pages_blank">
+تظهر كافة الصفحات فارغة — لم تتم إزالة أي شيء
+</string>
+    <string name="pdf_removed_blank_count">
+تمت إزالة %1$d من الصفحات الفارغة
+</string>
+    <string name="pdf_watermark_opacity_label">
+التعتيم: %1$d%%
+</string>
+    <string name="pdf_watermark_style_center">
+توسيط
+</string>
+    <string name="pdf_watermark_style_tiled">
+مبلط
+</string>
+    <string name="pdf_watermark_style_corners">
+زوايا
+</string>
+    <string name="pdf_watermark_color_gray">
+رمادي
+</string>
+    <string name="pdf_watermark_color_red">
+أحمر
+</string>
+    <string name="pdf_watermark_color_black">
+أسود
+</string>
+    <string name="pdf_watermark_color_blue">
+أزرق
+</string>
+    <string name="pdf_crop_invalid_margin">
+أدخل هامشًا صالحًا أكبر من 0
+</string>
+    <string name="pdf_format_png">PNG</string>
+    <string name="pdf_format_jpeg">JPEG</string>
+    <string name="pdf_sign_tv_touch_notice">
+يتطلب الرسم الحر إدخال اللمس. لا يزال بإمكانك إضافة تعليقات توضيحية نصية على التلفزيون.
+</string>
+    <string name="pdf_sign_acroform_filled">
+تم ملء %1$d حقل (حقول) النموذج
+</string>
+    <string name="ocr_engine_error">
+فشل محرك التعرف الضوئي على الحروف في التهيئة: %1$s
+</string>
+    <string name="ocr_empty_text_warning">
+لا يوجد نص مستخرج لنسخه أو حفظه
+</string>
+    <string name="qr_open_link_failed">
+لم يتم العثور على تطبيق لفتح هذا الرابط
+</string>
+    <string name="collage_photo_count">
+تم التحديد: %1$d / 9 صور • %2$s
+</string>
+    <string name="collage_some_images_unreadable">
+تعذر فك تشفير بعض الصور المحددة وتم تخطيها
+</string>
+    <string name="compress_invalid_target_size">
+أدخل حجم ملف هدفًا صالحًا أكبر من 0
+</string>
+    <string name="compress_already_under_target">
+الصورة أصغر بالفعل من الحجم المستهدف
+</string>
+    <string name="compress_invalid_dimensions">
+أدخل عرضًا أو ارتفاعًا صالحًا
+</string>
+    <string name="compress_lock_aspect">
+قفل نسبة العرض إلى الارتفاع
+</string>
+    <string name="compress_source_dims">
+الأصلي: %1$d × %2$d بكسل
+</string>
+    <string name="exif_select_folder_first">
+الرجاء اختيار مجلد الوجهة أولاً
+</string>
+    <string name="exif_unsupported_write_format">
+التنسيق %1$s لا يدعم الكتابة المباشرة بصيغة EXIF
+</string>
+    <string name="exif_single_clean_failed">
+تعذر تنظيف البيانات الوصفية لهذه الصورة
+</string>
+    <string name="exif_no_browser_for_map">
+لا يوجد متصفح أو تطبيق خرائط متاح لفتح الموقع
+</string>
+    <string name="vid_speed_025">
+0.25× بطيء جدًا
+</string>
+    <string name="vid_mute_audio_on">
+كتم الصوت: تشغيل
+</string>
+    <string name="vid_mute_audio_off">
+كتم الصوت: إيقاف
+</string>
+    <string name="media_duration_label">
+المدة: %1$s
+</string>
+    <string name="media_invalid_time_range">
+يجب أن يكون وقت الانتهاء أكبر من وقت البدء وضمن مدة الملف
+</string>
+    <string name="media_gif_duration_capped">
+يقتصر نطاق GIF على 60 ثانية
+</string>
+    <string name="aud_all_silence_removed">
+انخفض المسار الصوتي بالكامل إلى ما دون عتبة الصمت - حاول خفض عتبة الديسيبل
+</string>
+    <string name="aud_convert_failed">
+فشل تحويل الصوت لهذا الملف
+</string>
+    <string name="scanner_tv_not_supported">
+يتطلب ماسح المستندات وجود كاميرا وهو متاح فقط على الأجهزة المحمولة
+</string>
+    <string name="gif_add_images">
+إضافة الصور
+</string>
+    <string name="tools_hub_no_results_in_category">
+لا توجد أدوات تطابق \"%1$s\" في %2$s
 </string>
 
     <!-- Favorite Folder Notification Badges (Issue #107) -->

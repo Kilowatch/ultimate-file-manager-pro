@@ -23142,7 +23142,7 @@ Byt layout
 </string>
     <string name="vid_rot_180">180°</string>
     <string name="vid_rot_270">
-270° moturs
+270° CW
 </string>
     <string name="vid_rot_flip">
 Vänd Horiz
@@ -23173,6 +23173,170 @@ Vänd Horiz
 </string>
     <string name="pdf_watermark_default">
 KONFIDENTIELL
+</string>
+    <string name="tool_error_unsupported_abi">
+Mediebearbetningsmotorn stöds inte på den här enhetens CPU-arkitektur
+</string>
+    <string name="tool_open_file">
+Öppna fil
+</string>
+    <string name="tool_more_files_count">
+• +%1$d till
+</string>
+    <string name="tool_error_write_failed">
+Det gick inte att spara utdatafilen
+</string>
+    <string name="tool_error_network_share_missing">
+Den valda nätverksresursen är inte längre tillgänglig
+</string>
+    <string name="tool_error_upload_failed">
+Det gick inte att ladda upp utdatafilen till destinationen
+</string>
+    <string name="tool_error_insufficient_space">
+Inte tillräckligt med ledigt lagringsutrymme för den här åtgärden
+</string>
+    <string name="tool_error_empty_output">
+Operationen gav ingen giltig utgång
+</string>
+    <string name="tool_choose_file">
+Välj Arkiv
+</string>
+    <string name="tool_clear_files">
+Rensa
+</string>
+    <string name="pdf_password_dialog_title">
+Lösenordsskyddad PDF
+</string>
+    <string name="pdf_password_dialog_subtitle">
+Ange lösenordet för att låsa upp denna PDF för bearbetning
+</string>
+    <string name="pdf_already_encrypted">
+Denna PDF är redan lösenordsskyddad
+</string>
+    <string name="pdf_not_encrypted">
+Denna PDF är inte lösenordsskyddad
+</string>
+    <string name="pdf_total_pages_label">
+Totalt antal sidor: %1$d
+</string>
+    <string name="pdf_no_extractable_text">
+Ingen extraherbar text hittades i denna PDF. Prova sökbar OCR PDF för skannade dokument.
+</string>
+    <string name="pdf_all_pages_blank">
+Alla sidor visas tomma — ingenting har tagits bort
+</string>
+    <string name="pdf_removed_blank_count">
+Tog bort %1$d tomma sidor
+</string>
+    <string name="pdf_watermark_opacity_label">
+Opacitet: %1$d%%
+</string>
+    <string name="pdf_watermark_style_center">
+Centrerad
+</string>
+    <string name="pdf_watermark_style_tiled">
+Kaklat
+</string>
+    <string name="pdf_watermark_style_corners">
+Hörn
+</string>
+    <string name="pdf_watermark_color_gray">
+Grå
+</string>
+    <string name="pdf_watermark_color_red">
+Röd
+</string>
+    <string name="pdf_watermark_color_black">
+Svart
+</string>
+    <string name="pdf_watermark_color_blue">
+Blå
+</string>
+    <string name="pdf_crop_invalid_margin">
+Ange en giltig marginalinsättning som är större än 0
+</string>
+    <string name="pdf_format_png">PNG</string>
+    <string name="pdf_format_jpeg">JPEG</string>
+    <string name="pdf_sign_tv_touch_notice">
+Frihandsritning kräver beröring. Du kan fortfarande lägga till textkommentarer på TV:n.
+</string>
+    <string name="pdf_sign_acroform_filled">
+Fyllde %1$d formulärfält
+</string>
+    <string name="ocr_engine_error">
+OCR-motorn kunde inte initieras: %1$s
+</string>
+    <string name="ocr_empty_text_warning">
+Ingen extraherad text att kopiera eller spara
+</string>
+    <string name="qr_open_link_failed">
+Ingen app hittades för att öppna denna länk
+</string>
+    <string name="collage_photo_count">
+Valda: %1$d / 9 foton • %2$s
+</string>
+    <string name="collage_some_images_unreadable">
+Vissa valda bilder kunde inte avkodas och hoppades över
+</string>
+    <string name="compress_invalid_target_size">
+Ange en giltig målfilstorlek större än 0
+</string>
+    <string name="compress_already_under_target">
+Bilden är redan mindre än målstorleken
+</string>
+    <string name="compress_invalid_dimensions">
+Ange en giltig positiv bredd eller höjd
+</string>
+    <string name="compress_lock_aspect">
+Lås bildförhållande
+</string>
+    <string name="compress_source_dims">
+Original: %1$d × %2$d px
+</string>
+    <string name="exif_select_folder_first">
+Välj en målmapp först
+</string>
+    <string name="exif_unsupported_write_format">
+Formatet %1$s stöder inte direkt EXIF-skrivning
+</string>
+    <string name="exif_single_clean_failed">
+Det gick inte att rensa metadata för det här fotot
+</string>
+    <string name="exif_no_browser_for_map">
+Ingen webbläsare eller kartapp tillgänglig för att öppna plats
+</string>
+    <string name="vid_speed_025">
+0,25× Ultra Långsam
+</string>
+    <string name="vid_mute_audio_on">
+Stäng av ljud: PÅ
+</string>
+    <string name="vid_mute_audio_off">
+Stäng av ljud: AV
+</string>
+    <string name="media_duration_label">
+Varaktighet: %1$s
+</string>
+    <string name="media_invalid_time_range">
+Sluttiden måste vara längre än starttiden och inom filens varaktighet
+</string>
+    <string name="media_gif_duration_capped">
+GIF-intervall begränsat till 60 sekunder
+</string>
+    <string name="aud_all_silence_removed">
+Hela ljudspåret föll under tystnadströskeln - försök sänka dB-tröskeln
+</string>
+    <string name="aud_convert_failed">
+Ljudkonvertering misslyckades för den här filen
+</string>
+    <string name="scanner_tv_not_supported">
+Dokumentskannern kräver en kamera och är endast tillgänglig på mobila enheter
+</string>
+    <string name="gif_add_images">
+Lägg till bilder
+</string>
+    <string name="tools_hub_no_results_in_category">
+Inga verktyg matchar \"%1$s\" i %2$s
 </string>
 
     <!-- Favorite Folder Notification Badges (Issue #107) -->

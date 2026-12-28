@@ -73,6 +73,31 @@ object ToolFileStagingHelper {
     }
 
     /**
+     * Cleans up any temporary files downloaded by NetworkBrowserActivity's unified picker
+     * (`cacheDir/unified_picker`) that belong to [paths] (or all stale unified_picker files older
+     * than 30 minutes).
+     */
+    fun cleanupUnifiedPickerFiles(context: Context, paths: Collection<String> = emptyList()) {
+        val pickerDir = File(context.cacheDir, "unified_picker")
+        if (!pickerDir.exists()) return
+        val pickerCanonical = runCatching { pickerDir.canonicalPath }.getOrDefault(pickerDir.absolutePath)
+        for (p in paths) {
+            if (p.startsWith("content://")) continue
+            val f = File(p)
+            val canon = runCatching { f.canonicalPath }.getOrDefault(f.absolutePath)
+            if (canon.startsWith("$pickerCanonical${File.separator}") && f.exists()) {
+                runCatching { f.delete() }
+            }
+        }
+        val cutoff = System.currentTimeMillis() - 30L * 60L * 1000L
+        pickerDir.listFiles()?.forEach { child ->
+            if (child.isFile && child.lastModified() < cutoff) {
+                runCatching { child.delete() }
+            }
+        }
+    }
+
+    /**
      * Stages a local path, SAF path, or content:// URI into a readable local File.
      */
     fun stageToLocalFile(context: Context, pathOrUri: String, tempDir: File): StagedFile? {
@@ -98,8 +123,12 @@ object ToolFileStagingHelper {
                 }
                 else -> {
                     val file = File(pathOrUri)
-                    if (file.exists() && file.canRead() && file.length() > 0L) {
-                        StagedFile(pathOrUri, file, isTempCopy = false)
+                    if (file.exists() && file.canRead() && file.isFile) {
+                        val pickerDir = File(context.cacheDir, "unified_picker")
+                        val isFromUnifiedPicker = runCatching {
+                            file.canonicalPath.startsWith("${pickerDir.canonicalPath}${File.separator}")
+                        }.getOrDefault(false)
+                        StagedFile(pathOrUri, file, isTempCopy = isFromUnifiedPicker)
                     } else {
                         null
                     }
@@ -141,7 +170,7 @@ object ToolFileStagingHelper {
         }
         val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
         val ufmToolsDir = File(downloads, "UFM Tools")
-        if (ufmToolsDir.exists() || ufmToolsDir.mkdirs()) {
+        if ((ufmToolsDir.exists() || ufmToolsDir.mkdirs()) && ufmToolsDir.canWrite()) {
             return ufmToolsDir
         }
         return context.getExternalFilesDir(Environment.DIRECTORY_DOCUMENTS) ?: context.filesDir
@@ -244,7 +273,7 @@ object ToolFileStagingHelper {
         destination: ToolOutputDestination,
         onProgress: ((completed: Int, total: Int) -> Unit)? = null
     ): PublishResult = withContext(Dispatchers.IO) {
-        val validFiles = producedFiles.filter { it.exists() && it.isFile }
+        val validFiles = producedFiles.filter { it.exists() && it.isFile && it.length() > 0L }
         if (validFiles.isEmpty()) {
             return@withContext PublishResult(emptyList(), destination.displayLabel)
         }
@@ -262,7 +291,7 @@ object ToolFileStagingHelper {
                         existingNames.add(uniqueName)
                         val targetPath = "$base/$uniqueName"
                         val out = SafTreeManager.openOutputStream(context, targetPath)
-                            ?: throw IOException("Cannot write to SAF destination: $targetPath")
+                            ?: throw IOException(context.getString(R.string.tool_error_write_failed))
                         out.use { output ->
                             FileInputStream(file).use { input -> input.copyTo(output) }
                         }
@@ -286,8 +315,13 @@ object ToolFileStagingHelper {
                             if (!hasEnoughSpace(destDir, file.length())) {
                                 throw IOException(context.getString(R.string.tool_error_low_storage))
                             }
-                            FileInputStream(file).use { input ->
-                                FileOutputStream(unique).use { output -> input.copyTo(output) }
+                            try {
+                                FileInputStream(file).use { input ->
+                                    FileOutputStream(unique).use { output -> input.copyTo(output) }
+                                }
+                            } catch (t: Throwable) {
+                                runCatching { unique.delete() }
+                                throw t
                             }
                             unique
                         }
@@ -302,7 +336,7 @@ object ToolFileStagingHelper {
             is ToolOutputDestination.Network -> {
                 try {
                     val resolved = resolveShareById(context, destination.shareId)
-                        ?: throw IOException("Network share not found: ${destination.shareId}")
+                        ?: throw IOException(context.getString(R.string.tool_error_network_share_missing))
                     val (baseShare, onlineStorage) = resolved
                     if (baseShare.type == ShareType.DLNA || baseShare.readOnly) {
                         throw UnsupportedOperationException(
@@ -313,14 +347,19 @@ object ToolFileStagingHelper {
                         RCloneShareClient.prepareForBrowse(onlineStorage)
                     }
 
+                    // Best-effort collision check so remote uploads never silently overwrite existing files
+                    val existingRemoteNames = listRemoteFileNames(baseShare, destination.remotePath)
+
                     val uploadedPaths = mutableListOf<String>()
                     validFiles.forEachIndexed { idx, file ->
+                        val uniqueName = ToolOutputDestination.uniqueFileName(file.name, existingRemoteNames)
+                        existingRemoteNames.add(uniqueName)
                         val remoteFilePath = ToolOutputDestination.joinRemotePath(
                             destination.remotePath,
-                            file.name
+                            uniqueName
                         )
-                        uploadSingleFileToNetwork(baseShare, remoteFilePath, file)
-                        uploadedPaths.add("${destination.displayLabel.trimEnd('/')}/${file.name}")
+                        uploadSingleFileToNetwork(context, baseShare, remoteFilePath, file)
+                        uploadedPaths.add("${destination.displayLabel.trimEnd('/')}/$uniqueName")
                         onProgress?.invoke(idx + 1, validFiles.size)
                     }
                     PublishResult(uploadedPaths, destination.displayLabel)
@@ -335,8 +374,13 @@ object ToolFileStagingHelper {
                             throw IOException(context.getString(R.string.tool_error_low_storage))
                         }
                         val target = uniqueFile(fallbackDir, file.name)
-                        FileInputStream(file).use { input ->
-                            FileOutputStream(target).use { output -> input.copyTo(output) }
+                        try {
+                            FileInputStream(file).use { input ->
+                                FileOutputStream(target).use { output -> input.copyTo(output) }
+                            }
+                        } catch (t: Throwable) {
+                            runCatching { target.delete() }
+                            throw t
                         }
                         savedLocal.add(target)
                     }
@@ -345,14 +389,51 @@ object ToolFileStagingHelper {
                         savedLocations = savedLocal.map { it.absolutePath },
                         destinationLabel = fallbackDir.absolutePath,
                         fellBackToLocal = true,
-                        remoteError = e.message ?: e.javaClass.simpleName
+                        remoteError = e.message ?: context.getString(R.string.tool_error_upload_failed)
                     )
                 }
             }
         }
     }
 
+    private suspend fun listRemoteFileNames(
+        baseShare: NetworkShare,
+        remoteDir: String
+    ): MutableSet<String> {
+        return try {
+            var share = baseShare
+            val effectiveDir = if (share.isServerMode) {
+                val split = ToolOutputDestination.splitSmbServerModePath(remoteDir) ?: return HashSet()
+                share = share.copy(remotePath = split.first)
+                split.second
+            } else {
+                remoteDir
+            }
+            val files = when (share.type) {
+                ShareType.SMB -> SmbShareClient.listFiles(share, effectiveDir)
+                ShareType.FTP -> FtpShareClient.listFiles(share, effectiveDir)
+                ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.listFiles(share, effectiveDir)
+                ShareType.WEBDAV -> WebDavShareClient.listFiles(share, effectiveDir)
+                ShareType.GOOGLE_DRIVE -> GoogleDriveShareClient.listFiles(share, effectiveDir)
+                ShareType.ONEDRIVE -> OnedriveShareClient.listFiles(share, effectiveDir)
+                ShareType.DROPBOX -> DropboxShareClient.listFiles(share, effectiveDir)
+                ShareType.SFTP, ShareType.SCP -> SshShareClient.listFiles(share, effectiveDir)
+                ShareType.NFS -> NfsShareClient.listFiles(share, effectiveDir)
+                ShareType.TV -> TvShareClient.listFiles(share, effectiveDir)
+                else -> if (RCloneShareClient.isRCloneShare(share)) {
+                    RCloneShareClient.listFiles(share, effectiveDir)
+                } else emptyList()
+            }
+            files.mapTo(HashSet()) { it.name }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            HashSet()
+        }
+    }
+
     private suspend fun uploadSingleFileToNetwork(
+        context: Context,
         baseShare: NetworkShare,
         fullRemotePath: String,
         localFile: File
@@ -361,7 +442,7 @@ object ToolFileStagingHelper {
         val effectivePath = if (share.isServerMode) {
             val split = ToolOutputDestination.splitSmbServerModePath(fullRemotePath)
             if (split == null || split.second.isEmpty()) {
-                throw IOException("Select a folder inside an SMB share before saving")
+                throw IOException(context.getString(R.string.tool_error_upload_failed))
             }
             share = share.copy(remotePath = split.first)
             split.second
@@ -372,6 +453,13 @@ object ToolFileStagingHelper {
         if (share.type == ShareType.TV) {
             FileInputStream(localFile).use { input ->
                 TvShareClient.uploadStream(share, effectivePath, input, localFile.length())
+            }
+            return
+        }
+
+        if (RCloneShareClient.isRCloneShare(share)) {
+            RCloneShareClient.openOutputStream(share, effectivePath).use { output ->
+                FileInputStream(localFile).use { input -> input.copyTo(output) }
             }
             return
         }
@@ -388,8 +476,10 @@ object ToolFileStagingHelper {
                 SshShareClient.openOutputStream(share, effectivePath)
             }
             ShareType.NFS -> NfsShareClient.openOutputStream(share, effectivePath)
-            ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
-            else -> throw IOException("Saving to ${share.type} is not supported")
+            ShareType.DLNA -> throw UnsupportedOperationException(
+                context.getString(R.string.tool_upload_dlna_readonly)
+            )
+            else -> throw IOException(context.getString(R.string.tool_error_upload_failed))
         }
 
         outStream.use { output ->
@@ -417,8 +507,7 @@ object ToolFileStagingHelper {
      */
     fun uniqueFile(dir: File, desiredName: String): File {
         if (!dir.exists()) dir.mkdirs()
-        val rawClean = desiredName.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim()
-        val cleanName = if (rawClean.isEmpty() || rawClean == "." || rawClean == "..") "output" else rawClean
+        val cleanName = ToolOutputDestination.sanitizeFileName(desiredName)
         var candidate = File(dir, cleanName)
         if (!candidate.exists()) return candidate
 
@@ -427,7 +516,7 @@ object ToolFileStagingHelper {
         val ext = if (dotIdx > 0) cleanName.substring(dotIdx) else ""
         var counter = 1
         while (candidate.exists()) {
-            candidate = File(dir, "${base}_$counter$ext")
+            candidate = File(dir, ToolOutputDestination.sanitizeFileName("${base}_$counter$ext"))
             counter++
         }
         return candidate
@@ -436,6 +525,7 @@ object ToolFileStagingHelper {
     /**
      * Renames multi-output files in [outDir] using [customPrefix] when provided
      * (e.g. "MyDoc" -> MyDoc_1.png, MyDoc_2.png). Returns original list when prefix is blank.
+     * Falls back to copy + delete when [File.renameTo] fails across mount points.
      */
     fun applyCustomPrefixToOutputs(
         outDir: File,
@@ -448,7 +538,20 @@ object ToolFileStagingHelper {
             val ext = file.extension
             val desired = if (ext.isNotBlank()) "${prefix}_${idx + 1}.$ext" else "${prefix}_${idx + 1}"
             val target = uniqueFile(outDir, desired)
-            if (file.renameTo(target)) target else file
+            if (file.renameTo(target)) {
+                target
+            } else {
+                try {
+                    FileInputStream(file).use { input ->
+                        FileOutputStream(target).use { output -> input.copyTo(output) }
+                    }
+                    runCatching { file.delete() }
+                    target
+                } catch (_: Exception) {
+                    runCatching { target.delete() }
+                    file
+                }
+            }
         }
     }
 
@@ -468,11 +571,19 @@ object ToolFileStagingHelper {
     }
 
     fun notifyMediaScanner(context: Context, files: List<File>) {
-        val paths = files.filter { it.exists() }.map { it.absolutePath }.toTypedArray()
+        val existing = files.filter { it.exists() }
+        val paths = existing.map { it.absolutePath }.toTypedArray()
         if (paths.isNotEmpty()) {
             try {
                 MediaScannerConnection.scanFile(context.applicationContext, paths, null, null)
             } catch (_: Exception) {
+            }
+            for (f in existing) {
+                try {
+                    za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository
+                        .notifyFileCreatedOrModified(f)
+                } catch (_: Exception) {
+                }
             }
         }
     }

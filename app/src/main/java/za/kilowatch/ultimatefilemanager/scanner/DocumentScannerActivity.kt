@@ -17,6 +17,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -35,12 +36,16 @@ import za.kilowatch.ultimatefilemanager.network.GoogleDriveShareClient
 import za.kilowatch.ultimatefilemanager.network.NetworkShareRepository
 import za.kilowatch.ultimatefilemanager.network.OnedriveShareClient
 import za.kilowatch.ultimatefilemanager.network.OnlineStorageRepository
+import za.kilowatch.ultimatefilemanager.network.RCloneShareClient
 import za.kilowatch.ultimatefilemanager.network.S3ShareClient
 import za.kilowatch.ultimatefilemanager.network.NfsShareClient
 import za.kilowatch.ultimatefilemanager.network.SmbShareClient
 import za.kilowatch.ultimatefilemanager.network.ShareType
 import za.kilowatch.ultimatefilemanager.network.SshShareClient
+import za.kilowatch.ultimatefilemanager.network.TvShareClient
 import za.kilowatch.ultimatefilemanager.network.WebDavShareClient
+import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
 import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
@@ -133,7 +138,7 @@ class DocumentScannerActivity : AppCompatActivity() {
         enableEdgeToEdge()
 
         if (DeviceUtils.isTvDevice(this)) {
-            Toast.makeText(this, R.string.scanner_no_pages, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.scanner_tv_not_supported, Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -161,7 +166,24 @@ class DocumentScannerActivity : AppCompatActivity() {
         }
         pagesRecycler.adapter = pagesAdapter
 
-        findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (scannedBitmaps.isNotEmpty()) {
+                    za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showUnsavedChanges(
+                        context = this@DocumentScannerActivity,
+                        onSave = { onSavePressed() },
+                        onDiscard = { finish() }
+                    )
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
+
+        findViewById<View>(R.id.btnBack).setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
         btnScanPage.setOnClickListener { showCaptureChoice() }
         btnSave.setOnClickListener { onSavePressed() }
 
@@ -449,7 +471,8 @@ class DocumentScannerActivity : AppCompatActivity() {
                 Toast.makeText(this, R.string.filename_empty_error, Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val finalName = "$nameInput.$selectedFormat"
+            val safeBase = ToolOutputDestination.sanitizeFileName(nameInput)
+            val finalName = "$safeBase.$selectedFormat"
             val folder = selectedFolderPath ?: getDefaultScansDir()
             dialog.dismiss()
             doSave(File(folder, finalName), selectedFormat)
@@ -536,24 +559,27 @@ class DocumentScannerActivity : AppCompatActivity() {
                     }
                     "pdf" -> {
                         PDFBoxResourceLoader.init(this@DocumentScannerActivity)
-                        val document = PDDocument()
-                        for ((i, bmp) in scannedBitmaps.withIndex()) {
-                            val pageJpeg = File(cacheDir, "pdf_page_${i}_${System.nanoTime()}.jpg")
-                            FileOutputStream(pageJpeg).use { out ->
-                                bmp.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                        PDDocument().use { document ->
+                            for ((i, bmp) in scannedBitmaps.withIndex()) {
+                                val pageJpeg = File(cacheDir, "pdf_page_${i}_${System.nanoTime()}.jpg")
+                                try {
+                                    FileOutputStream(pageJpeg).use { out ->
+                                        bmp.compress(Bitmap.CompressFormat.JPEG, 85, out)
+                                    }
+                                    val image = java.io.FileInputStream(pageJpeg).use { fis ->
+                                        JPEGFactory.createFromStream(document, fis)
+                                    }
+                                    val page = PDPage(PDRectangle(image.width.toFloat(), image.height.toFloat()))
+                                    document.addPage(page)
+                                    PDPageContentStream(document, page).use { cs ->
+                                        cs.drawImage(image, 0f, 0f, image.width.toFloat(), image.height.toFloat())
+                                    }
+                                } finally {
+                                    if (pageJpeg.exists()) pageJpeg.delete()
+                                }
                             }
-                            val fis = java.io.FileInputStream(pageJpeg)
-                            val image = JPEGFactory.createFromStream(document, fis)
-                            fis.close()
-                            pageJpeg.delete()
-                            val page = PDPage(PDRectangle(image.width.toFloat(), image.height.toFloat()))
-                            document.addPage(page)
-                            val cs = PDPageContentStream(document, page)
-                            cs.drawImage(image, 0f, 0f, image.width.toFloat(), image.height.toFloat())
-                            cs.close()
+                            document.save(tempFile)
                         }
-                        document.save(tempFile)
-                        document.close()
                     }
                 }
 
@@ -614,9 +640,15 @@ class DocumentScannerActivity : AppCompatActivity() {
     }
 
     private suspend fun uploadToNetwork(tempFile: File, shareId: String, netPath: String) {
-        var share = NetworkShareRepository.getInstance(this).getById(shareId)
-            ?: OnlineStorageRepository.getInstance(this).getById(shareId)?.toNetworkShare()
+        val resolved = ToolFileStagingHelper.resolveShareById(this, shareId)
             ?: throw java.io.IOException("Network share not found: $shareId")
+        var (share, onlineStorage) = resolved
+        if (share.type == ShareType.DLNA || share.readOnly) {
+            throw UnsupportedOperationException("Destination share is read-only")
+        }
+        if (onlineStorage != null && RCloneShareClient.isRCloneShare(share)) {
+            RCloneShareClient.prepareForBrowse(onlineStorage)
+        }
 
         // Server-mode SMB: extract share name from the first segment of netPath
         val fileRemotePath = if (share.isServerMode && netPath.isNotEmpty()) {
@@ -627,8 +659,23 @@ class DocumentScannerActivity : AppCompatActivity() {
             netPath
         }
 
-        val input = java.io.FileInputStream(tempFile)
-        when (share.type) {
+        if (share.type == ShareType.TV) {
+            java.io.FileInputStream(tempFile).use { input ->
+                TvShareClient.uploadStream(share, fileRemotePath, input, tempFile.length())
+            }
+            return
+        }
+
+        if (RCloneShareClient.isRCloneShare(share)) {
+            RCloneShareClient.openOutputStream(share, fileRemotePath).use { output ->
+                java.io.FileInputStream(tempFile).use { input ->
+                    input.copyTo(output)
+                }
+            }
+            return
+        }
+
+        val outputStream = when (share.type) {
             ShareType.SMB -> SmbShareClient.openOutputStream(share, fileRemotePath)
             ShareType.FTP -> FtpShareClient.openOutputStream(share, fileRemotePath)
             ShareType.AWS_S3, ShareType.IDRIVE_E2 -> S3ShareClient.openOutputStream(share, fileRemotePath)
@@ -646,21 +693,11 @@ class DocumentScannerActivity : AppCompatActivity() {
             ShareType.NFS -> NfsShareClient.openOutputStream(share, fileRemotePath)
             ShareType.DLNA -> throw UnsupportedOperationException("DLNA is read-only")
             else -> throw java.io.IOException("Saving to ${share.type} is not supported yet")
-        }.use { output ->
-            input.copyTo(output)
         }
-        input.close()
-    }
-
-    override fun onBackPressed() {
-        if (scannedBitmaps.isNotEmpty()) {
-            za.kilowatch.ultimatefilemanager.ui.UfmDialogHelper.showUnsavedChanges(
-                context = this,
-                onSave = { onSavePressed() },
-                onDiscard = { finish() }
-            )
-        } else {
-            super.onBackPressed()
+        outputStream.use { output ->
+            java.io.FileInputStream(tempFile).use { input ->
+                input.copyTo(output)
+            }
         }
     }
 

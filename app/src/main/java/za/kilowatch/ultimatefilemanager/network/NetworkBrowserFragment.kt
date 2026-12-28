@@ -1553,6 +1553,7 @@ class NetworkBrowserFragment : Fragment() {
                 }
             }
             pm.ACTION_TOOLS_HUB -> {
+                exitSelectionMode()
                 startActivity(Intent(requireContext(), za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java))
             }
             pm.ACTION_SET_HOME_WALLPAPER -> {
@@ -1835,6 +1836,7 @@ class NetworkBrowserFragment : Fragment() {
             // Tools Hub (PDF, Image, Video & Audio Suite — self-contained, no Activity cast)
             if (pm.isIconEnabled(context, pm.KEY_TOOLS_HUB)) {
                 list.add(FileToolsBottomSheet.ActionItem("tools_hub", getString(R.string.tools_hub_title), R.drawable.ic_tools_hub, "toolbar_tools_hub") {
+                    exitSelectionMode()
                     startActivity(Intent(requireContext(), za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java))
                 })
             }

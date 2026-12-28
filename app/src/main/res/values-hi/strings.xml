@@ -23148,7 +23148,7 @@ GIF चौड़ाई: %1$d px
 </string>
     <string name="vid_rot_180">180°</string>
     <string name="vid_rot_270">
-270° सीसीडब्ल्यू
+270° CW
 </string>
     <string name="vid_rot_flip">
 क्षितिज को पलटें
@@ -23179,6 +23179,170 @@ GIF चौड़ाई: %1$d px
 </string>
     <string name="pdf_watermark_default">
 गोपनीय
+</string>
+    <string name="tool_error_unsupported_abi">
+इस डिवाइस सीपीयू आर्किटेक्चर पर मीडिया प्रोसेसिंग इंजन समर्थित नहीं है
+</string>
+    <string name="tool_open_file">
+खुली फाइल
+</string>
+    <string name="tool_more_files_count">
+• +%1$d और अधिक
+</string>
+    <string name="tool_error_write_failed">
+आउटपुट फ़ाइल सहेजने में विफल
+</string>
+    <string name="tool_error_network_share_missing">
+चयनित नेटवर्क शेयर अब उपलब्ध नहीं है
+</string>
+    <string name="tool_error_upload_failed">
+आउटपुट फ़ाइल को गंतव्य पर अपलोड करने में विफल
+</string>
+    <string name="tool_error_insufficient_space">
+इस ऑपरेशन के लिए पर्याप्त खाली संग्रहण स्थान नहीं है
+</string>
+    <string name="tool_error_empty_output">
+ऑपरेशन से कोई वैध आउटपुट नहीं मिला
+</string>
+    <string name="tool_choose_file">
+फाइलें चुनें
+</string>
+    <string name="tool_clear_files">
+स्पष्ट
+</string>
+    <string name="pdf_password_dialog_title">
+पासवर्ड से सुरक्षित पीडीएफ
+</string>
+    <string name="pdf_password_dialog_subtitle">
+प्रसंस्करण के लिए इस पीडीएफ को अनलॉक करने के लिए पासवर्ड दर्ज करें
+</string>
+    <string name="pdf_already_encrypted">
+यह पीडीएफ पहले से ही पासवर्ड से सुरक्षित है
+</string>
+    <string name="pdf_not_encrypted">
+यह पीडीएफ पासवर्ड से सुरक्षित नहीं है
+</string>
+    <string name="pdf_total_pages_label">
+कुल पृष्ठ: %1$d
+</string>
+    <string name="pdf_no_extractable_text">
+इस पीडीएफ में कोई निकालने योग्य पाठ नहीं मिला। स्कैन किए गए दस्तावेज़ों के लिए खोजने योग्य OCR PDF आज़माएँ।
+</string>
+    <string name="pdf_all_pages_blank">
+सभी पृष्ठ रिक्त दिखाई देते हैं - कुछ भी नहीं हटाया गया
+</string>
+    <string name="pdf_removed_blank_count">
+%1$d रिक्त पृष्ठ हटाया गया
+</string>
+    <string name="pdf_watermark_opacity_label">
+अपारदर्शिता: %1$d%%
+</string>
+    <string name="pdf_watermark_style_center">
+केंद्रित
+</string>
+    <string name="pdf_watermark_style_tiled">
+टाइलों
+</string>
+    <string name="pdf_watermark_style_corners">
+कोने
+</string>
+    <string name="pdf_watermark_color_gray">
+स्लेटी
+</string>
+    <string name="pdf_watermark_color_red">
+लाल
+</string>
+    <string name="pdf_watermark_color_black">
+काला
+</string>
+    <string name="pdf_watermark_color_blue">
+नीला
+</string>
+    <string name="pdf_crop_invalid_margin">
+0 से अधिक वैध मार्जिन इनसेट दर्ज करें
+</string>
+    <string name="pdf_format_png">PNG</string>
+    <string name="pdf_format_jpeg">JPEG</string>
+    <string name="pdf_sign_tv_touch_notice">
+मुक्तहस्त ड्राइंग के लिए स्पर्श इनपुट की आवश्यकता होती है। आप अभी भी टीवी पर टेक्स्ट एनोटेशन जोड़ सकते हैं।
+</string>
+    <string name="pdf_sign_acroform_filled">
+%1$d फ़ॉर्म फ़ील्ड भरे गए
+</string>
+    <string name="ocr_engine_error">
+OCR इंजन आरंभ करने में विफल: %1$s
+</string>
+    <string name="ocr_empty_text_warning">
+प्रतिलिपि बनाने या सहेजने के लिए कोई निकाला गया पाठ नहीं
+</string>
+    <string name="qr_open_link_failed">
+इस लिंक को खोलने के लिए कोई ऐप नहीं मिला
+</string>
+    <string name="collage_photo_count">
+चयनित: %1$d / 9 फ़ोटो • %2$s
+</string>
+    <string name="collage_some_images_unreadable">
+कुछ चयनित छवियों को डिकोड नहीं किया जा सका और छोड़ दिया गया
+</string>
+    <string name="compress_invalid_target_size">
+0 से अधिक वैध लक्ष्य फ़ाइल आकार दर्ज करें
+</string>
+    <string name="compress_already_under_target">
+छवि पहले से ही लक्ष्य आकार से छोटी है
+</string>
+    <string name="compress_invalid_dimensions">
+एक वैध सकारात्मक चौड़ाई या ऊंचाई दर्ज करें
+</string>
+    <string name="compress_lock_aspect">
+पहलू अनुपात लॉक करें
+</string>
+    <string name="compress_source_dims">
+मूल: %1$d × %2$d px
+</string>
+    <string name="exif_select_folder_first">
+कृपया पहले एक गंतव्य फ़ोल्डर चुनें
+</string>
+    <string name="exif_unsupported_write_format">
+प्रारूप %1$s सीधे EXIF ​​लेखन का समर्थन नहीं करता है
+</string>
+    <string name="exif_single_clean_failed">
+इस फ़ोटो के लिए मेटाडेटा साफ़ नहीं किया जा सका
+</string>
+    <string name="exif_no_browser_for_map">
+स्थान खोलने के लिए कोई ब्राउज़र या मानचित्र ऐप उपलब्ध नहीं है
+</string>
+    <string name="vid_speed_025">
+0.25× अल्ट्रा स्लो
+</string>
+    <string name="vid_mute_audio_on">
+ऑडियो म्यूट करें: चालू
+</string>
+    <string name="vid_mute_audio_off">
+ऑडियो म्यूट करें: बंद
+</string>
+    <string name="media_duration_label">
+अवधि: %1$s
+</string>
+    <string name="media_invalid_time_range">
+समाप्ति समय प्रारंभ समय से अधिक और फ़ाइल अवधि के भीतर होना चाहिए
+</string>
+    <string name="media_gif_duration_capped">
+GIF रेंज 60 सेकंड तक सीमित है
+</string>
+    <string name="aud_all_silence_removed">
+संपूर्ण ऑडियो ट्रैक मौन सीमा से नीचे गिर गया - dB सीमा को कम करने का प्रयास करें
+</string>
+    <string name="aud_convert_failed">
+इस फ़ाइल के लिए ऑडियो रूपांतरण विफल रहा
+</string>
+    <string name="scanner_tv_not_supported">
+दस्तावेज़ स्कैनर के लिए एक कैमरे की आवश्यकता होती है और यह केवल मोबाइल उपकरणों पर उपलब्ध है
+</string>
+    <string name="gif_add_images">
+छवियां जोड़ें
+</string>
+    <string name="tools_hub_no_results_in_category">
+%2$s में कोई भी उपकरण \"%1$s\" से मेल नहीं खाता
 </string>
 
     <!-- Favorite Folder Notification Badges (Issue #107) -->

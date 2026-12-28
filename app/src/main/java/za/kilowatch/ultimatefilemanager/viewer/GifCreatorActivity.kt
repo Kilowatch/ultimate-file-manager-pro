@@ -41,6 +41,9 @@ import za.kilowatch.ultimatefilemanager.network.NetworkBrowserActivity
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity
 import za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity
+import za.kilowatch.ultimatefilemanager.tools.common.ToolFileStagingHelper
+import za.kilowatch.ultimatefilemanager.tools.common.ToolImageDecoder
+import za.kilowatch.ultimatefilemanager.tools.common.ToolOutputDestination
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 import java.io.File
 import java.io.FileOutputStream
@@ -100,12 +103,14 @@ class GifCreatorActivity : AppCompatActivity() {
     }
     private var outputDir: File? = null
 
-    private var networkShareId: Long = -1
+    private var networkShareId: String? = null
     private var networkPath: String? = null
-    private var sourceShareId: Long = -1
+    private var sourceShareId: String? = null
 
     private lateinit var recyclerFrames: RecyclerView
     private lateinit var frameAdapter: GifFrameAdapter
+    private var itemTouchHelper: ItemTouchHelper? = null
+    private lateinit var btnAddImages: View
     private lateinit var seekSlideInterval: SeekBar
     private lateinit var txtSlideIntervalValue: TextView
     private lateinit var chkResize: CheckBox
@@ -124,16 +129,17 @@ class GifCreatorActivity : AppCompatActivity() {
             val selectedLocalPath = result.data?.getStringExtra(FileBrowserActivity.RESULT_SELECTED_LOCAL_PATH)
                 ?: result.data?.getStringExtra(FileBrowserActivity.RESULT_SELECTED_PATH)
             val selectedShareIdStr = result.data?.getStringExtra(StorageBrowserActivity.RESULT_SELECTED_SHARE_ID)
-            val selectedShareIdLong = result.data?.getLongExtra(NetworkBrowserActivity.RESULT_SELECTED_SHARE_ID, -1L) ?: -1L
+                ?: result.data?.getStringExtra(NetworkBrowserActivity.RESULT_SELECTED_SHARE_ID)
             val selectedNetPath = result.data?.getStringExtra(StorageBrowserActivity.RESULT_SELECTED_NET_PATH)
+                ?: result.data?.getStringExtra(NetworkBrowserActivity.RESULT_SELECTED_NET_PATH)
 
-            if ((selectedShareIdStr != null || selectedShareIdLong != -1L) && selectedNetPath != null) {
-                networkShareId = selectedShareIdStr?.toLongOrNull() ?: selectedShareIdLong
+            if (!selectedShareIdStr.isNullOrBlank() && selectedNetPath != null) {
+                networkShareId = selectedShareIdStr
                 networkPath = selectedNetPath
                 txtOutputPath.text = "$selectedNetPath (Network)"
             } else if (selectedLocalPath != null) {
                 outputDir = File(selectedLocalPath)
-                networkShareId = -1
+                networkShareId = null
                 networkPath = null
                 txtOutputPath.text = outputDir?.absolutePath
             }
@@ -186,9 +192,9 @@ class GifCreatorActivity : AppCompatActivity() {
             }.toMutableList()
         }
 
-        networkShareId = intent.getLongExtra(EXTRA_NETWORK_SHARE_ID, -1)
+        networkShareId = intent.getStringExtra(EXTRA_NETWORK_SHARE_ID)?.takeIf { it.isNotBlank() }
         networkPath = intent.getStringExtra(EXTRA_NETWORK_PATH)
-        sourceShareId = intent.getLongExtra(EXTRA_SOURCE_SHARE_ID, -1)
+        sourceShareId = intent.getStringExtra(EXTRA_SOURCE_SHARE_ID)?.takeIf { it.isNotBlank() }
 
         if (sourcePaths.isNotEmpty()) {
             val firstPath = sourcePaths.first()
@@ -210,6 +216,7 @@ class GifCreatorActivity : AppCompatActivity() {
         txtSubtitle.text = getString(R.string.gif_creator_subtitle, sourcePaths.size)
 
         recyclerFrames = findViewById(R.id.recyclerFrames)
+        btnAddImages = findViewById(R.id.btnAddImages)
         seekSlideInterval = findViewById(R.id.seekSlideInterval)
         txtSlideIntervalValue = findViewById(R.id.txtSlideIntervalValue)
         chkResize = findViewById(R.id.chkResize)
@@ -220,7 +227,7 @@ class GifCreatorActivity : AppCompatActivity() {
         btnChangeOutput = findViewById(R.id.btnChangeOutput)
         btnCreateGif = findViewById(R.id.btnCreateGif)
 
-        if (networkShareId != -1L && networkPath != null) {
+        if (!networkShareId.isNullOrBlank() && networkPath != null) {
             txtOutputPath.text = "$networkPath (Network)"
         } else {
             txtOutputPath.text = outputDir?.absolutePath ?: ""
@@ -240,12 +247,16 @@ class GifCreatorActivity : AppCompatActivity() {
 
     private fun setupFrameList() {
         frameAdapter = GifFrameAdapter(sourcePaths, isTv)
-        recyclerFrames.layoutManager = LinearLayoutManager(this)
+        if (recyclerFrames.layoutManager == null) {
+            recyclerFrames.layoutManager = LinearLayoutManager(this)
+        }
         recyclerFrames.adapter = frameAdapter
 
+        itemTouchHelper?.attachToRecyclerView(null)
         val callback = GifItemTouchHelperCallback(frameAdapter)
-        val touchHelper = ItemTouchHelper(callback)
-        touchHelper.attachToRecyclerView(recyclerFrames)
+        itemTouchHelper = ItemTouchHelper(callback).also {
+            it.attachToRecyclerView(recyclerFrames)
+        }
     }
 
     private fun setupListeners() {
@@ -261,6 +272,16 @@ class GifCreatorActivity : AppCompatActivity() {
 
         chkResize.setOnCheckedChangeListener { _, isChecked ->
             layoutResizeFields.visibility = if (isChecked) View.VISIBLE else View.GONE
+        }
+
+        btnAddImages.setOnClickListener {
+            addGifImagesLauncher.launch(
+                za.kilowatch.ultimatefilemanager.tools.common.ToolPickerHelper.buildFilePickerIntent(
+                    this,
+                    FileViewerRouter.IMAGE_EXTENSIONS,
+                    multiSelect = true
+                )
+            )
         }
 
         btnChangeOutput.setOnClickListener { pickOutputFolder() }
@@ -312,9 +333,11 @@ class GifCreatorActivity : AppCompatActivity() {
         progressBar.max = frames.size
 
         lifecycleScope.launch(Dispatchers.IO) {
+            var tempOutputFile: File? = null
             try {
-                val tempOutputFile = File(cacheDir, "gif_temp_${System.currentTimeMillis()}.gif")
-                val fos = FileOutputStream(tempOutputFile)
+                val fileName = "Animated_${System.currentTimeMillis()}.gif"
+                val tempFile = File(cacheDir, fileName)
+                tempOutputFile = tempFile
 
                 // Calculate target width and height supporting original resolution up to 1920px (1080p)
                 val (rawW, rawH) = getImageDimensions(frames.first())
@@ -344,68 +367,108 @@ class GifCreatorActivity : AppCompatActivity() {
                     .setDelay(delayMs, TimeUnit.MILLISECONDS)
                     .setColorQuantizer(quantizer)
 
-                val encoder = GifEncoder(fos, width, height, 0) // 0 = infinite loop
+                FileOutputStream(tempFile).use { fos ->
+                    val encoder = GifEncoder(fos, width, height, 0) // 0 = infinite loop
 
-                for ((index, framePath) in frames.withIndex()) {
-                    withContext(Dispatchers.Main) {
-                        progressBar.progress = index + 1
-                        txtSubtitle.text = getString(R.string.gif_creator_progress, index + 1, frames.size)
+                    for ((index, framePath) in frames.withIndex()) {
+                        withContext(Dispatchers.Main) {
+                            progressBar.progress = index + 1
+                            txtSubtitle.text = getString(R.string.gif_creator_progress, index + 1, frames.size)
+                        }
+
+                        val bitmap = decodeBitmap(framePath, width, height)
+                        val rgbArray = convertBitmapToRgbArray(bitmap, width, height)
+                        bitmap.recycle()
+
+                        encoder.addImage(rgbArray, width, imageOptions)
+                        System.gc()
                     }
 
-                    val bitmap = decodeBitmap(framePath, width, height)
-                    val rgbArray = convertBitmapToRgbArray(bitmap, width, height)
-                    bitmap.recycle()
-
-                    encoder.addImage(rgbArray, width, imageOptions)
-                    System.gc()
+                    encoder.finishEncoding()
                 }
 
-                encoder.finishEncoding()
-                fos.close()
+                val encodedFileSize = tempFile.length()
 
                 // Output handling (Local, SAF, or Network)
-                val finalFile: File = if (networkShareId != -1L && networkPath != null) {
-                    uploadGifFile(tempOutputFile, networkShareId, networkPath!!)
-                    tempOutputFile
-                } else {
-                    val destDir = outputDir ?: cacheDir
-                    val isDestSaf = destDir is za.kilowatch.ultimatefilemanager.storage.SafFile ||
-                                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(destDir.absolutePath) ||
-                                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@GifCreatorActivity, destDir.absolutePath)
-                    if (isDestSaf) {
-                        val fileName = "Animated_${System.currentTimeMillis()}.gif"
-                        val targetFile = za.kilowatch.ultimatefilemanager.storage.SafFile(za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getSafChildPath(destDir.absolutePath, fileName))
-                        za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyLocalToLocalAtomic(
-                            tempOutputFile,
-                            targetFile,
-                            za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.OVERWRITE
-                        )
-                        tempOutputFile.delete()
-                        targetFile
-                    } else {
-                        if (!destDir.exists()) destDir.mkdirs()
-                        val targetFile = File(destDir, "Animated_${System.currentTimeMillis()}.gif")
-                        tempOutputFile.copyTo(targetFile, overwrite = true)
-                        tempOutputFile.delete()
-                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(targetFile) } catch (_: Exception) {}
-                        targetFile
+                val netShareId = networkShareId
+                val netPath = networkPath
+                if (!netShareId.isNullOrBlank() && netPath != null) {
+                    val publishResult = try {
+                        uploadGifFile(tempFile, netShareId, netPath)
+                    } finally {
+                        if (tempFile.exists()) tempFile.delete()
                     }
-                }
+                    withContext(Dispatchers.Main) {
+                        if (!isFinishing && !isDestroyed) {
+                            progressDialog.dismiss()
+                            if (publishResult.fellBackToLocal && publishResult.savedLocations.isNotEmpty()) {
+                                Toast.makeText(
+                                    this@GifCreatorActivity,
+                                    publishResult.remoteError ?: getString(R.string.tool_error_upload_failed),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                showResultsDialog(File(publishResult.savedLocations.first()), frames.size, intervalSec)
+                            } else {
+                                val remoteLocation = publishResult.savedLocations.firstOrNull()
+                                    ?: "${netPath.trimEnd('/')}/$fileName"
+                                showResultsDialog(
+                                    resultFile = File(fileName),
+                                    frameCount = frames.size,
+                                    intervalSec = intervalSec,
+                                    displayPathOverride = remoteLocation,
+                                    fileSizeOverride = encodedFileSize,
+                                    canViewLocal = false
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    val finalFile: File = try {
+                        val destDir = outputDir ?: cacheDir
+                        val isDestSaf = destDir is za.kilowatch.ultimatefilemanager.storage.SafFile ||
+                                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(destDir.absolutePath) ||
+                                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@GifCreatorActivity, destDir.absolutePath)
+                        if (isDestSaf) {
+                            val targetFile = za.kilowatch.ultimatefilemanager.storage.SafFile(
+                                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getSafChildPath(destDir.absolutePath, fileName)
+                            )
+                            za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.copyLocalToLocalAtomic(
+                                tempFile,
+                                targetFile,
+                                za.kilowatch.ultimatefilemanager.util.TransferConflictHelper.ConflictAction.OVERWRITE
+                            )
+                            targetFile
+                        } else {
+                            if (!destDir.exists()) destDir.mkdirs()
+                            val targetFile = File(destDir, fileName)
+                            tempFile.copyTo(targetFile, overwrite = true)
+                            try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(targetFile) } catch (_: Exception) {}
+                            targetFile
+                        }
+                    } finally {
+                        if (tempFile.exists()) tempFile.delete()
+                    }
 
-                withContext(Dispatchers.Main) {
-                    progressDialog.dismiss()
-                    showResultsDialog(finalFile, frames.size, intervalSec)
+                    withContext(Dispatchers.Main) {
+                        if (!isFinishing && !isDestroyed) {
+                            progressDialog.dismiss()
+                            showResultsDialog(finalFile, frames.size, intervalSec)
+                        }
+                    }
                 }
             } catch (e: Throwable) {
+                runCatching { tempOutputFile?.let { if (it.exists()) it.delete() } }
                 System.gc()
                 withContext(Dispatchers.Main) {
-                    progressDialog.dismiss()
-                    val errorMsg = if (e is OutOfMemoryError) {
-                        getString(R.string.gif_creator_oom_error)
-                    } else {
-                        getString(R.string.gif_creator_error, e.localizedMessage ?: e.message)
+                    if (!isFinishing && !isDestroyed) {
+                        progressDialog.dismiss()
+                        val errorMsg = if (e is OutOfMemoryError) {
+                            getString(R.string.gif_creator_oom_error)
+                        } else {
+                            getString(R.string.gif_creator_error, e.localizedMessage ?: e.message)
+                        }
+                        Toast.makeText(this@GifCreatorActivity, errorMsg, Toast.LENGTH_LONG).show()
                     }
-                    Toast.makeText(this@GifCreatorActivity, errorMsg, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -420,70 +483,20 @@ class GifCreatorActivity : AppCompatActivity() {
                 val safUri = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this, path) else null
                 DngDecodeHelper.readDimensions(this, if (isSaf) null else File(path), safUri)?.let { return it }
             }
-            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            if (isSaf) {
-                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this, path)?.use { inStream ->
-                    BitmapFactory.decodeStream(inStream, null, options)
-                }
-            } else {
-                BitmapFactory.decodeFile(path, options)
-            }
-            val orientation = getExifOrientation(path)
-            if (orientation == 90 || orientation == 270) {
-                options.outHeight to options.outWidth
-            } else {
-                options.outWidth to options.outHeight
-            }
+            ToolImageDecoder.decodeDimensions(this, path) ?: (800 to 600)
         } catch (_: Exception) {
             800 to 600
         }
     }
 
     private fun decodeBitmap(path: String, reqWidth: Int, reqHeight: Int): Bitmap {
-        val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(path) ||
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, path)
-        val ext = path.substringAfterLast('.', "").lowercase()
-        val isRaw = DngDecodeHelper.isRawExtension(ext)
-
-        var bitmap = if (isRaw) {
-            val safUri = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getDocumentUriForPath(this, path) else null
-            val targetMax = maxOf(reqWidth, reqHeight).coerceIn(256, 2048)
-            DngDecodeHelper.decodeForViewer(this, if (isSaf) null else File(path), safUri, targetMax)
-                ?: throw IllegalStateException("Cannot decode RAW image: $path")
-        } else {
-            val options = BitmapFactory.Options().apply {
-                inJustDecodeBounds = true
-            }
-            if (isSaf) {
-                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this, path)?.use { inStream ->
-                    BitmapFactory.decodeStream(inStream, null, options)
-                }
-            } else {
-                BitmapFactory.decodeFile(path, options)
-            }
-
-            if (reqWidth > 0 && reqHeight > 0) {
-                options.inSampleSize = calculateInSampleSize(options, reqWidth, reqHeight)
-            }
-            options.inJustDecodeBounds = false
-            options.inPreferredConfig = Bitmap.Config.ARGB_8888
-
-            if (isSaf) {
-                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(this, path)?.use { inStream ->
-                    BitmapFactory.decodeStream(inStream, null, options)
-                } ?: throw IllegalStateException("Cannot decode image from SAF: $path")
-            } else {
-                BitmapFactory.decodeFile(path, options) ?: throw IllegalStateException("Cannot decode image: $path")
-            }
-        }
-
-        val orientation = if (isRaw) 0 else getExifOrientation(path)
-        if (orientation != 0) {
-            val matrix = Matrix().apply { postRotate(orientation.toFloat()) }
-            val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
-            bitmap.recycle()
-            bitmap = rotated
-        }
+        val maxDim = maxOf(reqWidth, reqHeight).coerceIn(256, 2048)
+        var bitmap = ToolImageDecoder.decodeBounded(
+            context = this,
+            pathOrUri = path,
+            maxDim = maxDim,
+            matteWhiteForOpaque = true
+        ) ?: throw IllegalStateException("Cannot decode image: $path")
 
         if (bitmap.width != reqWidth || bitmap.height != reqHeight) {
             val scaled = Bitmap.createScaledBitmap(bitmap, reqWidth, reqHeight, true)
@@ -544,16 +557,32 @@ class GifCreatorActivity : AppCompatActivity() {
         return rgb
     }
 
-    private suspend fun uploadGifFile(localFile: File, shareId: Long, remotePath: String) {
-        // Upload file to remote network share or cloud drive if network output selected
-        withContext(Dispatchers.IO) {
-            val remoteFileName = "Animated_${System.currentTimeMillis()}.gif"
-            val fullRemotePath = if (remotePath.endsWith("/")) "$remotePath$remoteFileName" else "$remotePath/$remoteFileName"
-            // File upload logic mirrors ImageCompressActivity network upload
-        }
+    private suspend fun uploadGifFile(
+        localFile: File,
+        shareId: String,
+        remotePath: String
+    ): ToolFileStagingHelper.PublishResult {
+        val displayLabel = if (remotePath.isBlank()) "/" else remotePath
+        val destination = ToolOutputDestination.Network(
+            shareId = shareId,
+            remotePath = remotePath,
+            displayLabel = displayLabel
+        )
+        return ToolFileStagingHelper.publishOutputFiles(
+            this,
+            listOf(localFile),
+            destination
+        )
     }
 
-    private fun showResultsDialog(resultFile: File, frameCount: Int, intervalSec: Float) {
+    private fun showResultsDialog(
+        resultFile: File,
+        frameCount: Int,
+        intervalSec: Float,
+        displayPathOverride: String? = null,
+        fileSizeOverride: Long? = null,
+        canViewLocal: Boolean = true
+    ) {
         val dialogView = layoutInflater.inflate(
             if (isTv) R.layout.dialog_gif_creator_results_tv else R.layout.dialog_gif_creator_results,
             null
@@ -563,12 +592,15 @@ class GifCreatorActivity : AppCompatActivity() {
         val btnClose = dialogView.findViewById<View>(R.id.btnClose)
         val btnViewGif = dialogView.findViewById<View>(R.id.btnViewGif)
 
-        val isSaf = resultFile is za.kilowatch.ultimatefilemanager.storage.SafFile ||
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(resultFile.absolutePath) ||
-                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, resultFile.absolutePath)
-        val fileLen = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getFileSize(this, resultFile.absolutePath) else resultFile.length()
+        val fileLen = fileSizeOverride ?: run {
+            val isSaf = resultFile is za.kilowatch.ultimatefilemanager.storage.SafFile ||
+                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(resultFile.absolutePath) ||
+                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this, resultFile.absolutePath)
+            if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getFileSize(this, resultFile.absolutePath) else resultFile.length()
+        }
         val formattedSize = Formatter.formatShortFileSize(this, fileLen)
-        txtDetail.text = "${resultFile.name} · $frameCount frames · ${String.format("%.1fs", intervalSec)}\n\n${resultFile.absolutePath} ($formattedSize)"
+        val shownPath = displayPathOverride ?: resultFile.absolutePath
+        txtDetail.text = "${resultFile.name} · $frameCount frames · ${String.format("%.1fs", intervalSec)}\n\n$shownPath ($formattedSize)"
 
         val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
             .setView(dialogView)
@@ -579,13 +611,17 @@ class GifCreatorActivity : AppCompatActivity() {
             finish()
         }
 
-        btnViewGif.setOnClickListener {
-            dialog.dismiss()
-            val intent = Intent(this, ImageViewerActivity::class.java).apply {
-                putExtra(FileViewerRouter.EXTRA_FILE_PATH, resultFile.absolutePath)
+        if (canViewLocal) {
+            btnViewGif.setOnClickListener {
+                dialog.dismiss()
+                val intent = Intent(this, ImageViewerActivity::class.java).apply {
+                    putExtra(FileViewerRouter.EXTRA_FILE_PATH, resultFile.absolutePath)
+                }
+                startActivity(intent)
+                finish()
             }
-            startActivity(intent)
-            finish()
+        } else {
+            btnViewGif.visibility = View.GONE
         }
 
         dialog.show()

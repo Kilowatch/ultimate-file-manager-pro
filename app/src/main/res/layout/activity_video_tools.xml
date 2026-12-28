@@ -84,19 +84,40 @@
                         android:textColor="@color/mobile_card_text_primary"
                         android:textSize="14sp" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPickFiles"
-                        style="@style/Widget.Material3Expressive.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:fontFamily="sans-serif-bold"
-                        android:text="@string/tool_add_files"
-                        android:textColor="@color/mobile_text_primary"
-                        app:backgroundTint="@color/mobile_glass_card"
-                        app:cornerRadius="12dp"
-                        app:strokeColor="@color/mobile_glass_stroke"
-                        app:strokeWidth="1.5dp" />
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPickFiles"
+                            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:fontFamily="sans-serif-bold"
+                            android:text="@string/tool_add_files"
+                            android:textColor="@color/mobile_text_primary"
+                            app:backgroundTint="@color/mobile_glass_card"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/mobile_glass_stroke"
+                            app:strokeWidth="1.5dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnClearFiles"
+                            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:layout_marginStart="8dp"
+                            android:fontFamily="sans-serif-bold"
+                            android:text="@string/tool_clear_files"
+                            android:textColor="@color/mobile_text_primary"
+                            android:visibility="gone"
+                            app:backgroundTint="@color/mobile_glass_card"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/mobile_glass_stroke"
+                            app:strokeWidth="1.5dp" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -186,6 +207,15 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textColor="@color/mobile_card_text_primary"
+                    app:checkedIconVisible="false" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chipOpt5"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/mobile_card_text_primary"
+                    android:visibility="gone"
                     app:checkedIconVisible="false" />
             </com.google.android.material.chip.ChipGroup>
 
