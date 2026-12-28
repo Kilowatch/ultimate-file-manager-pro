@@ -281,8 +281,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Only extract native debug symbols for Play Store AAB bundles (SYMBOL_TABLE gives full
+            // crash stack traces while avoiding heavy FULL symbol extraction on APK/FOSS builds).
+            val isBundleTaskForRelease = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
             ndk {
-                debugSymbolLevel = "full"
+                debugSymbolLevel = if (isBundleTaskForRelease) "SYMBOL_TABLE" else "NONE"
             }
             // Release build: use the production Android OAuth client
             buildConfigField(

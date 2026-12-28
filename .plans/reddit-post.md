@@ -1,58 +1,45 @@
-# Reddit Post: Mobile Swipe Cleaner Mode for Image Viewer and Slideshow
+# Reddit Post: Smaller Architecture-Specific APK Downloads
 
 ## Title
-New Feature Added - Swipe Cleaner Mode for Image Viewer and Slideshow
+New Feature Added - Smaller Architecture-Specific APK Downloads
 
 ## Platform
-Mobile only
+TV and Mobile
 
 ## Post
 
 Good Day Community,
 
 ### What's new
-I have added an optional Swipe Cleaner Mode to both the Image Viewer and the Slideshow in Ultimate File Manager Pro.
-It lets you sort through large folders of photos and videos with simple directional swipes while keeping everything safely staged in a review screen before anything is deleted.
+I have started publishing separate architecture-specific APK downloads alongside the combined Universal APK.
+This cuts the download size by about 65 to 70 percent for most phones, tablets, and TV devices while keeping every single feature identical.
 
 ### Why I built it
-* Going through hundreds of camera photos or downloads one by one and tapping delete on each file takes too long.
-* At the same time, deleting a file immediately on a single swipe is risky if your finger slips.
-* I wanted a fast swipe workflow that still protects your files with a clear review list, undo, and final confirmation.
-* For now this feature is available on mobile only across Google Play, Amazon, and FOSS builds, and it does not appear on Android TV.
+* With the new offline media tools, document engines, and AI features bundled into the app, the all-in-one Universal APK grew to about 523 MB.
+* That file was large because it carried four full copies of the native libraries for every Android CPU type inside one download.
+* Even though Android only installs the copy that matches your device, you still had to download all four copies every time an update came out.
+* By splitting the APK downloads per CPU architecture, most people can now download a file between 152 MB and 175 MB instead.
+* This change applies to both the mobile and TV versions of the app.
+* It applies to direct APK downloads on GitHub and standalone APK installs, while Google Play continues to deliver a single tailored download automatically.
 
-### What's included
-* Swipe Cleaner Mode can be turned on or off directly from the top-right three-dot menu inside Image Viewer and inside Slideshow.
-* It is turned off by default so nothing changes for existing users until you choose to enable it.
-* Image Viewer and Slideshow each remember your Swipe Cleaner Mode setting independently, and both settings are included in Settings Backup and Restore.
-* Whenever you open Image Viewer or Slideshow on mobile, a visible mode badge in the top bar immediately shows whether you are in Swipe Cleaner or Normal Mode.
-* While Swipe Cleaner Mode is active, normal horizontal paging, photo editing, and slideshow auto-play are disabled so your swipes never conflict with normal controls.
-* Pinch-to-zoom and double-tap zoom still work on photos when you want to inspect details before deciding.
-* While you are zoomed in, dragging pans around the photo safely without triggering a keep or delete swipe.
-* Once you turn Swipe Cleaner Mode off, both Image Viewer and Slideshow immediately return to their exact normal behavior.
+### What APK options are available
+* arm64-v8a at roughly 175 MB is built for 64-bit ARM devices, which covers almost every modern Android phone, tablet, and newer 64-bit TV box.
+* armeabi-v7a at roughly 152 MB is built for 32-bit ARM devices, which covers most Fire TV Sticks, Xiaomi Mi Box 4 and Mi Box S models, 32-bit Google TV sticks, and older or budget phones and TV boxes.
+* x86_64 at roughly 158 MB is built for 64-bit Intel and AMD Chromebooks, Windows Subsystem for Android, and 64-bit PC emulators.
+* x86 at roughly 154 MB is built for older 32-bit Intel tablets and 32-bit emulators.
+* Universal at roughly 523 MB combines all four architectures in one file and works on any supported Android phone, tablet, or TV device.
+* Every APK contains the exact same features, offline tools, and privacy settings with nothing removed.
 
-### Review screen and safety
-* Swiping left never deletes a file immediately.
-* Every item marked for deletion is added to an on-screen red count badge that stays visible while you swipe.
-* Tapping that count badge opens a dedicated Review Deletions screen showing thumbnails for every marked photo and video.
-* You can switch the Review Deletions screen between Grid view and List view from the top toolbar, and your view preference is remembered.
-* Every item in the review screen has a remove button that takes it off the deletion list and puts it right back into your remaining swipe deck so you can swipe it again.
-* Pressing the delete button in the review screen always asks for a final confirmation and follows your normal UFM Recycle Bin and per-folder deletion rules.
-* If your Recycle Bin is turned on, confirmed items move to the Recycle Bin so you can still restore them later.
-* If Recycle Bin is turned off for those files, the confirmation dialog warns you clearly that deletion will be permanent.
-* Protected files cannot be marked for deletion, and read-only sources stay safely in Normal Mode without changing your saved setting.
-* If you try to leave Image Viewer or Slideshow, or turn off Swipe Cleaner Mode while items are still marked for deletion, a dialog asks whether you want to review them or discard the list.
-
-### How to use it
-* Open any local or SD card photo in Image Viewer, or open a folder of photos and videos in Slideshow on mobile.
-* Tap the top-right three-dot menu and tap Swipe Cleaner Mode to turn it on.
-* The first time you enable it, a detailed overview pops up explaining every gesture and reminding you that normal viewer and slideshow controls are disabled while the mode is active.
-* You can reopen that explanation anytime from the help button in the top bar or from the top-right three-dot menu.
-* Swipe right to keep the current item and move to the next one.
-* Swipe left to mark the current item for deletion and add it to the red count badge on screen.
-* Swipe down to skip the current item for now and jump to the next one.
-* Swipe up to go back to the previous item and undo your last swipe.
-* Tap once anywhere on the screen to show or hide the auto-hiding controls, including the file info button, the bottom action buttons, and the quick Exit Cleaner button.
-* Tap the red count badge on screen whenever you are ready to open Review Deletions, switch between Grid and List view if you like, remove any item you want to keep or re-swipe, and confirm deletion.
-* When you are finished, tap Exit Cleaner in the top bar or toggle Swipe Cleaner Mode off in the three-dot menu to return to Normal Mode.
+### How to choose and install the right APK
+* Open the latest release page and decide whether you need the mobile or TV edition.
+* On almost any phone or tablet made after 2017, pick the mobile arm64-v8a download.
+* On a 64-bit TV device such as an Nvidia Shield TV Pro, Google TV Streamer, or Fire TV Cube Gen 3, pick the TV arm64-v8a download.
+* On a Fire TV Stick, Mi Box, Chromecast with Google TV, or budget TV box running 32-bit Android TV, pick the TV armeabi-v7a download.
+* On an older 32-bit phone, pick the mobile armeabi-v7a download.
+* On a Chromebook or Windows PC running Android apps, pick the x86_64 download.
+* If you are not sure which CPU your device uses, try arm64-v8a first on mobile or armeabi-v7a first on TV sticks and boxes.
+* Android safely blocks an incompatible architecture with a simple App not installed message and will not harm your existing installation or data.
+* If that happens, download the other ARM version or grab the Universal APK instead.
+* Once downloaded, open the APK file on your phone or sideload it onto your TV as usual to install or update over your existing copy.
 
 Thank you and kind regards

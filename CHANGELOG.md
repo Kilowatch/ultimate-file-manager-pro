@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Per-ABI Split APKs + Universal APK Build Pipeline & FOSS Device Selection (`app/build.gradle.kts`, `APKScripts/build_tool.py`, `APKScripts/build_tool_builder.py`, `README.md`, `size.md`)**:
   - Configured APK builds (Google, FOSS, and Amazon) to generate per-ABI split APKs (`arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86` — ~152–175 MB) alongside the combined Universal APK (~523 MB), while keeping AAB (`bundle*`) builds combined and `-PdevAbi` fast debug builds single-ABI.
+  - Restricted release native debug symbol extraction (`ndk.debugSymbolLevel`) to `SYMBOL_TABLE` on Play Store AAB (`bundle*`) builds only (`NONE` on APK/FOSS builds), and optimized Build Studio to preserve warm Gradle daemons and configuration cache hits across pipeline steps while terminating Gradle once all builds complete.
   - Added **Mobile** and **Android TV** device selection checkboxes to the **F-Droid / FOSS** release pipeline tile in Build Studio and updated artifact export to move all 5 APKs into `build_output/<Store>/APK/`.
   - Updated `README.md` and `size.md` with exact live FOSS release byte breakdowns, an itemized per-component storage footprint table, and a **"Which APK Should I Download?"** user guide.
 - **High-Throughput In-Place File & Folder Encryption / Decryption (`.ufmenc`) (`UfmFileCrypto.kt`, `InPlaceCryptoManager.kt`, `InPlaceCryptoDialogs.kt`, `UfmFileCryptoTest.kt`)**:
