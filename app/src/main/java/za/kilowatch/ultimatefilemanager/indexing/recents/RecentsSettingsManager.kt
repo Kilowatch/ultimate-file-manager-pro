@@ -16,6 +16,7 @@ object RecentsSettingsManager {
     private const val KEY_VIEW_MODE = "recents_view_mode" // 0: list, 1: grid
     private const val KEY_SHOW_ON_HOME_PAGE = "recents_show_on_home_page"
     private const val KEY_HOME_PAGE_COUNT = "recents_home_page_count"
+    private const val KEY_CANVAS_CARD_REMOVED = "recents_canvas_card_removed"
 
     private fun getPrefs(context: Context): SharedPreferences {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -43,7 +44,29 @@ object RecentsSettingsManager {
     }
 
     fun setShowOnHomePageEnabled(context: Context, enabled: Boolean) {
-        getPrefs(context).edit().putBoolean(KEY_SHOW_ON_HOME_PAGE, enabled).apply()
+        val editor = getPrefs(context).edit().putBoolean(KEY_SHOW_ON_HOME_PAGE, enabled)
+        if (enabled) {
+            editor.putBoolean(KEY_CANVAS_CARD_REMOVED, false)
+        }
+        editor.apply()
+    }
+
+    /**
+     * Tracks whether the user explicitly deleted the Recent Files card inside Custom Canvas
+     * Edit Mode so it is not re-inserted automatically until they re-add it via Add Card or
+     * re-enable "Show recent files on home page" in Settings.
+     */
+    fun isCanvasCardRemoved(context: Context): Boolean {
+        val prefs = getPrefs(context)
+        return try {
+            prefs.getBoolean(KEY_CANVAS_CARD_REMOVED, false)
+        } catch (_: ClassCastException) {
+            false
+        }
+    }
+
+    fun setCanvasCardRemoved(context: Context, removed: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_CANVAS_CARD_REMOVED, removed).apply()
     }
 
     /**

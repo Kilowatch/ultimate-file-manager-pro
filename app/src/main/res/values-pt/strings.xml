@@ -16691,7 +16691,7 @@ Arquivos recentes atualizados
 Mostrar arquivos recentes na página inicial
 </string>
     <string name="settings_home_recent_files_subtitle">
-Exibir arquivos recentes em uma categoria dedicada no Menu Principal (modo Categorizado Moderno)
+Exibir arquivos recentes no menu principal (modos modernos categorizados e tela personalizada)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Requer que Rastrear arquivos recentes esteja habilitado nas configurações do Storage Indexer
@@ -16746,6 +16746,15 @@ Ver tudo
 </string>
     <string name="home_recent_count_plural">
 %1$d arquivos
+</string>
+    <string name="canvas_add_recent_files_title">
+Arquivos recentes
+</string>
+    <string name="canvas_add_recent_files_desc">
+Lista rolável ao vivo de seus arquivos mais recentes
+</string>
+    <string name="canvas_recent_files_already_added">
+O cartão Arquivos recentes já está na sua tela
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

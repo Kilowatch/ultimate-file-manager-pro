@@ -16692,7 +16692,7 @@ RAR アーカイブが破損しているかサポートされていません
 ホーム ページに最近使用したファイルを表示する
 </string>
     <string name="settings_home_recent_files_subtitle">
-メインメニューの専用カテゴリに最近使用したファイルを表示します (モダンカテゴリモード)
+メイン メニューに最近使用したファイルを表示します (モダン カテゴリ化モードおよびカスタム キャンバス モード)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Storage Indexer 設定で [最近のファイルの追跡] を有効にする必要があります
@@ -16747,6 +16747,15 @@ Storage Indexer 設定で [最近のファイルの追跡] を有効にする必
 </string>
     <string name="home_recent_count_plural">
 %1$d ファイル
+</string>
+    <string name="canvas_add_recent_files_title">
+最近のファイル
+</string>
+    <string name="canvas_add_recent_files_desc">
+最新ファイルのライブスクロール可能なリスト
+</string>
+    <string name="canvas_recent_files_already_added">
+最近のファイル カードはすでにキャンバス上にあります
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

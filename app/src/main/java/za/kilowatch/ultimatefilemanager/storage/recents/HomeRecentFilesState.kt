@@ -1,6 +1,7 @@
 package za.kilowatch.ultimatefilemanager.storage.recents
 
 import za.kilowatch.ultimatefilemanager.indexing.recents.RecentFileItem
+import za.kilowatch.ultimatefilemanager.storage.MainMenuViewModeManager
 
 const val HOME_RECENTS_MIN_COUNT = 1
 const val HOME_RECENTS_DEFAULT_COUNT = 5
@@ -64,4 +65,13 @@ fun resolveHomeRecentFilesState(
     if (capped.isNotEmpty()) return HomeRecentFilesState.Ready(capped)
     if (isLoading) return HomeRecentFilesState.Loading
     return HomeRecentFilesState.Empty
+}
+
+/**
+ * Returns true when [mode] supports the mobile Home Page Recent Files experience
+ * (Modern Categorized category or Custom Canvas bento card).
+ */
+fun isHomeRecentFilesSupportedMode(mode: MainMenuViewModeManager.ViewMode): Boolean {
+    return mode == MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED ||
+        mode == MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS
 }

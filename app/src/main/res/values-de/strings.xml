@@ -16677,7 +16677,7 @@ Neueste Dateien sind aktuell
 Aktuelle Dateien auf der Startseite anzeigen
 </string>
     <string name="settings_home_recent_files_subtitle">
-Aktuelle Dateien in einer speziellen Kategorie im Hauptmenü anzeigen (moderner kategorisierter Modus)
+Aktuelle Dateien im Hauptmenü anzeigen (moderner kategorisierter und benutzerdefinierter Canvas-Modus)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Erfordert die Aktivierung von „Zuletzt verwendete Dateien verfolgen“ in den Speicherindexer-Einstellungen
@@ -16732,6 +16732,15 @@ Alle anzeigen
 </string>
     <string name="home_recent_count_plural">
 %1$d Dateien
+</string>
+    <string name="canvas_add_recent_files_title">
+Aktuelle Dateien
+</string>
+    <string name="canvas_add_recent_files_desc">
+Live scrollbare Liste Ihrer neuesten Dateien
+</string>
+    <string name="canvas_recent_files_already_added">
+Die Karte „Zuletzt verwendete Dateien“ befindet sich bereits auf Ihrer Leinwand
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

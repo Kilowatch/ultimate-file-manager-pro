@@ -6432,7 +6432,7 @@ Ustawienia gracza
 Pokaż najnowsze pliki na stronie głównej
 </string>
     <string name="settings_home_recent_files_subtitle">
-Wyświetl najnowsze pliki w dedykowanej kategorii w menu głównym (tryb nowoczesnej kategorii)
+Wyświetl najnowsze pliki w menu głównym (tryby nowoczesnej kategorii i niestandardowej kanwy)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Wymaga włączenia opcji Śledź najnowsze pliki w ustawieniach narzędzia Storage Indexer
@@ -6487,6 +6487,15 @@ Zobacz wszystkie
 </string>
     <string name="home_recent_count_plural">
 %1$d plików
+</string>
+    <string name="canvas_add_recent_files_title">
+Najnowsze pliki
+</string>
+    <string name="canvas_add_recent_files_desc">
+Przewijana na żywo lista najnowszych plików
+</string>
+    <string name="canvas_recent_files_already_added">
+Karta Ostatnie pliki jest już na Twoim obszarze roboczym
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

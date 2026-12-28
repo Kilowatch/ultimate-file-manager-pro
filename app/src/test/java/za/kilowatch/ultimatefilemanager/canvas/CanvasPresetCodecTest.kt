@@ -88,4 +88,36 @@ class CanvasPresetCodecTest {
         assertNull(summary.resolvedState.cards[3].storageMountPath)
         assertNull(summary.resolvedState.cards[3].storageId)
     }
+
+    @Test
+    fun recentFilesCard_isPreservedUnredactedInPresetsAndImportPreview() {
+        val recentCard = CanvasCard(
+            id = "recent_files_card",
+            type = CanvasCardType.RECENT_FILES,
+            label = "Recent Files",
+            orderIndex = 0,
+            spanX = 4,
+            spanY = 2
+        )
+        val redacted = CanvasPresetCodec.redactSensitiveData(listOf(recentCard))
+        assertEquals(0, redacted.redactedCount)
+        assertFalse(redacted.sanitizedCards.first().isPlaceholder)
+        assertEquals(CanvasCardType.RECENT_FILES, redacted.sanitizedCards.first().type)
+
+        val decoded = CanvasPresetCodec.PresetDecodeResult.Success(
+            state = CanvasState(cards = listOf(recentCard)),
+            wallpaperBytes = null,
+            wallpaperMime = null,
+            redactedCount = 0
+        )
+        val summary = CanvasPresetCodec.buildImportPreview(
+            decoded = decoded,
+            knownTileIds = emptySet(),
+            pathExists = { false },
+            storageExists = { false }
+        )
+        assertEquals(1, summary.totalCards)
+        assertEquals(0, summary.missingCount)
+        assertFalse(summary.resolvedState.cards.first().isPlaceholder)
+    }
 }

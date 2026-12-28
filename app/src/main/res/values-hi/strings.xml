@@ -16691,7 +16691,7 @@ RAR संग्रह दूषित या असमर्थित है
 होम पेज पर हाल की फ़ाइलें दिखाएँ
 </string>
     <string name="settings_home_recent_files_subtitle">
-मुख्य मेनू पर एक समर्पित श्रेणी में हाल की फ़ाइलें प्रदर्शित करें (आधुनिक वर्गीकृत मोड)
+मुख्य मेनू पर हाल की फ़ाइलें प्रदर्शित करें (आधुनिक वर्गीकृत और कस्टम कैनवास मोड)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 स्टोरेज इंडेक्सर सेटिंग्स में ट्रैक हालिया फ़ाइलों को सक्षम करने की आवश्यकता है
@@ -16746,6 +16746,15 @@ RAR संग्रह दूषित या असमर्थित है
 </string>
     <string name="home_recent_count_plural">
 %1$d फ़ाइलें
+</string>
+    <string name="canvas_add_recent_files_title">
+हाल की फ़ाइलें
+</string>
+    <string name="canvas_add_recent_files_desc">
+आपकी नवीनतम फ़ाइलों की लाइव स्क्रॉल करने योग्य सूची
+</string>
+    <string name="canvas_recent_files_already_added">
+हालिया फ़ाइलें कार्ड पहले से ही आपके कैनवास पर है
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

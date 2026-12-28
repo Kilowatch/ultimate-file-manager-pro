@@ -16,6 +16,17 @@ import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.indexing.recents.RecentFileItem
 
 /**
+ * Shared callbacks for interactive actions inside both the Modern Categorized Recent Files
+ * category and the Custom Canvas Recent Files bento card.
+ */
+data class HomeRecentFilesCallbacks(
+    val onFileClick: (RecentFileItem, View?) -> Unit,
+    val onViewAllClick: () -> Unit,
+    val onGrantPermissionClick: () -> Unit,
+    val onOpenSettingsClick: () -> Unit
+)
+
+/**
  * Shared view binder used by both inline rows (<= [HOME_RECENTS_INLINE_THRESHOLD] items)
  * and [HomeRecentFilesListAdapter.ViewHolder] (> [HOME_RECENTS_INLINE_THRESHOLD] items).
  */
@@ -27,14 +38,22 @@ fun bindHomeRecentFileViews(
     txtMeta: TextView?,
     item: RecentFileItem,
     showTopDivider: Boolean,
-    scope: CoroutineScope?
+    scope: CoroutineScope?,
+    primaryTextColor: Int? = null,
+    secondaryTextColor: Int? = null
 ) {
     divider?.visibility = if (showTopDivider) View.VISIBLE else View.GONE
     txtName?.text = item.displayName
+    if (primaryTextColor != null) {
+        txtName?.setTextColor(primaryTextColor)
+    }
 
     val meta = formatHomeRecentMeta(context, item)
     if (meta.isNotEmpty()) {
         txtMeta?.text = meta
+        if (secondaryTextColor != null) {
+            txtMeta?.setTextColor(secondaryTextColor)
+        }
         txtMeta?.visibility = View.VISIBLE
     } else {
         txtMeta?.text = ""
@@ -130,7 +149,10 @@ fun cancelHomeRecentThumbnailsIn(container: ViewGroup) {
  */
 class HomeRecentFilesListAdapter(
     var scope: CoroutineScope?,
-    var onItemClick: ((RecentFileItem, View?) -> Unit)?
+    var onItemClick: ((RecentFileItem, View?) -> Unit)?,
+    var primaryTextColor: Int? = null,
+    var secondaryTextColor: Int? = null,
+    var onItemLongClick: (() -> Boolean)? = null
 ) : ListAdapter<RecentFileItem, HomeRecentFilesListAdapter.ViewHolder>(DIFF_CALLBACK) {
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -138,12 +160,16 @@ class HomeRecentFilesListAdapter(
         val imgThumb: ImageView? = itemView.findViewById(R.id.imgRecentThumb)
         val txtName: TextView? = itemView.findViewById(R.id.txtRecentFileName)
         val txtMeta: TextView? = itemView.findViewById(R.id.txtRecentFileMeta)
+        val imgChevron: ImageView? = itemView.findViewById(R.id.imgRecentChevron)
         var boundItem: RecentFileItem? = null
 
         init {
             itemView.setOnClickListener {
                 val item = boundItem ?: return@setOnClickListener
                 onItemClick?.invoke(item, imgThumb)
+            }
+            itemView.setOnLongClickListener {
+                onItemLongClick?.invoke() ?: false
             }
         }
     }
@@ -165,8 +191,13 @@ class HomeRecentFilesListAdapter(
             txtMeta = holder.txtMeta,
             item = item,
             showTopDivider = position > 0,
-            scope = scope
+            scope = scope,
+            primaryTextColor = primaryTextColor,
+            secondaryTextColor = secondaryTextColor
         )
+        secondaryTextColor?.let { color ->
+            holder.imgChevron?.imageTintList = android.content.res.ColorStateList.valueOf(color)
+        }
     }
 
     override fun onCurrentListChanged(

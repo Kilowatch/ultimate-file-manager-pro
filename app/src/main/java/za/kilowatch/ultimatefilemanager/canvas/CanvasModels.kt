@@ -13,12 +13,17 @@ enum class CanvasCardType {
     PINNED_FILE,
     IMAGE_TILE,
     STORAGE_BAR,
-    MAIN_MENU_TILE;
+    MAIN_MENU_TILE,
+    RECENT_FILES;
 
     fun allowedSizes(): List<CanvasCardSize> = when (this) {
         STORAGE_BAR -> listOf(
             CanvasCardSize.S2x1,
             CanvasCardSize.S4x1,
+            CanvasCardSize.S4x2
+        )
+        RECENT_FILES -> listOf(
+            CanvasCardSize.S2x2,
             CanvasCardSize.S4x2
         )
         PINNED_FOLDER,
@@ -40,6 +45,7 @@ enum class CanvasCardType {
         IMAGE_TILE -> CanvasCardSize.S2x2
         STORAGE_BAR -> CanvasCardSize.S4x1
         MAIN_MENU_TILE -> CanvasCardSize.S2x1
+        RECENT_FILES -> CanvasCardSize.S4x2
     }
 
     fun clampSize(spanX: Int, spanY: Int): CanvasCardSize {

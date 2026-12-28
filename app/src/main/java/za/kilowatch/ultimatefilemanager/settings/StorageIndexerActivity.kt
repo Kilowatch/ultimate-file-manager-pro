@@ -198,6 +198,7 @@ class StorageIndexerActivity : AppCompatActivity() {
     }
 
     private fun refreshHomeRecentFilesIndexerUi() {
+        val dividerToggle = findViewById<View?>(R.id.dividerHomeRecentFilesIndexer)
         val switchHome = findViewById<MaterialSwitch?>(R.id.switchHomeRecentFiles) ?: return
         val rowToggle = findViewById<View?>(R.id.rowHomeRecentFilesToggle)
         val txtSubtitle = findViewById<TextView?>(R.id.txtHomeRecentFilesIndexerSubtitle)
@@ -205,6 +206,9 @@ class StorageIndexerActivity : AppCompatActivity() {
         val rowCount = findViewById<View?>(R.id.rowHomeRecentFilesCount)
         val txtCountValue = findViewById<TextView?>(R.id.txtHomeRecentFilesCountIndexerValue)
 
+        val supportedLayout = za.kilowatch.ultimatefilemanager.storage.recents.isHomeRecentFilesSupportedMode(
+            za.kilowatch.ultimatefilemanager.storage.MainMenuViewModeManager.loadViewMode(this)
+        )
         val showOnHome = RecentsSettingsManager.isShowOnHomePageEnabled(this)
         val trackingEnabled = RecentsSettingsManager.isEnabled(this)
         val count = RecentsSettingsManager.getHomePageCount(this)
@@ -217,7 +221,10 @@ class StorageIndexerActivity : AppCompatActivity() {
         )
         txtCountValue?.text = HomeRecentCountDialog.formatCountSubtitle(this, count)
 
-        val countVisibility = if (showOnHome) View.VISIBLE else View.GONE
+        val toggleVisibility = if (supportedLayout) View.VISIBLE else View.GONE
+        val countVisibility = if (supportedLayout && showOnHome) View.VISIBLE else View.GONE
+        dividerToggle?.visibility = toggleVisibility
+        rowToggle?.visibility = toggleVisibility
         dividerCount?.visibility = countVisibility
         rowCount?.visibility = countVisibility
         rowCount?.alpha = if (trackingEnabled) 1f else 0.7f

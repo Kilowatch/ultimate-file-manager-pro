@@ -1,208 +1,189 @@
-# Implementation Plan: Tools Suite Full Audit, Defect Remediation & Per-Tool Verification
+# Implementation Plan: Reliable Recent Files Refresh Fix & Custom Canvas Mode Support (Mobile)
 
 ## Goals
-Remediate every defect identified in `.plans/spec.md` across all **40 Tools Hub features** (14 PDF, 8 Image, 7 Video, 7 Audio, 4 Utilities) plus shared infrastructure, release R8/ProGuard safety, zero-telemetry compliance, and Android TV D-pad UX, and verify **every single tool individually** with real output-content assertions:
-- **Zero telemetry & clean release builds:** Remove merged `ai.onnxruntime.TelemetryInitializer`; add surgical R8 keep rules for ONNX Runtime & Tesseract; replace blanket PDFBox wildcard to maintain >80% R8 scores.
-- **Shared infrastructure hardened:** Collision-safe Local/SAF/Network output publishing, `cacheDir/unified_picker` cleanup, "Open File" + non-trapping "Open Folder" + Network folder open in completion dialog, `adjustResize` + `WindowInsetsCompat.Type.ime()` on all tool activities, and consistent browser entry points.
-- **All 40 tools confirmed working individually:** Including user-reported **Change Video Speed** (`vid_speed`) and **Watermark PDF** (`pdf_watermark`), critical data-loss fix in **Remove Location** (`img_remove_location`), and all remaining PDF, Image, Video, Audio, and Utility defects.
-- **1-to-1 per-tool task & verification structure:** Organized into independent modules/tracks so `/tasks` generates one task per tool and `/implement` can parallelize safely across independent subsystems (PDF, Image, Video/Audio Native C++, Utilities/Infra).
+Implement the updated [spec.md](file:///F:/Share/UFM/.plans/spec.md) for GitHub Issue #100:
+1. **Fix the stuck *"Loading recent files…"* bug & guarantee reliable refresh on every Main Menu return:** Eliminate the `Lifecycle.State.RESUMED` early-return bug inside `StorageBrowserActivity.onResume()`, fix the `repeatOnLifecycle(RESUMED)` vs. `refresh()` race, and prevent silent `notifyItemChanged` drops in `StorageAdapter`.
+2. **Add Custom Canvas mode support (`CanvasCardType.RECENT_FILES`):** Deliver a movable, resizable (`4×2` default; `4×2` and `2×2` allowed), stylable bento **Recent Files** card on Mobile Custom Canvas that shares the exact same `RecentsSettingsManager` toggle, custom count (`1`–`200`, default `5`), live `HomeRecentFilesState`, async thumbnails/fallback icons, tap-to-open action, *"View all"* action, and empty/permission/tracking-disabled states as Modern Categorized mode.
+3. **Preserve strict Mobile-only isolation & backward compatibility:** Keep Android TV untouched, keep `CanvasState.CURRENT_SCHEMA_VERSION = 1` for backward-compatible presets/backups, and sync all new/updated strings across all 18 locales.
 
 ---
 
 ## Architecture Overview
 
-### 1. Shared Foundation Layer (Unblocks All Categories)
-- **Unified EXIF-Aware Image Decoder (`ToolImageDecoder.kt`):** Single OOM-safe, bounded-memory bitmap decoder shared by `ImageCompressActivity`, `BackgroundRemoverActivity`, `ImageOcrActivity`, `PhotoQrScannerActivity`, `PhotoCollageActivity`, `PdfConverter`, and `GifCreatorActivity`. Supports RAW (`DngDecodeHelper`), JXL (`JxlCoder`), HEIC/HEIF/AVIF (`HeifCoder` / `ImageDecoder`), and standard formats (`BitmapFactory`), applying full `androidx.exifinterface.media.ExifInterface` orientation (90°/180°/270° + horizontal/vertical flips) and optional white-background alpha matting for opaque outputs (JPEG/PDF/QR).
-- **Shared Encrypted-PDF Password Flow (`PdfPasswordPromptHelper.kt`):** UFMStandard glass password dialog (`bg_dialog_glass`, `R.style.UFM_Dialog`, embedded buttons) reused across `PdfPageToolsActivity`, `PdfMergeSplitActivity`, and `PdfEditSignActivity`. Detects `InvalidPasswordException` / encrypted PDFs before work, prompts for password, retries on wrong password, and passes the verified password into `PdfToolboxEngine`.
-- **Shared Staging, Publishing & Completion (`ToolFileStagingHelper.kt`, `ToolPickerHelper.kt`):**
-  - Network/Cloud publishing checks remote directory listings to auto-suffix colliding filenames and uses `uploadStream(...)` where supported instead of double-buffering via `openOutputStream(...)`.
-  - Tracks and cleans up `cacheDir/unified_picker/` downloads, deletes partial outputs on error/cancellation, registers new Local/SAF files with `UfmApplication.indexingRepository.notifyFileCreatedOrModified(...)`, checks `canWrite()` in `defaultOutputDirectory()`, and handles cross-mount renames via copy+delete fallback.
-  - Completion dialog adds **"Open File"** (single output via `FileViewerRouter`), resolves volume root via `IndexingRepository.resolveStorageForPath(...)` + `EXTRA_FOCUS_PATH` for non-trapping **"Open Folder"**, and launches `NetworkBrowserActivity` for remote destinations.
+```
+RecentsSettingsManager (ufm_recents_prefs — already in SettingsBackupManager)
+   ├── KEY_ENABLED (existing, default true)
+   ├── KEY_SHOW_ON_HOME_PAGE (existing, default false)
+   ├── KEY_HOME_PAGE_COUNT (existing, Int, default 5, clamped 1..200)
+   └── KEY_CANVAS_CARD_REMOVED (new, default false — reset on Settings toggle ON / Add Card)
+            │
+            ▼
+StorageBrowserActivity (Mobile, !isTv, !isAnyPickerMode)
+   ├── Tracks isActivityResumed (true in onResume BEFORE applyViewMode; false in onPause)
+   ├── shouldShowHomeRecentFiles() -> true for MODERN_CATEGORIZED or CUSTOM_CANVAS when enabled
+   ├── Single source of truth: currentHomeRecentFilesState + shared HomeRecentFilesCallbacks
+   ├── Observes RecentsRepository.observeRecentFiles(limit) via repeatOnLifecycle(STARTED)
+   ├── Triggers lightweight RecentsRepository.refresh(forceFullScan) on EVERY onResume()
+   └── dispatchHomeRecentFilesState(state)
+            ├──► StorageAdapter.updateHomeRecentFilesState(state)         [Modern Categorized]
+            └──► CustomCanvasController.updateHomeRecentFilesState(state) [Custom Canvas]
+                        │
+                        ▼
+                 CustomCanvasCardBinder (CanvasCardType.RECENT_FILES)
+                    ├── Inflates item_canvas_card_recent_files.xml (glass/contrast styled)
+                    ├── Ready: scrollable RecyclerView (HomeRecentFilesListAdapter) + "View all"
+                    ├── Loading / Empty / Permission / TrackingDisabled: inline status + action
+                    └── In-place state updates (no full canvas rebuild, preserves scroll position)
+```
 
-### 2. Native FFmpeg / LAME / RNNoise Pipeline Overhaul (`app/src/main/cpp/ffmpeg_jni.c`)
-All 7 Video tools and 7 Audio tools execute through `FFmpegMediaHelper.kt` -> `ffmpeg_jni.c` (bundled LGPL FFmpeg 8.1.2 + libmp3lame 3.100 + Mozilla RNNoise). Key architectural fixes:
-- **Unified Packet/Frame Accounting:** Every native function tracks `written_packets` / `written_samples` and returns failure (`JNI_FALSE`) if 0 frames/packets were written — eliminating false-success empty `.mp4`/`.gif`/`.m4a`/`.mp3` files.
-- **Universal EOF Flushing:** Drain `dec_ctx` (`avcodec_send_packet(dec_ctx, NULL)`), `SwrContext` (`swr_convert(..., NULL, 0)`), `libavfilter` (`av_buffersrc_add_frame_flags(src_ctx, NULL, 0)`), RNNoise synthesis tail, and remaining `< frame_size` samples in `AVAudioFifo` before flushing `enc_ctx`.
-- **`nativeTransformVideo` Redesign (fixes `vid_speed`, `vid_crop`, `vid_rotate`):**
-  1. Read `AV_PKT_DATA_DISPLAYMATRIX` from `in_v->codecpar->coded_side_data` via `av_display_rotation_get` and prepend auto-rotation (`transpose` / `hflip,vflip`) before user filters so portrait smartphone videos are always upright.
-  2. Delay `buffer` filter init until frame 0 is decoded (preventing `AV_PIX_FMT_NONE` failure); propagate `sample_aspect_ratio`.
-  3. **Eliminate hardcoded 30 fps `yuv_f->pts = frame_pts++`:** Rescale real `filt_f->pts` from `av_buffersink_get_time_base(sink_ctx)` to `enc_ctx->time_base` (and chain `fps=<target_fps>` when speed changes) so `setpts` speed multipliers genuinely scale playback speed & duration.
-  4. **Audio speed & codec handling:** Add `audio_filter` parameter (e.g., chained `atempo` for `vid_speed` when unmuted) or AAC transcode fallback when input audio codec is not MP4-compatible.
-  5. Properly drain `avcodec_receive_packet` on `AVERROR(EAGAIN)` for `h264_mediacodec` and use `write_header_faststart()`.
-- **`nativeVideoToGif` Redesign (`vid_to_gif`):** Break out of read loop immediately on `sec > end_sec`; replace fixed `AV_PIX_FMT_RGB8` with `libavfilter` `split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse` + `fps=<fps>,scale=<w>:-1:flags=lanczos` + input `DISPLAYMATRIX` auto-rotation (fixing colors, FPS drift, portrait orientation, and delayed `pix_fmt`).
-- **`nativeTrimMedia` & `nativeJoinVideos` Redesign (`vid_trim`, `vid_remove_audio`, `aud_cut`, `vid_join`):** Exclude `AV_DISPOSITION_ATTACHED_PIC`; respect `in_ctx->start_time`; require IDR keyframe for video trim start; unify `common_base_ts` across streams; remove `start_sec - 0.5` hack for audio-only trim; in `nativeJoinVideos`, validate clip compatibility and transcode/normalize mismatched clips (including silent-track padding) instead of corrupting via blind stream copy.
-- **Audio DSP Fixes (`aud_video_to_mp3`, `aud_convert`, `aud_join`, `aud_remove_silence`, `aud_speed_pitch`, `aud_voice_cleaner`):**
-  - Finalize or disable LAME VBR/Xing placeholder tag (`lame_set_bWriteVbrTag(gfp, 0)` or write finalized tag at offset 0).
-  - Resample AAC to valid MPEG-4 sample rates; fix Opus `AV_SAMPLE_FMT_FLTP`.
-  - Prepend `aresample=44100` before `asetrate` and chain dual `atempo` filters for full `0.25×–4.0×` compensation in `aud_speed_pitch`.
-  - Add `start_periods=1` + EOF filtergraph drain in `aud_remove_silence`.
-  - Add 480-sample dry delay ring buffer aligned to RNNoise's 10 ms overlap-add latency + output clamping `[-1.0f, 1.0f]` in `aud_voice_cleaner`.
+### Root Cause Summary (Stuck on *"Loading recent files…"*)
+1. **Primary cause (`StorageBrowserActivity.kt:7559`):** `onResume()` calls `applyViewMode()` → `syncHomeRecentFilesLifecycle()`, which checked `if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return`. In Android `AppCompatActivity`, `lifecycle.currentState` is still `Lifecycle.State.STARTED` throughout `onResume()` (advancing to `RESUMED` only after `onPostResume()`), so `syncHomeRecentFilesLifecycle()` returned early 100% of the time—leaving `homeRecentsObserveJob`, `homeRecentsRefreshJob`, and `homeRecentsWatcher` unstarted and the UI permanently stuck on `"Loading recent files…"`.
+2. **Secondary race (`StorageBrowserActivity.kt:7590, 7650`):** `repeatOnLifecycle(Lifecycle.State.RESUMED)` delayed Room collection until after `onPostResume()`, while `triggerHomeRecentsRefresh` ran immediately and its `finally` block checked `Lifecycle.State.RESUMED`, risking `homeRecentsIsInitialLoading` never clearing to `false` when the DB was empty.
+3. **Subtle drop (`StorageAdapter.kt:120–128`):** If `rv.isComputingLayout` remained true when `rv.post { dispatchChange() }` ran, `notifyItemChanged` swallowed `IllegalStateException` without falling back to `safeNotifyDataSetChanged()`.
 
-### 3. PDF Engine Overhaul (`PdfToolboxEngine.kt` + PDF Activities)
-- **Watermark (`pdf_watermark`):** Use `page.cropBox ?: page.mediaBox` (with `lowerLeftX`/`lowerLeftY`) and `page.rotation`, dynamically scale font size to page dimensions, compute true centered rotated `Matrix`, use clearly visible default contrast + configurable opacity/color/style (centered diagonal, tiled, corners), and verify rendered watermark pixels in tests.
-- **Unicode & Line Wrapping (`word_to_pdf`, `markdown_to_pdf`, `pdf_watermark`, `pdf_edit_sign`, `pdf_ocr_searchable`):** Map common Unicode punctuation (`“”‘’—–•…`) to WinAnsi-safe equivalents (or bundle/load Unicode TTF via `PDType0Font` when non-Latin characters appear) and wrap lines via real `font.getStringWidth(...)` measurement.
-- **Document Structure Fidelity:** Strip illegal XML 1.0 control chars in `pdf_to_word`; parse `<w:br/>`, `<w:tab/>`, tables, headings, bold in `word_to_pdf`; visit GFM `TableBlock`/`TableRow`/`TableCell`, `HardLineBreak`, `ThematicBreak`, inline formatting, and fix `•` bullet in `markdown_to_pdf`; recurse `PDFormXObject` + deduplicate in `pdf_extract_images`; proportional scaling & rotation-aware OCR coordinate transforms in `pdf_to_images` / `pdf_ocr_searchable`.
-
-### 4. Image & Privacy Fixes (`ExifPrivacyManager`, `ImageCompressActivity`, `BackgroundRemover`, `ImageOcr`, `PhotoQrScanner`, `PhotoCollage`)
-- Replace overloaded `outputDir == null` in `ExifPrivacyManager` with explicit `ExifCleanDestinationMode` enum (eliminating the `"Save cleaned copies"` in-place overwrite data-loss bug), publish SAF/Network picks via `ToolFileStagingHelper`, and strip all GPS tags + XMP GPS/location nodes.
-- Fix `ImageCompressActivity` Online Storage resolution (`OnlineStorageRepository`), SMB Server Mode prefix stripping, PNG Exact Size byte/extension mismatch, Resize `0×0` crash & single-dimension proportional scaling, and `formatSize()` `"$bytes B"` bug.
-- Fix `BackgroundRemoverActivity` stale `resultBitmap` bug, alpha-mask caching for instant background switching, and degenerate matte normalization; fix `OfflineOcrEngine` atomic `eng.traineddata` extraction and sealed result errors; fix `PhotoQrScannerActivity` white-matte alpha compositing, `ALSO_INVERTED`, and 90°-rotated barcode fallback; fix `PhotoCollageActivity` uniform gutter math, templates for 5/7/9 photos, and photo list management.
+### Key Architectural Decisions
+1. **Explicit `isActivityResumed` Lifecycle Guard + `repeatOnLifecycle(STARTED)`:**
+   - Set `isActivityResumed = true` at the top of `StorageBrowserActivity.onResume()` (before `applyViewMode()`) and `isActivityResumed = false` at the top of `onPause()` (before `stopHomeRecentFilesSync()`).
+   - Gate `syncHomeRecentFilesLifecycle()`, `RecentsChangeWatcher`, `triggerHomeRecentsRefresh` `finally`, and `homeRecentsReadPermissionLauncher` on `isActivityResumed` (still preventing `onCreate()` cold-start and post-`onPause()` animated `applyViewMode` restarts).
+   - Collect `observeRecentFiles` inside `repeatOnLifecycle(Lifecycle.State.STARTED)` so collection begins immediately in `onResume()` and stops cleanly in `onPause()`.
+   - Always call `triggerHomeRecentsRefresh(...)` on every `onResume()` when enabled so returning from any screen/app refreshes the list.
+2. **Single Shared State & Callbacks Hub (`HomeRecentFilesCallbacks`):**
+   - Introduce `HomeRecentFilesCallbacks` in `HomeRecentFilesState.kt` (plain Kotlin data class with 4 lambdas, zero Android `Log`).
+   - Hold `currentHomeRecentFilesState` in `StorageBrowserActivity` and dispatch to both `storageAdapter` and `customCanvasController` via `dispatchHomeRecentFilesState(...)`.
+3. **Custom Canvas `CanvasCardType.RECENT_FILES` & Edit-Mode Touch Isolation:**
+   - Add `CanvasCardType.RECENT_FILES` (`allowedSizes = [S2x2, S4x2]`, `defaultSize = S4x2`) while keeping `CanvasState.CURRENT_SCHEMA_VERSION = 1` so older versions gracefully skip unknown card types via `CanvasCard.fromJson`.
+   - In `CustomCanvasView.kt`, wrap each bound `cardView` inside a lightweight `CardContentHost(context, interceptAll = editMode)` `FrameLayout` so in **Edit Mode**, touches never leak into the card's inner `RecyclerView` or buttons (bubbling cleanly to `wrapper`'s drag listener while sibling overlay buttons work normally), and in **Normal Mode**, scrolling and tapping inside the `RECENT_FILES` card work naturally.
+   - Inside `item_canvas_card_recent_files.xml`, attach the same directional `OnItemTouchListener` on `recyclerCanvasRecentFiles` (`parent?.requestDisallowInterceptTouchEvent(canScrollInDirection)`) so vertical scrolling inside the card works smoothly inside `canvasScrollView` (`NestedScrollView`) and hands off cleanly at top/bottom edges.
+4. **Canvas Visibility & Auto-Placement Semantics:**
+   - When `RecentsSettingsManager.isShowOnHomePageEnabled(context)` is `false`: `CustomCanvasController.renderGrid()` filters out `CanvasCardType.RECENT_FILES` from rendered cards while preserving its saved entry (position/size/style) in `state.cards`.
+   - When `isShowOnHomePageEnabled` is `true` and `state.cards` has no `RECENT_FILES` card and `!RecentsSettingsManager.isCanvasCardRemoved(context)`: auto-insert a `4×2` `RECENT_FILES` card directly after the first `STORAGE_BAR` card (or at index 0) and persist.
+   - Deleting the `RECENT_FILES` card in Edit Mode removes it from `state.cards` and sets `setCanvasCardRemoved(context, true)` (without disabling Modern Categorized); toggling the setting ON in Settings or adding the card via **Add Card** resets `setCanvasCardRemoved(context, false)` (and **Add Card** also enables `setShowOnHomePageEnabled(context, true)` + notifies `StorageBrowserActivity` to start live syncing immediately).
+5. **Adaptive Contrast Inside Custom Canvas Card:**
+   - Support optional `primaryTextColor: Int?` / `secondaryTextColor: Int?` overrides on `bindHomeRecentFileViews` and `HomeRecentFilesListAdapter` so rows inside a Custom Canvas card inherit `CustomCanvasCardBinder.resolveTextColor(globalStyle)` (matching the wallpaper's Light/Dark/Auto contrast mode!).
 
 ---
 
 ## Files to Create
 
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolImageDecoder.kt` — Unified EXIF-Aware Image Decoder
-- **What:** OOM-safe bounded decoder supporting RAW (`DngDecodeHelper`), JXL (`JxlCoder`), HEIC/HEIF/AVIF (`HeifCoder`/`ImageDecoder`), and standard `BitmapFactory` formats, with `androidx.exifinterface.media.ExifInterface` orientation (rotation + mirror flips) and optional white-background alpha matting.
-- **Key details:** Pure helper API `decodeBounded(context, fileOrPath, maxDim, matteWhiteForOpaque = false): Bitmap?` + `decodeDimensions(context, fileOrPath): Pair<Int, Int>?`.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfPasswordPromptHelper.kt` — Shared Encrypted PDF Password Dialog
-- **What:** UFMStandard glass dialog (`bg_dialog_glass`, `R.style.UFM_Dialog`, embedded buttons, Mobile & TV compliant) prompting for a PDF password when `InvalidPasswordException` or encryption is detected.
-- **Key details:** `suspend fun promptPasswordIfNeeded(activity: AppCompatActivity, file: File): String?` (returns `""` if unencrypted, verified password string if unlocked, or `null` if user cancelled).
-
-### `app/src/main/res/layout/activity_exif_tools_tv.xml` — Android TV Layout for Remove Location / EXIF Tools
-- **What:** Dedicated TV layout pair for `ExifToolsActivity` following UFMStandard (72dp TV header, `selector_tv_button` 3-state focus/selected/unfocused controls, D-pad navigable destination & preset cards, fading vertical scrollbar).
-- **Key details:** Matches view IDs used by `ExifToolsActivity` (switching via `isTv = DeviceUtils.isTvDevice(this)` in existing `ExifToolsActivity` — one Activity class, two layouts).
-
-### `app/src/main/res/layout/dialog_pdf_password.xml` & `app/src/main/res/layout/dialog_pdf_password_tv.xml` — Glass Password Prompt Layouts
-- **What:** UFMStandard glass dialog layouts (Mobile & TV) with `TextInputLayout` (OutlinedBox, password toggle), embedded Primary/Cancel `MaterialButton`s.
-
-### `app/src/test/java/za/kilowatch/ultimatefilemanager/tools/` — Pure-JUnit Verification Suites
-- `ToolsAudioVideoFilterTests.kt` — Tests `aud_speed_pitch` filter string generation (48 kHz/16 kHz/44.1 kHz, chained `atempo` across `0.25×–4.0×`), `aud_remove_silence` filter params, `vid_speed` `setpts` + `atempo` mapping, and timestamp validation.
-- `ToolsPdfEngineLogicTests.kt` — Tests `PdfPageRangeParser`, XML 1.0 control-char stripping in `pdf_to_word`, Unicode/WinAnsi normalization, watermark coordinate/scaling math, and crop margin validation.
-- `ToolsImageExifLogicTests.kt` — Tests `TargetSizeCalculator` (including unreachable targets & already-smaller inputs), `CollageLayoutTemplates` (2–9 photos, ≥2 templates each), uniform gutter math, resize validation (`0×0`, single-dimension), and `ExifCleanDestinationMode` non-destructive routing.
-
-### `app/src/androidTest/java/za/kilowatch/ultimatefilemanager/tools/ToolsSuiteVerificationTest.kt` — On-Device End-to-End Functional Verification Suite
-- **What:** Instrumented tests generating synthetic test PDFs (standard, rotated 90°, large 2000pt, encrypted, blank-page, embedded Form XObject image), test images (EXIF-rotated portrait, transparent PNG, inverted QR, transparent QR, high-res), test videos (30fps/60fps/portrait rotated with audio), and test audio (48 kHz tone, 44.1 kHz with silence, MP3 with cover art, noisy speech), executing each tool engine and asserting **real output content** (duration ratio for `vid_speed`, rendered pixel diff for `pdf_watermark`, stripped GPS+XMP & intact original for `img_remove_location`, non-truncated audio & aligned RNNoise output, valid `.docx` XML, etc.).
+### `app/src/main/res/layout/item_canvas_card_recent_files.xml` — Custom Canvas bento card layout for `RECENT_FILES`
+- **What:** Full bento card layout with root `MaterialCardView` (`@+id/canvasCardSurface`), compact header (`ic_history`, `@+id/txtCanvasRecentTitle`, `@+id/txtCanvasRecentCount`, `@+id/btnCanvasRecentViewAll`), and body container holding `@+id/recyclerCanvasRecentFiles` (`android:scrollbars="vertical"`, `android:fadeScrollbars="true"`, `clipToPadding="false"`) plus `@+id/layoutCanvasRecentStatus` (`progressHomeRecents`, `txtHomeRecentStatusMessage`, `btnHomeRecentAction`).
+- **Key details:** Follows `UFMStandard` scrollbars and `48dp` minimum touch targets on `btnHomeRecentAction` / `btnCanvasRecentViewAll`.
 
 ---
 
 ## Files to Modify
 
-### A. Build, Manifest & R8
-- **`app/src/main/AndroidManifest.xml` (L1399–1445, L725–727, providers):**
-  - Remove `ai.onnxruntime.TelemetryInitializer` via `tools:node="remove"`.
-  - Add `android:windowSoftInputMode="adjustResize"` to all 11 new tool activities.
-  - Add `android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"` to `VaultActivity`.
-- **`app/proguard-rules.pro` (L303, L337–339, new surgical rules):**
-  - Add surgical keep rules for the 13 JNI-referenced `ai.onnxruntime.*` classes and `TessBaseAPI.onProgressValues` / native methods.
-  - Replace blanket `-keep class com.tom_roush.pdfbox.** { *; }` with surgical rules relying on `pdfbox-android` consumer ProGuard rules.
-- **`app/src/main/cpp/lame/config.h` (L26, L30):**
-  - Guard `SIZEOF_LONG` / `SIZEOF_UNSIGNED_LONG` with `#ifdef __LP64__ 8 #else 4` for 32-bit ARM correctness.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/recents/HomeRecentFilesState.kt` — Add shared layout-mode helper
+- **What:** Add pure helper `fun isHomeRecentFilesSupportedMode(mode: MainMenuViewModeManager.ViewMode): Boolean = (mode == MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED || mode == MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS)` (plain-JVM testable, single source of truth shared by `StorageBrowserActivity`, `SettingsActivity`, and `StorageIndexerActivity`).
 
-### B. Shared Tools Infrastructure & Tools Hub
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolFileStagingHelper.kt`:**
-  - Network upload collision check (`uniqueFileName`) + `uploadStream(...)` where supported; `UfmApplication.indexingRepository.notifyFileCreatedOrModified(...)`; `canWrite()` check in `defaultOutputDirectory()`; full filename sanitization (control chars, trailing dots/spaces, 255-byte UTF-8 cap); copy+delete fallback in `applyCustomPrefixToOutputs`; delete partial files on error/cancel; `unified_picker` temp tracking/cleanup; localized error strings.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolOutputDestination.kt`:**
-  - Harden `buildCustomFileName` / sanitization for control chars, trailing dots/spaces, and 255-byte UTF-8 length.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolPickerHelper.kt` + `dialog_tool_complete.xml` + `dialog_tool_complete_tv.xml` + `include_tool_save_location_tv.xml`:**
-  - Add "Open File" button (single output), fix Local "Open Folder" using `IndexingRepository.resolveStorageForPath` + `EXTRA_FOCUS_PATH`, add Network "Open Folder" launching `NetworkBrowserActivity`, set explicit 650dp TV dialog width, localize `"+N more"`, and add TV focus stroke on `tilOutputName`/`edtOutputName`.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolOperationWorker.kt`:**
-  - Fix static map leak, wrap `setForeground` in `try/catch`, clamp notification ID positive, guard SAF/remote media scan, or remove dead unused code cleanly if unused.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/hub/ToolsHubActivity.kt` & `ToolCatalog.kt`:**
-  - Preserve search relevance ranking when query is non-blank; clarify active category filter in empty state; set TV initial focus on `btnTvCatAll` and prevent `onResume()` focus jump; hide `util_scanner` on TV (or show proper TV-unsupported message); fix `UTIL_ANALYZER` icon (`ic_analyzer`).
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/network/NetworkBrowserActivity.kt` & `NetworkBrowserFragment.kt` & `FileBrowserActivity.kt` & `FileBrowserFragment.kt` & `LastLocationManager.kt`:**
-  - Forward `EXTRA_PRESELECTED_PATHS` from Network browsers to `ToolsHubActivity`; exit selection mode in all 4 browsers on Tools Hub launch.
-  - Sanitize & unique-name `unified_picker` downloads (`NetworkBrowserActivity.kt:8128-8187`); hide "Save Here" at empty `ShareType.TV` root (`L2147-2197`); add `isToolDestPicker` to `isAnyPicker` (`L865-870`); fix `"extra_picker_mode"` casing & `EXTRA_TOOL_DEST_PICKER` in `LastLocationManager.kt:209-275`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt` & `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/StorageIndexerActivity.kt` — Gate settings rows by Main Menu Layout
+- **What:** Hide both the toggle row and the dependent count row (along with their dividers) whenever `isTv || !isHomeRecentFilesSupportedMode(MainMenuViewModeManager.loadViewMode(this))`.
+- **Key details:**
+  - In `SettingsActivity.refreshHomeRecentFilesSettingsUi(updateOriginalVisibilities)`:
+    - Compute `val supportedLayout = isHomeRecentFilesSupportedMode(MainMenuViewModeManager.loadViewMode(this))`.
+    - `toggleVisibility = if (supportedLayout) View.VISIBLE else View.GONE` for `dividerHomeRecentFiles` & `cardHomeRecentFiles`.
+    - `countVisibility = if (supportedLayout && showOnHome) View.VISIBLE else View.GONE` for `dividerHomeRecentFilesCount` & `cardHomeRecentFilesCount`.
+    - Record all 4 views in `originalVisibilities` when `updateOriginalVisibilities == true` (including in `onResume()` after returning from `MainMenuViewModeActivity`), and re-run `filterSettings(activeQuery)` if a search query is active so hidden rows never appear in Settings Search.
+  - In `StorageIndexerActivity.refreshHomeRecentFilesIndexerUi()`:
+    - Apply the exact same `supportedLayout` gate to `dividerHomeRecentFilesIndexer`, `rowHomeRecentFilesToggle`, `dividerHomeRecentFilesCountIndexer`, and `rowHomeRecentFilesCount` (called in `onCreate()` and `onResume()`).
+  - Switching to Classic List or Classic Grid hides the UI rows without overwriting the saved `recents_show_on_home_page` / `recents_home_page_count` values.
 
-### C. PDF Tools (All 14 Tools)
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfToolboxEngine.kt`:**
-  - Fix `watermarkPdf` (CropBox + origin + rotation, page-scaled font, true centered rotated Matrix, configurable opacity/color/position/tiling, normal blend/alpha state).
-  - Fix `pdfToDocx` (strip illegal XML 1.0 control chars, standard OOXML parts, empty-text detection).
-  - Fix `wordToPdf` (`<w:br/>`, `<w:tab/>`, table cells, headings/bold, magic-byte `.doc`/`.docx` detection, Unicode/punctuation normalization, real font-width wrapping).
-  - Fix `markdownToPdf` (visit GFM `TableBlock`/`TableRow`/`TableCell`, `HardLineBreak`, `ThematicBreak`, inline styles/links, real visible bullets, real font-width wrapping).
-  - Fix `extractImagesFromPdf` (recursive `PDFormXObject` scan + `COSBase` deduplication + preserve JPEG stream when lossless PNG unnecessary).
-  - Fix `pdfToImages` & `makeSearchablePdf` (proportional clamping, rotation/CropBox/origin OCR text Matrix, distinct OCR error vs. 0-word result).
-  - Fix `mergePdfs` (`MemoryUsageSetting.setupTempFileOnly()`), `splitPdf` (clean page cloning), `cropPdfMargins` (validation + per-edge/uniform + rotation-aware boxes), `detectBlankPages`/`removePages` (all-blank guard + sensitivity).
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfPageToolsActivity.kt` + `activity_pdf_page_tools*.xml`:**
-  - Wire `PdfPasswordPromptHelper`, watermark options (opacity, position/tiling, color), crop validation/per-edge inputs, PDF-to-Images format/scale, blank-page sensitivity + cancel check before `removePages`, single-file preselection clamp + singular button label, IME insets, partial output cleanup, and TV focus transfer to Cancel.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfEditSignActivity.kt` + `SignaturePadView.kt` + `activity_pdf_edit_sign*.xml`:**
-  - Crop empty whitespace in `SignaturePadView.exportBitmap()`; cancel stale `renderCurrentPage()` via `previewJob`; wire `PdfPasswordPromptHelper`; detect & fill AcroForm fields; configurable placement/date/CropBox+rotation coordinates; TV touch-required banner; IME insets.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfMergeSplitActivity.kt` + `activity_pdf_merge_split*.xml`:**
-  - Display total page count in Split mode; validate/default empty ranges; add `btnCancelOp`; add remove/reorder UI in Merge mode; wire `PdfPasswordPromptHelper`; clamp Split preselection to 1 file; IME insets.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/pdf/PdfLockUnlockActivity.kt` + `util/PdfConverter.kt`:**
-  - Return structured `PdfLockResult` distinguishing already-encrypted, not-encrypted, wrong-password, and IO error; upgrade `PdfConverter.convertImagesToPdf` to use `ToolImageDecoder` (white-matte alpha, JXL/HEIC/AVIF/EXIF) and standard page sizing with optional password/reorder UI; IME insets.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/recents/RecentsSettingsManager.kt` — Track canvas card manual removal
+- **What:** Add `KEY_CANVAS_CARD_REMOVED = "recents_canvas_card_removed"` (default `false`) with `isCanvasCardRemoved(context)` and `setCanvasCardRemoved(context, removed)`. In `setShowOnHomePageEnabled(context, enabled)`, reset `KEY_CANVAS_CARD_REMOVED` to `false` when `enabled == true` so re-enabling in Settings always restores the card in Custom Canvas.
 
-### D. Image Tools (All 8 Tools)
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ImageCompressActivity.kt` + `activity_image_compress*.xml`:**
-  - Integrate `ToolImageDecoder` (JXL/AVIF/HEIC/RAW/EXIF, OOM-safe cap + `OutOfMemoryError` handling) & white-matte alpha before JPEG.
-  - Fix Online Storage upload (`OnlineStorageRepository` + `ToolFileStagingHelper`) and SMB Server Mode prefix stripping; remove duplicate `ShareType.WEBDAV` branch.
-  - Fix PNG Exact Size extension/bytes mismatch, decimal target input, KB/MB label, unreachable/already-smaller feedback, resize validation (no `0×0` crash, single-dim auto-aspect, exact-dim toggle, source dims display), `_resized`/`_converted` collision-safe naming, `"$bytes B"` bug, duplicate `dialog.show()`, mode titles, and TV focus styling.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/BackgroundRemoverActivity.kt` & `BackgroundRemoverEngine.kt`:**
-  - Extract `u2netp.onnx` once to `filesDir`; use `ToolImageDecoder`; clear stale `resultBitmap` & hide `btnSave` on new pick; cache alpha mask for instant Transparent/White/Black re-compositing with checkerboard preview; fix degenerate matte normalization & preserve existing alpha; track/cancel `removalJob`; IME insets.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/ImageOcrActivity.kt` & `tools/ocr/OfflineOcrEngine.kt`:**
-  - Use `ToolImageDecoder`; make `ensureTessData()` atomic with full file-size check; return sealed `OcrResult` (catching init/native errors separately from empty text); call `tess.stop()` on cancel; recycle bitmap in `finally`; toast on empty Copy/Save; IME insets.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/PhotoQrScannerActivity.kt` + `activity_photo_qr_scanner*.xml`:**
-  - Use `ToolImageDecoder` (`2400px` + fallback); composite onto `Color.WHITE`; enable `DecodeHintType.ALSO_INVERTED`; add 90°-rotated luminance fallback + `GlobalHistogramBinarizer` multi-code pass; add `ProgressBar`; clear stale state; main-thread `lastDecodedValues`; case-insensitive URL/URI actions + `ActivityNotFoundException` toast.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/image/PhotoCollageActivity.kt` & `CollageLayoutTemplates.kt` + `activity_photo_collage*.xml`:**
-  - Use `ToolImageDecoder` + decode-failure warning; fix uniform outer/inner gutter math; add ≥2 templates for 5, 7, 9 photos; show template label, photo count, and remove/clear/reorder controls; add `ProgressBar`; `.coerceAtLeast(1)` in `centerCropRect`; debounce TV SeekBar + `isActive` check + TV focus styling.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/ExifToolsActivity.kt` & `ExifPrivacyManager.kt` & `ExifRenameResolver.kt`:**
-  - Introduce explicit `ExifCleanDestinationMode` (fixing in-place overwrite data loss on `"Save cleaned copies"` and unset custom folder).
-  - Route SAF/Network picks & custom folder outputs through `ToolFileStagingHelper.publishOutputFiles(...)`.
-  - Expand `GPS_ATTRIBUTES` + strip XMP GPS/location metadata; stop mislabeling HEIC/AVIF/JXL/BMP as RAW; notify MediaScanner & `indexingRepository`; toast on single-photo failure; guard `btnViewMap` with `try/catch`; fix `ExifThumbAdapter` ViewHolder race; wire `activity_exif_tools_tv.xml`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/recents/HomeRecentFilesListAdapter.kt` — Adaptive text colors + shared callbacks holder
+- **What:**
+  - Define `data class HomeRecentFilesCallbacks(...)` here (keeps `HomeRecentFilesState.kt` 100% pure JVM).
+  - Add optional `primaryTextColor: Int? = null` and `secondaryTextColor: Int? = null` parameters to `bindHomeRecentFileViews(...)` and `HomeRecentFilesListAdapter` so Custom Canvas cards render with adaptive wallpaper contrast while Modern Categorized keeps default `@color/mobile_card_text_primary` / `@color/mobile_card_text_secondary`.
 
-### E. Video & Audio Tools (14 Tools)
-- **`app/src/main/cpp/ffmpeg_jni.c` & `app/src/main/java/za/kilowatch/ultimatefilemanager/media/FFmpegMediaHelper.kt`:**
-  - Overhaul `nativeTransformVideo` (auto-rotate `DISPLAYMATRIX`, real rescaled `filt_f->pts` + `fps=` filter, `atempo` audio filtergraph param, EOF decoder/filter flush, `EAGAIN` drain, `NV12`/`YUV420P` negotiation, `write_header_faststart()`, `frames_written > 0`).
-  - Overhaul `nativeTrimMedia` (skip `ATTACHED_PIC`, `start_time` offset, video IDR keyframe start, unified `common_base_ts`, B-frame DTS safety, audio-only exact trim without `-0.5s` hack, `write_header_faststart()`, `packets_written > 0`).
-  - Overhaul `nativeJoinVideos` (validate stream match vs. normalized transcode fallback with silent-audio padding, per-clip `start_time` normalization, fail on unreadable clip).
-  - Overhaul `nativeVideoToGif` (`break` after `end_sec`, `palettegen`/`paletteuse` + `fps` + `scale` + `DISPLAYMATRIX` auto-rotate filtergraph, `start_time` offset, EOF flush, `frames_written > 0`).
-  - Overhaul `nativeConvertAudio`, `nativeJoinAudio`, `nativeFilterAudio`, `nativeDenoiseAudio` (LAME VBR tag fix, universal decoder/Swr/filter/FIFO EOF flushes, AAC valid sample-rate clamping, Opus `AV_SAMPLE_FMT_FLTP`, RNNoise 480-sample dry delay buffer + sample clamping, `sample_rate <= 0` guard, NULL checks, `written > 0`, `write_header_faststart()`).
-  - Add lightweight `nativeProbeMedia(path)` helper returning duration, width, height, fps, rotation, and hasAudio for accurate UI validation & duration display.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/video/VideoToolsActivity.kt` + `activity_video_tools*.xml`:**
-  - Add `0.25×` speed preset; pass chained `atempo` audio filter when `!muteAudioOnSpeed`; probe & display duration/metadata; validate trim/GIF `start`/`end` + GIF duration cap; clamp single-file preselection; add clip reorder/remove UI for `vid_join`; fix TV focus (initial focus, Cancel focus, scrollable options, explicit Mute ON/OFF text); IME insets; clear x86 unsupported-ABI message.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/tools/audio/AudioConvertActivity.kt` & `AudioToolsActivity.kt` + `activity_audio_*.xml`:**
-  - Explicit `EXTRA_IS_VIDEO_TO_MP3` boolean; sync mobile format chip; disable bitrate for WAV/FLAC; add TV bitrate controls; fix failure toast (never `"This video has no audio track"` on audio inputs).
-  - In `AudioToolsActivity`: probe & display duration for `aud_cut`; validate timestamps; prepend `aresample=44100` before `asetrate` + chain dual `atempo` for `aud_speed_pitch`; add `start_periods=1` + min-duration for `aud_remove_silence`; add reorder/remove UI for `aud_join`; set `keyProgressIncrement = 5` on TV speed SeekBar + TV focus styling; clamp single-file preselection; IME insets; clear x86 message.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAdapter.kt` — Eliminate silent `notifyItemChanged` drop
+- **What:** In `updateHomeRecentFilesState()` (`L120–139`), if `rv.isComputingLayout` is still true inside `rv.post { dispatchChange() }` or `notifyItemChanged` throws `IllegalStateException`, fall back to `safeNotifyDataSetChanged()` instead of silently dropping the update.
 
-### F. Existing UFM Utilities (4 Tools)
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/scanner/DocumentScannerActivity.kt`:** Fix TV launch handling (proper message instead of `scanner_no_pages`), sanitize filename input, route `btnBack` through unsaved-pages check, `.use {}` cleanup, and RClone/TV upload support.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/GifCreatorActivity.kt` + `activity_gif_creator*.xml`:** Change `networkShareId` to `String?` and replace stub `uploadGifFile()` with `ToolFileStagingHelper.publishOutputFiles(...)`; add `"Add Images"` button; prevent duplicate `ItemTouchHelper`; use `ToolImageDecoder`; close stream & delete temp on error.
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/VaultActivity.kt`:** Preserve unlock state / active jobs across rotation (with manifest `configChanges`) and initialize `EncryptedSharedPreferences` off main thread.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt` — Fix stuck loading bug, refresh on every return, & feed Custom Canvas
+- **What:**
+  - Add `private var isActivityResumed: Boolean = false` and `private var currentHomeRecentFilesState: HomeRecentFilesState = HomeRecentFilesState.Loading`.
+  - Set `isActivityResumed = true` in `onResume()` (before `applyViewMode()`) and `isActivityResumed = false` in `onPause()` (before `stopHomeRecentFilesSync()`).
+  - Create shared `homeRecentFilesCallbacks` once and wire into both `storageAdapter` (`setupViews()`) and `CustomCanvasController` (`ensureCustomCanvasController()`, also passing `onHomeRecentSettingChanged = { syncHomeRecentFilesLifecycle(forceRefresh = true) }`).
+  - Update `shouldShowHomeRecentFiles()` to return `true` for BOTH `ViewMode.MODERN_CATEGORIZED` and `ViewMode.CUSTOM_CANVAS` when `!isTv && !isAnyPickerMode && RecentsSettingsManager.isShowOnHomePageEnabled(this)`.
+  - Replace all `lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)` gates in `syncHomeRecentFilesLifecycle()`, `RecentsChangeWatcher`, `triggerHomeRecentsRefresh`, and `homeRecentsReadPermissionLauncher` with `isActivityResumed`.
+  - Change `lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED)` to `lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED)` so Room collection starts immediately in `onResume()`.
+  - Route all state updates through `dispatchHomeRecentFilesState(newState)` → updates `currentHomeRecentFilesState`, `storageAdapter.updateHomeRecentFilesState(newState)`, and `customCanvasController?.updateHomeRecentFilesState(newState)`.
 
-### G. Strings & Flavour Resource Sweep
-- **`app/src/main/res/values/strings.xml` + `app/src/main/res/values-*/strings.xml` + `app/src/*/res/`:**
-  - Fix `vid_rot_270` (`"270° CCW"` -> `"270° CW"`) and delete `vid_rot_270` from all non-English `values-*/strings.xml` per String Updates Rule.
-  - Add missing localized strings (x86 unsupported ABI, Open File, TV Mute ON/OFF, PDF already/not encrypted, OCR engine error, blank-page count, all-blank warning, Resize/Crop/Trim validation, Watermark options, etc.).
-  - Sweep `app/src/foss/res/` and `app/src/tv/res/` for any overridden resources; run `python -u translate_strings.py verify` at the end of `/implement`.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CanvasModels.kt` — Add `CanvasCardType.RECENT_FILES`
+- **What:** Add `RECENT_FILES` enum value with `allowedSizes() = listOf(S2x2, S4x2)` and `defaultSize() = S4x2`. Keep `CURRENT_SCHEMA_VERSION = 1`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CanvasPresetCodec.kt` — Handle `RECENT_FILES` in preset export/import
+- **What:** Add `CanvasCardType.RECENT_FILES -> "Recent Files"` in `redactSensitiveData()` (`L139–145`) and `CanvasCardType.RECENT_FILES -> true` in `buildImportPreview()` (`L281–296`).
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CustomCanvasCardBinder.kt` — Bind & live-update `RECENT_FILES` card
+- **What:**
+  - Store `var homeRecentFilesState: HomeRecentFilesState = HomeRecentFilesState.Loading`, `var homeRecentFilesCallbacks: HomeRecentFilesCallbacks? = null`, and `private val activeRecentCardBindings = mutableListOf<RecentCardBinding>()` (cleared + thumbnails cancelled in `cancelActiveLoads()`).
+  - Add `CanvasCardType.RECENT_FILES` branches in `bindCard()`, `isCardTargetMissing()` (`false`), and `editorKeyFor()` (`"canvas_card_${card.id}"`).
+  - Implement `bindRecentFilesCard(...)` inflating `item_canvas_card_recent_files.xml`, applying `applySurfaceStyle` + `applyTileColorSurface` + adaptive `resolveTextColor(globalStyle)`, wiring directional touch intercept on `recyclerCanvasRecentFiles`, and rendering `Ready` / `Loading` / `Empty` / `PermissionRequired` / `TrackingDisabled`.
+  - Add `fun updateHomeRecentFilesState(state: HomeRecentFilesState)` to re-bind active `RECENT_FILES` cards in place (`submitList` on existing `HomeRecentFilesListAdapter` without rebuilding the canvas or resetting scroll).
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CustomCanvasView.kt` — Edit Mode touch interception & Normal Mode interaction
+- **What:**
+  - Wrap bound `cardView` inside a lightweight `CardContentHost(context, var interceptAll: Boolean)` `FrameLayout` so in Edit Mode (`interceptAll = true`), child `RecyclerView` / buttons cannot swallow drag/select gestures while sibling edit overlay controls (resize, delete, style) still work cleanly.
+  - In Normal Mode for `CanvasCardType.RECENT_FILES`, keep long-press on the header/wrapper for entering Edit Mode while letting item rows and *"View all"* / action buttons handle taps directly.
+
+### `app/src/main/res/layout/sheet_canvas_add_card.xml` & `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CanvasAddCardSheet.kt` — Add Recent Files card option
+- **What:** Add `@+id/btnAddRecentFilesCard` card button in `sheet_canvas_add_card.xml` (using `ic_history`, `@string/canvas_add_recent_files_title`, `@string/canvas_add_recent_files_desc`) and `fun onAddRecentFilesCard()` in `CanvasAddCardSheet.Callback`.
+
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CustomCanvasController.kt` — Auto-show/hide, live updates, Add Card, Delete & Style handling
+- **What:**
+  - Accept `homeRecentFilesCallbacks: HomeRecentFilesCallbacks? = null` and `onHomeRecentSettingChanged: (() -> Unit)? = null` in constructor and forward callbacks to `binder`.
+  - Expose `fun updateHomeRecentFilesState(recentState: HomeRecentFilesState)` delegating to `binder.updateHomeRecentFilesState(recentState)`.
+  - In `refresh()` / `renderGrid()`:
+    - When `RecentsSettingsManager.isShowOnHomePageEnabled(activity)` is `true` and no `RECENT_FILES` card exists in `state.cards` and `!RecentsSettingsManager.isCanvasCardRemoved(activity)`, auto-insert a `4×2` `RECENT_FILES` card immediately after the first `STORAGE_BAR` (or index `0`) and persist.
+    - When `isShowOnHomePageEnabled` is `false`, filter `card.type == CanvasCardType.RECENT_FILES` out of the rendered card list (without deleting its saved layout slot).
+  - In `onAddRecentFilesCard()`: enable `RecentsSettingsManager.setShowOnHomePageEnabled(activity, true)`, clear `setCanvasCardRemoved(activity, false)`, add a `4×2` `RECENT_FILES` card if not already present (or notify if already on canvas), commit, and invoke `onHomeRecentSettingChanged?.invoke()`.
+  - When deleting a `RECENT_FILES` card in Edit Mode: set `RecentsSettingsManager.setCanvasCardRemoved(activity, true)`.
+  - Handle `CanvasCardType.RECENT_FILES` in `onCardClick()` (open `RecentFilesActivity`), `handleRelink()` (no-op), and `openSelectedTileEditor()` (`R.drawable.ic_history`).
+
+### `app/src/main/res/values/strings.xml` (+ stale translation cleanup) — Update subtitle & add Custom Canvas strings
+- **What:**
+  - Add new strings: `canvas_add_recent_files_title` (`"Recent Files"`), `canvas_add_recent_files_desc` (`"Live scrollable list of your latest files"`), `canvas_recent_files_already_added` (`"Recent Files card is already on your canvas"`).
+  - Update existing `settings_home_recent_files_subtitle` to `"Display recent files on the Main Menu (Modern Categorized and Custom Canvas modes)"` — and per the **String Updates & Translation Cleanup Rule** (`AGENTS.md`), delete `settings_home_recent_files_subtitle` from all non-English `app/src/main/res/values-*/strings.xml` before running `python -u translate_strings.py verify`.
 
 ---
 
 ## Data Model
-All pure-Kotlin models remain free of `android.util.Log` for plain-JUnit compatibility:
-- `enum class ExifCleanDestinationMode { OVERWRITE_IN_PLACE, SAVE_COPY_SAME_DIR, SAVE_TO_CUSTOM_DIR }`
-- `sealed class OcrResult { data class Success(val text: String, val wordCount: Int) : OcrResult(); object NoTextDetected : OcrResult(); data class Error(val message: String) : OcrResult() }`
-- `enum class PdfLockOutcome { SUCCESS, ALREADY_ENCRYPTED, NOT_ENCRYPTED, WRONG_PASSWORD, INVALID_FILE, IO_ERROR }`
-- `data class WatermarkConfig(val text: String, val opacity: Float, val angleDeg: Float, val colorRgb: Int, val style: WatermarkStyle)` (`CENTERED_DIAGONAL`, `TILED`, `CORNERS`)
-- `data class MediaProbeInfo(val durationMs: Long, val width: Int, val height: Int, val fps: Float, val rotationDeg: Int, val hasAudio: Boolean)`
+- **`ufm_recents_prefs` (`RecentsSettingsManager`):** Adds `recents_canvas_card_removed: Boolean` (default `false`). Automatically included in `SettingsBackupManager`.
+- **`custom_canvas_prefs` (`CustomCanvasRepository`):** New `CanvasCardType.RECENT_FILES` serialized in existing `cards` JSON array (`schemaVersion = 1` preserved for backward compatibility). Already included in `SettingsBackupManager`.
+- **In-Memory:** Single `currentHomeRecentFilesState: HomeRecentFilesState` in `StorageBrowserActivity`, dispatched to both `StorageAdapter` and `CustomCanvasController`.
 
 ---
 
 ## Dependencies
-- **Zero new third-party dependencies required.** All engines (`pdfbox-android:2.0.27.0`, `tesseract4android:4.9.0`, `onnxruntime-android:1.32.0`, `zxing:core:3.5.4`, `commonmark:0.24.0` + `commonmark-ext-gfm-tables`, `poi` + `poi-scratchpad`, `jxlcoder`, `heifcoder`, `androidx.exifinterface:1.4.2`, bundled FFmpeg 8.1.2, libmp3lame 3.100, Mozilla RNNoise) are already present in the repository. No `strings_policy.xml`, `UFMTerms.html`, `UFMPrivacyPolicy.html`, or `licenses.json` dependency onboarding changes are triggered.
+- No new third-party dependencies required.
 
 ---
 
 ## Test Plan
-1. **Plain-JUnit Tests (`./gradlew testMobileGoogleDebugUnitTest`):**
-   - `ToolsAudioVideoFilterTests`, `ToolsPdfEngineLogicTests`, `ToolsImageExifLogicTests`, `ToolOutputDestinationTest`, `ToolsHubUnitTests` — verifying pure logic, filter generation, XML escaping, range parsing, resize/gutter/target-size math, and destination modes.
-2. **Build Verification (one variant at a time, never combined):**
-   - `./gradlew assembleMobileGoogleDebug`
-   - `./gradlew assembleTvGoogleDebug`
-   - `./gradlew assembleMobileFossDebug`
-   - `./gradlew assembleMobileGoogleRelease` + R8 analyzer check confirming >80% Optimization/Obfuscation/Shrinking scores and merged manifest inspection confirming `ai.onnxruntime.TelemetryInitializer` is absent.
-3. **Per-Tool On-Device / Instrumented Verification (All 40 Tools):**
-   - Execute `ToolsSuiteVerificationTest` + targeted ADB verification on connected device covering every single one of the **40 tools**, asserting real output content:
-     - `vid_speed`: 2.0× clip duration ≈ 50% of input, 0.5× ≈ 200%, unmuted audio duration matches video.
-     - `pdf_watermark`: rendered bitmap of output PDF has verified visible watermark pixels on standard, 2000pt image PDF, and 90°-rotated PDF.
-     - `img_remove_location`: `"Save cleaned copies"` leaves original untouched and strips all GPS + XMP tags on copy.
-     - All remaining 37 tools verified against their specific FRs and edge cases.
-4. **Android TV D-Pad Verification:** Verify Focused (yellow + dark text), Selected/Checked (accent border + white text + focused toggle feedback), and Unfocused (frosted glass + white text) states on Android TV (`192.168.10.76:5555` / TV build).
+1. **Automated Unit Tests (`.\gradlew.bat testMobileGoogleDebugUnitTest`):**
+   - Update `CanvasGridLayoutEngineTest` / `CanvasPresetCodecTest` (and `HomeRecentFilesStateTest`) to verify:
+     - `isHomeRecentFilesSupportedMode(...)` returns `true` only for `MODERN_CATEGORIZED` and `CUSTOM_CANVAS`, and `false` for `LIST` and `GRID`.
+     - `CanvasCardType.RECENT_FILES` `defaultSize() == S4x2`, `allowedSizes() == [S2x2, S4x2]`, `clampSize()` behavior, and zero-overlap packing.
+     - `CanvasPresetCodec.redactSensitiveData` and `buildImportPreview` preserve `RECENT_FILES` cleanly without marking it sensitive or placeholder.
+     - `CanvasCard.fromJson` / `toJson` round-trips `RECENT_FILES` accurately.
+2. **Build Verification (one variant at a time):**
+   - `.\gradlew.bat assembleMobileGoogleDebug -PdevAbi=arm64-v8a`
+   - `.\gradlew.bat assembleTvGoogleDebug -PdevAbi=arm64-v8a`
+3. **Translation Sync:**
+   - Delete modified `settings_home_recent_files_subtitle` from all `values-*/strings.xml`, then run `python -u translate_strings.py verify`.
+4. **Manual Verification Checklist:**
+   - Enable *Show recent files on home page* in Mobile Settings → return to Main Menu (Modern Categorized) → files load immediately (never stuck on *"Loading recent files…"*).
+   - Open a file, modify/create/delete a file externally, or navigate to Settings and back → list refreshes automatically on every return to Main Menu.
+   - Switch to **Custom Canvas** mode → Recent Files `4×2` bento card appears automatically below Storage with thumbnails/fallback icons, tap-to-open, smooth scrolling for >5 items, and *"View all"*.
+   - Enter Custom Canvas **Edit Mode** → drag, resize (`4×2` / `2×2`), restyle, undo/redo, and delete the Recent Files card; re-add via **Add Card** sheet.
+   - Disable toggle in Settings → both Modern Categorized category and Custom Canvas card hide completely; re-enable → both reappear in their saved positions.
+   - Verify Android TV shows zero changes.
 
 ---
 
 ## Risks & Mitigations
-- **Risk: Native C++ (`ffmpeg_jni.c`) regression across 14 media tools** → **Mitigation:** Keep helper functions modular (`apply_displaymatrix_filter`, `flush_audio_pipeline`, `probe_media`), compile & test native changes early, and verify every video/audio tool with real output media probing.
-- **Risk: R8 keep rule changes breaking release builds or dropping Play Console scores below 80%** → **Mitigation:** Use strictly surgical class/member rules (zero blanket wildcards), remove the existing PDFBox blanket wildcard, build `assembleMobileGoogleRelease`, and verify via `r8-analyzer` + real release APK smoke test of Background Remover and OCR.
-- **Risk: Multi-agent parallel edits colliding in `/implement`** → **Mitigation:** Partition `/tasks` cleanly by file ownership (Track 1: Build/R8/Common Infra; Track 2: PDF Engine & PDF Activities; Track 3: Image Tools & EXIF; Track 4: Native `ffmpeg_jni.c` + Video/Audio Activities; Track 5: Existing Utilities & TV Polish), with `strings.xml` / translation sync consolidated in the final phase.
-- **Risk: Stale translations after fixing `vid_rot_270`** → **Mitigation:** Explicitly delete modified key from all `app/src/main/res/values-*/strings.xml` files and run `python -u translate_strings.py verify` before final commit.
+- **Nested vertical scroll conflict between `recyclerCanvasRecentFiles` and `canvasScrollView` (`NestedScrollView`):** → **Mitigation:** Directional `OnItemTouchListener` calls `parent?.requestDisallowInterceptTouchEvent(canScrollInDirection)` and releases at top/bottom edges.
+- **Edit Mode drag blocked by inner `RecyclerView` / buttons:** → **Mitigation:** `CardContentHost` intercepts all touches on `cardView` when `editMode == true` and lets them bubble to `wrapper`'s drag listener without affecting sibling overlay handles.
+- **Older app versions importing a `.ufmcanvas` preset containing `RECENT_FILES`:** → **Mitigation:** Keep `CURRENT_SCHEMA_VERSION = 1`; `CanvasCard.fromJson()` already skips unrecognized `CanvasCardType` entries gracefully.
+- **Stale translations on modified `settings_home_recent_files_subtitle`:** → **Mitigation:** Explicitly delete `settings_home_recent_files_subtitle` from all `values-*/strings.xml` before running `python -u translate_strings.py verify`.

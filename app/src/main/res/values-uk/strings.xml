@@ -16692,7 +16692,7 @@ SHA-256
 Показати останні файли на домашній сторінці
 </string>
     <string name="settings_home_recent_files_subtitle">
-Відображення останніх файлів у спеціальній категорії в головному меню (сучасний категоризований режим)
+Відображення останніх файлів у головному меню (сучасні режими за категоріями та спеціальне полотно)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Потрібно ввімкнути функцію відстеження останніх файлів у налаштуваннях індексатора зберігання
@@ -16747,6 +16747,15 @@ SHA-256
 </string>
     <string name="home_recent_count_plural">
 %1$d файлів
+</string>
+    <string name="canvas_add_recent_files_title">
+Останні файли
+</string>
+    <string name="canvas_add_recent_files_desc">
+Живий прокручуваний список ваших останніх файлів
+</string>
+    <string name="canvas_recent_files_already_added">
+Картка «Останні файли» вже є на вашому полотні
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

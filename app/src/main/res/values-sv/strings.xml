@@ -16669,7 +16669,7 @@ Senaste filerna är uppdaterade
 Visa de senaste filerna på hemsidan
 </string>
     <string name="settings_home_recent_files_subtitle">
-Visa senaste filer i en dedikerad kategori på huvudmenyn (modernt kategoriserat läge)
+Visa senaste filer på huvudmenyn (moderna kategoriserade och anpassade kanvaslägen)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Kräver att spåra senaste filer är aktiverat i inställningarna för Storage Indexer
@@ -16724,6 +16724,15 @@ Visa alla
 </string>
     <string name="home_recent_count_plural">
 %1$d filer
+</string>
+    <string name="canvas_add_recent_files_title">
+Senaste filer
+</string>
+    <string name="canvas_add_recent_files_desc">
+Live scrollbar lista över dina senaste filer
+</string>
+    <string name="canvas_recent_files_already_added">
+Kortet Senaste filer finns redan på din arbetsyta
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

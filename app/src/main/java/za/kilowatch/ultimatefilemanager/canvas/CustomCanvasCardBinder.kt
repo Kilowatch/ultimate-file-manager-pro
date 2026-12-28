@@ -51,11 +51,48 @@ class CustomCanvasCardBinder(
     private val activeJobs = mutableListOf<Job>()
     private val activeDisposables = mutableListOf<Disposable>()
 
+    var homeRecentFilesState: za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState =
+        za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.Loading
+    var homeRecentFilesCallbacks: za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesCallbacks? = null
+    var onRecentCardLongPress: ((CanvasCard) -> Unit)? = null
+
+    private class RecentCardBinding(
+        val recyclerView: androidx.recyclerview.widget.RecyclerView,
+        val adapter: za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesListAdapter,
+        val txtCount: TextView,
+        val btnViewAll: com.google.android.material.button.MaterialButton,
+        val layoutStatus: View,
+        val progress: android.widget.ProgressBar,
+        val txtStatus: TextView,
+        val btnAction: com.google.android.material.button.MaterialButton,
+        val isCompact: Boolean
+    )
+
+    private val activeRecentCardBindings = mutableListOf<RecentCardBinding>()
+
+    fun updateHomeRecentFilesState(
+        newState: za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState
+    ) {
+        homeRecentFilesState = newState
+        for (binding in activeRecentCardBindings) {
+            applyHomeRecentStateToBinding(binding, newState)
+        }
+    }
+
     fun cancelActiveLoads() {
         for (job in activeJobs) job.cancel()
         activeJobs.clear()
         for (d in activeDisposables) d.dispose()
         activeDisposables.clear()
+        for (binding in activeRecentCardBindings) {
+            for (i in 0 until binding.recyclerView.childCount) {
+                binding.recyclerView.getChildAt(i)
+                    .findViewById<ImageView?>(R.id.imgRecentThumb)
+                    ?.let { za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentThumbnailLoader.cancel(it) }
+            }
+            binding.recyclerView.adapter = null
+        }
+        activeRecentCardBindings.clear()
     }
 
     fun createAndBindCardView(
@@ -74,9 +111,12 @@ class CustomCanvasCardBinder(
                 CanvasCardType.IMAGE_TILE -> bindImageCard(parent, card, globalStyle)
                 CanvasCardType.STORAGE_BAR -> bindStorageBarCard(parent, card, globalStyle)
                 CanvasCardType.MAIN_MENU_TILE -> bindShortcutCard(parent, card, globalStyle, knownTilesById)
+                CanvasCardType.RECENT_FILES -> bindRecentFilesCard(parent, card, globalStyle)
             }
         }
-        view.contentDescription = card.label
+        if (card.type != CanvasCardType.RECENT_FILES) {
+            view.contentDescription = card.label
+        }
         return view
     }
 
@@ -103,6 +143,188 @@ class CustomCanvasCardBinder(
             CanvasCardType.MAIN_MENU_TILE -> {
                 val tid = card.tileId
                 tid.isNullOrBlank() || tid !in knownTilesById
+            }
+            CanvasCardType.RECENT_FILES -> false
+        }
+    }
+
+    private fun bindRecentFilesCard(
+        parent: ViewGroup,
+        card: CanvasCard,
+        globalStyle: CanvasStyleConfig
+    ): View {
+        val view = inflater.inflate(R.layout.item_canvas_card_recent_files, parent, false)
+        val surface = view.findViewById<MaterialCardView>(R.id.canvasCardSurface)
+        applySurfaceStyle(surface, globalStyle, card.override)
+        val tileColors = za.kilowatch.ultimatefilemanager.storage.TileColorManager.getTileColor(context, editorKeyFor(card))
+        applyTileColorSurface(surface, globalStyle, card.override, tileColors)
+
+        val primaryText = if (tileColors.labelColor != Color.TRANSPARENT) {
+            tileColors.labelColor
+        } else {
+            resolveTextColor(globalStyle)
+        }
+        val secondaryText = withAlpha(primaryText, 0.72f)
+        val iconTint = if (tileColors.iconColor != Color.TRANSPARENT) tileColors.iconColor else primaryText
+
+        val imgIcon = view.findViewById<ImageView>(R.id.imgCanvasRecentIcon)
+        val iconFrame = imgIcon.parent as? View
+        val txtTitle = view.findViewById<TextView>(R.id.txtCanvasRecentTitle)
+        val txtCount = view.findViewById<TextView>(R.id.txtCanvasRecentCount)
+        val btnViewAll = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCanvasRecentViewAll)
+        val dividerHeader = view.findViewById<View>(R.id.dividerCanvasRecentHeader)
+        val recycler = view.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.recyclerCanvasRecentFiles)
+        val layoutStatus = view.findViewById<View>(R.id.layoutCanvasRecentStatus)
+        val progress = view.findViewById<android.widget.ProgressBar>(R.id.progressHomeRecents)
+        val txtStatus = view.findViewById<TextView>(R.id.txtHomeRecentStatusMessage)
+        val btnAction = view.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnHomeRecentAction)
+
+        iconFrame?.visibility = if (tileColors.showIcon) View.VISIBLE else View.GONE
+        imgIcon.imageTintList = android.content.res.ColorStateList.valueOf(iconTint)
+        val resolvedTitle = tileColors.customTitle.trim().ifEmpty {
+            card.label.ifBlank { context.getString(R.string.main_menu_category_recent_files) }
+        }
+        txtTitle.text = resolvedTitle
+        txtTitle.visibility = if (tileColors.showTitle) View.VISIBLE else View.GONE
+        txtTitle.setTextColor(primaryText)
+        txtCount.setTextColor(secondaryText)
+        txtStatus.setTextColor(secondaryText)
+        btnViewAll.setTextColor(primaryText)
+        btnAction.setTextColor(primaryText)
+        progress.indeterminateTintList = android.content.res.ColorStateList.valueOf(primaryText)
+        dividerHeader.setBackgroundColor(withAlpha(primaryText, 0.16f))
+
+        val listAdapter = za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesListAdapter(
+            scope = scope,
+            onItemClick = { item, transitionView ->
+                homeRecentFilesCallbacks?.onFileClick?.invoke(item, transitionView)
+            },
+            primaryTextColor = primaryText,
+            secondaryTextColor = secondaryText,
+            onItemLongClick = {
+                onRecentCardLongPress?.invoke(card)
+                true
+            }
+        )
+        recycler.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(context)
+        recycler.isNestedScrollingEnabled = false
+        recycler.adapter = listAdapter
+        recycler.addOnItemTouchListener(object : androidx.recyclerview.widget.RecyclerView.SimpleOnItemTouchListener() {
+            private var lastRawY = 0f
+            override fun onInterceptTouchEvent(
+                rv: androidx.recyclerview.widget.RecyclerView,
+                e: android.view.MotionEvent
+            ): Boolean {
+                when (e.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN -> {
+                        lastRawY = e.rawY
+                        if (rv.canScrollVertically(1) || rv.canScrollVertically(-1)) {
+                            rv.parent?.requestDisallowInterceptTouchEvent(true)
+                        }
+                    }
+                    android.view.MotionEvent.ACTION_MOVE -> {
+                        val dy = e.rawY - lastRawY
+                        lastRawY = e.rawY
+                        val canScroll = if (dy > 0f) {
+                            rv.canScrollVertically(-1)
+                        } else if (dy < 0f) {
+                            rv.canScrollVertically(1)
+                        } else {
+                            true
+                        }
+                        rv.parent?.requestDisallowInterceptTouchEvent(canScroll)
+                    }
+                    android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                        rv.parent?.requestDisallowInterceptTouchEvent(false)
+                    }
+                }
+                return false
+            }
+        })
+
+        btnViewAll.setOnClickListener {
+            homeRecentFilesCallbacks?.onViewAllClick?.invoke()
+        }
+
+        val binding = RecentCardBinding(
+            recyclerView = recycler,
+            adapter = listAdapter,
+            txtCount = txtCount,
+            btnViewAll = btnViewAll,
+            layoutStatus = layoutStatus,
+            progress = progress,
+            txtStatus = txtStatus,
+            btnAction = btnAction,
+            isCompact = card.spanX <= 2
+        )
+        applyHomeRecentStateToBinding(binding, homeRecentFilesState)
+        activeRecentCardBindings.add(binding)
+        return view
+    }
+
+    private fun applyHomeRecentStateToBinding(
+        binding: RecentCardBinding,
+        state: za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState
+    ) {
+        when (state) {
+            is za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.Ready -> {
+                binding.txtCount.text = if (state.items.size == 1) {
+                    context.getString(R.string.home_recent_count_single)
+                } else {
+                    context.getString(R.string.home_recent_count_plural, state.items.size)
+                }
+                binding.btnViewAll.visibility = if (binding.isCompact) View.GONE else View.VISIBLE
+                binding.layoutStatus.visibility = View.GONE
+                binding.recyclerView.visibility = View.VISIBLE
+                binding.adapter.submitList(state.items)
+            }
+            za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.Loading -> {
+                binding.txtCount.text = context.getString(R.string.home_recent_loading)
+                binding.btnViewAll.visibility = View.GONE
+                binding.recyclerView.visibility = View.GONE
+                binding.adapter.submitList(emptyList())
+                binding.layoutStatus.visibility = View.VISIBLE
+                binding.progress.visibility = View.VISIBLE
+                binding.txtStatus.text = context.getString(R.string.home_recent_loading)
+                binding.btnAction.visibility = View.GONE
+            }
+            za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.Empty -> {
+                binding.txtCount.text = context.getString(R.string.home_recent_empty_message)
+                binding.btnViewAll.visibility = View.GONE
+                binding.recyclerView.visibility = View.GONE
+                binding.adapter.submitList(emptyList())
+                binding.layoutStatus.visibility = View.VISIBLE
+                binding.progress.visibility = View.GONE
+                binding.txtStatus.text = context.getString(R.string.home_recent_empty_message)
+                binding.btnAction.visibility = View.GONE
+            }
+            za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.PermissionRequired -> {
+                binding.txtCount.text = context.getString(R.string.home_recent_grant_access)
+                binding.btnViewAll.visibility = View.GONE
+                binding.recyclerView.visibility = View.GONE
+                binding.adapter.submitList(emptyList())
+                binding.layoutStatus.visibility = View.VISIBLE
+                binding.progress.visibility = View.GONE
+                binding.txtStatus.text = context.getString(R.string.home_recent_permission_desc)
+                binding.btnAction.visibility = View.VISIBLE
+                binding.btnAction.text = context.getString(R.string.home_recent_grant_access)
+                binding.btnAction.setOnClickListener {
+                    homeRecentFilesCallbacks?.onGrantPermissionClick?.invoke()
+                }
+            }
+            za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.TrackingDisabled -> {
+                binding.txtCount.text = context.getString(R.string.home_recent_tracking_disabled_desc)
+                binding.btnViewAll.visibility = View.GONE
+                binding.recyclerView.visibility = View.GONE
+                binding.adapter.submitList(emptyList())
+                binding.layoutStatus.visibility = View.VISIBLE
+                binding.progress.visibility = View.GONE
+                binding.txtStatus.text = context.getString(R.string.home_recent_tracking_disabled_desc)
+                binding.btnAction.visibility = View.VISIBLE
+                binding.btnAction.text = context.getString(R.string.home_recent_open_settings)
+                binding.btnAction.setOnClickListener {
+                    homeRecentFilesCallbacks?.onOpenSettingsClick?.invoke()
+                }
             }
         }
     }
@@ -835,7 +1057,8 @@ class CustomCanvasCardBinder(
             CanvasCardType.STORAGE_BAR -> card.storageId?.takeIf { it.isNotBlank() } ?: card.id
             CanvasCardType.PINNED_FOLDER,
             CanvasCardType.PINNED_FILE,
-            CanvasCardType.IMAGE_TILE -> card.id
+            CanvasCardType.IMAGE_TILE,
+            CanvasCardType.RECENT_FILES -> card.id
         }
     }
 }

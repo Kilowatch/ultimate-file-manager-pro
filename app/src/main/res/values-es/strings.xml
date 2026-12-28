@@ -16704,7 +16704,7 @@ Archivos recientes actualizados
 Mostrar archivos recientes en la página de inicio
 </string>
     <string name="settings_home_recent_files_subtitle">
-Mostrar archivos recientes en una categoría dedicada en el menú principal (modo categorizado moderno)
+Mostrar archivos recientes en el menú principal (modos Moderno categorizado y Lienzo personalizado)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Requiere que el seguimiento de archivos recientes esté habilitado en la configuración del indexador de almacenamiento
@@ -16759,6 +16759,15 @@ Ver todo
 </string>
     <string name="home_recent_count_plural">
 %1$d archivos
+</string>
+    <string name="canvas_add_recent_files_title">
+Archivos recientes
+</string>
+    <string name="canvas_add_recent_files_desc">
+Lista desplazable en vivo de sus archivos más recientes
+</string>
+    <string name="canvas_recent_files_already_added">
+La tarjeta Archivos recientes ya está en tu lienzo
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

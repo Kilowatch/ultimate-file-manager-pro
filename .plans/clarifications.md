@@ -1,36 +1,23 @@
-# Clarifications: Tools Suite Full Audit, Defect Remediation & Per-Tool Verification
+# Clarifications: Reliable Recent Files Refresh Fix & Custom Canvas Mode Support (Mobile)
 
 ## Status
 Answers received — ready for `/tasks`
 
 ## Questions and Answers
 
-### Business Logic & Edge Cases
-**Q1.** In Compress to Exact Size (`img_exact_size`), how should PNG output be handled (since PNG is lossless)?
-**A:** Auto-convert to JPEG (`.jpg`) with clear notice (`compress_exact_size_png_note`), preserving resolution and ensuring output file extension always matches encoded bytes (with white-matte compositing for transparent pixels).
+### Custom Canvas — Edit Mode Removal
+**Q1.** If the user deletes the Recent Files card inside Custom Canvas Edit Mode, what should happen to the Settings toggle?
+**A:** Remove from Custom Canvas only (`recents_canvas_card_removed = true`, keeping the Settings toggle ON for Modern Categorized; the user can re-add it via Custom Canvas **Add Card** or re-toggle the setting ON in Settings).
 
-**Q4.** What controls should Watermark PDF (`pdf_watermark`) support?
-**A:** Text watermark with **Opacity**, **Color**, and **Style** (**Centered Diagonal** / **Tiled** / **Corners**), dynamically scaled to page dimensions and respecting `CropBox`, origin offset, and page rotation.
+### Custom Canvas — Allowed Card Sizes
+**Q2.** Which card sizes should be allowed when resizing the Recent Files card in Custom Canvas?
+**A:** `4×2` (default) and `2×2` only (2-row minimum height so the header and scrollable file list always have comfortable space).
 
-### Android TV & Navigation
-**Q2.** How should Document Scanner (`util_scanner`) appear in Tools Hub on Android TV?
-**A:** Hide Document Scanner from the Tools Hub on Android TV (matching the Main Menu behavior, since Android TV lacks a camera). Still harden `DocumentScannerActivity` fallback guard on TV just in case it is ever launched directly.
-
-### Background Execution & Data State
-**Q3.** How should we handle the currently unused `ToolOperationWorker.kt`?
-**A:** Fix and wire `ToolOperationWorker.kt` for long-running **Video**, **Audio**, and **PDF/Image OCR** background jobs (fixing static map leaks on cancel/process death, wrapping `setForeground` in `try/catch` for `ForegroundServiceStartNotAllowedException`/`SecurityException`, clamping notification IDs positive, guarding SAF/remote media scans, and guaranteeing temp cleanup) so heavy operations survive backgrounding with a progress notification.
-
-### Testing and Acceptance
-**Q5.** How should per-tool verification be executed?
-**A:** Run **JVM unit tests** + **on-device instrumented suite (`ToolsSuiteVerificationTest`)** verifying real output content for all 40 tools (e.g., sped-up video duration/PTS, rendered watermark PDF pixels, non-destructive EXIF/XMP GPS removal, 48 kHz audio pitch/speed, RNNoise delay alignment, `.docx` XML validity) + **Android TV D-pad focus/selected/unfocused check**.
+*(All prior clarifications from the initial Issue #100 pass — vertical compact rows, `1–200` custom count with default `5`, compact "View all" action, independent toggle with helper note when Track Recent Files is OFF, and respecting global Show Thumbnails — remain in effect.)*
 
 ## Spec / Plan Impact
-- **No spec breaking changes.** All 5 answers resolve open options already anticipated in `.plans/spec.md` and `.plans/plan.md`.
-- **Plan refinement locked in for `/tasks`:**
-  - `ToolOperationWorker.kt` MUST be fixed and wired into Video Tools (`VideoToolsActivity`), Audio Tools (`AudioToolsActivity`, `AudioConvertActivity`), and OCR (`PdfPageToolsActivity` `PDF_OCR_SEARCHABLE`, `ImageOcrActivity`) rather than removed.
-  - `ToolsHubActivity` filters out `ToolIds.UTIL_SCANNER` when `isTv == true`.
-  - `ImageCompressActivity` in `MODE_EXACT_SIZE` switches PNG output to `.jpg` with `compress_exact_size_png_note`.
-  - `PdfPageToolsActivity` (`PDF_WATERMARK`) exposes text, opacity, color, and style (`Centered Diagonal` / `Tiled` / `Corners`).
+- **Q1:** Matches `plan.md` (`recents_canvas_card_removed` in `RecentsSettingsManager`). No architectural change required.
+- **Q2:** Updated [spec.md](file:///F:/Share/UFM/.plans/spec.md) (`FR-10a`) and [plan.md](file:///F:/Share/UFM/.plans/plan.md) (`CanvasCardType.RECENT_FILES.allowedSizes() = listOf(S2x2, S4x2)`).
 
 ## Confirmed — Ready for `/tasks`
-All ambiguities are resolved and no spec/plan rewrites are required. Proceed to `/tasks` to generate the per-tool task breakdown.
+All clarification questions are answered and both `spec.md` and `plan.md` are fully aligned. No open ambiguities remain; ready to proceed to `/tasks`.

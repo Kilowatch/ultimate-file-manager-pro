@@ -16668,7 +16668,7 @@ Fichiers récents à jour
 Afficher les fichiers récents sur la page d\'accueil
 </string>
     <string name="settings_home_recent_files_subtitle">
-Afficher les fichiers récents dans une catégorie dédiée dans le menu principal (mode catégorisé moderne)
+Afficher les fichiers récents dans le menu principal (modes Moderne catégorisé et Toile personnalisée)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Nécessite que le suivi des fichiers récents soit activé dans les paramètres de l\'indexeur de stockage
@@ -16723,6 +16723,15 @@ Voir tout
 </string>
     <string name="home_recent_count_plural">
 %1$d fichiers
+</string>
+    <string name="canvas_add_recent_files_title">
+Fichiers récents
+</string>
+    <string name="canvas_add_recent_files_desc">
+Liste déroulante en direct de vos derniers fichiers
+</string>
+    <string name="canvas_recent_files_already_added">
+La carte Fichiers récents est déjà sur votre toile
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

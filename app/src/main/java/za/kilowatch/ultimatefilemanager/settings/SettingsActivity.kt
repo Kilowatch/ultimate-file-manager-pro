@@ -3824,12 +3824,17 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun refreshHomeRecentFilesSettingsUi(updateOriginalVisibilities: Boolean) {
+        val dividerToggle = findViewById<View?>(R.id.dividerHomeRecentFiles)
+        val cardToggle = findViewById<View?>(R.id.cardHomeRecentFiles)
         val switchToggle = findViewById<SwitchMaterial?>(R.id.switchHomeRecentFiles) ?: return
         val txtSubtitle = findViewById<TextView?>(R.id.txtHomeRecentFilesSubtitle)
         val dividerCount = findViewById<View?>(R.id.dividerHomeRecentFilesCount)
         val cardCount = findViewById<View?>(R.id.cardHomeRecentFilesCount)
         val txtCountSubtitle = findViewById<TextView?>(R.id.txtHomeRecentFilesCountSubtitle)
 
+        val supportedLayout = za.kilowatch.ultimatefilemanager.storage.recents.isHomeRecentFilesSupportedMode(
+            za.kilowatch.ultimatefilemanager.storage.MainMenuViewModeManager.loadViewMode(this)
+        )
         val showOnHome = RecentsSettingsManager.isShowOnHomePageEnabled(this)
         val trackingEnabled = RecentsSettingsManager.isEnabled(this)
         val count = RecentsSettingsManager.getHomePageCount(this)
@@ -3841,8 +3846,11 @@ class SettingsActivity : AppCompatActivity() {
         )
         txtCountSubtitle?.text = HomeRecentCountDialog.formatCountSubtitle(this, count)
 
-        val countVisibility = if (showOnHome) View.VISIBLE else View.GONE
+        val toggleVisibility = if (supportedLayout) View.VISIBLE else View.GONE
+        val countVisibility = if (supportedLayout && showOnHome) View.VISIBLE else View.GONE
         if (updateOriginalVisibilities) {
+            if (dividerToggle != null) originalVisibilities[dividerToggle] = toggleVisibility
+            if (cardToggle != null) originalVisibilities[cardToggle] = toggleVisibility
             if (dividerCount != null) originalVisibilities[dividerCount] = countVisibility
             if (cardCount != null) originalVisibilities[cardCount] = countVisibility
             val activeQuery = edtSettingsSearch?.text?.toString()?.trim().orEmpty()
@@ -3851,6 +3859,8 @@ class SettingsActivity : AppCompatActivity() {
                 return
             }
         }
+        dividerToggle?.visibility = toggleVisibility
+        cardToggle?.visibility = toggleVisibility
         dividerCount?.visibility = countVisibility
         cardCount?.visibility = countVisibility
     }

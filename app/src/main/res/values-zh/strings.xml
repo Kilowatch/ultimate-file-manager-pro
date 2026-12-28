@@ -16691,7 +16691,7 @@ RAR 存档已损坏或不受支持
 在主页上显示最近的文件
 </string>
     <string name="settings_home_recent_files_subtitle">
-在主菜单上的专用类别中显示最近的文件（现代分类模式）
+在主菜单上显示最近的文件（现代分类和自定义画布模式）
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 需要在存储索引器设置中启用跟踪最近的文件
@@ -16746,6 +16746,15 @@ RAR 存档已损坏或不受支持
 </string>
     <string name="home_recent_count_plural">
 %1$d 文件
+</string>
+    <string name="canvas_add_recent_files_title">
+最近的文件
+</string>
+    <string name="canvas_add_recent_files_desc">
+最新文件的实时滚动列表
+</string>
+    <string name="canvas_recent_files_already_added">
+最近的文件卡已在您的画布上
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

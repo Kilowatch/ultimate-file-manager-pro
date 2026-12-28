@@ -16692,7 +16692,7 @@ Son dosyalar güncel
 Son dosyaları ana sayfada göster
 </string>
     <string name="settings_home_recent_files_subtitle">
-En son dosyaları Ana Menüde özel bir kategoride görüntüleyin (Modern Kategorilere ayrılmış mod)
+En son dosyaları Ana Menüde görüntüleyin (Modern Kategorilere Ayrılmış ve Özel Kanvas modları)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Storage Indexer ayarlarında Son Kullanılan Dosyaları İzle seçeneğinin etkinleştirilmesini gerektirir
@@ -16747,6 +16747,15 @@ Tümünü görüntüle
 </string>
     <string name="home_recent_count_plural">
 %1$d dosya
+</string>
+    <string name="canvas_add_recent_files_title">
+Son Dosyalar
+</string>
+    <string name="canvas_add_recent_files_desc">
+En son dosyalarınızın canlı kaydırılabilir listesi
+</string>
+    <string name="canvas_recent_files_already_added">
+Son Dosyalar kartı zaten tuvalinizde mevcut
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

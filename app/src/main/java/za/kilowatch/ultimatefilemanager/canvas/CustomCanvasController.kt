@@ -38,7 +38,9 @@ class CustomCanvasController(
     private val rootView: View,
     private val launchers: Launchers,
     private val onEditModeChanged: (Boolean) -> Unit,
-    private val onTileClicked: (StorageItem) -> Unit
+    private val onTileClicked: (StorageItem) -> Unit,
+    private val homeRecentFilesCallbacks: za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesCallbacks? = null,
+    private val onHomeRecentSettingChanged: (() -> Unit)? = null
 ) : CustomCanvasView.Listener {
 
     private val wallpaperLayer: CustomCanvasWallpaperLayer = rootView.findViewById(R.id.canvasWallpaperLayer)
@@ -51,8 +53,21 @@ class CustomCanvasController(
     private val btnRedo: ImageButton = rootView.findViewById(R.id.btnCanvasRedo)
     private val btnDone: View = rootView.findViewById(R.id.btnCanvasDone)
 
-    private val binder = CustomCanvasCardBinder(activity, activity.lifecycleScope)
+    private val binder = CustomCanvasCardBinder(activity, activity.lifecycleScope).apply {
+        this.homeRecentFilesCallbacks = this@CustomCanvasController.homeRecentFilesCallbacks
+        this.onRecentCardLongPress = { card -> onCardLongPress(card) }
+    }
     private val undoRedo = CanvasUndoRedoStack<CanvasState>()
+
+    fun updateHomeRecentFilesState(
+        recentState: za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState
+    ) {
+        binder.updateHomeRecentFilesState(recentState)
+    }
+
+    fun release() {
+        binder.cancelActiveLoads()
+    }
 
     private var state: CanvasState = CustomCanvasRepository.loadOrCreateDefault(activity)
     private var editMode: Boolean = false
@@ -202,6 +217,7 @@ class CustomCanvasController(
             selected.type == CanvasCardType.PINNED_FILE -> R.drawable.ic_file
             selected.type == CanvasCardType.STORAGE_BAR -> R.drawable.ic_storage_internal
             selected.type == CanvasCardType.IMAGE_TILE -> R.drawable.ic_file_image
+            selected.type == CanvasCardType.RECENT_FILES -> R.drawable.ic_history
             else -> R.drawable.ic_folder
         }
         val tileName = knownTile?.label?.ifBlank { selected.label } ?: selected.label
@@ -402,6 +418,25 @@ class CustomCanvasController(
         updateUndoRedoButtons()
     }
 
+    private fun buildDefaultRecentFilesCard(insertIndex: Int): CanvasCard {
+        return CanvasCard(
+            id = "recent_files_card",
+            type = CanvasCardType.RECENT_FILES,
+            label = activity.getString(R.string.main_menu_category_recent_files),
+            orderIndex = insertIndex,
+            spanX = 4,
+            spanY = 2
+        )
+    }
+
+    private fun insertRecentFilesCardInto(cards: List<CanvasCard>): List<CanvasCard> {
+        val firstStorageIdx = cards.indexOfFirst { it.type == CanvasCardType.STORAGE_BAR }
+        val insertIdx = if (firstStorageIdx >= 0) firstStorageIdx + 1 else 0
+        val mutable = cards.toMutableList()
+        mutable.add(insertIdx.coerceIn(0, mutable.size), buildDefaultRecentFilesCard(insertIdx))
+        return CanvasGridLayoutEngine.reindex(mutable)
+    }
+
     private fun renderGrid() {
         val availW = scrollView.width - scrollView.paddingLeft - scrollView.paddingRight
         if (availW <= 0) {
@@ -424,8 +459,26 @@ class CustomCanvasController(
             }
             return
         }
+
+        val homeRecentsEnabled = za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager
+            .isShowOnHomePageEnabled(activity)
+        if (homeRecentsEnabled &&
+            state.cards.none { it.type == CanvasCardType.RECENT_FILES } &&
+            !za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager.isCanvasCardRemoved(activity) &&
+            state.cards.size < CanvasState.MAX_CARDS
+        ) {
+            state = state.copy(cards = insertRecentFilesCardInto(state.cards))
+            CustomCanvasRepository.save(activity, state)
+        }
+
+        val visibleState = if (homeRecentsEnabled) {
+            state
+        } else {
+            state.copy(cards = state.cards.filterNot { it.type == CanvasCardType.RECENT_FILES })
+        }
+
         canvasView.render(
-            state = state,
+            state = visibleState,
             editMode = editMode,
             selectedCardId = selectedCardId,
             knownTilesById = knownTilesById,
@@ -457,9 +510,21 @@ class CustomCanvasController(
         updateUndoRedoButtons()
     }
 
+    private fun syncRecentsRemovedFlag(previousState: CanvasState, nextState: CanvasState) {
+        val hadRecent = previousState.cards.any { it.type == CanvasCardType.RECENT_FILES }
+        val hasRecent = nextState.cards.any { it.type == CanvasCardType.RECENT_FILES }
+        if (hadRecent != hasRecent) {
+            za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager
+                .setCanvasCardRemoved(activity, !hasRecent)
+            onHomeRecentSettingChanged?.invoke()
+        }
+    }
+
     private fun performUndo() {
         val prev = undoRedo.undo(state) ?: return
+        val oldState = state
         state = prev
+        syncRecentsRemovedFlag(oldState, prev)
         CustomCanvasRepository.save(activity, state)
         wallpaperLayer.apply(state.wallpaper)
         renderGrid()
@@ -468,7 +533,9 @@ class CustomCanvasController(
 
     private fun performRedo() {
         val next = undoRedo.redo(state) ?: return
+        val oldState = state
         state = next
+        syncRecentsRemovedFlag(oldState, next)
         CustomCanvasRepository.save(activity, state)
         wallpaperLayer.apply(state.wallpaper)
         renderGrid()
@@ -539,6 +606,22 @@ class CustomCanvasController(
                 } else {
                     addStorageBarCard(localStorages.firstOrNull() ?: storage)
                 }
+            }
+
+            override fun onAddRecentFilesCard() {
+                val wasEnabled = za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager
+                    .isShowOnHomePageEnabled(activity)
+                za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager
+                    .setShowOnHomePageEnabled(activity, true)
+                if (state.cards.any { it.type == CanvasCardType.RECENT_FILES }) {
+                    if (wasEnabled) {
+                        Toast.makeText(activity, R.string.canvas_recent_files_already_added, Toast.LENGTH_SHORT).show()
+                    }
+                    renderGrid()
+                } else {
+                    commitEdit(state.copy(cards = insertRecentFilesCardInto(state.cards)))
+                }
+                onHomeRecentSettingChanged?.invoke()
             }
 
             override fun onAddMainMenuTile(tile: StorageItem) {
@@ -683,6 +766,9 @@ class CustomCanvasController(
                     handleRelink(card)
                 }
             }
+            CanvasCardType.RECENT_FILES -> {
+                homeRecentFilesCallbacks?.onViewAllClick?.invoke()
+            }
         }
     }
 
@@ -696,7 +782,15 @@ class CustomCanvasController(
 
     override fun onCardRemoved(card: CanvasCard) {
         selectedCardId = null
+        val removedRecent = (card.type == CanvasCardType.RECENT_FILES)
+        if (removedRecent) {
+            za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager
+                .setCanvasCardRemoved(activity, true)
+        }
         commitEdit(state.copy(cards = state.cards.filterNot { it.id == card.id }))
+        if (removedRecent) {
+            onHomeRecentSettingChanged?.invoke()
+        }
         scheduleAssetCleanup()
     }
 
@@ -741,7 +835,8 @@ class CustomCanvasController(
                 launchInternalFilePicker()
             }
             CanvasCardType.MAIN_MENU_TILE,
-            CanvasCardType.STORAGE_BAR -> {
+            CanvasCardType.STORAGE_BAR,
+            CanvasCardType.RECENT_FILES -> {
                 enterEditMode(preselectCardId = card.id)
             }
         }

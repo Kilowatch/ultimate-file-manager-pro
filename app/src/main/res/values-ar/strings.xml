@@ -16694,7 +16694,7 @@ MD5
 عرض الملفات الأخيرة على الصفحة الرئيسية
 </string>
     <string name="settings_home_recent_files_subtitle">
-عرض الملفات الحديثة في فئة مخصصة في القائمة الرئيسية (الوضع المصنف الحديث)
+عرض الملفات الحديثة في القائمة الرئيسية (أوضاع Canvas المصنفة الحديثة والمخصصة)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 يتطلب تمكين تتبع الملفات الأخيرة في إعدادات مفهرس التخزين
@@ -16749,6 +16749,15 @@ MD5
 </string>
     <string name="home_recent_count_plural">
 %1$d ملفات
+</string>
+    <string name="canvas_add_recent_files_title">
+الملفات الأخيرة
+</string>
+    <string name="canvas_add_recent_files_desc">
+قائمة قابلة للتمرير مباشرة لأحدث ملفاتك
+</string>
+    <string name="canvas_recent_files_already_added">
+بطاقة الملفات الأخيرة موجودة بالفعل على لوحتك القماشية
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

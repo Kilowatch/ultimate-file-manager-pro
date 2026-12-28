@@ -142,6 +142,7 @@ object CanvasPresetCodec {
                     CanvasCardType.IMAGE_TILE -> "Image Tile"
                     CanvasCardType.STORAGE_BAR -> "Storage"
                     CanvasCardType.MAIN_MENU_TILE -> "Shortcut"
+                    CanvasCardType.RECENT_FILES -> "Recent Files"
                 }
                 card.copy(
                     label = safeLabel,
@@ -293,6 +294,7 @@ object CanvasPresetCodec {
                     val tid = card.tileId
                     !card.isPlaceholder && !tid.isNullOrBlank() && tid in knownTileIds
                 }
+                CanvasCardType.RECENT_FILES -> !card.isPlaceholder
             }
             if (!available) {
                 missing++

@@ -16648,7 +16648,7 @@ File recenti aggiornati
 Mostra i file recenti sulla home page
 </string>
     <string name="settings_home_recent_files_subtitle">
-Visualizza i file recenti in una categoria dedicata nel menu principale (modalità categorizzata moderna)
+Visualizza i file recenti nel menu principale (modalità moderna categorizzata e tela personalizzata)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Richiede l\'abilitazione di Traccia file recenti nelle impostazioni dell\'indicizzatore di archiviazione
@@ -16703,6 +16703,15 @@ Visualizza tutto
 </string>
     <string name="home_recent_count_plural">
 %1$d file
+</string>
+    <string name="canvas_add_recent_files_title">
+File recenti
+</string>
+    <string name="canvas_add_recent_files_desc">
+Elenco scorrevole in tempo reale dei tuoi file più recenti
+</string>
+    <string name="canvas_recent_files_already_added">
+La scheda File recenti è già sulla tua tela
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

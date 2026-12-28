@@ -86,4 +86,25 @@ class CanvasGridLayoutEngineTest {
         assertFalse(isSafeAssetName("file\\name.webp"))
         assertFalse(isSafeAssetName(""))
     }
+
+    @Test
+    fun recentFilesCardType_supportsOnly2x2And4x2AndPacksWithoutOverlap() {
+        assertEquals(CanvasCardSize.S4x2, CanvasCardType.RECENT_FILES.defaultSize())
+        assertEquals(listOf(CanvasCardSize.S2x2, CanvasCardSize.S4x2), CanvasCardType.RECENT_FILES.allowedSizes())
+        assertEquals(CanvasCardSize.S2x2, CanvasCardType.RECENT_FILES.clampSize(1, 1))
+        assertEquals(CanvasCardSize.S4x2, CanvasCardType.RECENT_FILES.clampSize(4, 1))
+
+        val cards = listOf(
+            CanvasCard("s1", CanvasCardType.STORAGE_BAR, "Internal", orderIndex = 0, spanX = 4, spanY = 1),
+            CanvasCard("recent_files_card", CanvasCardType.RECENT_FILES, "Recent Files", orderIndex = 1, spanX = 4, spanY = 2),
+            CanvasCard("t1", CanvasCardType.MAIN_MENU_TILE, "Downloads", orderIndex = 2, spanX = 2, spanY = 1)
+        )
+        val packed = CanvasGridLayoutEngine.pack(cards, columns = 4)
+        assertEquals(3, packed.placed.size)
+        val recentPlaced = packed.placed.first { it.card.type == CanvasCardType.RECENT_FILES }
+        assertEquals(1, recentPlaced.row)
+        assertEquals(0, recentPlaced.col)
+        assertEquals(4, recentPlaced.spanX)
+        assertEquals(2, recentPlaced.spanY)
+    }
 }

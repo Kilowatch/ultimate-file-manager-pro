@@ -5887,7 +5887,7 @@
     <string name="recent_refreshing_eta_finishing">Almost done…</string>
     <string name="recent_refresh_complete">Recent files up to date</string>
     <string name="settings_home_recent_files_title">Show recent files on home page</string>
-    <string name="settings_home_recent_files_subtitle">Display recent files in a dedicated category on the Main Menu (Modern Categorized mode)</string>
+    <string name="settings_home_recent_files_subtitle">Display recent files on the Main Menu (Modern Categorized and Custom Canvas modes)</string>
     <string name="settings_home_recent_files_tracking_off_note">Requires Track Recent Files to be enabled in Storage Indexer settings</string>
     <string name="settings_home_recent_count_title">Number of recent files</string>
     <string name="settings_home_recent_count_subtitle_one">Show up to 1 recent file</string>
@@ -5906,6 +5906,9 @@
     <string name="home_recent_view_all">View all</string>
     <string name="home_recent_count_single">1 file</string>
     <string name="home_recent_count_plural">%1$d files</string>
+    <string name="canvas_add_recent_files_title">Recent Files</string>
+    <string name="canvas_add_recent_files_desc">Live scrollable list of your latest files</string>
+    <string name="canvas_recent_files_already_added">Recent Files card is already on your canvas</string>
 
     <!-- Customizable View Appearance (List & Grid) -->
     <string name="view_appearance_title">View Appearance (List &amp; Grid)</string>

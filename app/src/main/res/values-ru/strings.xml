@@ -16692,7 +16692,7 @@ MD5
 Показывать последние файлы на главной странице
 </string>
     <string name="settings_home_recent_files_subtitle">
-Отображение последних файлов в специальной категории в главном меню (режим современной классификации)
+Отображение последних файлов в главном меню (режимы «Современная категоризация» и «Пользовательский холст»)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Требуется включить функцию «Отслеживать последние файлы» в настройках индексатора хранилища.
@@ -16747,6 +16747,15 @@ MD5
 </string>
     <string name="home_recent_count_plural">
 %1$d файлов
+</string>
+    <string name="canvas_add_recent_files_title">
+Последние файлы
+</string>
+    <string name="canvas_add_recent_files_desc">
+Живой прокручиваемый список ваших последних файлов
+</string>
+    <string name="canvas_recent_files_already_added">
+Карточка «Последние файлы» уже находится на вашем холсте.
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

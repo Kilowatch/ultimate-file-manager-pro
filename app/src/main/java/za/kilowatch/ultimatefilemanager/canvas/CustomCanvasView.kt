@@ -152,8 +152,10 @@ class CustomCanvasView @JvmOverloads constructor(
                 clipToPadding = false
             }
 
-            val cardView = binder.createAndBindCardView(wrapper, card, state.style, knownTilesById)
-            wrapper.addView(cardView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            val contentHost = CardContentHost(context, interceptAll = editMode)
+            val cardView = binder.createAndBindCardView(contentHost, card, state.style, knownTilesById)
+            contentHost.addView(cardView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            wrapper.addView(contentHost, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
 
             val isSelected = editMode && card.id == selectedCardId
             if (editMode) {
@@ -550,6 +552,13 @@ class CustomCanvasView @JvmOverloads constructor(
             canvas.drawRoundRect(resizePreviewRect, radius, radius, resizePreviewFillPaint)
             canvas.drawRoundRect(resizePreviewRect, radius, radius, resizePreviewStrokePaint)
         }
+    }
+
+    private class CardContentHost(
+        context: Context,
+        private val interceptAll: Boolean
+    ) : FrameLayout(context) {
+        override fun onInterceptTouchEvent(ev: MotionEvent?): Boolean = interceptAll
     }
 
     private fun View.padding(px: Int) = setPadding(px, px, px, px)

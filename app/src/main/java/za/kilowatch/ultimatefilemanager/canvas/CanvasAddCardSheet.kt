@@ -29,6 +29,7 @@ object CanvasAddCardSheet {
         fun onPickPinnedFile()
         fun onPickImageTile()
         fun onAddStorageBar(storage: StorageItem?)
+        fun onAddRecentFilesCard()
         fun onAddMainMenuTile(tile: StorageItem)
     }
 
@@ -58,6 +59,10 @@ object CanvasAddCardSheet {
             }
             val primary = localStorages.firstOrNull { !it.isRemovable } ?: localStorages.firstOrNull()
             callback.onAddStorageBar(primary)
+        }
+        root.findViewById<View?>(R.id.btnAddRecentFilesCard)?.setOnClickListener {
+            dialog.dismiss()
+            callback.onAddRecentFilesCard()
         }
 
         val rv = root.findViewById<RecyclerView>(R.id.rvAllMainMenuTiles)

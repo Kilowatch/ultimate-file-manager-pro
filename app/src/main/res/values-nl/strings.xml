@@ -16388,7 +16388,7 @@ Recente bestanden zijn up-to-date
 Toon recente bestanden op de startpagina
 </string>
     <string name="settings_home_recent_files_subtitle">
-Geef recente bestanden weer in een speciale categorie in het hoofdmenu (Modern Categorized-modus)
+Recente bestanden weergeven in het hoofdmenu (modi Modern gecategoriseerd en Aangepast canvas)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Vereist dat Recente bestanden bijhouden is ingeschakeld in de Storage Indexer-instellingen
@@ -16443,6 +16443,15 @@ Bekijk alles
 </string>
     <string name="home_recent_count_plural">
 %1$d bestanden
+</string>
+    <string name="canvas_add_recent_files_title">
+Recente bestanden
+</string>
+    <string name="canvas_add_recent_files_desc">
+Live scrollbare lijst met uw nieuwste bestanden
+</string>
+    <string name="canvas_recent_files_already_added">
+De kaart Recente bestanden bevindt zich al op uw canvas
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

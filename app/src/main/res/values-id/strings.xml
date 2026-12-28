@@ -16692,7 +16692,7 @@ File terbaru sudah mutakhir
 Tampilkan file terbaru di halaman beranda
 </string>
     <string name="settings_home_recent_files_subtitle">
-Menampilkan file terbaru dalam kategori khusus di Menu Utama (mode Dikategorikan Modern)
+Menampilkan file terbaru di Menu Utama (mode Kategori Modern dan Kanvas Kustom)
 </string>
     <string name="settings_home_recent_files_tracking_off_note">
 Memerlukan Lacak File Terbaru untuk diaktifkan di pengaturan Pengindeks Penyimpanan
@@ -16747,6 +16747,15 @@ Lihat semuanya
 </string>
     <string name="home_recent_count_plural">
 %1$d file
+</string>
+    <string name="canvas_add_recent_files_title">
+File Terbaru
+</string>
+    <string name="canvas_add_recent_files_desc">
+Daftar file terbaru Anda yang dapat digulir langsung
+</string>
+    <string name="canvas_recent_files_already_added">
+Kartu File Terbaru sudah ada di kanvas Anda
 </string>
 
     <!-- Customizable View Appearance (List & Grid) -->

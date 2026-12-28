@@ -201,4 +201,12 @@ class HomeRecentFilesStateTest {
         assertEquals(2, merged.indexOf(MainMenuViewModeManager.CATEGORY_SYNC))
         assertEquals(3, merged.indexOf(MainMenuViewModeManager.CATEGORY_CONNECT))
     }
+
+    @Test
+    fun isHomeRecentFilesSupportedMode_allowsOnlyModernCategorizedAndCustomCanvas() {
+        assertTrue(isHomeRecentFilesSupportedMode(MainMenuViewModeManager.ViewMode.MODERN_CATEGORIZED))
+        assertTrue(isHomeRecentFilesSupportedMode(MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS))
+        assertTrue(!isHomeRecentFilesSupportedMode(MainMenuViewModeManager.ViewMode.LIST))
+        assertTrue(!isHomeRecentFilesSupportedMode(MainMenuViewModeManager.ViewMode.GRID))
+    }
 }

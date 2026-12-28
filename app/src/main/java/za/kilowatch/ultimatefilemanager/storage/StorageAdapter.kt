@@ -119,13 +119,20 @@ private fun ImageView.safeSetIcon(resId: Int) {
 
         val dispatchChange = {
             if (!notifyScheduled) {
-                val currentIdx = items.indexOfFirst {
-                    it.isCategoryHeader && it.categoryId == MainMenuViewModeManager.CATEGORY_RECENT_FILES
-                }
-                if (currentIdx >= 0) {
-                    try {
-                        notifyItemChanged(currentIdx, PAYLOAD_HOME_RECENTS_STATE)
-                    } catch (_: IllegalStateException) {}
+                val currentRv = attachedRecyclerView
+                if (currentRv != null && currentRv.isComputingLayout) {
+                    safeNotifyDataSetChanged()
+                } else {
+                    val currentIdx = items.indexOfFirst {
+                        it.isCategoryHeader && it.categoryId == MainMenuViewModeManager.CATEGORY_RECENT_FILES
+                    }
+                    if (currentIdx >= 0) {
+                        try {
+                            notifyItemChanged(currentIdx, PAYLOAD_HOME_RECENTS_STATE)
+                        } catch (_: IllegalStateException) {
+                            safeNotifyDataSetChanged()
+                        }
+                    }
                 }
             }
         }
