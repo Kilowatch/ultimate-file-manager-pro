@@ -67,33 +67,38 @@ object VaultCrypto {
     }
 
     fun encryptFile(context: android.content.Context? = null, input: File, output: File) {
+        val isSaf = context != null && (input is SafFile ||
+                    SafTreeManager.isSafPath(input.absolutePath) ||
+                    SafTreeManager.hasTreePermissionForPath(context, input.absolutePath))
+        val rawInStream = if (isSaf) {
+            SafTreeManager.openInputStream(context!!, input.absolutePath)
+        } else {
+            FileInputStream(input)
+        } ?: throw java.io.FileNotFoundException("Cannot read ${input.absolutePath}")
+
         val key = getOrCreateKey()
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, key)
         val iv = cipher.iv
 
         output.parentFile?.mkdirs()
-        BufferedOutputStream(FileOutputStream(output), BUFFER_SIZE).use { fileOut ->
-            fileOut.write(iv.size)
-            fileOut.write(iv)
-            CipherOutputStream(fileOut, cipher).use { cipherOut ->
-                val isSaf = context != null && (input is SafFile ||
-                            SafTreeManager.isSafPath(input.absolutePath) ||
-                            SafTreeManager.hasTreePermissionForPath(context, input.absolutePath))
-                val rawInStream = if (isSaf) {
-                    SafTreeManager.openInputStream(context!!, input.absolutePath)
-                } else {
-                    FileInputStream(input)
-                } ?: throw java.io.FileNotFoundException("Cannot read ${input.absolutePath}")
-
-                BufferedInputStream(rawInStream, BUFFER_SIZE).use { inputStream ->
-                    val buffer = ByteArray(BUFFER_SIZE)
-                    var read: Int
-                    while (inputStream.read(buffer).also { read = it } > 0) {
-                        cipherOut.write(buffer, 0, read)
+        try {
+            BufferedInputStream(rawInStream, BUFFER_SIZE).use { inputStream ->
+                BufferedOutputStream(FileOutputStream(output), BUFFER_SIZE).use { fileOut ->
+                    fileOut.write(iv.size)
+                    fileOut.write(iv)
+                    CipherOutputStream(fileOut, cipher).use { cipherOut ->
+                        val buffer = ByteArray(BUFFER_SIZE)
+                        var read: Int
+                        while (inputStream.read(buffer).also { read = it } > 0) {
+                            cipherOut.write(buffer, 0, read)
+                        }
                     }
                 }
             }
+        } catch (e: Throwable) {
+            runCatching { output.delete() }
+            throw e
         }
     }
 

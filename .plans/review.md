@@ -1,33 +1,28 @@
-# Code Review & Security Audit: MPV Engine Reliability
+# Code Review: Resilient Missing-File Handling Across Background Local-File Read Workflows
 
 ## Summary
-- **Critical:** 0
-- **Major:** 7 (all fixed)
-- **Minor:** 7 (all fixed)
-- **Suggestions:** 3 (all fixed)
+Audited all 39 modified Kotlin/XML files and 3 newly created files (`LocalFileErrorClassifier.kt`, `LocalFileErrorClassifierTest.kt`, `MissingFileResilienceTest.kt`) against `.plans/spec.md`, `.plans/plan.md`, `.plans/clarifications.md`, Kotlin/coroutine best practices, and the `/securitycheck` checklist.
 
-## Major Findings & Resolutions
-1. **No-video watchdog firing during `paused-for-cache` or paused playback** (`MpvVideoEngine.kt`) — Fixed: check `paused-for-cache` and `pause` before advancing `noVideoRecoveryStage`, and re-arm watchdog on unpause/unbuffer.
-2. **No-video watchdog Stage 1 no-op when `hasActiveShaders` or stalled decoder** (`MpvVideoEngine.kt`) — Fixed: skip Stage 1 if `hasActiveShaders` or `hwdec == "mediacodec-copy"`, and issue `seek 0 relative+exact` after switching `hwdec` to flush/reinit the decoder.
-3. **Auto-heal in `PlayerPreferencesManager.getMpvDeviceSupport` left `KEY_VIDEO_ENGINE_TYPE = "standard"` behind** (`PlayerPreferencesManager.kt`) — Fixed: when `KEY_MPV_AUTO_DISABLED_ON_DEVICE` was true, remove `KEY_VIDEO_ENGINE_TYPE` during auto-heal so healed users return to MPV Pro while preserving explicit manual Standard choices.
-4. **Main-thread `MpvNativeBridge.isAvailable()` in UI screens + inconsistency with `PlayerPreferencesManager`** (`MediaPlayerSettingsActivity.kt`, `OnboardingMediaPlayerActivity.kt`, `UFMPlayerActivity.kt`) — Fixed: unified UI-thread check to `PlayerPreferencesManager.isMpvPermanentlyUnsupported(context)`.
-5. **`OnboardingMediaPlayerActivity` overwriting persisted `MPV_PRO` during `isReconfigureMode` when `mpvSessionFallback` is active** (`OnboardingMediaPlayerActivity.kt`, `PlayerPreferencesManager.kt`) — Fixed: added `getPersistedVideoEngineType(context)` ignoring transient session fallback.
-6. **`UFMPlayerActivity.switchVideoEngineMidPlayback` skipping probe when `mpvSessionFallback` is active** (`UFMPlayerActivity.kt`) — Fixed: probe when `!isMpvVerifiedSupported || isMpvSessionFallbackActive()`.
-7. **Dimming entire focusable TV containers reduced yellow focus fill & Colorblind Palette contrast** (`MediaPlayerSettingsActivity.kt`, `OnboardingMediaPlayerActivity.kt`, `PlayerQuickMenuDialog.kt`) — Fixed: keep container `alpha = 1.0f` on focus gain and restore dimmed alpha (`0.5f`/`0.45f`) only when unfocused.
+## Findings & Resolutions
 
-## Minor Findings & Resolutions
-1. `MpvNativeBridge.probeDeviceSupportDetailed()` now sets `loaded = false` and `loadAttempted = true` under `synchronized(this)` if `nativeProbeInit()` throws `UnsatisfiedLinkError`.
-2. `MpvVideoEngine.surfaceCreated()` re-arms `scheduleNoVideoWatchdog` if a file is loaded without VO/video dimensions yet.
-3. Simplified redundant `forceOpenGl` / `deviceHasVulkan` branch in `MpvVideoEngine.setRendererMode()`.
-4. `PlayerPreferencesManager.getEffectiveVideoEngineType(context)` checks `isMpvPermanentlyUnsupported || mpvSessionFallback` before invoking `MpvNativeBridge.isAvailable()`.
-5. `MediaPlayerSettingsActivity` disables both `cardVideoEngine` and `cardMpvRetest` during probing and moves TV focus to `cardVideoEngine` when `cardMpvRetest` hides after a successful re-test.
-6. `TwinWindowPlayerFragment` persists `MPV_SUPPORT_UNSUPPORTED` in `if (!engine.initialize(callback))` when `MpvNativeBridge.lastLoadFailureWasLinkError` is true.
-7. Added `MpvNativeBridge.sanitizeReasonForUi(reason)` so raw APK/dlopen filesystem paths are kept in Logcat while user-facing Toasts show concise sanitized diagnostics.
+### Critical
+- None.
 
-## Suggestions Applied
-1. Set `android:contentDescription="@null"` on the decorative `cardMpvRetest` leading `ImageView` in both Mobile and TV layouts.
-2. Updated `MediaPlayerSettingsActivity` engine subtitle to clarify when Standard Engine is active due to session fallback.
-3. Added unit tests in `PlayerPreferencesManagerEngineTest` verifying auto-heal restores `VideoEngineType.MPV_PRO` and `getPersistedVideoEngineType` ignores transient session fallback.
+### Major
+- **M1 (`FileServer.kt` — `handleDownloadFolderStart` empty ZIP entry on vanished local file):** `zos.putNextEntry(ZipEntry(entryPath))` was invoked prior to `LocalFileErrorClassifier.openLocalInputStreamOrNull`, which would leave a 0-byte entry in the generated ZIP if a local file vanished.
+  - **Resolved:** Moved `zos.putNextEntry`/`zos.closeEntry` inside the `localStream.use { ... }` block and incremented `job.skippedCount` when skipped.
 
-## Security Check
-- Passed: JNI types & GlobalRef cleanup verified, R8 surgical keep rules verified, plain-JUnit safety verified, no credentials or user media paths logged, internal APK paths stripped from user Toasts.
+### Minor
+- **m1 (`NetworkBrowserActivity.kt` — unused local variable `skippedUploadCount`):** `skippedUploadCount` was declared inside the inner archive loop without being read.
+  - **Resolved:** Removed the unused local counter to eliminate compiler warning.
+- **m2 (`FileServer.kt` — `ZipJob.skippedCount` field):** Added `@Volatile var skippedCount: Int = 0` to `ZipJob` and incremented it in both folder and batch ZIP skip paths, and removed a pre-existing duplicate `ShareType.WEBDAV` branch in `handleDownloadFolderStart`.
+
+### Security Check (`/securitycheck`)
+- **Secrets / Credentials:** Pass (no hardcoded secrets, tokens, or credentials added).
+- **Cryptography & Vault Integrity:** Pass (`VaultCrypto.encryptFile` now opens input before creating output/writing IV and deletes partial output on error; Vault batch loops only delete originals after successful encryption and always persist `metadata.json` for succeeded files).
+- **Path / URI / Network Safety:** Pass (all single-file existence checks execute on `Dispatchers.IO`, no new exported components, no new WebView/Intent surfaces, no blanket R8 keep rules).
+- **Cancellation Safety:** Pass (`LocalFileErrorClassifier.rethrowIfCancellation` ensures cooperative coroutine cancellation is never swallowed).
+- **Git Hygiene:** Noted pre-existing unrelated dirty entries (`.plans/reddit-post.md`, `app/src/main/cpp/libnfs`) to exclude from the final commit.
+
+## Verdict
+**APPROVED** — All findings resolved; ready for `## Polish & Testing` (unit tests, single-variant builds, `CHANGELOG.md`, and git commit).

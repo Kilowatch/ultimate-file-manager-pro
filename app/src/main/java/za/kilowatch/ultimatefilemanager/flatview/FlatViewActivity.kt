@@ -1556,10 +1556,21 @@ class FlatViewActivity : AppCompatActivity() {
             var count = 0
             var success = true
             try {
+                val encryptedNames = mutableListOf<String>()
                 files.forEach { file ->
                     val encryptedFile = File(entryDir, "${file.name}.enc")
                     encryptedFile.parentFile?.mkdirs()
-                    VaultCrypto.encryptFile(file, encryptedFile)
+                    try {
+                        VaultCrypto.encryptFile(file, encryptedFile)
+                        encryptedNames.add(file.name)
+                    } catch (e: Exception) {
+                        za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                        if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                            za.kilowatch.ultimatefilemanager.util.GoRoLog.w("FlatViewActivity", "Skipping vanished file during vault add: ${file.name}")
+                        } else {
+                            throw e
+                        }
+                    }
                     count++
                     val percent = ((count.toFloat() / total.toFloat()) * 100).toInt()
                     runOnUiThread {
@@ -1568,25 +1579,29 @@ class FlatViewActivity : AppCompatActivity() {
                     }
                 }
 
-                val existingFiles = entry.files.toMutableList()
-                files.forEach { file ->
-                    if (!existingFiles.contains(file.name)) {
-                        existingFiles.add(file.name)
+                if (encryptedNames.isEmpty() && files.isNotEmpty()) {
+                    success = false
+                } else {
+                    val existingFiles = entry.files.toMutableList()
+                    encryptedNames.forEach { name ->
+                        if (!existingFiles.contains(name)) {
+                            existingFiles.add(name)
+                        }
                     }
-                }
 
-                val metadata = org.json.JSONObject().apply {
-                    put("id", entry.id)
-                    put("displayName", "enc:" + VaultCrypto.encryptString(entry.displayName))
-                    put("originalRoot", "enc:" + VaultCrypto.encryptString(entry.originalRoot))
-                    put("filesPayload", VaultCrypto.encryptStrings(existingFiles))
-                    put("files", org.json.JSONArray(existingFiles.map { "enc:" + VaultCrypto.encryptString(it) }))
+                    val metadata = org.json.JSONObject().apply {
+                        put("id", entry.id)
+                        put("displayName", "enc:" + VaultCrypto.encryptString(entry.displayName))
+                        put("originalRoot", "enc:" + VaultCrypto.encryptString(entry.originalRoot))
+                        put("filesPayload", VaultCrypto.encryptStrings(existingFiles))
+                        put("files", org.json.JSONArray(existingFiles.map { "enc:" + VaultCrypto.encryptString(it) }))
+                    }
+                    val tempMeta = File(entryDir, "metadata.json.tmp")
+                    tempMeta.writeText(metadata.toString())
+                    val finalMeta = File(entryDir, "metadata.json")
+                    finalMeta.delete()
+                    tempMeta.renameTo(finalMeta)
                 }
-                val tempMeta = File(entryDir, "metadata.json.tmp")
-                tempMeta.writeText(metadata.toString())
-                val finalMeta = File(entryDir, "metadata.json")
-                finalMeta.delete()
-                tempMeta.renameTo(finalMeta)
 
                 if (isMove) {
                     val movedPaths = mutableListOf<String>()

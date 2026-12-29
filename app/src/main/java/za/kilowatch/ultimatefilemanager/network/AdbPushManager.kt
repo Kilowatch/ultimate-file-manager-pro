@@ -27,29 +27,39 @@ object AdbPushManager {
             return@withContext false
         }
 
+        val ctx = za.kilowatch.ultimatefilemanager.UfmApplication.instance
+        val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(localFile.absolutePath) ||
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(ctx, localFile.absolutePath)
+        val inputStream = try {
+            if (isSaf) {
+                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(ctx, localFile.absolutePath)
+            } else {
+                za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(localFile)
+            }
+        } catch (e: Exception) {
+            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+            Log.e(TAG, "Cannot open input stream for ${localFile.absolutePath}: ${e.message}")
+            null
+        } ?: run {
+            Log.e(TAG, "Cannot open input stream for ${localFile.absolutePath}")
+            return@withContext false
+        }
+
         val escapedName = localFile.name.replace("'", "'\\''")
         val remotePath = "$remoteDir/$escapedName"
 
-        // Open exec channel to write the file on the remote device
+        // Open exec channel to write the file on the remote device only after local source is readable
         val cmd = "mkdir -p '$remoteDir' && cat > '$remotePath'"
         Log.d(TAG, "Executing: $cmd")
-        
-        val stream = adbManager.openExec(cmd) ?: return@withContext false
+
+        val stream = adbManager.openExec(cmd) ?: run {
+            runCatching { inputStream.close() }
+            return@withContext false
+        }
         var success = false
 
         try {
             val outputStream = stream.openOutputStream()
-            val ctx = za.kilowatch.ultimatefilemanager.UfmApplication.instance
-            val isSaf = za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(localFile.absolutePath) ||
-                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(ctx, localFile.absolutePath)
-            val inputStream = if (isSaf) {
-                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.openInputStream(ctx, localFile.absolutePath)
-            } else {
-                FileInputStream(localFile)
-            } ?: run {
-                Log.e(TAG, "Cannot open input stream for ${localFile.absolutePath}")
-                return@withContext false
-            }
             val rawSize = if (isSaf) za.kilowatch.ultimatefilemanager.storage.SafTreeManager.getFileSize(ctx, localFile.absolutePath) else localFile.length()
             val totalBytes = if (rawSize >= 0L) rawSize else localFile.length()
             val buffer = ByteArray(64 * 1024) // 64KB buffer for fast transfer

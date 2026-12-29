@@ -8538,6 +8538,12 @@
     <string name="cd_edit_drive_name">Edit drive name</string>
     <string name="cd_confirm_delete">Confirm delete</string>
     <string name="cd_review_deletions">Review marked items</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">Completed (%1$d succeeded, %2$d skipped — file not found)</string>
+    <string name="batch_all_files_missing">Operation skipped — selected file(s) no longer exist</string>
+    <string name="archive_completed_skipped_missing">Archive created (%1$d file(s) skipped — no longer existed)</string>
+    <string name="sync_completed_skipped_missing">Sync completed (%1$d synced, %2$d skipped — file not found)</string>
 </resources>
 
 

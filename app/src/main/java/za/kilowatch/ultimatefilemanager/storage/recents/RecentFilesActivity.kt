@@ -520,26 +520,48 @@ class RecentFilesActivity : AppCompatActivity() {
     }
 
     private fun openFileItem(file: File, transitionView: View?) {
-        // Try built-in UFM viewer first
-        if (FileViewerRouter.openFile(this, file, transitionView)) return
+        lifecycleScope.launch {
+            val exists = withContext(Dispatchers.IO) {
+                val isSaf = file is SafFile ||
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@RecentFilesActivity, file.absolutePath)
+                if (isSaf) {
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.exists(this@RecentFilesActivity, file.absolutePath)
+                } else {
+                    file.exists() && file.isFile
+                }
+            }
+            if (isFinishing || isDestroyed) return@launch
+            if (!exists) {
+                withContext(Dispatchers.IO) {
+                    runCatching { za.kilowatch.ultimatefilemanager.indexing.recents.RecentsRepository.getInstance(applicationContext).removePath(file.absolutePath) }
+                }
+                Toast.makeText(this@RecentFilesActivity, R.string.home_recent_file_missing, Toast.LENGTH_SHORT).show()
+                refreshData(forceFull = false)
+                return@launch
+            }
 
-        // Fallback to external application
-        try {
-            val extension = file.extension.lowercase()
-            val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "*/*"
-            val uri = if (file is SafFile && file.documentUri != null) {
-                file.documentUri
-            } else {
-                FileProvider.getUriForFile(this, "${packageName}.fileprovider", file)
+            // Try built-in UFM viewer first
+            if (FileViewerRouter.openFile(this@RecentFilesActivity, file, transitionView)) return@launch
+
+            // Fallback to external application
+            try {
+                val extension = file.extension.lowercase()
+                val mimeType = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "*/*"
+                val uri = if (file is SafFile && file.documentUri != null) {
+                    file.documentUri
+                } else {
+                    FileProvider.getUriForFile(this@RecentFilesActivity, "${packageName}.fileprovider", file)
+                }
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(uri, mimeType)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, file.name, file.length(), mimeType)
+                }
+                startActivity(intent)
+            } catch (e: Exception) {
+                Toast.makeText(this@RecentFilesActivity, R.string.no_app_found_to_open_this_file_type, Toast.LENGTH_SHORT).show()
             }
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, mimeType)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                za.kilowatch.ultimatefilemanager.viewer.MediaIntentHelper.attachMediaExtras(this, file.name, file.length(), mimeType)
-            }
-            startActivity(intent)
-        } catch (e: Exception) {
-            Toast.makeText(this, R.string.no_app_found_to_open_this_file_type, Toast.LENGTH_SHORT).show()
         }
     }
 

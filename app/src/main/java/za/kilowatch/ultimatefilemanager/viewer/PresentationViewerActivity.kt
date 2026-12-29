@@ -169,15 +169,21 @@ class PresentationViewerActivity : AppCompatActivity() {
         layoutEmpty.visibility = View.GONE
 
         lifecycleScope.launch(Dispatchers.IO) {
-            val (effectiveFile, tempFile) = stageFileIfNeeded(file)
+            var tempFile: File? = null
+            var missingFile = false
             val ext = file.extension.lowercase()
             val parsedSlides = try {
+                val staged = stageFileIfNeeded(file)
+                val effectiveFile = staged.first
+                tempFile = staged.second
                 if (ext in LEGACY_PPT_EXTENSIONS) {
                     parseLegacyPpt(effectiveFile)
                 } else {
                     parseOoxmlPptx(effectiveFile)
                 }
             } catch (e: Exception) {
+                za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                missingFile = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)
                 android.util.Log.e("PresentationViewer", "Error parsing presentation: ${e.message}", e)
                 emptyList()
             } finally {
@@ -188,7 +194,11 @@ class PresentationViewerActivity : AppCompatActivity() {
                 progressBar.visibility = View.GONE
                 if (parsedSlides.isEmpty()) {
                     layoutEmpty.visibility = View.VISIBLE
-                    txtSlideCounter.text = getString(R.string.no_slides_found)
+                    txtSlideCounter.text = if (missingFile) {
+                        getString(R.string.file_not_found)
+                    } else {
+                        getString(R.string.no_slides_found)
+                    }
                     btnPrevSlide.isEnabled = false
                     btnNextSlide.isEnabled = false
                 } else {

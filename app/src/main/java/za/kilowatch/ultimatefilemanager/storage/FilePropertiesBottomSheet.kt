@@ -1577,7 +1577,12 @@ class FilePropertiesBottomSheet : BottomSheetDialogFragment() {
     private fun loadAudioTagDetails(path: String) {
         val ctx = context?.applicationContext ?: return
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-            val tagData = za.kilowatch.ultimatefilemanager.audio.AudioTagManager.readTags(ctx, path)
+            val tagData = try {
+                za.kilowatch.ultimatefilemanager.audio.AudioTagManager.readTags(ctx, path)
+            } catch (e: Exception) {
+                za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                null
+            }
             withContext(Dispatchers.Main) {
                 if (!isAdded || tagData == null) {
                     layoutAudioTagDetails.visibility = View.GONE

@@ -60,25 +60,29 @@ object DownloadChecksumVerifier {
         var processed = 0L
         var lastPercent = -1
 
-        FileInputStream(file).use { input ->
-            var read: Int
-            while (input.read(buffer).also { read = it } != -1) {
-                if (cancelled?.get() == true || Thread.currentThread().isInterrupted) {
-                    return null
-                }
-                digest.update(buffer, 0, read)
-                processed += read
-                val pct = ((processed * 100L) / totalBytes).toInt().coerceIn(0, 100)
-                if (pct != lastPercent) {
-                    lastPercent = pct
-                    onProgress?.invoke(pct)
+        return try {
+            FileInputStream(file).use { input ->
+                var read: Int
+                while (input.read(buffer).also { read = it } != -1) {
+                    if (cancelled?.get() == true || Thread.currentThread().isInterrupted) {
+                        return null
+                    }
+                    digest.update(buffer, 0, read)
+                    processed += read
+                    val pct = ((processed * 100L) / totalBytes).toInt().coerceIn(0, 100)
+                    if (pct != lastPercent) {
+                        lastPercent = pct
+                        onProgress?.invoke(pct)
+                    }
                 }
             }
-        }
 
-        val hex = digest.digest().joinToString("") { "%02x".format(it) }
-        onProgress?.invoke(100)
-        return hex
+            val hex = digest.digest().joinToString("") { "%02x".format(it) }
+            onProgress?.invoke(100)
+            hex
+        } catch (_: java.io.IOException) {
+            null
+        }
     }
 
     /**

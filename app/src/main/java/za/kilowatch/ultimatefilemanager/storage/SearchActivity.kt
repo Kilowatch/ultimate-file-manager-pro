@@ -2306,6 +2306,30 @@ class SearchActivity : AppCompatActivity() {
     }
 
     private fun openFile(file: File) {
+        lifecycleScope.launch {
+            val exists = withContext(Dispatchers.IO) {
+                val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSaf(this@SearchActivity, file)
+                if (isSaf) {
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.exists(this@SearchActivity, file.absolutePath)
+                } else {
+                    file.exists()
+                }
+            }
+            if (isFinishing || isDestroyed) return@launch
+            if (!exists) {
+                showSnackbar(getString(R.string.file_not_found))
+                lifecycleScope.launch(Dispatchers.IO) {
+                    runCatching { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyPathDeleted(file.absolutePath, isDirectory = false) }
+                    runCatching { za.kilowatch.ultimatefilemanager.indexing.recents.RecentsRepository.getInstance(applicationContext).removePath(file.absolutePath) }
+                }
+                return@launch
+            }
+            openVerifiedFile(file)
+        }
+    }
+
+    private fun openVerifiedFile(file: File) {
         za.kilowatch.ultimatefilemanager.viewer.ProtectedFileOpener.openFile(
             activity = this,
             scope = lifecycleScope,

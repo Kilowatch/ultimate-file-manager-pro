@@ -387,12 +387,17 @@ object UfmFileSystemBridge {
                 object : java.io.FileOutputStream(tempFile) {
                     override fun close() {
                         super.close()
-                        runBlocking(Dispatchers.IO) {
-                            java.io.FileInputStream(tempFile).use { fis ->
-                                TvShareClient.uploadStream(deviceToShare(device), path, fis, tempFile.length())
+                        try {
+                            runBlocking(Dispatchers.IO) {
+                                val fis = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(tempFile)
+                                    ?: throw java.io.FileNotFoundException("Staged upload file missing: ${tempFile.name}")
+                                fis.use { input ->
+                                    TvShareClient.uploadStream(deviceToShare(device), path, input, tempFile.length())
+                                }
                             }
+                        } finally {
+                            tempFile.delete()
                         }
-                        tempFile.delete()
                     }
                 }
             }

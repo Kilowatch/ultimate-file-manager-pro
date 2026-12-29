@@ -460,6 +460,7 @@ class AppManagerActivity : AppCompatActivity() {
         showPremiumSnackbar(getString(R.string.extracting_appname, app.name))
 
         Thread {
+            var outputFile: File? = null
             try {
                 val outDir = File(
                     getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
@@ -475,12 +476,13 @@ class AppManagerActivity : AppCompatActivity() {
                     app.name
                 }
 
-                val outputFile = File(outDir, "$baseName.$ext")
+                outputFile = File(outDir, "$baseName.$ext")
+                val targetOut = outputFile!!
                 if (!useXapk) {
                     val src = File(app.sourceDir)
-                    FileInputStream(src).use { i -> FileOutputStream(outputFile).use { o -> i.copyTo(o) } }
+                    FileInputStream(src).use { i -> FileOutputStream(targetOut).use { o -> i.copyTo(o) } }
                 } else {
-                    ZipOutputStream(FileOutputStream(outputFile)).use { zip ->
+                    ZipOutputStream(FileOutputStream(targetOut)).use { zip ->
                         addToZip(zip, File(app.sourceDir), "base.apk")
 
                         app.splitSourceDirs.forEachIndexed { i, path ->
@@ -534,13 +536,19 @@ class AppManagerActivity : AppCompatActivity() {
 
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
-                        showExtractionSuccessDialog(outputFile.name, useXapk)
+                        showExtractionSuccessDialog(targetOut.name, useXapk)
                     }
                 }
             } catch (e: Exception) {
+                runCatching { outputFile?.delete() }
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
-                        showPremiumSnackbar(getString(R.string.extract_failed_emessage, e.message ?: "Unknown error"))
+                        val msg = if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                            getString(R.string.file_not_found)
+                        } else {
+                            getString(R.string.extract_failed_emessage, e.message ?: "Unknown error")
+                        }
+                        showPremiumSnackbar(msg)
                     }
                 }
             }

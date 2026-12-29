@@ -4197,7 +4197,16 @@ class NetworkBrowserFragment : Fragment() {
 
                         for ((itemIndex, item) in itemsToUpload.withIndex()) {
                             val remoteDestPath = if (baseUploadPath.isEmpty()) item.name else "$baseUploadPath/${item.name}"
-                            uploadLocalEntryToNetwork(item, remoteDestPath)
+                            try {
+                                uploadLocalEntryToNetwork(item, remoteDestPath)
+                            } catch (e: Exception) {
+                                za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                                if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                    android.util.Log.w("NetworkBrowserFragment", "Skipping vanished extracted item: ${item.name}")
+                                } else {
+                                    throw e
+                                }
+                            }
                             withContext(Dispatchers.Main) {
                                 dialogProgress?.progress = 60 + (((itemIndex + 1).toFloat() / itemsToUpload.size) * 40).toInt()
                             }

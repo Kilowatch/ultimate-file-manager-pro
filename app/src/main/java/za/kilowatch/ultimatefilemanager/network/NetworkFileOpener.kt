@@ -878,10 +878,15 @@ object NetworkFileOpener {
                     }
                 }
             } catch (e: Exception) {
+                za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
                 android.util.Log.e("NetworkFileOpener", "openNetworkFile failed: ", e)
                 withContext(Dispatchers.Main) {
                     snack?.dismiss()
-                    val msg = activity.getString(R.string.failed_to_open_file_emessage, e.message ?: "")
+                    val msg = if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                        activity.getString(R.string.transfer_err_not_found)
+                    } else {
+                        activity.getString(R.string.failed_to_open_file_emessage, e.message ?: "")
+                    }
                     showError(activity, msg, snackAnchorView, onShowSnackbar)
                 }
             }

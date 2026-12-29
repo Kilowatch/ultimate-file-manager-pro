@@ -30,20 +30,19 @@ object AudioTagManager {
     fun readTags(context: Context, file: File): AudioTagData? {
         val isSaf = SafTreeManager.isSafPath(file.absolutePath) ||
                     SafTreeManager.hasTreePermissionForPath(context, file.absolutePath)
-        val canDirectRead = file.exists() && file.canRead() && !isSaf
+        if (!isSaf && (!file.exists() || !file.isFile || !file.canRead())) {
+            GoRoLog.w("AudioTagManager", "Skipping readTags — local file missing or unreadable: ${file.name}")
+            return null
+        }
+        val canDirectRead = !isSaf
 
         val fileToRead = if (canDirectRead) {
             file
         } else {
             // Stream SAF file to temporary cache file for jaudiotagger random-access reading
             val tempFile = File(context.cacheDir, "read_${System.currentTimeMillis()}_${file.name}")
-            val inStream = if (isSaf) {
-                SafTreeManager.openInputStream(context, file.absolutePath)
-            } else {
-                file.inputStream()
-            } ?: return null
-
             try {
+                val inStream = SafTreeManager.openInputStream(context, file.absolutePath) ?: return null
                 inStream.use { input ->
                     tempFile.outputStream().use { output ->
                         input.copyTo(output)
@@ -51,7 +50,9 @@ object AudioTagManager {
                 }
                 tempFile
             } catch (e: Exception) {
+                za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
                 tempFile.delete()
+                GoRoLog.w("AudioTagManager", "Failed to stage audio file ${file.name}: ${e.message}")
                 return null
             }
         }
@@ -118,19 +119,22 @@ object AudioTagManager {
     ): Boolean {
         val isSaf = SafTreeManager.isSafPath(targetFile.absolutePath) ||
                     SafTreeManager.hasTreePermissionForPath(context, targetFile.absolutePath)
-        val canDirectWrite = targetFile.exists() && targetFile.canWrite() && !isSaf
+        if (!isSaf && (!targetFile.exists() || !targetFile.isFile || !targetFile.canRead())) {
+            GoRoLog.w("AudioTagManager", "Skipping writeTags — local file missing or unreadable: ${targetFile.name}")
+            return false
+        }
+        val canDirectWrite = targetFile.canWrite() && !isSaf
 
         val fileToModify = if (canDirectWrite) {
             targetFile
         } else {
             val tempFile = File(context.cacheDir, "write_${System.currentTimeMillis()}_${targetFile.name}")
-            val inStream = if (isSaf) {
-                SafTreeManager.openInputStream(context, targetFile.absolutePath)
-            } else {
-                targetFile.inputStream()
-            } ?: return false
-
             try {
+                val inStream = if (isSaf) {
+                    SafTreeManager.openInputStream(context, targetFile.absolutePath)
+                } else {
+                    targetFile.inputStream()
+                } ?: return false
                 inStream.use { input ->
                     tempFile.outputStream().use { output ->
                         input.copyTo(output)
@@ -138,7 +142,9 @@ object AudioTagManager {
                 }
                 tempFile
             } catch (e: Exception) {
+                za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
                 tempFile.delete()
+                GoRoLog.w("AudioTagManager", "Failed to stage audio file for write ${targetFile.name}: ${e.message}")
                 return false
             }
         }

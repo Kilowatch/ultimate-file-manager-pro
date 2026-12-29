@@ -64,7 +64,8 @@ object LocalPasteEngine {
         val storageId: String,
         val storageType: String,
         val slots: List<FileClipboard.Slot>,
-        val targetSlotId: Long?
+        val targetSlotId: Long?,
+        val outcomeTracker: za.kilowatch.ultimatefilemanager.util.TransferOutcomeTracker? = null
     )
 
     suspend fun pasteIntoLocal(session: TransferManager.TransferSession, ctx: LocalPasteContext) {
@@ -402,11 +403,13 @@ object LocalPasteEngine {
                             // FR-15: the gate refused it, so it is a skip — not the failure the
                             // generic catch below would have recorded it as.
                             notePreflightSkip()
+                            ctx.outcomeTracker?.recordSkipped()
                         } catch (e: CancellationException) {
                             throw e
                         } catch (e: Exception) {
                             session.checkCancelled()
                             session.noteFailure(e.message)
+                            ctx.outcomeTracker?.recordFailure(child.name, e)
                         }
                     }
                 }
@@ -467,7 +470,11 @@ object LocalPasteEngine {
                 } else TransferConflictHelper.ConflictAction.KEEP_BOTH
 
                 if (resolvedAction == TransferConflictHelper.ConflictAction.CANCEL) throw CancellationException()
-                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) { session.noteSuccess(); return }
+                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) {
+                    session.noteSuccess()
+                    ctx.outcomeTracker?.recordSkipped()
+                    return
+                }
 
                 val sourceSize = if (isSrcSaf) SafTreeManager.getFileSize(appContext, source.absolutePath)
                                  else if (isSrcRoot) RootShellWrapper.getFileSize(source.absolutePath)
@@ -519,6 +526,7 @@ object LocalPasteEngine {
                     FileTagsManager.onPathCopied(appContext, source.absolutePath, writtenDest.absolutePath)
                 }
                 session.noteSuccess()
+                ctx.outcomeTracker?.recordSuccess()
             }
         }
 
@@ -674,7 +682,11 @@ object LocalPasteEngine {
                 } else TransferConflictHelper.ConflictAction.KEEP_BOTH
 
                 if (resolvedAction == TransferConflictHelper.ConflictAction.CANCEL) throw CancellationException()
-                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) { session.noteSuccess(); return }
+                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) {
+                    session.noteSuccess()
+                    ctx.outcomeTracker?.recordSkipped()
+                    return
+                }
 
                 session.reportProgress(source.name, 0, source.size, currentIndex, totalFiles)
                 var connToUnregister: AutoCloseable? = null
@@ -727,6 +739,7 @@ object LocalPasteEngine {
                     FileTagsManager.onPathCopied(appContext, source.path, writtenDest.absolutePath)
                 }
                 session.noteSuccess()
+                ctx.outcomeTracker?.recordSuccess()
             }
         }
 
@@ -750,11 +763,13 @@ object LocalPasteEngine {
                                 // this is the gate's own refusal as a second line of defence, which
                                 // is exactly the case that must not be the one that misreports.
                                 notePreflightSkip()
+                                ctx.outcomeTracker?.recordSkipped()
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
                                 session.checkCancelled()
                                 session.noteFailure(e.message)
+                                ctx.outcomeTracker?.recordFailure(item.file.name, e)
                             }
                         }
                         is FileClipboard.ClipItem.Remote -> {

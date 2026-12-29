@@ -192,6 +192,7 @@ class SyncWorker(appContext: Context, params: WorkerParameters) :
 
             // 3. Upload files
             var syncedCount = 0
+            var skippedMissingCount = 0
             for ((index, fileToUpload) in filesToUpload.withIndex()) {
                 val name = fileToUpload.name
                 if (profile.notificationsEnabled) {
@@ -235,7 +236,13 @@ class SyncWorker(appContext: Context, params: WorkerParameters) :
                     if (success) syncedCount++
                     else Log.e(TAG, "Upload failed after retries for $name")
                 } catch (e: Exception) {
-                    Log.e(TAG, "Failed to upload file $name", e)
+                    za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                    if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                        skippedMissingCount++
+                        Log.w(TAG, "Skipping vanished local file during sync: $name (${e.message})")
+                    } else {
+                        Log.e(TAG, "Failed to upload file $name", e)
+                    }
                 }
             }
 
@@ -245,7 +252,18 @@ class SyncWorker(appContext: Context, params: WorkerParameters) :
             
             if (profile.notificationsEnabled) {
                 val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                nm.cancel(notificationId)
+                if (skippedMissingCount > 0) {
+                    val summaryNotification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
+                        .setContentTitle(profile.name)
+                        .setContentText(applicationContext.getString(R.string.sync_completed_skipped_missing, syncedCount, skippedMissingCount))
+                        .setSmallIcon(R.drawable.ic_network)
+                        .setOngoing(false)
+                        .setAutoCancel(true)
+                        .build()
+                    nm.notify(notificationId, summaryNotification)
+                } else {
+                    nm.cancel(notificationId)
+                }
             }
 
             return Result.success()

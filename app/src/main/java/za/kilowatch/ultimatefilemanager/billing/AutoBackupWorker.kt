@@ -153,10 +153,15 @@ class AutoBackupWorker(
             if (configFile.exists()) filesToUpload.add(configFile)
             if (themeFile.exists()) filesToUpload.add(themeFile)
 
+            var uploadedAny = false
             for (file in filesToUpload) {
                 val remoteName = file.name
                 val remotePath = if (innerPath.isEmpty()) remoteName else "$innerPath/$remoteName"
-                val inp = file.inputStream()
+                val inp = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(file)
+                if (inp == null) {
+                    Log.w(TAG, "Skipping vanished backup file: ${file.name}")
+                    continue
+                }
                 try {
                     when (share.type) {
                         za.kilowatch.ultimatefilemanager.network.ShareType.TV ->
@@ -183,12 +188,20 @@ class AutoBackupWorker(
                             Log.d(TAG, "Skipping upload for ${share.type} — not supported for auto-backup")
                         }
                     }
+                    uploadedAny = true
                     Log.d(TAG, "Uploaded ${file.name} to network share: $remotePath")
+                } catch (e: Exception) {
+                    za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                    if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                        Log.w(TAG, "Backup file vanished mid-upload: ${file.name}", e)
+                    } else {
+                        throw e
+                    }
                 } finally {
                     inp.close()
                 }
             }
-            true
+            uploadedAny || filesToUpload.isEmpty()
         } catch (e: Exception) {
             Log.w(TAG, "Network share upload failed — falling back to local backup", e)
             false // non-fatal — local files remain in Documents/UFM/

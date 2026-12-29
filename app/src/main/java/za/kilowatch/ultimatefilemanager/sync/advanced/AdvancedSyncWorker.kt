@@ -630,6 +630,7 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
         }
 
         var syncedCount = 0
+        var skippedMissingCount = 0
         val copiedFiles = mutableListOf<File>()
 
         for ((index, pair) in filesToCopy.withIndex()) {
@@ -649,9 +650,17 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                 syncedCount++
                 copiedFiles.add(file)
             } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Log.e(TAG, "Failed to copy '$relPath' locally", e)
+                za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                    skippedMissingCount++
+                    Log.w(TAG, "Skipping vanished local file '$relPath': ${e.message}")
+                } else {
+                    Log.e(TAG, "Failed to copy '$relPath' locally", e)
+                }
             }
+        }
+        if (profile.notificationsEnabled && skippedMissingCount > 0) {
+            notifySkippedMissingSummary(profile.name, syncedCount, skippedMissingCount, notificationId)
         }
 
         // Move files: delete source after successful copy
@@ -758,6 +767,7 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
 
         // Execute uploads (source → dest)
         var syncedCount = 0
+        var skippedMissingCount = 0
         if (toUpload.isNotEmpty()) {
             for ((index, pair) in toUpload.withIndex()) {
                 val (file, relPath) = pair
@@ -775,8 +785,13 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                     )
                     syncedCount++
                 } catch (e: Exception) {
-                    if (e is kotlinx.coroutines.CancellationException) throw e
-                    Log.e(TAG, "Failed to copy '$relPath' locally (twoway)", e)
+                    za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                    if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                        skippedMissingCount++
+                        Log.w(TAG, "Skipping vanished local file '$relPath' (twoway): ${e.message}")
+                    } else {
+                        Log.e(TAG, "Failed to copy '$relPath' locally (twoway)", e)
+                    }
                 }
             }
         }
@@ -799,8 +814,13 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                     )
                     syncedCount++
                 } catch (e: Exception) {
-                    if (e is kotlinx.coroutines.CancellationException) throw e
-                    Log.e(TAG, "Failed to copy '$relPath' to source (twoway)", e)
+                    za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                    if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                        skippedMissingCount++
+                        Log.w(TAG, "Skipping vanished local file '$relPath' to source (twoway): ${e.message}")
+                    } else {
+                        Log.e(TAG, "Failed to copy '$relPath' to source (twoway)", e)
+                    }
                 }
             }
         }
@@ -809,6 +829,21 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
         profile.lastSyncTime = System.currentTimeMillis()
         profile.lastSyncFileCount = syncedCount
         AdvancedSyncProfileRepository.getInstance(applicationContext).save(profile)
+        if (profile.notificationsEnabled && skippedMissingCount > 0) {
+            notifySkippedMissingSummary(profile.name, syncedCount, skippedMissingCount, notificationId)
+        }
+    }
+
+    private fun notifySkippedMissingSummary(profileName: String, syncedCount: Int, skippedMissingCount: Int, notificationId: Int) {
+        val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
+            .setContentTitle(profileName)
+            .setContentText(applicationContext.getString(R.string.sync_completed_skipped_missing, syncedCount, skippedMissingCount))
+            .setSmallIcon(R.drawable.ic_network)
+            .setOngoing(false)
+            .setAutoCancel(true)
+            .build()
+        val nm = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(notificationId, notification)
     }
 
     /** Show a progress notification during sync. */
@@ -954,6 +989,7 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
         remotePath: String
     ) {
         var syncedCount = 0
+        var skippedMissingCount = 0
         val uploadedFiles = mutableListOf<Pair<File, String>>()
         val createdRemoteDirs = mutableSetOf<String>()
 
@@ -999,12 +1035,20 @@ class AdvancedSyncWorker(appContext: Context, params: WorkerParameters) :
                     Log.e(TAG, "Upload failed after retries for $relPath")
                 }
             } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                Log.e(TAG, "Failed to upload file $relPath", e)
+                za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                    skippedMissingCount++
+                    Log.w(TAG, "Skipping vanished local file during remote upload: $relPath (${e.message})")
+                } else {
+                    Log.e(TAG, "Failed to upload file $relPath", e)
+                }
             }
         }
 
-        Log.d(TAG, "Upload complete: $syncedCount/${files.size} files synced for '${profile.name}'")
+        Log.d(TAG, "Upload complete: $syncedCount/${files.size} files synced ($skippedMissingCount skipped missing) for '${profile.name}'")
+        if (profile.notificationsEnabled && skippedMissingCount > 0) {
+            notifySkippedMissingSummary(profile.name, syncedCount, skippedMissingCount, notificationId)
+        }
         if (profile.moveFiles && profile.direction != "twoway" && uploadedFiles.isNotEmpty()) {
             for ((file, relPath) in uploadedFiles) {
                 val sourceSize = SyncStorageHelper.getFileSize(applicationContext, file)

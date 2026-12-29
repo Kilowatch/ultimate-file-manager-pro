@@ -603,10 +603,15 @@ class DocumentScannerActivity : AppCompatActivity() {
                             java.io.FileOutputStream(targetFile)
                         } ?: throw java.io.IOException("Cannot open output stream for ${targetFile.absolutePath}")
 
-                        java.io.FileInputStream(tempFile).use { inp ->
-                            outStream.use { out ->
-                                inp.copyTo(out)
+                        try {
+                            java.io.FileInputStream(tempFile).use { inp ->
+                                outStream.use { out ->
+                                    inp.copyTo(out)
+                                }
                             }
+                        } catch (t: Throwable) {
+                            if (!isSaf) runCatching { targetFile.delete() }
+                            throw t
                         }
                         try {
                             za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(targetFile)

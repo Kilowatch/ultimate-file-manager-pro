@@ -287,13 +287,18 @@ object ToolFileStagingHelper {
                         SafTreeManager.listFiles(context, destination.dirPath).mapTo(HashSet()) { it.name }
                     }.getOrDefault(HashSet())
                     validFiles.forEachIndexed { idx, file ->
+                        val inputStream = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(file)
+                        if (inputStream == null) {
+                            GoRoLog.w(TAG, "Skipping vanished tool output during SAF publish: ${file.name}")
+                            return@forEachIndexed
+                        }
                         val uniqueName = ToolOutputDestination.uniqueFileName(file.name, existingNames)
                         existingNames.add(uniqueName)
                         val targetPath = "$base/$uniqueName"
-                        val out = SafTreeManager.openOutputStream(context, targetPath)
-                            ?: throw IOException(context.getString(R.string.tool_error_write_failed))
-                        out.use { output ->
-                            FileInputStream(file).use { input -> input.copyTo(output) }
+                        inputStream.use { input ->
+                            val out = SafTreeManager.openOutputStream(context, targetPath)
+                                ?: throw IOException(context.getString(R.string.tool_error_write_failed))
+                            out.use { output -> input.copyTo(output) }
                         }
                         savedPaths.add(targetPath)
                         onProgress?.invoke(idx + 1, validFiles.size)
@@ -315,8 +320,13 @@ object ToolFileStagingHelper {
                             if (!hasEnoughSpace(destDir, file.length())) {
                                 throw IOException(context.getString(R.string.tool_error_low_storage))
                             }
+                            val inputStream = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(file)
+                            if (inputStream == null) {
+                                GoRoLog.w(TAG, "Skipping vanished tool output during local publish: ${file.name}")
+                                return@forEachIndexed
+                            }
                             try {
-                                FileInputStream(file).use { input ->
+                                inputStream.use { input ->
                                     FileOutputStream(unique).use { output -> input.copyTo(output) }
                                 }
                             } catch (t: Throwable) {
@@ -370,12 +380,18 @@ object ToolFileStagingHelper {
                     val fallbackDir = fallbackLocalDirectory(context)
                     val savedLocal = mutableListOf<File>()
                     validFiles.forEach { file ->
+                        val inputStream = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(file)
+                        if (inputStream == null) {
+                            GoRoLog.w(TAG, "Skipping vanished tool output during local fallback: ${file.name}")
+                            return@forEach
+                        }
                         if (!hasEnoughSpace(fallbackDir, file.length())) {
+                            runCatching { inputStream.close() }
                             throw IOException(context.getString(R.string.tool_error_low_storage))
                         }
                         val target = uniqueFile(fallbackDir, file.name)
                         try {
-                            FileInputStream(file).use { input ->
+                            inputStream.use { input ->
                                 FileOutputStream(target).use { output -> input.copyTo(output) }
                             }
                         } catch (t: Throwable) {
@@ -556,10 +572,14 @@ object ToolFileStagingHelper {
     }
 
     fun openInput(context: Context, path: String): InputStream? {
-        return when {
-            path.startsWith("content://") -> context.contentResolver.openInputStream(Uri.parse(path))
-            SafTreeManager.isSaf(context, path) -> SafTreeManager.openInputStream(context, path)
-            else -> try { File(path).inputStream() } catch (_: Exception) { null }
+        return try {
+            when {
+                path.startsWith("content://") -> context.contentResolver.openInputStream(Uri.parse(path))
+                SafTreeManager.isSaf(context, path) -> SafTreeManager.openInputStream(context, path)
+                else -> za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(File(path))
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 

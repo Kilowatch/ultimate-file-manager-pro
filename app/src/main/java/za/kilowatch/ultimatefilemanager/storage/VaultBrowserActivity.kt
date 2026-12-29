@@ -142,8 +142,17 @@ class VaultBrowserActivity : AppCompatActivity() {
 
                                 if (needsDecryption && encryptedFile.exists()) {
                                     outputFile.parentFile?.mkdirs()
-                                    VaultCrypto.decryptFile(encryptedFile, outputFile)
-                                    outputFile.setLastModified(encryptedFile.lastModified())
+                                    try {
+                                        VaultCrypto.decryptFile(encryptedFile, outputFile)
+                                        outputFile.setLastModified(encryptedFile.lastModified())
+                                    } catch (e: Exception) {
+                                        za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                                        if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                            Log.w(TAG, "Skipping vanished encrypted file during vault open: $relative")
+                                        } else {
+                                            throw e
+                                        }
+                                    }
                                 }
 
                                 val current = completed.incrementAndGet()
@@ -231,8 +240,6 @@ class VaultBrowserActivity : AppCompatActivity() {
                     coroutineScope {
                         mirrorFiles.map { file ->
                             val relative = file.relativeTo(mirrorDir).path
-                            currentMirrorRelatives.add(relative)
-                            relativeList.add(relative)
                             async(dispatcher) {
                                 val encryptedFile = File(entryDir, "$relative.enc")
                                 // Smart incremental check: only re-encrypt if changed or missing
@@ -243,11 +250,26 @@ class VaultBrowserActivity : AppCompatActivity() {
                                 if (needsReEncryption) {
                                     val tempEncrypted = File(entryDir, "$relative.enc.tmp")
                                     tempEncrypted.parentFile?.mkdirs()
-                                    VaultCrypto.encryptFile(file, tempEncrypted)
-                                    if (tempEncrypted.exists()) {
-                                        encryptedFile.delete()
-                                        tempEncrypted.renameTo(encryptedFile)
+                                    try {
+                                        VaultCrypto.encryptFile(file, tempEncrypted)
+                                        if (tempEncrypted.exists()) {
+                                            encryptedFile.delete()
+                                            tempEncrypted.renameTo(encryptedFile)
+                                        }
+                                        currentMirrorRelatives.add(relative)
+                                        relativeList.add(relative)
+                                    } catch (e: Exception) {
+                                        za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                                        runCatching { tempEncrypted.delete() }
+                                        if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                            Log.w(TAG, "Skipping vanished mirror file during re-encrypt: $relative")
+                                        } else {
+                                            throw e
+                                        }
                                     }
+                                } else {
+                                    currentMirrorRelatives.add(relative)
+                                    relativeList.add(relative)
                                 }
 
                                 val current = completed.incrementAndGet()

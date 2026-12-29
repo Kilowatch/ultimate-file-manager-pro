@@ -1,27 +1,29 @@
-# Clarifications: MPV Engine Reliability (False "Unavailable", Hidden Engine Option, Audio-Only Playback)
+# Clarifications: Resilient Missing-File Handling Across Background Local-File Read Workflows
 
 ## Status
-Answers received — ready for /tasks
+Answers received — ready for `/tasks`
 
 ## Questions and Answers
 
-### Business Logic and Edge Cases
-**Q1.** How should the AUTO Video Renderer behave to prevent audio-only / black-video clips?
-**A:** Default `AUTO` to `gpu` + OpenGL ES everywhere (users can still manually pick `gpu-next (Vulkan)` or `gpu-next (OpenGL)` in Settings or Quick Menu).
-
 ### UI and Layout
-**Q2.** How should the "Re-test MPV Pro Engine" recovery action appear in Media & Player Settings?
-**A:** Show only when MPV is flagged unsupported or in session fallback (keeps Settings clean otherwise).
+**Q1.** For Standalone local paste (`FileBrowserActivity`) when one or more source files vanish mid-batch, how should the summary be presented?
+**A:** Upgrade `FileBrowserActivity` paste to use `TransferResultDialogHelper` (glass dialog listing skipped/missing items, matching Tabbed, Twin Window & Network browsers).
 
-**Q3.** Should the in-player Quick Menu and Onboarding screen also show MPV greyed/disabled instead of hiding/allowing selection when unsupported?
-**A:** Update all three (Media & Player Settings, Quick Menu, and Onboarding) so MPV is always shown greyed/disabled when unsupported.
+### Business Logic and Edge Cases
+**Q2.** During archive creation (ZIP/TAR/7z) or Vault folder encryption, if EVERY selected file vanishes before being read (0 files succeeded), what should happen?
+**A:** Delete any empty/partial archive (or empty vault entry) and show a clear "selected file(s) no longer exist" message.
 
 ### Error Handling and Loading States
-**Q4.** When the no-video watchdog auto-recovers a clip that has audio but no video, how should it notify the user?
-**A:** Recover silently for `mediacodec-copy` / OpenGL steps; only show a status pill/Toast if falling back to Software (`hwdec=no`) or Standard Engine.
+**Q3.** When a background `SyncWorker` or `AdvancedSyncWorker` run skips vanished local files (`ENOENT`), how should it be surfaced to the user?
+**A:** Update sync status / existing sync notification text with the skipped count, without posting an extra separate error notification.
+
+### Strings and Localisation
+**Q4.** How should the 4 net-new localized summary string keys be handled?
+**A:** Add the 4 net-new keys to English `values/strings.xml` only (no existing keys modified, so existing translations stay intact).
 
 ## Spec / Plan Impact
-All four confirmed answers match the existing `.plans/spec.md` and `.plans/plan.md` design. No changes to `spec.md` or `plan.md` are required.
+- **`.plans/spec.md`:** No changes required — all 4 answers align directly with FR-02, FR-03, FR-07, FR-08, NFR-04, and the "All Items Missing in a Batch" edge case.
+- **`.plans/plan.md`:** No architectural changes required — Q1 confirms wiring `TransferResultDialogHelper` in `FileBrowserActivity.performPaste`, Q2 confirms deleting empty archives/vault entries when 0 files succeed, Q3 confirms updating existing sync status/notification text only, and Q4 confirms English-only net-new keys in `app/src/main/res/values/strings.xml`.
 
 ## Confirmed — Ready for /tasks
-All ambiguities are resolved and recorded. Proceed to `/tasks`.
+All clarification questions have been answered and no spec or plan changes are outstanding. Proceed by running `/tasks`.

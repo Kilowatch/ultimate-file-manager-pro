@@ -160,6 +160,8 @@ object SafFileTransferManager {
             var speedLastBytes = 0L
             var speedLastMs = SystemClock.elapsedRealtime()
             var copiedCount = 0
+            var skippedMissingCount = 0
+            var failedCount = 0
 
             var applyToAllAction: TransferConflictHelper.ConflictAction? = null
             val applyToAllRef = booleanArrayOf(false)
@@ -383,6 +385,8 @@ object SafFileTransferManager {
             var speedLastBytes = 0L
             var speedLastMs = SystemClock.elapsedRealtime()
             var copiedCount = 0
+            var skippedMissingCount = 0
+            var failedCount = 0
 
             val buffer = ByteArray(64 * 1024)
 
@@ -489,7 +493,11 @@ object SafFileTransferManager {
                 } catch (e: Exception) {
                     if (e is CancellationException || isCancelled) {
                         break
+                    } else if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                        skippedMissingCount++
+                        GoRoLog.w(TAG, "Skipping missing file during remote upload ${item.displayName}: ${e.message}")
                     } else {
+                        failedCount++
                         GoRoLog.e(TAG, "Error uploading to remote ${item.displayName}: ${e.message}")
                     }
                 }
@@ -514,10 +522,17 @@ object SafFileTransferManager {
                 }
                 if (!isCancelled) {
                     val destName = SafFileActionPreferenceManager.getDestinationDisplayNameForPath(activity, destPath)
-                    val msg = if (destName == "Downloads") {
-                        activity.getString(R.string.saf_files_copied_to_downloads, copiedCount)
-                    } else {
-                        activity.getString(R.string.saf_files_copied_to_destination, copiedCount, destName)
+                    val msg = when {
+                        copiedCount == 0 && skippedMissingCount > 0 && failedCount == 0 ->
+                            activity.getString(R.string.batch_all_files_missing)
+                        skippedMissingCount > 0 ->
+                            activity.getString(R.string.batch_completed_skipped_missing, copiedCount, skippedMissingCount)
+                        failedCount > 0 ->
+                            activity.getString(R.string.transfer_result_summary, copiedCount, failedCount)
+                        destName == "Downloads" ->
+                            activity.getString(R.string.saf_files_copied_to_downloads, copiedCount)
+                        else ->
+                            activity.getString(R.string.saf_files_copied_to_destination, copiedCount, destName)
                     }
                     Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show()
                     onComplete?.invoke(copiedCount)

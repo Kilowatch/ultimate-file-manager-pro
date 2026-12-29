@@ -246,8 +246,10 @@ object S3ShareClient {
                     runBlocking(Dispatchers.IO) {
                         try {
                             val size = tempFile.length()
-                            FileInputStream(tempFile).use { fis ->
-                                uploadStream(share, remotePath, fis, size) {}
+                            val fis = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(tempFile)
+                                ?: throw java.io.FileNotFoundException("S3 staged temp file missing: ${tempFile.name}")
+                            fis.use { input ->
+                                uploadStream(share, remotePath, input, size) {}
                             }
                         } finally {
                             tempFile.delete()

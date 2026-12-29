@@ -383,7 +383,8 @@ class FileServer(
         @Volatile var zipFile: File? = null,
         @Volatile var zipFileName: String = "",
         @Volatile var error: String? = null,
-        @Volatile var cancelled: Boolean = false
+        @Volatile var cancelled: Boolean = false,
+        @Volatile var skippedCount: Int = 0
     )
     private val zipJobs = ConcurrentHashMap<String, ZipJob>()
 
@@ -854,7 +855,16 @@ class FileServer(
                 is Stream -> {
                     headers.forEach { (k, v) -> call.response.header(k, v) }
                     val ct = ContentType.parse(contentType)
-                    val stream = body()
+                    val stream = try {
+                        body()
+                    } catch (e: java.io.FileNotFoundException) {
+                        call.respondText(
+                            """{"error":"File not found"}""",
+                            ContentType.Application.Json,
+                            HttpStatusCode.NotFound
+                        )
+                        return
+                    }
                     if (length > 0L) {
                         call.respondOutputStream(ct, status, length) {
                             stream.use { it.copyTo(this, bufferSize = 256 * 1024) }
@@ -3435,9 +3445,8 @@ class FileServer(
                             File(filePath).relativeTo(File(path)).path
                         }
                         
-                        zos.putNextEntry(ZipEntry(entryPath))
-                        
                         if (isNetwork && share != null) {
+                            zos.putNextEntry(ZipEntry(entryPath))
                             runBlocking {
                                 val stream = when (share.type) {
                                     za.kilowatch.ultimatefilemanager.network.ShareType.SMB -> za.kilowatch.ultimatefilemanager.network.SmbShareClient.openInputStream(share, filePath)
@@ -3447,7 +3456,6 @@ class FileServer(
                                     za.kilowatch.ultimatefilemanager.network.ShareType.DROPBOX -> za.kilowatch.ultimatefilemanager.network.DropboxShareClient.openInputStream(share, filePath).first
                                     za.kilowatch.ultimatefilemanager.network.ShareType.AWS_S3, za.kilowatch.ultimatefilemanager.network.ShareType.IDRIVE_E2 -> za.kilowatch.ultimatefilemanager.network.S3ShareClient.openInputStream(share, filePath).first
                                     za.kilowatch.ultimatefilemanager.network.ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.openInputStream(share, filePath).first
-                                    za.kilowatch.ultimatefilemanager.network.ShareType.WEBDAV -> za.kilowatch.ultimatefilemanager.network.WebDavShareClient.openInputStream(share, filePath).first
                                     za.kilowatch.ultimatefilemanager.network.ShareType.SFTP, za.kilowatch.ultimatefilemanager.network.ShareType.SCP -> za.kilowatch.ultimatefilemanager.network.SshShareClient.openInputStream(share, filePath)
                                     za.kilowatch.ultimatefilemanager.network.ShareType.TV -> za.kilowatch.ultimatefilemanager.network.TvShareClient.openInputStream(share, filePath)
                                     za.kilowatch.ultimatefilemanager.network.ShareType.NFS -> za.kilowatch.ultimatefilemanager.network.NfsShareClient.openInputStream(share, filePath)
@@ -3456,10 +3464,20 @@ class FileServer(
                                 }
                                 stream?.use { it.copyTo(zos) }
                             }
+                            zos.closeEntry()
                         } else {
-                            FileInputStream(File(filePath)).use { it.copyTo(zos) }
+                            val localStream = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(File(filePath))
+                            if (localStream == null) {
+                                job.skippedCount++
+                                Log.w(TAG, "Skipping vanished file during folder ZIP: $filePath")
+                            } else {
+                                localStream.use { inp ->
+                                    zos.putNextEntry(ZipEntry(entryPath))
+                                    inp.copyTo(zos)
+                                    zos.closeEntry()
+                                }
+                            }
                         }
-                        zos.closeEntry()
                     }
                 }
                 job.zipFile = tmpZip
@@ -3672,15 +3690,29 @@ class FileServer(
                         job.current = index + 1
                         job.currentFile = item.displayName
 
-                        zos.putNextEntry(ZipEntry(item.entryPath))
-                        if (!item.isDirectory && item.streamProvider != null) {
-                            runBlocking {
-                                item.streamProvider.invoke()?.use { input ->
+                        if (item.isDirectory) {
+                            zos.putNextEntry(ZipEntry(item.entryPath))
+                            zos.closeEntry()
+                        } else if (item.streamProvider != null) {
+                            val stream = try {
+                                runBlocking { item.streamProvider.invoke() }
+                            } catch (e: Exception) {
+                                if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                    job.skippedCount++
+                                    Log.w(TAG, "Skipping vanished file during batch ZIP: ${item.displayName}")
+                                    null
+                                } else {
+                                    throw e
+                                }
+                            }
+                            if (stream != null) {
+                                stream.use { input ->
+                                    zos.putNextEntry(ZipEntry(item.entryPath))
                                     input.copyTo(zos, bufferSize = 256 * 1024)
+                                    zos.closeEntry()
                                 }
                             }
                         }
-                        zos.closeEntry()
                     }
                 }
                 job.zipFile = tmpZip

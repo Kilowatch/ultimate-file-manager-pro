@@ -187,20 +187,31 @@ class ChecksumManifestVerifyDialogFragment : DialogFragment() {
                         entry.status = EntryStatus.MISSING
                         missingCount++
                     } else {
-                        val fileSource = LocalFileSource(targetFile)
-                        val hashes = ChecksumEngine.computeHashes(
-                            requireContext(),
-                            fileSource,
-                            setOf(entry.algorithm)
-                        )
-                        val actual = hashes[entry.algorithm]
-                        entry.actualHash = actual
-                        if (actual != null && actual.equals(entry.expectedHash, ignoreCase = true)) {
-                            entry.status = EntryStatus.OK
-                            okCount++
-                        } else {
-                            entry.status = EntryStatus.FAILED
-                            failedCount++
+                        try {
+                            val fileSource = LocalFileSource(targetFile)
+                            val hashes = ChecksumEngine.computeHashes(
+                                requireContext(),
+                                fileSource,
+                                setOf(entry.algorithm)
+                            )
+                            val actual = hashes[entry.algorithm]
+                            entry.actualHash = actual
+                            if (actual != null && actual.equals(entry.expectedHash, ignoreCase = true)) {
+                                entry.status = EntryStatus.OK
+                                okCount++
+                            } else {
+                                entry.status = EntryStatus.FAILED
+                                failedCount++
+                            }
+                        } catch (e: Exception) {
+                            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                            if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                entry.status = EntryStatus.MISSING
+                                missingCount++
+                            } else {
+                                entry.status = EntryStatus.FAILED
+                                failedCount++
+                            }
                         }
                     }
 

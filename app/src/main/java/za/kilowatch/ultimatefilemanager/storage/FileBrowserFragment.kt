@@ -3908,6 +3908,34 @@ class FileBrowserFragment : Fragment() {
     }
 
     private fun openFile(file: File, transitionView: View? = null) {
+        val ctx = context ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val exists = withContext(Dispatchers.IO) {
+                val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(ctx, file.absolutePath)
+                when {
+                    file is za.kilowatch.ultimatefilemanager.storage.RootFile -> true
+                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(file.absolutePath) -> true
+                    isSaf -> za.kilowatch.ultimatefilemanager.storage.SafTreeManager.exists(ctx, file.absolutePath)
+                    else -> file.exists()
+                }
+            }
+            if (!isAdded) return@launch
+            if (!exists) {
+                showPremiumSnackbar(getString(R.string.file_not_found))
+                viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                    runCatching { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyPathDeleted(file.absolutePath, isDirectory = false) }
+                    runCatching { za.kilowatch.ultimatefilemanager.indexing.recents.RecentsRepository.getInstance(ctx.applicationContext).removePath(file.absolutePath) }
+                }
+                refresh()
+                return@launch
+            }
+            openVerifiedFile(file, transitionView)
+        }
+    }
+
+    private fun openVerifiedFile(file: File, transitionView: View? = null) {
         if (!file.isDirectory && za.kilowatch.ultimatefilemanager.security.UfmFileCrypto.isEncryptedFileName(file.name)) {
             za.kilowatch.ultimatefilemanager.security.InPlaceCryptoDialogs.showSingleTapDecryptDialog(
                 context = requireContext(),
@@ -6287,12 +6315,23 @@ class FileBrowserFragment : Fragment() {
                     val filesToEncrypt = files.filter { !isSystemFile(it) }
                     val total = filesToEncrypt.size.coerceAtLeast(1)
                     var count = 0
+                    val encryptedNames = mutableListOf<String>()
 
                     filesToEncrypt.forEach { file ->
                         val relativePath = file.name
                         val encryptedFile = File(entryDir, "$relativePath.enc")
                         encryptedFile.parentFile?.mkdirs()
-                        VaultCrypto.encryptFile(file, encryptedFile)
+                        try {
+                            VaultCrypto.encryptFile(file, encryptedFile)
+                            encryptedNames.add(file.name)
+                        } catch (e: Exception) {
+                            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                            if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                za.kilowatch.ultimatefilemanager.util.GoRoLog.w("FileBrowserFragment", "Skipping vanished file during vault add: ${file.name}")
+                            } else {
+                                throw e
+                            }
+                        }
 
                         count++
                         val percent = ((count.toFloat() / total.toFloat()) * 100).toInt()
@@ -6303,10 +6342,14 @@ class FileBrowserFragment : Fragment() {
                         }
                     }
 
+                    if (encryptedNames.isEmpty() && filesToEncrypt.isNotEmpty()) {
+                        return@withContext false
+                    }
+
                     val existingFiles = entry.files.toMutableList()
-                    filesToEncrypt.forEach { file ->
-                        if (!existingFiles.contains(file.name)) {
-                            existingFiles.add(file.name)
+                    encryptedNames.forEach { name ->
+                        if (!existingFiles.contains(name)) {
+                            existingFiles.add(name)
                         }
                     }
 

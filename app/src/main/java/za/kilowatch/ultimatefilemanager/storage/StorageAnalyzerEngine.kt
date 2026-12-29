@@ -459,12 +459,18 @@ class StorageAnalyzerEngine(private val context: Context) {
                     val byFullHash = mutableMapOf<String, MutableList<FileIndex>>()
                     for (file in smallEnough) {
                         coroutineContext.ensureActive()
+                        var vanished = false
                         val fullHash = try {
                             computeFullHash(File(file.path))
                         } catch (e: Exception) {
+                            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                            if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                vanished = true
+                            }
                             GoRoLog.w(TAG, "Full-hash failed for ${file.path}: ${e.message}")
                             null
                         }
+                        if (vanished) continue
                         if (fullHash.isNullOrEmpty()) {
                             unverified.add(file)
                         } else {
@@ -533,12 +539,18 @@ class StorageAnalyzerEngine(private val context: Context) {
                     val byFullHash = mutableMapOf<String, MutableList<FileIndex>>()
                     for (file in smallEnough) {
                         coroutineContext.ensureActive()
+                        var vanished = false
                         val fullHash = try {
                             computeFullHash(File(file.path))
                         } catch (e: Exception) {
+                            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                            if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                vanished = true
+                            }
                             GoRoLog.w(TAG, "Full-hash failed for ${file.path}: ${e.message}")
                             null
                         }
+                        if (vanished) continue
                         if (fullHash.isNullOrEmpty()) {
                             unverified.add(file)
                         } else {

@@ -358,6 +358,7 @@ class ChecksumDialogFragment : DialogFragment() {
 
         currentJob = lifecycleScope.launch {
             try {
+                    var skippedMissingCount = 0
                 for ((index, source) in sources.withIndex()) {
                     if (sources.size > 1) {
                         val batchPercent = ((index * 100) / sources.size)
@@ -371,22 +372,31 @@ class ChecksumDialogFragment : DialogFragment() {
                         txtProgressStatus.text = getString(R.string.checksum_generating)
                     }
 
-                    val hashes = ChecksumEngine.computeHashes(
-                        requireContext(),
-                        source,
-                        selectedAlgos
-                    ) { progress ->
-                        withContext(Dispatchers.Main) {
-                            if (progress.percent >= 0) {
-                                progressBarChecksum.isIndeterminate = false
-                                progressBarChecksum.progress = progress.percent
-                            } else {
-                                progressBarChecksum.isIndeterminate = true
+                    val hashes = try {
+                        ChecksumEngine.computeHashes(
+                            requireContext(),
+                            source,
+                            selectedAlgos
+                        ) { progress ->
+                            withContext(Dispatchers.Main) {
+                                if (progress.percent >= 0) {
+                                    progressBarChecksum.isIndeterminate = false
+                                    progressBarChecksum.progress = progress.percent
+                                } else {
+                                    progressBarChecksum.isIndeterminate = true
+                                }
+                                val speedMb = progress.speedBytesPerSec / (1024.0 * 1024.0)
+                                txtProgressSpeed.text = getString(R.string.checksum_speed_format, speedMb)
+                                txtProgressEta.text = getString(R.string.checksum_eta_format, progress.etaSeconds)
                             }
-                            val speedMb = progress.speedBytesPerSec / (1024.0 * 1024.0)
-                            txtProgressSpeed.text = getString(R.string.checksum_speed_format, speedMb)
-                            txtProgressEta.text = getString(R.string.checksum_eta_format, progress.etaSeconds)
                         }
+                    } catch (e: Exception) {
+                        za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                        if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                            skippedMissingCount++
+                            continue
+                        }
+                        throw e
                     }
 
                     computedResults[source] = hashes
@@ -396,6 +406,14 @@ class ChecksumDialogFragment : DialogFragment() {
                 }
 
                 withContext(Dispatchers.Main) {
+                    if (skippedMissingCount > 0) {
+                        val msg = if (computedResults.isEmpty()) {
+                            getString(R.string.batch_all_files_missing)
+                        } else {
+                            getString(R.string.batch_completed_skipped_missing, computedResults.size, skippedMissingCount)
+                        }
+                        android.widget.Toast.makeText(requireContext(), msg, android.widget.Toast.LENGTH_LONG).show()
+                    }
                     layoutProgress.visibility = View.GONE
                     btnGenerate.isEnabled = true
                     btnCopyAll.visibility = View.VISIBLE

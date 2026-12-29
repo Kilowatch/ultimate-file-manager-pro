@@ -980,7 +980,7 @@ object RCloneShareClient {
         }
         // Small known-size file: a quick synchronous download is acceptable.
         val tempFile = File.createTempFile("rclone_ra_", ".tmp")
-        try {
+        val raf = try {
             kotlinx.coroutines.runBlocking {
                 rcloneCall(share, "operations/copyfile", JSONObject().apply {
                     put("srcFs", fsName)
@@ -989,11 +989,11 @@ object RCloneShareClient {
                     put("dstRemote", tempFile.absolutePath)
                 })
             }
+            JavaRandomAccessFile(tempFile, "r")
         } catch (e: Exception) {
             tempFile.delete()
             throw e
         }
-        val raf = JavaRandomAccessFile(tempFile, "r")
         return object : IRandomAccessFile {
             override val size: Long get() = tempFile.length()
             override fun read(offset: Long, buffer: ByteArray, length: Int): Int {

@@ -53,6 +53,7 @@ object TransferRetryPolicy {
         "credentials", "logon failure", "access is denied", "401", "403", "session is not authenticated",
         // source / path missing
         "no such file", "not found", "filenotfound", "does not exist", "path not found", "unknown host",
+        "enoent", "nfs3err_noent", "status_object_name_not_found",
         // conflict / state
         "file exists", "already exists", "readonly",
         // unsupported / corrupt

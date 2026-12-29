@@ -337,21 +337,39 @@ class MediaOperationWorker(
                     return Result.failure(workDataOf(KEY_ERROR_MESSAGE to "Operation failed"))
                 }
 
+                var publishedCount = 0
                 if (!share.readOnly) {
                     for (out in outputs) {
-                        val destRemotePath = if (remoteDir.isEmpty()) out.name else "$remoteDir/${out.name}"
-                        uploadFileToNetwork(share, out, destRemotePath)
-                        out.delete()
+                        try {
+                            val destRemotePath = if (remoteDir.isEmpty()) out.name else "$remoteDir/${out.name}"
+                            uploadFileToNetwork(share, out, destRemotePath)
+                            publishedCount++
+                        } catch (e: Exception) {
+                            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                            GoRoLog.w(TAG, "Failed to upload media output ${out.name}: ${e.message}")
+                        } finally {
+                            out.delete()
+                        }
                     }
                 } else {
                     val downloadsDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
                     for (out in outputs) {
-                        val target = File(downloadsDir, out.name)
-                        out.copyTo(target, overwrite = true)
-                        out.delete()
-                        MediaScannerConnection.scanFile(applicationContext, arrayOf(target.absolutePath), null, null)
-                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(target) } catch (_: Exception) {}
+                        try {
+                            val target = File(downloadsDir, out.name)
+                            out.copyTo(target, overwrite = true)
+                            publishedCount++
+                            MediaScannerConnection.scanFile(applicationContext, arrayOf(target.absolutePath), null, null)
+                            try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(target) } catch (_: Exception) {}
+                        } catch (e: Exception) {
+                            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                            GoRoLog.w(TAG, "Failed to copy media output ${out.name}: ${e.message}")
+                        } finally {
+                            out.delete()
+                        }
                     }
+                }
+                if (publishedCount == 0) {
+                    return Result.failure(workDataOf(KEY_ERROR_MESSAGE to applicationContext.getString(R.string.batch_all_files_missing)))
                 }
 
                 showCompletionNotification(
@@ -359,7 +377,7 @@ class MediaOperationWorker(
                     applicationContext.getString(R.string.audio_extracted_success) + "\n" + outputs.firstOrNull()?.name.orEmpty(),
                     iconRes
                 )
-                Result.success(workDataOf(KEY_OUTPUT_COUNT to outputs.size))
+                Result.success(workDataOf(KEY_OUTPUT_COUNT to publishedCount))
             } catch (e: Exception) {
                 GoRoLog.e(TAG, "Network media operation (copy-first) failed", e)
                 Result.failure(workDataOf(KEY_ERROR_MESSAGE to (e.message ?: "Unknown error")))
@@ -412,21 +430,39 @@ class MediaOperationWorker(
                     return Result.failure(workDataOf(KEY_ERROR_MESSAGE to "Direct streaming operation failed"))
                 }
 
+                var publishedCount = 0
                 if (!share.readOnly) {
                     for (out in outputs) {
-                        val destRemotePath = if (remoteDir.isEmpty()) out.name else "$remoteDir/${out.name}"
-                        uploadFileToNetwork(share, out, destRemotePath)
-                        out.delete()
+                        try {
+                            val destRemotePath = if (remoteDir.isEmpty()) out.name else "$remoteDir/${out.name}"
+                            uploadFileToNetwork(share, out, destRemotePath)
+                            publishedCount++
+                        } catch (e: Exception) {
+                            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                            GoRoLog.w(TAG, "Failed to upload media output ${out.name}: ${e.message}")
+                        } finally {
+                            out.delete()
+                        }
                     }
                 } else {
                     val downloadsDir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
                     for (out in outputs) {
-                        val target = File(downloadsDir, out.name)
-                        out.copyTo(target, overwrite = true)
-                        out.delete()
-                        MediaScannerConnection.scanFile(applicationContext, arrayOf(target.absolutePath), null, null)
-                        try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(target) } catch (_: Exception) {}
+                        try {
+                            val target = File(downloadsDir, out.name)
+                            out.copyTo(target, overwrite = true)
+                            publishedCount++
+                            MediaScannerConnection.scanFile(applicationContext, arrayOf(target.absolutePath), null, null)
+                            try { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyFileCreatedOrModified(target) } catch (_: Exception) {}
+                        } catch (e: Exception) {
+                            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                            GoRoLog.w(TAG, "Failed to copy media output ${out.name}: ${e.message}")
+                        } finally {
+                            out.delete()
+                        }
                     }
+                }
+                if (publishedCount == 0) {
+                    return Result.failure(workDataOf(KEY_ERROR_MESSAGE to applicationContext.getString(R.string.batch_all_files_missing)))
                 }
 
                 showCompletionNotification(
@@ -434,7 +470,7 @@ class MediaOperationWorker(
                     applicationContext.getString(R.string.audio_extracted_success) + "\n" + outputs.firstOrNull()?.name.orEmpty(),
                     iconRes
                 )
-                Result.success(workDataOf(KEY_OUTPUT_COUNT to outputs.size))
+                Result.success(workDataOf(KEY_OUTPUT_COUNT to publishedCount))
             } catch (e: Exception) {
                 GoRoLog.e(TAG, "Direct network media operation failed", e)
                 Result.failure(workDataOf(KEY_ERROR_MESSAGE to (e.message ?: "Unknown error")))

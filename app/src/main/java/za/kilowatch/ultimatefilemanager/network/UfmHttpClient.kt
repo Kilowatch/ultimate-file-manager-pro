@@ -432,7 +432,12 @@ object UfmHttpClient {
             GoRoLog.d(TAG, "Native GoHttpUpload unavailable, falling back to Java: ${e.message}")
         }
 
-        val bytes = localFile.readBytes()
+        val bytes = try {
+            localFile.readBytes()
+        } catch (e: java.io.FileNotFoundException) {
+            GoRoLog.w(TAG, "Cannot upload missing local file: ${localFile.name}")
+            return Response(404, emptyMap(), ByteArray(0))
+        }
         return execute(method, url, headers, bytes, timeoutSec)
     }
 

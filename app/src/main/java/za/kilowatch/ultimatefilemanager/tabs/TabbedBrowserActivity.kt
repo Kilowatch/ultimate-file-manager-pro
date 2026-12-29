@@ -1800,22 +1800,32 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                     isCancelled = true
                                     throw kotlinx.coroutines.CancellationException()
                                 }
-                                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) return
+                                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) {
+                                    outcomeTracker.recordSkipped()
+                                    return
+                                }
 
                                 val finalDest = if (resolvedAction == TransferConflictHelper.ConflictAction.KEEP_BOTH)
                                     TransferConflictHelper.uniqueLocalFile(File(currentDestPath), itemName, this@TabbedBrowserActivity)
                                 else destBase
 
                                 fileCounter++
-                                TransferConflictHelper.copyLocalToLocalAtomic(actualItem, finalDest, resolvedAction) { c, t ->
-                                    onProgress(itemName, c, t, fileCounter, totalItems)
-                                }
-                                if (isMove) {
-                                    if (isSrcSaf) {
-                                        SafTreeManager.delete(this@TabbedBrowserActivity, actualItem.absolutePath)
-                                    } else {
-                                        actualItem.delete()
+                                try {
+                                    TransferConflictHelper.copyLocalToLocalAtomic(actualItem, finalDest, resolvedAction) { c, t ->
+                                        onProgress(itemName, c, t, fileCounter, totalItems)
                                     }
+                                    if (isMove) {
+                                        if (isSrcSaf) {
+                                            SafTreeManager.delete(this@TabbedBrowserActivity, actualItem.absolutePath)
+                                        } else {
+                                            actualItem.delete()
+                                        }
+                                    }
+                                    outcomeTracker.recordSuccess()
+                                } catch (e: Exception) {
+                                    za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                                    if (isCancelled) throw kotlinx.coroutines.CancellationException()
+                                    outcomeTracker.recordFailure(itemName, e)
                                 }
                             }
                         } else if (item is FileClipboard.ClipItem.Remote) {
@@ -1885,22 +1895,33 @@ class TabbedBrowserActivity : AppCompatActivity(),
                                     isCancelled = true
                                     throw kotlinx.coroutines.CancellationException()
                                 }
-                                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) return
+                                if (resolvedAction == TransferConflictHelper.ConflictAction.SKIP) {
+                                    outcomeTracker.recordSkipped()
+                                    return
+                                }
 
                                 val finalDest = if (resolvedAction == TransferConflictHelper.ConflictAction.KEEP_BOTH)
                                     TransferConflictHelper.uniqueLocalFile(File(currentDestPath), itemName, this@TabbedBrowserActivity)
                                 else destBase
 
                                 fileCounter++
-                                TransferConflictHelper.downloadNetworkToLocalAtomic(
-                                    srcShare, actualItem, finalDest, resolvedAction,
-                                    onProgress = { c, t -> onProgress(itemName, c, t, fileCounter, totalItems) },
-                                    onConnectionReady = { conn -> currentTransferConnection = conn }
-                                )
-                                currentTransferConnection = null
+                                try {
+                                    TransferConflictHelper.downloadNetworkToLocalAtomic(
+                                        srcShare, actualItem, finalDest, resolvedAction,
+                                        onProgress = { c, t -> onProgress(itemName, c, t, fileCounter, totalItems) },
+                                        onConnectionReady = { conn -> currentTransferConnection = conn }
+                                    )
+                                    currentTransferConnection = null
 
-                                if (isMove) {
-                                    deleteRemoteFile(srcShare, actualItem.path, isDir = false)
+                                    if (isMove) {
+                                        deleteRemoteFile(srcShare, actualItem.path, isDir = false)
+                                    }
+                                    outcomeTracker.recordSuccess()
+                                } catch (e: Exception) {
+                                    currentTransferConnection = null
+                                    za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                                    if (isCancelled) throw kotlinx.coroutines.CancellationException()
+                                    outcomeTracker.recordFailure(itemName, e)
                                 }
                             }
                         }

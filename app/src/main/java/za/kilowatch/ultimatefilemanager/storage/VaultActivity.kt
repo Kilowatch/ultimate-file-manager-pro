@@ -911,18 +911,33 @@ class VaultActivity : AppCompatActivity() {
                             } else {
                                 file.relativeTo(root).path
                             }
-                            relativeList.add(relative)
                             async(dispatcher) {
                                 val encryptedFile = File(entryDir, "$relative.enc")
                                 encryptedFile.parentFile?.mkdirs()
-                                VaultCrypto.encryptFile(this@VaultActivity, file, encryptedFile)
-                                if (isSaf) {
-                                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.delete(this@VaultActivity, file.absolutePath)
-                                } else {
-                                    file.delete()
+                                try {
+                                    VaultCrypto.encryptFile(this@VaultActivity, file, encryptedFile)
+                                    relativeList.add(relative)
+                                    if (isSaf) {
+                                        za.kilowatch.ultimatefilemanager.storage.SafTreeManager.delete(this@VaultActivity, file.absolutePath)
+                                    } else {
+                                        file.delete()
+                                    }
+                                } catch (e: Exception) {
+                                    za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                                    if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                        Log.w(TAG, "Skipping vanished file during vault folder encrypt: ${file.name}")
+                                    } else {
+                                        throw e
+                                    }
                                 }
                             }
                         }.awaitAll()
+                    }
+
+                    if (relativeList.isEmpty() && files.isNotEmpty()) {
+                        entryDir.deleteRecursively()
+                        za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(vaultTaskId, getString(R.string.batch_all_files_missing))
+                        return@withContext false
                     }
 
                     // Clean empty directories after encryption

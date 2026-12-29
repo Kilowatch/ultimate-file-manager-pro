@@ -111,6 +111,7 @@ object InPlaceCryptoManager {
 
         val total = workItems.size
         val processed = AtomicInteger(0)
+        val dynamicSkipped = AtomicInteger(0)
         val aborted = AtomicBoolean(false)
         val dirNameCache = ConcurrentHashMap<String, MutableSet<String>>()
         val parentJob = coroutineContext[Job]
@@ -198,6 +199,10 @@ object InPlaceCryptoManager {
                                             val doneNow = processed.incrementAndGet()
                                             progress?.onProgress(doneNow, total, source.name, (doneNow * 100) / total)
                                         } catch (t: Throwable) {
+                                            if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(t)) {
+                                                dynamicSkipped.incrementAndGet()
+                                                return@withPermit
+                                            }
                                             aborted.set(true)
                                             throw t
                                         }
@@ -206,13 +211,13 @@ object InPlaceCryptoManager {
                             }.awaitAll()
                         }
                     }
-                    CryptoBatchResult(processed.get(), skippedCount)
+                    CryptoBatchResult(processed.get(), skippedCount + dynamicSkipped.get())
                 } catch (_: CancellationException) {
                     aborted.set(true)
-                    CryptoBatchResult(processed.get(), skippedCount, cancelled = true)
+                    CryptoBatchResult(processed.get(), skippedCount + dynamicSkipped.get(), cancelled = true)
                 } catch (e: Exception) {
                     aborted.set(true)
-                    CryptoBatchResult(processed.get(), skippedCount, errorMessage = e.message ?: "Encryption failed")
+                    CryptoBatchResult(processed.get(), skippedCount + dynamicSkipped.get(), errorMessage = e.message ?: "Encryption failed")
                 }
             }
         } finally {
@@ -235,6 +240,7 @@ object InPlaceCryptoManager {
 
         val total = toDecrypt.size
         val processed = AtomicInteger(0)
+        val dynamicSkipped = AtomicInteger(0)
         val aborted = AtomicBoolean(false)
         val dirNameCache = ConcurrentHashMap<String, MutableSet<String>>()
         val parentJob = coroutineContext[Job]
@@ -289,6 +295,10 @@ object InPlaceCryptoManager {
                                             val doneNow = processed.incrementAndGet()
                                             progress?.onProgress(doneNow, total, encFile.name, (doneNow * 100) / total)
                                         } catch (t: Throwable) {
+                                            if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(t)) {
+                                                dynamicSkipped.incrementAndGet()
+                                                return@withPermit
+                                            }
                                             aborted.set(true)
                                             throw t
                                         }
@@ -297,16 +307,16 @@ object InPlaceCryptoManager {
                             }.awaitAll()
                         }
                     }
-                    CryptoBatchResult(processed.get(), skippedCount)
+                    CryptoBatchResult(processed.get(), skippedCount + dynamicSkipped.get())
                 } catch (_: CancellationException) {
                     aborted.set(true)
-                    CryptoBatchResult(processed.get(), skippedCount, cancelled = true)
+                    CryptoBatchResult(processed.get(), skippedCount + dynamicSkipped.get(), cancelled = true)
                 } catch (_: AEADBadTagException) {
                     aborted.set(true)
-                    CryptoBatchResult(processed.get(), skippedCount, wrongPasskey = true)
+                    CryptoBatchResult(processed.get(), skippedCount + dynamicSkipped.get(), wrongPasskey = true)
                 } catch (e: Exception) {
                     aborted.set(true)
-                    CryptoBatchResult(processed.get(), skippedCount, errorMessage = e.message ?: "Decryption failed")
+                    CryptoBatchResult(processed.get(), skippedCount + dynamicSkipped.get(), errorMessage = e.message ?: "Decryption failed")
                 }
             }
         } finally {
@@ -425,9 +435,18 @@ object InPlaceCryptoManager {
                                     val mod = item.file.lastModified()
                                     if (mod > 0L) time = mod
                                 }
-                                zos.putNextEntry(entry)
-                                openInput(context, item.file).use { fileIn ->
-                                    BufferedInputStream(fileIn, IO_BUFFER_SIZE).use { bis ->
+                                val fileIn = try {
+                                    openInput(context, item.file)
+                                } catch (e: Exception) {
+                                    za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                                    if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                        continue
+                                    }
+                                    throw e
+                                }
+                                fileIn.use { rawIn ->
+                                    zos.putNextEntry(entry)
+                                    BufferedInputStream(rawIn, IO_BUFFER_SIZE).use { bis ->
                                         while (true) {
                                             if (isCancelled()) throw CancellationException("Encryption cancelled")
                                             val n = bis.read(copyBuf)
@@ -435,8 +454,8 @@ object InPlaceCryptoManager {
                                             zos.write(copyBuf, 0, n)
                                         }
                                     }
+                                    zos.closeEntry()
                                 }
-                                zos.closeEntry()
                             }
                         }
                     }

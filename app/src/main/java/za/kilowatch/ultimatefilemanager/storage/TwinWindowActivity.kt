@@ -1725,6 +1725,9 @@ class TwinWindowActivity : AppCompatActivity() {
                                                     pendingIndices.add(metadataExtractor.extractMetadata(writtenFile, storageId, storageType, za.kilowatch.ultimatefilemanager.indexing.MetadataExtractor.HashAlgorithm.NONE))
                                                     if (pendingIndices.size >= 50) flushIndices()
                                                 }
+                                                outcomeTracker.recordSuccess()
+                                            } else {
+                                                outcomeTracker.recordFailure(itemName, java.io.FileNotFoundException("APK not found: ${item.sourceDir}"))
                                             }
                                         } else {
                                             // ── XAPK: zip base.apk + splits + OBBs + manifest ────────
@@ -1738,10 +1741,13 @@ class TwinWindowActivity : AppCompatActivity() {
                                                 }
                                                 java.util.zip.ZipOutputStream(outStream).use { zip ->
                                                     fun addEntry(src: File, entryName: String) {
-                                                        if (!src.exists()) return
-                                                        zip.putNextEntry(java.util.zip.ZipEntry(entryName))
-                                                        java.io.FileInputStream(src).use { it.copyTo(zip) }
-                                                        zip.closeEntry()
+                                                        val stream = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(src)
+                                                            ?: return
+                                                        stream.use { inp ->
+                                                            zip.putNextEntry(java.util.zip.ZipEntry(entryName))
+                                                            inp.copyTo(zip)
+                                                            zip.closeEntry()
+                                                        }
                                                     }
 
                                                     // base.apk
@@ -1777,9 +1783,13 @@ class TwinWindowActivity : AppCompatActivity() {
                                                 pendingIndices.add(metadataExtractor.extractMetadata(finalDest, storageId, storageType, za.kilowatch.ultimatefilemanager.indexing.MetadataExtractor.HashAlgorithm.NONE))
                                                 if (pendingIndices.size >= 50) flushIndices()
                                             }
+                                            outcomeTracker.recordSuccess()
                                         }
                                     } catch (e: Exception) {
+                                        za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
                                         if (isCancelled) throw CancellationException()
+                                        if (!isDestSaf) runCatching { finalDest.delete() }
+                                        outcomeTracker.recordFailure(itemName, e)
                                         za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TwinWindow", "AppItem extract error: ${e.message}")
                                     }
                                     if (finalDest.exists() && ApkExtractPreferenceManager.isEnabled(this@TwinWindowActivity)) {
@@ -1920,8 +1930,11 @@ class TwinWindowActivity : AppCompatActivity() {
                                             pendingIndices.add(metadataExtractor.extractMetadata(writtenFile, storageId, storageType, za.kilowatch.ultimatefilemanager.indexing.MetadataExtractor.HashAlgorithm.NONE))
                                             if (pendingIndices.size >= 50) flushIndices()
                                         }
+                                        outcomeTracker.recordSuccess()
                                     } catch (e: Exception) {
+                                        za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
                                         if (isCancelled) throw CancellationException()
+                                        outcomeTracker.recordFailure(itemName, e)
                                         za.kilowatch.ultimatefilemanager.util.GoRoLog.e("TwinWindow", "Error: ${e.message}")
                                     }
                                 }

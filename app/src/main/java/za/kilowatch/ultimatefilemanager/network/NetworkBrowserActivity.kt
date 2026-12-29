@@ -5166,7 +5166,16 @@ class NetworkBrowserActivity : AppCompatActivity() {
 
                         for ((itemIndex, item) in itemsToUpload.withIndex()) {
                             val remoteDestPath = if (baseUploadPath.isEmpty()) item.name else "$baseUploadPath/${item.name}"
-                            uploadLocalEntryToNetwork(item, remoteDestPath)
+                            try {
+                                uploadLocalEntryToNetwork(item, remoteDestPath)
+                            } catch (e: Exception) {
+                                za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                                if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                    android.util.Log.w("NetworkBrowser", "Skipping vanished extracted item: ${item.name}")
+                                } else {
+                                    throw e
+                                }
+                            }
                             withContext(Dispatchers.Main) {
                                 dialogProgress.progress = 60 + (((itemIndex + 1).toFloat() / itemsToUpload.size) * 40).toInt()
                             }
@@ -7409,10 +7418,16 @@ class NetworkBrowserActivity : AppCompatActivity() {
                     }
                 }
             } catch (e: Exception) {
+                za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
                 android.util.Log.e("NetworkBrowser", "openNetworkFile failed: ", e)
                 withContext(Dispatchers.Main) {
                     snack.dismiss()
-                    showPremiumSnackbar(getString(R.string.failed_to_open_file_emessage))
+                    if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                        showPremiumSnackbar(getString(R.string.transfer_err_not_found))
+                        loadDirectory()
+                    } else {
+                        showPremiumSnackbar(getString(R.string.failed_to_open_file_emessage, e.message ?: ""))
+                    }
                 }
             }
         }

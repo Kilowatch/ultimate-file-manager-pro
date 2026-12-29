@@ -305,12 +305,31 @@ class MusicTaggerActivity : AppCompatActivity() {
 
         // Load all tags asynchronously
         lifecycleScope.launch(Dispatchers.IO) {
+            var missingSingleFile = false
             for (f in files) {
-                val tags = AudioTagManager.readTags(this@MusicTaggerActivity, f) ?: AudioTagData()
+                val tags = try {
+                    if (!za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(f.absolutePath) && !f.exists()) {
+                        if (files.size == 1) missingSingleFile = true
+                        AudioTagData()
+                    } else {
+                        AudioTagManager.readTags(this@MusicTaggerActivity, f) ?: AudioTagData()
+                    }
+                } catch (e: Exception) {
+                    za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                    if (files.size == 1 && za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                        missingSingleFile = true
+                    }
+                    AudioTagData()
+                }
                 tagCache[f.absolutePath] = tags
             }
             withContext(Dispatchers.Main) {
                 if (isDestroyed || isFinishing) return@withContext
+                if (missingSingleFile) {
+                    Toast.makeText(this@MusicTaggerActivity, getString(R.string.file_not_found), Toast.LENGTH_SHORT).show()
+                    finish()
+                    return@withContext
+                }
                 if (isBatch) {
                     thumbAdapter.notifyDataSetChanged()
                 }
@@ -834,13 +853,25 @@ class MusicTaggerActivity : AppCompatActivity() {
             if (files.size == 1) {
                 val file = files.first()
                 val data = tagCache[file.absolutePath] ?: AudioTagData()
-                val success = AudioTagManager.writeTags(
-                    context = this@MusicTaggerActivity,
-                    targetFile = file,
-                    data = data,
-                    updateArtwork = isArtworkModified,
-                    removeArtwork = isArtworkRemoved
-                )
+                var missingFile = false
+                val success = try {
+                    if (!za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) && !file.exists()) {
+                        missingFile = true
+                        false
+                    } else {
+                        AudioTagManager.writeTags(
+                            context = this@MusicTaggerActivity,
+                            targetFile = file,
+                            data = data,
+                            updateArtwork = isArtworkModified,
+                            removeArtwork = isArtworkRemoved
+                        )
+                    }
+                } catch (e: Exception) {
+                    za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                    missingFile = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)
+                    false
+                }
 
                 withContext(Dispatchers.Main) {
                     progressDialog.dismiss()
@@ -849,6 +880,8 @@ class MusicTaggerActivity : AppCompatActivity() {
                         runCatching { za.kilowatch.ultimatefilemanager.viewer.NetworkSaveBridge.onFileSaved?.invoke(file) }
                         Toast.makeText(this@MusicTaggerActivity, getString(R.string.music_tag_save_success), Toast.LENGTH_SHORT).show()
                         finish()
+                    } else if (missingFile) {
+                        Toast.makeText(this@MusicTaggerActivity, getString(R.string.file_not_found), Toast.LENGTH_LONG).show()
                     } else {
                         Toast.makeText(this@MusicTaggerActivity, getString(R.string.music_tag_save_error, "Permission or format error"), Toast.LENGTH_LONG).show()
                     }
@@ -856,6 +889,7 @@ class MusicTaggerActivity : AppCompatActivity() {
             } else {
                 // Batch Mode
                 var successCount = 0
+                var skippedMissingCount = 0
                 val errors = mutableListOf<String>()
                 val autoNumber = switchAutoNumber.isChecked
 
@@ -870,13 +904,28 @@ class MusicTaggerActivity : AppCompatActivity() {
                         fileData.artworkMime = currentArtworkMime
                     }
 
-                    val ok = AudioTagManager.writeTags(
-                        context = this@MusicTaggerActivity,
-                        targetFile = file,
-                        data = fileData,
-                        updateArtwork = isArtworkModified,
-                        removeArtwork = isArtworkRemoved
-                    )
+                    val isMissing = !za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) && !file.exists()
+                    if (isMissing) {
+                        skippedMissingCount++
+                        continue
+                    }
+
+                    val ok = try {
+                        AudioTagManager.writeTags(
+                            context = this@MusicTaggerActivity,
+                            targetFile = file,
+                            data = fileData,
+                            updateArtwork = isArtworkModified,
+                            removeArtwork = isArtworkRemoved
+                        )
+                    } catch (e: Exception) {
+                        za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                        if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                            skippedMissingCount++
+                            continue
+                        }
+                        false
+                    }
                     if (ok) {
                         successCount++
                     } else {
@@ -894,8 +943,15 @@ class MusicTaggerActivity : AppCompatActivity() {
                             za.kilowatch.ultimatefilemanager.audio.AudioCoverHelper.clearCacheForPath(f.absolutePath)
                             runCatching { za.kilowatch.ultimatefilemanager.viewer.NetworkSaveBridge.onFileSaved?.invoke(f) }
                         }
-                        Toast.makeText(this@MusicTaggerActivity, getString(R.string.music_tag_batch_success, successCount), Toast.LENGTH_SHORT).show()
+                        val msg = if (skippedMissingCount > 0) {
+                            getString(R.string.batch_completed_skipped_missing, successCount, skippedMissingCount)
+                        } else {
+                            getString(R.string.music_tag_batch_success, successCount)
+                        }
+                        Toast.makeText(this@MusicTaggerActivity, msg, Toast.LENGTH_SHORT).show()
                         finish()
+                    } else if (skippedMissingCount == files.size) {
+                        Toast.makeText(this@MusicTaggerActivity, getString(R.string.batch_all_files_missing), Toast.LENGTH_LONG).show()
                     } else {
                         val errMsg = errors.firstOrNull() ?: "Unknown error"
                         Toast.makeText(this@MusicTaggerActivity, getString(R.string.music_tag_save_error, errMsg), Toast.LENGTH_LONG).show()

@@ -5567,6 +5567,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
         var speedLastMs = android.os.SystemClock.elapsedRealtime()
 
         // ── UI adapter — TransferManager drives these callbacks on the main thread ──
+        val pasteOutcomeTracker = za.kilowatch.ultimatefilemanager.util.TransferOutcomeTracker()
         val ui = object : za.kilowatch.ultimatefilemanager.util.TransferManager.TransferUi {
             override val activity: android.app.Activity? get() = this@FileBrowserActivity
 
@@ -5686,17 +5687,27 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 loadDirectory(currentDir)
                 InstantSyncWatcher.notifyDirectoryChanged(this@FileBrowserActivity, currentDir.absolutePath)
 
-                showPremiumSnackbar(
-                    TransferSummaryText.pasteResult(
-                        // `this` here is the anonymous TransferUi, not the Activity.
-                        context = this@FileBrowserActivity,
-                        successCount = summary.successCount,
-                        failCount = summary.failCount,
-                        skippedCount = summary.skippedCount,
-                        message = summary.message,
-                        isExtract = summary.isExtract
-                    )
+                val summaryText = TransferSummaryText.pasteResult(
+                    // `this` here is the anonymous TransferUi, not the Activity.
+                    context = this@FileBrowserActivity,
+                    successCount = summary.successCount,
+                    failCount = summary.failCount,
+                    skippedCount = summary.skippedCount,
+                    message = summary.message,
+                    isExtract = summary.isExtract
                 )
+                if (pasteOutcomeTracker.failedCount > 0) {
+                    val opLabel = if (summary.isExtract) getString(R.string.action_extract_here) else getString(R.string.action_paste)
+                    za.kilowatch.ultimatefilemanager.ui.TransferResultDialogHelper.showOutcome(
+                        context = this@FileBrowserActivity,
+                        operationLabel = opLabel,
+                        successMessage = summaryText,
+                        tracker = pasteOutcomeTracker,
+                        onSuccessFeedback = { msg -> showPremiumSnackbar(msg) }
+                    )
+                } else {
+                    showPremiumSnackbar(summaryText)
+                }
             }
         }
 
@@ -5708,6 +5719,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
 
         val engineCtx = LocalPasteEngine.LocalPasteContext(
             appContext = applicationContext,
+            outcomeTracker = pasteOutcomeTracker,
             currentDir = currentDir,
             effectiveDestDir = effectiveDestDir,
             storageId = storageId,
@@ -6449,6 +6461,33 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
     }
 
     private fun openFile(file: File, transitionView: android.view.View? = null) {
+        lifecycleScope.launch {
+            val exists = withContext(Dispatchers.IO) {
+                val isSaf = file is za.kilowatch.ultimatefilemanager.storage.SafFile ||
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.isSafPath(file.absolutePath) ||
+                    za.kilowatch.ultimatefilemanager.storage.SafTreeManager.hasTreePermissionForPath(this@FileBrowserActivity, file.absolutePath)
+                when {
+                    file is za.kilowatch.ultimatefilemanager.storage.RootFile -> true
+                    za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(file.absolutePath) -> true
+                    isSaf -> za.kilowatch.ultimatefilemanager.storage.SafTreeManager.exists(this@FileBrowserActivity, file.absolutePath)
+                    else -> file.exists()
+                }
+            }
+            if (isFinishing || isDestroyed) return@launch
+            if (!exists) {
+                showPremiumSnackbar(getString(R.string.file_not_found))
+                lifecycleScope.launch(Dispatchers.IO) {
+                    runCatching { za.kilowatch.ultimatefilemanager.UfmApplication.indexingRepository.notifyPathDeleted(file.absolutePath, isDirectory = false) }
+                    runCatching { za.kilowatch.ultimatefilemanager.indexing.recents.RecentsRepository.getInstance(applicationContext).removePath(file.absolutePath) }
+                }
+                loadDirectory(currentDir)
+                return@launch
+            }
+            openVerifiedFile(file, transitionView)
+        }
+    }
+
+    private fun openVerifiedFile(file: File, transitionView: android.view.View? = null) {
         if (!file.isDirectory && za.kilowatch.ultimatefilemanager.security.UfmFileCrypto.isEncryptedFileName(file.name)) {
             za.kilowatch.ultimatefilemanager.security.InPlaceCryptoDialogs.showSingleTapDecryptDialog(
                 context = this,
@@ -6644,14 +6683,23 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                         }
                         val encryptedFile = File(entryDir, "$relative.enc")
                         encryptedFile.parentFile?.mkdirs()
-                        VaultCrypto.encryptFile(this@FileBrowserActivity, file, encryptedFile)
-                        relativeList.add(relative)
-                        if (isSaf) {
-                            za.kilowatch.ultimatefilemanager.storage.SafTreeManager.delete(this@FileBrowserActivity, file.absolutePath)
-                        } else if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(file.absolutePath)) {
-                            za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.delete(file.absolutePath)
-                        } else {
-                            file.delete()
+                        try {
+                            VaultCrypto.encryptFile(this@FileBrowserActivity, file, encryptedFile)
+                            relativeList.add(relative)
+                            if (isSaf) {
+                                za.kilowatch.ultimatefilemanager.storage.SafTreeManager.delete(this@FileBrowserActivity, file.absolutePath)
+                            } else if (za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.canUseShizukuForPath(file.absolutePath)) {
+                                za.kilowatch.ultimatefilemanager.storage.ShizukuShellWrapper.delete(file.absolutePath)
+                            } else {
+                                file.delete()
+                            }
+                        } catch (e: Exception) {
+                            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                            if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                za.kilowatch.ultimatefilemanager.util.GoRoLog.w("FileBrowser", "Skipping vanished file during vault encrypt: ${file.name}")
+                            } else {
+                                throw e
+                            }
                         }
 
                         val percent = (((index + 1).toFloat() / total.toFloat()) * 100).toInt()
@@ -6659,6 +6707,11 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                             txtProgress.text = getString(R.string.encrypt_progress, index + 1, total)
                             progressBar.progress = percent
                         }
+                    }
+
+                    if (relativeList.isEmpty() && allFiles.isNotEmpty()) {
+                        entryDir.deleteRecursively()
+                        return@withContext false
                     }
 
                     // Clean empty directories
@@ -7601,12 +7654,23 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                     val filesToEncrypt = files.filter { !isSystemFile(it) }
                     val total = filesToEncrypt.size.coerceAtLeast(1)
                     var count = 0
+                    val encryptedNames = mutableListOf<String>()
                     
                     filesToEncrypt.forEach { file ->
                         val relativePath = file.name
                         val encryptedFile = File(entryDir, "$relativePath.enc")
                         encryptedFile.parentFile?.mkdirs()
-                        VaultCrypto.encryptFile(file, encryptedFile)
+                        try {
+                            VaultCrypto.encryptFile(file, encryptedFile)
+                            encryptedNames.add(file.name)
+                        } catch (e: Exception) {
+                            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                            if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                za.kilowatch.ultimatefilemanager.util.GoRoLog.w("FileBrowser", "Skipping vanished file during vault add: ${file.name}")
+                            } else {
+                                throw e
+                            }
+                        }
                         
                         count++
                         val percent = ((count.toFloat() / total.toFloat()) * 100).toInt()
@@ -7616,11 +7680,15 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                         }
                     }
                     
-                    // Update metadata
+                    if (encryptedNames.isEmpty() && filesToEncrypt.isNotEmpty()) {
+                        return@withContext false
+                    }
+
+                    // Update metadata only with files that actually encrypted
                     val existingFiles = entry.files.toMutableList()
-                    filesToEncrypt.forEach { file ->
-                        if (!existingFiles.contains(file.name)) {
-                            existingFiles.add(file.name)
+                    encryptedNames.forEach { name ->
+                        if (!existingFiles.contains(name)) {
+                            existingFiles.add(name)
                         }
                     }
                     

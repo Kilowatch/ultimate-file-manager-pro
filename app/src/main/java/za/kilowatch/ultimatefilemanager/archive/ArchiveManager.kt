@@ -87,6 +87,10 @@ object ArchiveManager {
             // archive as unreadable instead of crashing the app.
             Log.w(TAG, "Archive codec unavailable: ${e.message}")
             emptyList()
+        } catch (e: Exception) {
+            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+            Log.w(TAG, "Failed to list archive entries for ${archiveFile.name}: ${e.message}")
+            emptyList()
         }
     }
 
@@ -423,17 +427,21 @@ object ArchiveManager {
             za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCompleted(taskId)
             Result.success(Unit)
         } catch (e: OutOfMemoryError) {
+            if (!isDestSaf) runCatching { destFile.delete() }
             za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(taskId, "Not enough memory for compression")
             Result.failure(Exception("Not enough memory for compression", e))
         } catch (e: LinkageError) {
+            if (!isDestSaf) runCatching { destFile.delete() }
             za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(taskId, e.message)
             // Native codec (e.g. zstd-jni for .zst) missing on this device — fail the
             // operation instead of crashing the app with an UnsatisfiedLinkError.
             Result.failure(e)
         } catch (e: kotlinx.coroutines.CancellationException) {
+            if (!isDestSaf) runCatching { destFile.delete() }
             za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markCancelled(taskId)
             throw e
         } catch (e: Exception) {
+            if (!isDestSaf) runCatching { destFile.delete() }
             za.kilowatch.ultimatefilemanager.tasks.BackgroundTaskRegistry.markFailed(taskId, e.message)
             Result.failure(e)
         } finally {
@@ -472,16 +480,40 @@ object ArchiveManager {
             if (file.isDirectory) {
                 val children = file.listFiles()
                 if (children.isNullOrEmpty()) {
-                    params.rootFolderNameInZip = currentPath
-                    zipFile.addFolder(file, params)
+                    if (file.exists()) {
+                        params.rootFolderNameInZip = currentPath
+                        try {
+                            zipFile.addFolder(file, params)
+                        } catch (e: Exception) {
+                            za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                            if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                                Log.w(TAG, "Skipping vanished folder during ZIP compression: ${file.name}")
+                                return
+                            }
+                            throw e
+                        }
+                    }
                 } else {
                     children.forEach { child ->
                         addFileRecursive(child, currentPath)
                     }
                 }
             } else {
+                if (!file.exists()) {
+                    Log.w(TAG, "Skipping vanished file during ZIP compression: ${file.name}")
+                    return
+                }
                 params.fileNameInZip = currentPath
-                zipFile.addFile(file, params)
+                try {
+                    zipFile.addFile(file, params)
+                } catch (e: Exception) {
+                    za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.rethrowIfCancellation(e)
+                    if (za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.isMissingFileError(e)) {
+                        Log.w(TAG, "Skipping vanished file during ZIP compression: ${file.name}")
+                        return
+                    }
+                    throw e
+                }
                 filesProcessed++
                 bytesProcessed += file.length()
                 val pct = if (totalBytes > 0) ((bytesProcessed * 100) / totalBytes).toInt().coerceIn(0, 100)
@@ -585,10 +617,15 @@ object ArchiveManager {
     ) {
         if (Thread.currentThread().isInterrupted) throw kotlinx.coroutines.CancellationException("Compression cancelled")
         val entryPath = if (parentPath.isEmpty()) file.name else "$parentPath/${file.name}"
-        val entry = TarArchiveEntry(file, entryPath)
-        out.putArchiveEntry(entry)
         if (file.isFile) {
-            file.inputStream().use { input ->
+            val stream = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(file)
+            if (stream == null) {
+                Log.w(TAG, "Skipping vanished file during TAR compression: ${file.name}")
+                return
+            }
+            stream.use { input ->
+                val entry = TarArchiveEntry(file, entryPath)
+                out.putArchiveEntry(entry)
                 val buffer = ByteArray(8192)
                 var len: Int
                 while (input.read(buffer).also { len = it } > 0) {
@@ -596,6 +633,7 @@ object ArchiveManager {
                     out.write(buffer, 0, len)
                     counter[1] += len
                 }
+                out.closeArchiveEntry()
             }
             counter[0]++
             val pct = if (totalBytes > 0) ((counter[1] * 100) / totalBytes).toInt().coerceIn(0, 100)
@@ -618,9 +656,10 @@ object ArchiveManager {
                 )
             )
             onProgress(pct)
-        }
-        out.closeArchiveEntry()
-        if (file.isDirectory) {
+        } else if (file.isDirectory && file.exists()) {
+            val entry = TarArchiveEntry(file, entryPath)
+            out.putArchiveEntry(entry)
+            out.closeArchiveEntry()
             file.listFiles()?.forEach { child ->
                 addFileToTar(out, child, entryPath, destArchiveName, totalFiles, totalBytes, counter, startTime, onArchiveProgress, onProgress)
             }
@@ -629,15 +668,22 @@ object ArchiveManager {
 
     private fun addFileToTar(out: TarArchiveOutputStream, file: File, parentPath: String) {
         val entryPath = if (parentPath.isEmpty()) file.name else "$parentPath/${file.name}"
-        val entry = TarArchiveEntry(file, entryPath)
-        out.putArchiveEntry(entry)
         if (file.isFile) {
-            file.inputStream().use { input ->
-                input.copyTo(out)
+            val stream = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(file)
+            if (stream == null) {
+                Log.w(TAG, "Skipping vanished file during TAR add: ${file.name}")
+                return
             }
-        }
-        out.closeArchiveEntry()
-        if (file.isDirectory) {
+            stream.use { input ->
+                val entry = TarArchiveEntry(file, entryPath)
+                out.putArchiveEntry(entry)
+                input.copyTo(out)
+                out.closeArchiveEntry()
+            }
+        } else if (file.isDirectory && file.exists()) {
+            val entry = TarArchiveEntry(file, entryPath)
+            out.putArchiveEntry(entry)
+            out.closeArchiveEntry()
             file.listFiles()?.forEach { child ->
                 addFileToTar(out, child, entryPath)
             }
@@ -651,8 +697,10 @@ object ArchiveManager {
         onProgress: (Int) -> Unit
     ) {
         val fileToCompress = sourceFiles.firstOrNull() ?: return
-        getCompressorOutputStream(destFile, compressor).use { compOut ->
-            fileToCompress.inputStream().use { input ->
+        val inputStream = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(fileToCompress)
+            ?: throw java.io.FileNotFoundException("File not found: ${fileToCompress.name}")
+        inputStream.use { input ->
+            getCompressorOutputStream(destFile, compressor).use { compOut ->
                 input.copyTo(compOut)
             }
         }
@@ -1405,16 +1453,24 @@ object ArchiveManager {
     ) {
         if (Thread.currentThread().isInterrupted) throw kotlinx.coroutines.CancellationException("Compression cancelled")
         val entryPath = if (parentPath.isEmpty()) file.name else "$parentPath/${file.name}"
-        val entry = out.createArchiveEntry(file, entryPath)
-        out.putArchiveEntry(entry)
         
         if (file.isDirectory) {
+            if (!file.exists()) return
+            val entry = out.createArchiveEntry(file, entryPath)
+            out.putArchiveEntry(entry)
             out.closeArchiveEntry()
             file.listFiles()?.forEach { child ->
                 addFileTo7z(out, child, entryPath, destArchiveName, totalFiles, totalBytes, counter, startTime, onArchiveProgress, onProgress)
             }
         } else {
-            FileInputStream(file).use { input ->
+            val stream = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(file)
+            if (stream == null) {
+                Log.w(TAG, "Skipping vanished file during 7z compression: ${file.name}")
+                return
+            }
+            stream.use { input ->
+                val entry = out.createArchiveEntry(file, entryPath)
+                out.putArchiveEntry(entry)
                 val buffer = ByteArray(8192)
                 var len: Int
                 while (input.read(buffer).also { len = it } > 0) {
@@ -1422,8 +1478,8 @@ object ArchiveManager {
                     out.write(buffer, 0, len)
                     counter[1] += len
                 }
+                out.closeArchiveEntry()
             }
-            out.closeArchiveEntry()
             counter[0]++
             val pct = if (totalBytes > 0) ((counter[1] * 100) / totalBytes).toInt().coerceIn(0, 100)
                       else ((counter[0] * 100) / totalFiles.coerceAtLeast(1)).toInt().coerceIn(0, 100)
@@ -1450,23 +1506,31 @@ object ArchiveManager {
 
     private fun addFileTo7z(out: SevenZOutputFile, file: File, parentPath: String) {
         val entryPath = if (parentPath.isEmpty()) file.name else "$parentPath/${file.name}"
-        val entry = out.createArchiveEntry(file, entryPath)
-        out.putArchiveEntry(entry)
         
         if (file.isDirectory) {
+            if (!file.exists()) return
+            val entry = out.createArchiveEntry(file, entryPath)
+            out.putArchiveEntry(entry)
             out.closeArchiveEntry()
             file.listFiles()?.forEach { child ->
                 addFileTo7z(out, child, entryPath)
             }
         } else {
-            FileInputStream(file).use { input ->
+            val stream = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(file)
+            if (stream == null) {
+                Log.w(TAG, "Skipping vanished file during 7z add: ${file.name}")
+                return
+            }
+            stream.use { input ->
+                val entry = out.createArchiveEntry(file, entryPath)
+                out.putArchiveEntry(entry)
                 val buffer = ByteArray(8192)
                 var len: Int
                 while (input.read(buffer).also { len = it } > 0) {
                     out.write(buffer, 0, len)
                 }
+                out.closeArchiveEntry()
             }
-            out.closeArchiveEntry()
         }
     }
 
@@ -2371,11 +2435,19 @@ object ArchiveManager {
                 fun writeSource(file: File, basePrefix: String) {
                     if (Thread.currentThread().isInterrupted) throw kotlinx.coroutines.CancellationException("Operation cancelled")
                     val entryPath = if (basePrefix.isEmpty()) file.name else "$basePrefix/${file.name}"
-                    val entry = org.apache.commons.compress.archivers.zip.ZipArchiveEntry(if (file.isDirectory) "$entryPath/" else entryPath)
-                    entry.time = file.lastModified()
-                    zout.putArchiveEntry(entry)
                     if (file.isFile) {
-                        file.inputStream().use { it.copyTo(zout) }
+                        val stream = za.kilowatch.ultimatefilemanager.util.LocalFileErrorClassifier.openLocalInputStreamOrNull(file)
+                        if (stream == null) {
+                            Log.w(TAG, "Skipping vanished file during ZIP add: ${file.name}")
+                            return
+                        }
+                        val entry = org.apache.commons.compress.archivers.zip.ZipArchiveEntry(entryPath)
+                        entry.time = file.lastModified()
+                        stream.use { inp ->
+                            zout.putArchiveEntry(entry)
+                            inp.copyTo(zout)
+                            zout.closeArchiveEntry()
+                        }
                         count++
                         bytesProcessed += file.length()
                         val pct = if (totalBytes > 0) ((bytesProcessed * 100) / totalBytes).toInt().coerceIn(0, 100)
@@ -2398,9 +2470,11 @@ object ArchiveManager {
                             )
                         )
                         onProgress(count, totalFiles, file.name)
-                    }
-                    zout.closeArchiveEntry()
-                    if (file.isDirectory) {
+                    } else if (file.isDirectory && file.exists()) {
+                        val dirEntry = org.apache.commons.compress.archivers.zip.ZipArchiveEntry("$entryPath/")
+                        dirEntry.time = file.lastModified()
+                        zout.putArchiveEntry(dirEntry)
+                        zout.closeArchiveEntry()
                         file.listFiles()?.forEach { child ->
                             writeSource(child, entryPath)
                         }
