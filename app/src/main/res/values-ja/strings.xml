@@ -23454,6 +23454,152 @@ UFM が閉じている間に新しいファイルをチェックし、Android �
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+今すぐチェック
+</string>
+    <string name="fav_badge_checking">
+チェック中…
+</string>
+    <string name="fav_badge_check_none_toast">
+監視対象のフォルダーはすべて最新です
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+セットアップと診断
+</string>
+    <string name="fav_badge_refresh_shortcut">
+ショートカットを更新
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+ホーム画面のショートカットが更新されました
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+ショートカットが更新されました。 MIUI に古いアイコンがまだ表示されている場合は、UFM お気に入りホーム画面ウィジェットをライブ バッジに使用してください。
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+ランチャー無視アイコンの更新
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+ホーム画面ランチャーでは、動的アイコンの更新が制限されているか、無視されています。今すぐ新しいショートカットを固定したり、UFM お気に入りホーム画面ウィジェットを追加して確実なライブ バッジを取得したりできます。
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+ショートカットを再ピン留めする
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+ランチャーは固定ショートカットをサポートしていません。代わりに、UFM お気に入りウィジェットを使用してください。
+</string>
+    <string name="fav_badge_diag_title">
+バッジと背景の設定
+</string>
+    <string name="fav_badge_diag_subtitle">
+フォルダーバッジとバックグラウンドモニタリングのライブ準備状況チェック
+</string>
+    <string name="fav_badge_diag_status_ready">
+準備ができて
+</string>
+    <string name="fav_badge_diag_status_action">
+必要なアクション
+</string>
+    <string name="fav_badge_diag_status_info">
+情報
+</string>
+    <string name="fav_badge_diag_monitored_title">
+監視対象フォルダー
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d を監視 (%2$d バックグラウンド) • %3$d 分ごと
+</string>
+    <string name="fav_badge_diag_monitored_none">
+現在、新しいファイルの通知が有効になっているフォルダーはありません
+</string>
+    <string name="fav_badge_diag_last_scan">
+最終チェック: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+最終チェック: まだ実行されていません
+</string>
+    <string name="fav_badge_diag_notif_title">
+通知とカテゴリ
+</string>
+    <string name="fav_badge_diag_notif_ready">
+通知とお気に入りフォルダーカテゴリが有効になっています
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+通知権限が付与されていません（Android 13以降）
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+アプリの通知またはお気に入りフォルダーのカテゴリがシステム設定でオフになっている
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+許可を与える
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+通知設定
+</string>
+    <string name="fav_badge_diag_battery_title">
+バッテリーとバックグラウンドアクティビティ
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM は Android バッテリーの最適化から除外されます (無制限)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+バッテリーの最適化がアクティブになっています - バックグラウンドチェックが遅延またはスキップされる可能性があります
+</string>
+    <string name="fav_badge_diag_battery_btn">
+バッテリー設定
+</string>
+    <string name="fav_badge_diag_folders_title">
+フォルダーアクセスの準備状況
+</string>
+    <string name="fav_badge_diag_folders_ready">
+%1$d の監視対象フォルダはすべて読み取り可能です
+</string>
+    <string name="fav_badge_diag_folders_issues">
+アクセスの問題: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+アクセスをチェックするために、ローカルまたは SD/USB のお気に入りフォルダーで監視を有効にします
+</string>
+    <string name="fav_badge_diag_home_title">
+ホーム画面のショートカットとウィジェット
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d のショートカットが固定されました。一部のランチャー (MIUI など) はショートカット アイコンをキャッシュします。ライブ バッジを保証するために UFM お気に入りホーム画面ウィジェットを追加します。
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+まだ固定されたショートカットはありません。任意のランチャーにライブ バッジ用の UFM お気に入りホーム画面ウィジェットを追加することもできます。
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+新しいファイルが検出されると、Android TV プレビュー ポスターとメイン メニュー タイルが自動的に更新されます。
+</string>
+    <string name="fav_badge_diag_oem_title">
+Xiaomi / MIUI および OEM 設定
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI / Xiaomi が検出されました
+</string>
+    <string name="fav_badge_diag_oem_body">
+Xiaomi / MIUI / HyperOS およびその他のバッテリー制限のあるデバイスでは、次の設定を確認します。\n
+• バッテリー セーバー: 制限なし\n
+• 自動起動 / バックグラウンド自動起動: UFM に対して有効\n
+• 通知: 通知とアプリ アイコン バッジを許可します。 「お気に入りフォルダーの新しいファイル」カテゴリをオンのままにします\n
+• その他の権限: ホーム画面のショートカットを許可\n
+• ヒント: MIUI ランチャーは固定されたショートカット アイコンをキャッシュする場合があります — UFM お気に入りウィジェットには常にライブ バッジが表示されます。
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+自動起動 / アプリ情報
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+アプリ情報を開く
+</string>
+    <string name="fav_badge_diag_close">
+近い
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 スワイプ クリーナー モード (画像ビューア &amp; スライドショー)

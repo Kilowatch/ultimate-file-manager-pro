@@ -465,6 +465,42 @@
                     android:textAllCaps="false"
                     android:visibility="gone"
                     style="@style/Widget.Material3.Button" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRefreshShortcut"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/fav_badge_refresh_shortcut"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:focusable="true"
+                    android:textAllCaps="false"
+                    android:visibility="gone"
+                    style="@style/Widget.Material3.Button" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnBadgeSetup"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/fav_badge_setup_btn"
+                    android:background="@drawable/selector_tv_button"
+                    app:backgroundTint="@null"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:focusable="true"
+                    android:textAllCaps="false"
+                    android:visibility="gone"
+                    style="@style/Widget.Material3.Button" />
             </LinearLayout>
 
         </LinearLayout>

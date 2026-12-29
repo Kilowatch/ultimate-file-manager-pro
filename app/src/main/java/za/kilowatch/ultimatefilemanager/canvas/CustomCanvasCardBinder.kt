@@ -55,6 +55,32 @@ class CustomCanvasCardBinder(
         za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesState.Loading
     var homeRecentFilesCallbacks: za.kilowatch.ultimatefilemanager.storage.recents.HomeRecentFilesCallbacks? = null
     var onRecentCardLongPress: ((CanvasCard) -> Unit)? = null
+    var isEditMode: Boolean = false
+    private var folderBadgeCountByNormalizedPath: Map<String, Int>? = null
+
+    fun prepareRenderCache() {
+        val countsById = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.getAllUnseenCounts(context)
+        if (countsById.isEmpty()) {
+            folderBadgeCountByNormalizedPath = emptyMap()
+            return
+        }
+        val favorites = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.getFavorites(context)
+        val byPath = HashMap<String, Int>(countsById.size)
+        for (fav in favorites) {
+            if (!fav.monitorNewFiles) continue
+            if (!za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine.isEligible(
+                    fav.isFolder, fav.isNetwork, fav.isStorageTileFavorite
+                )
+            ) continue
+            val count = countsById[fav.id] ?: 0
+            if (count <= 0) continue
+            val norm = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine.normalizePath(fav.path)
+            if (norm.isNotEmpty()) {
+                byPath[norm] = maxOf(byPath[norm] ?: 0, count)
+            }
+        }
+        folderBadgeCountByNormalizedPath = byPath
+    }
 
     private class RecentCardBinding(
         val recyclerView: androidx.recyclerview.widget.RecyclerView,
@@ -348,6 +374,10 @@ class CustomCanvasCardBinder(
         val txtSub = view.findViewById<TextView>(R.id.txtFolderSubtitle)
         val imgIcon = view.findViewById<ImageView>(R.id.imgFolderIcon)
         val badge = view.findViewById<View>(R.id.containerFolderBadge)
+        val txtFavBadgeCount = view.findViewById<TextView?>(R.id.txtFavBadgeCount)
+
+        val folderBadgeCount = if (isEditMode) 0 else resolveFolderCardBadgeCount(card)
+        bindCanvasFavoriteBadge(txtFavBadgeCount, card.label, folderBadgeCount)
 
         val tileColors = TileColorManager.getTileColor(context, editorKeyFor(card))
         applySurfaceStyle(surface, globalStyle, card.override)
@@ -833,8 +863,14 @@ class CustomCanvasCardBinder(
         val imgIcon = view.findViewById<ImageView>(R.id.imgShortcutIcon)
         val txtTitle = view.findViewById<TextView>(R.id.txtShortcutTitle)
         val txtSub = view.findViewById<TextView>(R.id.txtShortcutSubtitle)
+        val txtFavBadgeCount = view.findViewById<TextView?>(R.id.txtFavBadgeCount)
 
         val tile = knownTilesById[card.tileId]
+        bindCanvasFavoriteBadge(
+            txtFavBadgeCount,
+            tile?.label ?: card.label,
+            if (isEditMode) 0 else (tile?.badgeCount ?: 0)
+        )
         val density = context.resources.displayMetrics.density
         applySurfaceStyle(surface, globalStyle, card.override)
         val textColor = resolveTextColor(globalStyle)
@@ -1046,6 +1082,58 @@ class CustomCanvasCardBinder(
         if (tileColors.tileCornerRadiusDp >= 0) {
             surface.radius = tileColors.tileCornerRadiusDp * density
         }
+    }
+
+    private fun resolveFolderCardBadgeCount(card: CanvasCard): Int {
+        val rawPath = card.targetPath?.takeIf { it.isNotBlank() }
+            ?: card.targetUri?.takeIf { it.isNotBlank() }
+            ?: return 0
+        val normalized = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine.normalizePath(rawPath)
+        if (normalized.isEmpty()) return 0
+        val cached = folderBadgeCountByNormalizedPath
+        if (cached != null) {
+            return cached[normalized] ?: 0
+        }
+        val favorites = za.kilowatch.ultimatefilemanager.settings.FavoritesManager.getFavorites(context)
+        val matching = favorites.firstOrNull { fav ->
+            fav.monitorNewFiles &&
+                za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine.isEligible(
+                    fav.isFolder,
+                    fav.isNetwork,
+                    fav.isStorageTileFavorite
+                ) &&
+                za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine.normalizePath(fav.path) == normalized
+        } ?: return 0
+        return za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.getUnseenCount(context, matching.id)
+    }
+
+    private fun bindCanvasFavoriteBadge(
+        txtBadge: TextView?,
+        label: String,
+        badgeCount: Int
+    ) {
+        if (txtBadge == null) return
+        val badgeText = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine.formatBadgeCount(badgeCount)
+        if (badgeText == null) {
+            txtBadge.visibility = View.GONE
+            txtBadge.contentDescription = null
+            return
+        }
+        txtBadge.visibility = View.VISIBLE
+        txtBadge.text = badgeText
+        txtBadge.contentDescription = context.resources.getQuantityString(
+            R.plurals.fav_badge_new_files_cd,
+            badgeCount,
+            label,
+            badgeCount
+        )
+        val bgColor = try {
+            ColorblindPalette.statusError(context)
+        } catch (_: Exception) {
+            Color.parseColor("#D93025")
+        }
+        txtBadge.backgroundTintList = ColorStateList.valueOf(bgColor)
+        txtBadge.setTextColor(Color.WHITE)
     }
 
     companion object {

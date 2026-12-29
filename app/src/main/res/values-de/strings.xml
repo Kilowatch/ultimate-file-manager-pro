@@ -23436,6 +23436,152 @@ Der Zugriff auf den Ordner ist abgelaufen. Wählen Sie diesen Ordner erneut aus,
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+Jetzt prüfen
+</string>
+    <string name="fav_badge_checking">
+Überprüfung…
+</string>
+    <string name="fav_badge_check_none_toast">
+Alle überwachten Ordner sind auf dem neuesten Stand
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+Einrichtung und Diagnose
+</string>
+    <string name="fav_badge_refresh_shortcut">
+Verknüpfung aktualisieren
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+Verknüpfung zum Startbildschirm aktualisiert
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+Verknüpfung aktualisiert. Wenn MIUI immer noch das alte Symbol anzeigt, verwenden Sie das UFM-Favoriten-Startbildschirm-Widget für Live-Badges.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+Launcher ignorierte Symbolaktualisierung
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+Ihr Startbildschirm-Launcher hat die dynamische Symbolaktualisierung eingeschränkt oder ignoriert. Sie können jetzt eine neue Verknüpfung anheften oder das UFM-Favoriten-Startbildschirm-Widget hinzufügen, um garantierte Live-Abzeichen zu erhalten.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+Verknüpfung neu anpinnen
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+Ihr Launcher unterstützt keine angehefteten Verknüpfungen. Verwenden Sie stattdessen das UFM-Favoriten-Widget.
+</string>
+    <string name="fav_badge_diag_title">
+Abzeichen- und Hintergrund-Setup
+</string>
+    <string name="fav_badge_diag_subtitle">
+Live-Bereitschaftsprüfung für Ordnerausweise und Hintergrundüberwachung
+</string>
+    <string name="fav_badge_diag_status_ready">
+Bereit
+</string>
+    <string name="fav_badge_diag_status_action">
+Handlungsbedarf
+</string>
+    <string name="fav_badge_diag_status_info">
+Info
+</string>
+    <string name="fav_badge_diag_monitored_title">
+Überwachte Ordner
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d überwacht (%2$d Hintergrund) • Alle %3$d Min
+</string>
+    <string name="fav_badge_diag_monitored_none">
+Derzeit ist in keinem Ordner die Option „Bei neuen Dateien benachrichtigen“ aktiviert
+</string>
+    <string name="fav_badge_diag_last_scan">
+Letzte Überprüfung: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+Letzte Überprüfung: Noch nicht ausgeführt
+</string>
+    <string name="fav_badge_diag_notif_title">
+Benachrichtigungen und Kategorie
+</string>
+    <string name="fav_badge_diag_notif_ready">
+Benachrichtigungen und die Kategorie „Favoritenordner“ sind aktiviert
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+Benachrichtigungsberechtigung wird nicht erteilt (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+App-Benachrichtigungen oder die Kategorie „Favoritenordner“ sind in den Systemeinstellungen deaktiviert
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+Erlaubnis erteilen
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+Benachrichtigungseinstellungen
+</string>
+    <string name="fav_badge_diag_battery_title">
+Akku und Hintergrundaktivität
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM ist von der Android-Akkuoptimierung ausgenommen (uneingeschränkt)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+Die Batterieoptimierung ist aktiv – Hintergrundüberprüfungen können verzögert werden oder übersprungen werden
+</string>
+    <string name="fav_badge_diag_battery_btn">
+Batterieeinstellungen
+</string>
+    <string name="fav_badge_diag_folders_title">
+Bereitschaft für den Ordnerzugriff
+</string>
+    <string name="fav_badge_diag_folders_ready">
+Alle %1$d überwachten Ordner sind lesbar
+</string>
+    <string name="fav_badge_diag_folders_issues">
+Zugriffsproblem auf: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+Aktivieren Sie die Überwachung eines lokalen oder SD/USB-Favoritenordners, um den Zugriff zu überprüfen
+</string>
+    <string name="fav_badge_diag_home_title">
+Verknüpfungen und Widget für den Startbildschirm
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d hat die Verknüpfung(en) angeheftet. Einige Launcher (z. B. MIUI) speichern Verknüpfungssymbole im Cache – fügen Sie das UFM-Favoriten-Startbildschirm-Widget hinzu, um garantierte Live-Abzeichen zu erhalten.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+Noch keine angehefteten Verknüpfungen. Sie können auch das UFM-Favoriten-Startbildschirm-Widget für Live-Badges in jedem Launcher hinzufügen.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Android TV-Vorschauposter und Hauptmenükacheln werden automatisch aktualisiert, wenn neue Dateien erkannt werden.
+</string>
+    <string name="fav_badge_diag_oem_title">
+Xiaomi / MIUI &amp; OEM-Einstellungen
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI / Xiaomi erkannt
+</string>
+    <string name="fav_badge_diag_oem_body">
+Überprüfen Sie auf Xiaomi/MIUI/HyperOS und anderen akkubeschränkten Geräten diese Einstellungen:\n
+• Batteriesparmodus: Keine Einschränkungen\n
+• Autostart/Autostart im Hintergrund: Für UFM aktiviert\n
+• Benachrichtigungen: Benachrichtigungen und App-Symbol-Badges zulassen; Lassen Sie die Kategorie „Neue Dateien im Favoritenordner“ aktiviert.\n
+• Andere Berechtigungen: Startbildschirm-Verknüpfungen zulassen\n
+• Tipp: MIUI Launcher kann angeheftete Verknüpfungssymbole zwischenspeichern – das UFM-Favoriten-Widget zeigt immer Live-Badges an.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+Autostart / App-Info
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+Öffnen Sie App-Info
+</string>
+    <string name="fav_badge_diag_close">
+Schließen
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 Swipe Cleaner-Modus (Bildbetrachter und Diashow)

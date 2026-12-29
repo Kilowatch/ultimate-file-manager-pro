@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.shortcuts.FavoriteHomeScreenManager
@@ -28,7 +29,7 @@ object FavoriteBadgeNotifier {
     private const val SUMMARY_NOTIFICATION_ID = 41000
     private const val CHILD_ID_BASE = 41001
 
-    fun canPostNotifications(context: Context): Boolean {
+    fun hasRuntimeNotificationPermission(context: Context): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(
                 context,
@@ -36,6 +37,43 @@ object FavoriteBadgeNotifier {
             ) == PackageManager.PERMISSION_GRANTED
         } else {
             true
+        }
+    }
+
+    fun areAppNotificationsEnabled(context: Context): Boolean {
+        return try {
+            NotificationManagerCompat.from(context.applicationContext).areNotificationsEnabled()
+        } catch (_: Exception) {
+            true
+        }
+    }
+
+    fun isChannelEnabled(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true
+        return try {
+            val nm = context.applicationContext.getSystemService(NotificationManager::class.java)
+                ?: return true
+            ensureChannel(context, nm)
+            val channel = nm.getNotificationChannel(CHANNEL_ID) ?: return true
+            channel.importance != NotificationManager.IMPORTANCE_NONE
+        } catch (_: Exception) {
+            true
+        }
+    }
+
+    fun canPostNotifications(context: Context): Boolean {
+        return hasRuntimeNotificationPermission(context) &&
+            areAppNotificationsEnabled(context) &&
+            isChannelEnabled(context)
+    }
+
+    fun ensureChannel(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        try {
+            val nm = context.applicationContext.getSystemService(NotificationManager::class.java) ?: return
+            ensureChannel(context.applicationContext, nm)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to ensure favorite badge notification channel: ${e.message}")
         }
     }
 
@@ -69,17 +107,17 @@ object FavoriteBadgeNotifier {
         favorite: FavoritesManager.FavoriteItem,
         unseenCount: Int,
         postSummary: Boolean = true
-    ) {
+    ): Boolean {
         if (unseenCount <= 0) {
             cancelNotification(context, favorite.id)
-            return
+            return false
         }
-        if (!canPostNotifications(context)) return
+        if (!canPostNotifications(context)) return false
 
-        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return false
         ensureChannel(context, nm)
 
-        try {
+        return try {
             val openIntent = FavoriteHomeScreenManager.createLaunchIntent(context, favorite).apply {
                 // Unique data URI prevents PendingIntent collisions across distinct favorites
                 data = Uri.fromParts("ufm-fav-badge", favorite.id, null)
@@ -117,10 +155,13 @@ object FavoriteBadgeNotifier {
             if (postSummary) {
                 postSummaryNotification(context, nm)
             }
+            true
         } catch (e: SecurityException) {
             Log.w(TAG, "Notification permission missing: ${e.message}")
+            false
         } catch (e: Exception) {
             Log.w(TAG, "Failed to post notification for ${favorite.id}: ${e.message}")
+            false
         }
     }
 

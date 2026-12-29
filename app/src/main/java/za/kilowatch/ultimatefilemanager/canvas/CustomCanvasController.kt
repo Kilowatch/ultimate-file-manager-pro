@@ -260,8 +260,14 @@ class CustomCanvasController(
     private fun loadAllCanvasTiles(): List<StorageItem> {
         val base = StorageBrowserActivity.buildAllKnownTiles(activity).toMutableList()
         val existingIds = base.map { it.id }.toMutableSet()
+        val badgeCountsById = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.getAllUnseenCounts(activity)
         for (ct in CustomTileManager.loadCustomTiles(activity)) {
             if (!existingIds.add(ct.id)) continue
+            val childIds = CustomTileManager.getChildTiles(activity, ct.id)
+            val aggregatedBadge = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine.aggregateCounts(
+                childIds,
+                badgeCountsById
+            )
             base.add(
                 StorageItem(
                     id = ct.id,
@@ -271,6 +277,7 @@ class CustomCanvasController(
                     usedBytes = 0,
                     mountPath = "",
                     isCustomTile = true,
+                    badgeCount = aggregatedBadge,
                     subtitle = ct.subtitle.ifEmpty { null }
                 )
             )

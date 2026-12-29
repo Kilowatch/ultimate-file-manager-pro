@@ -23429,6 +23429,152 @@ L\'accès au dossier a expiré. Resélectionnez ce dossier pour reprendre la sur
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+Vérifiez maintenant
+</string>
+    <string name="fav_badge_checking">
+Vérification…
+</string>
+    <string name="fav_badge_check_none_toast">
+Tous les dossiers surveillés sont à jour
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+Configuration et diagnostics
+</string>
+    <string name="fav_badge_refresh_shortcut">
+Actualiser le raccourci
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+Raccourci de l\'écran d\'accueil actualisé
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+Raccourci mis à jour. Si MIUI affiche toujours l\'ancienne icône, utilisez le widget d\'écran d\'accueil des favoris UFM pour les badges en direct.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+Mise à jour de l\'icône ignorée du lanceur
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+Le lanceur de votre écran d\'accueil a limité ou ignoré la mise à jour dynamique de l\'icône. Vous pouvez épingler un nouveau raccourci maintenant ou ajouter le widget d\'écran d\'accueil des favoris UFM pour des badges en direct garantis.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+Réépingler le raccourci
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+Votre lanceur ne prend pas en charge les raccourcis épinglés. Utilisez plutôt le widget Favoris UFM.
+</string>
+    <string name="fav_badge_diag_title">
+Configuration du badge et de l\'arrière-plan
+</string>
+    <string name="fav_badge_diag_subtitle">
+Vérification de l\'état de préparation en direct pour les badges de dossier et la surveillance en arrière-plan
+</string>
+    <string name="fav_badge_diag_status_ready">
+Prêt
+</string>
+    <string name="fav_badge_diag_status_action">
+Action nécessaire
+</string>
+    <string name="fav_badge_diag_status_info">
+Informations
+</string>
+    <string name="fav_badge_diag_monitored_title">
+Dossiers surveillés
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d surveillé (%2$d en arrière-plan) • Toutes les %3$d minutes
+</string>
+    <string name="fav_badge_diag_monitored_none">
+Aucun dossier n\'a actuellement la notification des nouveaux fichiers activée.
+</string>
+    <string name="fav_badge_diag_last_scan">
+Dernière vérification : %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+Dernière vérification : Pas encore exécuté
+</string>
+    <string name="fav_badge_diag_notif_title">
+Notifications et catégorie
+</string>
+    <string name="fav_badge_diag_notif_ready">
+Les notifications et la catégorie des dossiers favoris sont activées
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+L\'autorisation de notification n\'est pas accordée (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+Les notifications d\'applications ou la catégorie de dossiers favoris sont désactivées dans les paramètres système
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+Accorder l\'autorisation
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+Paramètres de notification
+</string>
+    <string name="fav_badge_diag_battery_title">
+Batterie et activité en arrière-plan
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM est exempté de l\'optimisation de la batterie Android (sans restriction)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+L\'optimisation de la batterie est active : les vérifications des antécédents peuvent être retardées ou ignorées
+</string>
+    <string name="fav_badge_diag_battery_btn">
+Paramètres de la batterie
+</string>
+    <string name="fav_badge_diag_folders_title">
+Préparation à l\'accès aux dossiers
+</string>
+    <string name="fav_badge_diag_folders_ready">
+Tous les %1$d dossiers surveillés sont lisibles
+</string>
+    <string name="fav_badge_diag_folders_issues">
+Problème d\'accès le : %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+Activer la surveillance sur un dossier favori local ou SD/USB pour vérifier l\'accès
+</string>
+    <string name="fav_badge_diag_home_title">
+Raccourcis et widget de l’écran d’accueil
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d raccourci(s) épinglé(s). Certains lanceurs (tels que MIUI) mettent en cache les icônes de raccourci : ajoutez le widget d\'écran d\'accueil des favoris UFM pour des badges en direct garantis.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+Aucun raccourci épinglé pour l’instant. Vous pouvez également ajouter le widget d\'écran d\'accueil des favoris UFM pour les badges en direct sur n\'importe quel lanceur.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Les affiches d\'aperçu d\'Android TV et les vignettes du menu principal se mettent automatiquement à jour lorsque de nouveaux fichiers sont détectés.
+</string>
+    <string name="fav_badge_diag_oem_title">
+Paramètres Xiaomi / MIUI et OEM
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI / Xiaomi détecté
+</string>
+    <string name="fav_badge_diag_oem_body">
+Sur Xiaomi / MIUI / HyperOS et autres appareils gourmands en batterie, vérifiez ces paramètres :\n
+• Économiseur de batterie : aucune restriction\n
+• Démarrage automatique/démarrage automatique en arrière-plan : activé pour UFM\n
+• Notifications : autorisez les notifications et les badges d\'icône d\'application ; laissez la catégorie \"Nouveaux fichiers du dossier favori\" activée\n
+• Autres autorisations : Autoriser les raccourcis de l\'écran d\'accueil\n
+• Astuce : MIUI Launcher peut mettre en cache les icônes de raccourci épinglées – le widget Favoris UFM affiche toujours des badges en direct.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+Démarrage automatique / Informations sur l\'application
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+Ouvrir les informations sur l\'application
+</string>
+    <string name="fav_badge_diag_close">
+Fermer
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 Mode Swipe Cleaner (Visionneuse d\'images et diaporama)

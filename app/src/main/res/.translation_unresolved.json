@@ -196,7 +196,8 @@
         "epub_theme_system": "6725e7bbcd28f3a8a586fa34bf191fd72dde8b61756932cd3237c17a6f196f1a",
         "epub_theme_sepia": "7464e26f387097b342f2e00df8c86f2d10701d5ace894665087deddb4fa76427",
         "compress_source_dims": "5fcab7b4789b43320355754271e869e160061095f62fb48f05e85b025451a1de",
-        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190"
+        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190",
+        "fav_badge_diag_status_info": "170322a32f3c35b2c61576a5553d352d7b3c8ae7086dab78f15fc891a28c067c"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1541,7 +1542,8 @@
         "vid_gif_preset_2": "4e5b1abb01074a41627eb1a1c7096e5efd3a6b2723eee15bf40d74ebf307dad0",
         "vid_gif_preset_3": "9d2db16e8f9effde78601c1dbe7dabd0d8488e2fa01a8b562f71a27801c2b814",
         "vid_gif_preset_4": "64bb95db97204229496081b080538136fa55879ebfd1e4236f2e5e80cacf7987",
-        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190"
+        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190",
+        "fav_badge_diag_status_info": "170322a32f3c35b2c61576a5553d352d7b3c8ae7086dab78f15fc891a28c067c"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -2008,7 +2010,9 @@
         "compress_source_dims": "5fcab7b4789b43320355754271e869e160061095f62fb48f05e85b025451a1de",
         "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190",
         "swipe_cleaner_menu_guide": "b8a9de48e7a4f9bf207f4d3cd9809a636212b214f23618f0b7c54e06e87259a0",
-        "swipe_cleaner_mode_badge_active": "641a745e61969085ea5f48b22f3537f5627becb5867049d47d0395e5d9d4bf82"
+        "swipe_cleaner_mode_badge_active": "641a745e61969085ea5f48b22f3537f5627becb5867049d47d0395e5d9d4bf82",
+        "fav_badge_diag_status_info": "170322a32f3c35b2c61576a5553d352d7b3c8ae7086dab78f15fc891a28c067c",
+        "fav_badge_diag_oem_autostart_btn": "e01802280f840f8966ba10588f33d6f0ad88eae9c419f4dd535ed8bb7e8ec7c2"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",

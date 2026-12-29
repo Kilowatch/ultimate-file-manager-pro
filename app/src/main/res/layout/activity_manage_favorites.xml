@@ -147,7 +147,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Background Check Interval Card (visible when >= 1 favorite uses background notifications) -->
+            <!-- Badge Monitoring & Diagnostics Card (visible when >= 1 favorite has Notify on new files enabled) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardBadgeInterval"
                 android:layout_width="match_parent"
@@ -166,28 +166,68 @@
                     android:orientation="vertical"
                     android:padding="14dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/fav_badge_interval_label"
-                        android:textColor="@color/mobile_text_primary"
-                        android:textSize="13.5sp"
-                        android:fontFamily="sans-serif-bold"
-                        android:layout_marginBottom="8dp" />
-
-                    <FrameLayout
+                    <LinearLayout
+                        android:id="@+id/layoutBadgeIntervalRow"
                         android:layout_width="match_parent"
-                        android:layout_height="44dp"
-                        android:background="@drawable/bg_reindex_option_card">
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
 
-                        <Spinner
-                            android:id="@+id/spinnerBadgeInterval"
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/fav_badge_interval_label"
+                            android:textColor="@color/mobile_text_primary"
+                            android:textSize="13.5sp"
+                            android:fontFamily="sans-serif-bold"
+                            android:layout_marginBottom="8dp" />
+
+                        <FrameLayout
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="@android:color/transparent"
-                            android:popupBackground="@drawable/bg_dropdown_glass"
-                            android:spinnerMode="dropdown" />
-                    </FrameLayout>
+                            android:layout_height="44dp"
+                            android:background="@drawable/bg_reindex_option_card">
+
+                            <Spinner
+                                android:id="@+id/spinnerBadgeInterval"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:background="@android:color/transparent"
+                                android:popupBackground="@drawable/bg_dropdown_glass"
+                                android:spinnerMode="dropdown" />
+                        </FrameLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCheckNow"
+                            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="@string/fav_badge_check_now"
+                            android:textSize="13sp"
+                            app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnBadgeSetup"
+                            style="@style/Widget.Material3Expressive.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="@string/fav_badge_setup_btn"
+                            android:textSize="13sp"
+                            app:cornerRadius="12dp" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

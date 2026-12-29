@@ -720,6 +720,9 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
 
             // 9b. Sync Favorite Folder Notification Badge background worker (no-op / cancels if disabled)
             try {
+                if (za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeWorker.hasAnyBackgroundMonitoredFavorite(this@UfmApplication)) {
+                    za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeNotifier.ensureChannel(this@UfmApplication)
+                }
                 za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeWorker.syncSchedule(this@UfmApplication)
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to sync FavoriteBadgeWorker", e)

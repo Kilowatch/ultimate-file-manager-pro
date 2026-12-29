@@ -139,6 +139,8 @@ class CustomCanvasView @JvmOverloads constructor(
         cellHeightPx = cellWidthPx.coerceIn(dp(78), dp(118))
 
         binder.cancelActiveLoads()
+        binder.isEditMode = editMode
+        binder.prepareRenderCache()
         cardViewsById.clear()
         placedById.clear()
         removeAllViews()

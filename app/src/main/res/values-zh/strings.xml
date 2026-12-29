@@ -23452,6 +23452,152 @@ GIF 范围上限为 60 秒
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+立即查看
+</string>
+    <string name="fav_badge_checking">
+检查…
+</string>
+    <string name="fav_badge_check_none_toast">
+所有受监控的文件夹都是最新的
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+设置和诊断
+</string>
+    <string name="fav_badge_refresh_shortcut">
+刷新快捷方式
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+主屏幕快捷方式已刷新
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+快捷方式已更新。如果 MIUI 仍然显示旧图标，请使用 UFM 收藏夹主屏幕小部件获取实时徽章。
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+启动器忽略图标更新
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+您的主屏幕启动器速率受到限制或忽略了动态图标更新。您现在可以固定新的快捷方式，或添加 UFM 收藏夹主屏幕小部件以获得有保证的实时徽章。
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+重新固定快捷方式
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+您的启动器不支持固定快捷方式。请改用 UFM 收藏夹小部件。
+</string>
+    <string name="fav_badge_diag_title">
+徽章和背景设置
+</string>
+    <string name="fav_badge_diag_subtitle">
+文件夹徽章和后台监控的实时准备情况检查
+</string>
+    <string name="fav_badge_diag_status_ready">
+准备好
+</string>
+    <string name="fav_badge_diag_status_action">
+需要采取行动
+</string>
+    <string name="fav_badge_diag_status_info">
+信息
+</string>
+    <string name="fav_badge_diag_monitored_title">
+监控文件夹
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+监控 %1$d（%2$d 背景） • 每 %3$d 分钟
+</string>
+    <string name="fav_badge_diag_monitored_none">
+当前没有文件夹启用新文件通知
+</string>
+    <string name="fav_badge_diag_last_scan">
+最后一次检查：%1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+最后一次检查：尚未运行
+</string>
+    <string name="fav_badge_diag_notif_title">
+通知和类别
+</string>
+    <string name="fav_badge_diag_notif_ready">
+通知和收藏夹类别已启用
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+未授予通知权限（Android 13+）
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+应用程序通知或收藏夹类别在系统设置中关闭
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+授予许可
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+通知设置
+</string>
+    <string name="fav_badge_diag_battery_title">
+电池和后台活动
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM 免于 Android 电池优化（无限制）
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+电池优化处于活动状态 - 后台检查可能会延迟或跳过
+</string>
+    <string name="fav_badge_diag_battery_btn">
+电池设置
+</string>
+    <string name="fav_badge_diag_folders_title">
+文件夹访问准备情况
+</string>
+    <string name="fav_badge_diag_folders_ready">
+所有 %1$d 受监控的文件夹均可读取
+</string>
+    <string name="fav_badge_diag_folders_issues">
+访问问题：%1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+启用对本地或 SD/USB 收藏文件夹的监控以检查访问情况
+</string>
+    <string name="fav_badge_diag_home_title">
+主屏幕快捷方式和小部件
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d 已固定快捷方式。某些启动器（例如 MIUI）缓存快捷方式图标 - 添加 UFM 收藏夹主屏幕小部件以保证实时徽章。
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+还没有固定的快捷方式。您还可以在任何启动器上添加用于实时徽章的 UFM 收藏夹主屏幕小部件。
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+当检测到新文件时，Android TV 预览海报和主菜单图块会自动更新。
+</string>
+    <string name="fav_badge_diag_oem_title">
+小米/MIUI 和 OEM 设置
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+检测到 MIUI / 小米
+</string>
+    <string name="fav_badge_diag_oem_body">
+在小米/MIUI/HyperOS 和其他电池限制设备上，验证以下设置：\n
+• 省电模式：无限制\n
+• 自动启动/后台自动启动：为 UFM 启用\n
+• 通知：允许通知和应用程序图标徽章；保持“收藏夹新文件”类别打开\n
+• 其他权限：允许主屏幕快捷方式\n
+• 提示：MIUI 启动器可能会缓存固定的快捷方式图标 - UFM 收藏夹小部件始终显示实时徽章。
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+自动启动/应用程序信息
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+打开应用程序信息
+</string>
+    <string name="fav_badge_diag_close">
+关闭
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 滑动清洁模式（图像查看器和幻灯片）

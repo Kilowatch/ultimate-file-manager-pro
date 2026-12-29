@@ -23455,6 +23455,152 @@ PNG بلا فقدان؛ سيتم ترميز الإخراج بتنسيق JPEG ل�
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+تحقق الآن
+</string>
+    <string name="fav_badge_checking">
+جارٍ التحقق…
+</string>
+    <string name="fav_badge_check_none_toast">
+كافة المجلدات المراقبة محدثة
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+الإعداد والتشخيص
+</string>
+    <string name="fav_badge_refresh_shortcut">
+تحديث الاختصار
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+تم تحديث اختصار الشاشة الرئيسية
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+تم تحديث الاختصار. إذا كانت واجهة MIUI لا تزال تعرض الرمز القديم، فاستخدم أداة الشاشة الرئيسية المفضلة لدى UFM للحصول على الشارات المباشرة.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+تم تجاهل تحديث أيقونة المشغل
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+معدل إطلاق الشاشة الرئيسية لديك محدود أو تجاهل تحديث الأيقونة الديناميكية. يمكنك الآن تثبيت اختصار جديد، أو إضافة أداة الشاشة الرئيسية المفضلة لدى UFM للحصول على شارات مباشرة مضمونة.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+إعادة تثبيت الاختصار
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+لا يدعم المشغل الخاص بك الاختصارات المثبتة. استخدم أداة المفضلة UFM بدلاً من ذلك.
+</string>
+    <string name="fav_badge_diag_title">
+إعداد الشارة والخلفية
+</string>
+    <string name="fav_badge_diag_subtitle">
+التحقق المباشر من الاستعداد لشارات المجلدات ومراقبة الخلفية
+</string>
+    <string name="fav_badge_diag_status_ready">
+مستعد
+</string>
+    <string name="fav_badge_diag_status_action">
+الإجراء المطلوب
+</string>
+    <string name="fav_badge_diag_status_info">
+معلومات
+</string>
+    <string name="fav_badge_diag_monitored_title">
+المجلدات المراقبة
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+تتم مراقبة %1$d (%2$d في الخلفية) • كل %3$d دقيقة
+</string>
+    <string name="fav_badge_diag_monitored_none">
+لا توجد مجلدات ممكّنة حاليًا لإشعار الملفات الجديدة
+</string>
+    <string name="fav_badge_diag_last_scan">
+آخر فحص: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+الفحص الأخير: لم يتم تشغيله بعد
+</string>
+    <string name="fav_badge_diag_notif_title">
+الإخطارات والفئة
+</string>
+    <string name="fav_badge_diag_notif_ready">
+تم تمكين الإخطارات وفئة المجلدات المفضلة
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+لم يتم منح إذن الإشعارات (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+يتم إيقاف تشغيل إشعارات التطبيقات أو فئة المجلدات المفضلة في إعدادات النظام
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+إذن المنح
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+إعدادات الإخطار
+</string>
+    <string name="fav_badge_diag_battery_title">
+نشاط البطارية والخلفية
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM معفاة من تحسين بطارية Android (غير مقيد)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+تحسين البطارية نشط - قد تتأخر عمليات التحقق من الخلفية أو يتم تخطيها
+</string>
+    <string name="fav_badge_diag_battery_btn">
+إعدادات البطارية
+</string>
+    <string name="fav_badge_diag_folders_title">
+جاهزية الوصول إلى المجلد
+</string>
+    <string name="fav_badge_diag_folders_ready">
+جميع المجلدات التي يتم مراقبتها %1$d قابلة للقراءة
+</string>
+    <string name="fav_badge_diag_folders_issues">
+مشكلة في الوصول إلى: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+قم بتمكين المراقبة على المجلد المفضل محليًا أو SD/USB للتحقق من الوصول
+</string>
+    <string name="fav_badge_diag_home_title">
+اختصارات الشاشة الرئيسية والقطعة
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d الاختصارات المثبتة. بعض أيقونات اختصارات ذاكرة التخزين المؤقت (مثل MIUI) - أضف أداة الشاشة الرئيسية المفضلة لدى UFM للحصول على شارات مباشرة مضمونة.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+لا توجد اختصارات مثبتة حتى الآن. يمكنك أيضًا إضافة أداة الشاشة الرئيسية المفضلة لدى UFM للشارات المباشرة على أي مشغل.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+يتم تحديث ملصقات معاينة Android TV ومربعات القائمة الرئيسية تلقائيًا عند اكتشاف ملفات جديدة.
+</string>
+    <string name="fav_badge_diag_oem_title">
+إعدادات Xiaomi / MIUI وOEM
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+تم اكتشاف MIUI / Xiaomi
+</string>
+    <string name="fav_badge_diag_oem_body">
+على أجهزة Xiaomi / MIUI / HyperOS وغيرها من الأجهزة المقيدة للبطارية، تحقق من هذه الإعدادات:\n
+• موفر طاقة البطارية: لا توجد قيود\n
+• التشغيل التلقائي / التشغيل التلقائي في الخلفية: ممكّن لـ UFM\n
+• الإشعارات: السماح بالإشعارات وشارات أيقونة التطبيقات؛ احتفظ بفئة \"الملفات الجديدة للمجلد المفضل\" قيد التشغيل\n
+• أذونات أخرى: السماح باختصارات الشاشة الرئيسية\n
+• نصيحة: قد يقوم MIUI Launcher بتخزين رموز الاختصارات المثبتة مؤقتًا - تعرض أداة UFM المفضلة دائمًا شارات مباشرة.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+التشغيل التلقائي / معلومات التطبيق
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+افتح معلومات التطبيق
+</string>
+    <string name="fav_badge_diag_close">
+يغلق
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 وضع المسح السريع (عارض الصور وعرض الشرائح)

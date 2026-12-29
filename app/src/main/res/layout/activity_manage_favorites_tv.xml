@@ -138,7 +138,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Background Check Interval Card (TV, visible when >= 1 favorite uses background notifications) -->
+            <!-- Badge Monitoring & Diagnostics Card (TV, visible when >= 1 favorite has Notify on new files enabled) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardBadgeInterval"
                 android:layout_width="match_parent"
@@ -154,29 +154,79 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
+                    android:orientation="vertical"
                     android:paddingHorizontal="20dp"
                     android:paddingVertical="14dp">
 
-                    <TextView
-                        android:layout_width="0dp"
+                    <LinearLayout
+                        android:id="@+id/layoutBadgeIntervalRow"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/fav_badge_interval_label"
-                        android:textColor="@color/tv_text_primary"
-                        android:textSize="16sp"
-                        android:fontFamily="sans-serif-bold"
-                        android:layout_marginEnd="16dp" />
+                        android:layout_marginBottom="12dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:visibility="gone">
 
-                    <Spinner
-                        android:id="@+id/spinnerBadgeInterval"
-                        android:layout_width="240dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/selector_tv_button_yellow"
-                        android:popupBackground="@color/tv_dialog_background"
-                        android:spinnerMode="dropdown"
-                        android:focusable="true" />
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/fav_badge_interval_label"
+                            android:textColor="@color/tv_text_primary"
+                            android:textSize="16sp"
+                            android:fontFamily="sans-serif-bold"
+                            android:layout_marginEnd="16dp" />
+
+                        <Spinner
+                            android:id="@+id/spinnerBadgeInterval"
+                            android:layout_width="240dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/selector_tv_button_yellow"
+                            android:popupBackground="@color/tv_dialog_background"
+                            android:spinnerMode="dropdown"
+                            android:focusable="true" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnCheckNow"
+                            style="@style/Widget.Material3.Button"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/selector_tv_button"
+                            android:focusable="true"
+                            android:fontFamily="sans-serif-bold"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="@string/fav_badge_check_now"
+                            android:textAllCaps="false"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:textSize="14sp"
+                            app:backgroundTint="@null" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnBadgeSetup"
+                            style="@style/Widget.Material3.Button"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/selector_tv_button"
+                            android:focusable="true"
+                            android:fontFamily="sans-serif-bold"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="@string/fav_badge_setup_btn"
+                            android:textAllCaps="false"
+                            android:textColor="@color/tv_button_text_selector"
+                            android:textSize="14sp"
+                            app:backgroundTint="@null" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

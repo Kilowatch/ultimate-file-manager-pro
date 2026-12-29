@@ -89,5 +89,21 @@
                     android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtFavBadgeCount"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_fav_badge_pill"
+            android:fontFamily="sans-serif-black"
+            android:gravity="center"
+            android:minWidth="22dp"
+            android:paddingHorizontal="6dp"
+            android:textColor="@android:color/white"
+            android:textSize="11sp"
+            android:visibility="gone" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

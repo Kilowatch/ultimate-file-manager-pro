@@ -23453,6 +23453,152 @@ PDF-файл, защищенный паролем
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+Проверьте сейчас
+</string>
+    <string name="fav_badge_checking">
+Проверка…
+</string>
+    <string name="fav_badge_check_none_toast">
+Все отслеживаемые папки обновлены
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+Настройка и диагностика
+</string>
+    <string name="fav_badge_refresh_shortcut">
+Обновить ярлык
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+Ярлык на главном экране обновлен.
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+Ярлык обновлен. Если MIUI по-прежнему отображает старый значок, используйте виджет главного экрана «Избранное» UFM для живых значков.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+Обновление игнорируемого значка программы запуска
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+Программа запуска на главном экране ограничивала или игнорировала обновление динамического значка. Вы можете закрепить новый ярлык прямо сейчас или добавить виджет главного экрана «Избранное» UFM, чтобы гарантированно получать живые значки.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+Повторно закрепить ярлык
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+Ваша программа запуска не поддерживает закрепленные ярлыки. Вместо этого используйте виджет избранного UFM.
+</string>
+    <string name="fav_badge_diag_title">
+Настройка значка и фона
+</string>
+    <string name="fav_badge_diag_subtitle">
+Проверка готовности в реальном времени для значков папок и фонового мониторинга
+</string>
+    <string name="fav_badge_diag_status_ready">
+Готовый
+</string>
+    <string name="fav_badge_diag_status_action">
+Требуется действие
+</string>
+    <string name="fav_badge_diag_status_info">
+Информация
+</string>
+    <string name="fav_badge_diag_monitored_title">
+Контролируемые папки
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d контролируется (%2$d в фоновом режиме) • Каждые %3$d мин.
+</string>
+    <string name="fav_badge_diag_monitored_none">
+В настоящее время ни в одной папке не включено уведомление о новых файлах.
+</string>
+    <string name="fav_badge_diag_last_scan">
+Последняя проверка: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+Последняя проверка: еще не запущена
+</string>
+    <string name="fav_badge_diag_notif_title">
+Уведомления и категории
+</string>
+    <string name="fav_badge_diag_notif_ready">
+Уведомления и категория избранных папок включены.
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+Разрешение на уведомление не предоставлено (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+Уведомления приложений или категория избранных папок отключены в настройках системы.
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+Предоставить разрешение
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+Настройки уведомлений
+</string>
+    <string name="fav_badge_diag_battery_title">
+Батарея и фоновая активность
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM освобожден от оптимизации батареи Android (без ограничений)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+Оптимизация батареи активна — проверка данных может быть отложена или пропущена
+</string>
+    <string name="fav_badge_diag_battery_btn">
+Настройки батареи
+</string>
+    <string name="fav_badge_diag_folders_title">
+Готовность доступа к папкам
+</string>
+    <string name="fav_badge_diag_folders_ready">
+Все отслеживаемые папки %1$d доступны для чтения
+</string>
+    <string name="fav_badge_diag_folders_issues">
+Проблема с доступом: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+Включите мониторинг локальной папки или избранной папки на SD/USB, чтобы проверить доступ.
+</string>
+    <string name="fav_badge_diag_home_title">
+Ярлыки и виджеты на главном экране
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d закрепленные ярлыки. Некоторые программы запуска (например, MIUI) кэшируют значки ярлыков — добавьте виджет главного экрана UFM «Избранное», чтобы гарантированно получать живые значки.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+Ярлыков пока нет. Вы также можете добавить виджет главного экрана «Избранное» UFM для живых значков на любой панели запуска.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Плакаты предварительного просмотра Android TV и плитки главного меню обновляются автоматически при обнаружении новых файлов.
+</string>
+    <string name="fav_badge_diag_oem_title">
+Настройки Xiaomi/MIUI и OEM
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI / Xiaomi обнаружена
+</string>
+    <string name="fav_badge_diag_oem_body">
+На Xiaomi/MIUI/HyperOS и других устройствах с ограниченным расходом заряда батареи проверьте следующие настройки:\n
+• Экономия заряда батареи: нет ограничений.\n
+• Автозапуск/фоновый автозапуск: включен для UFM.\n
+• Уведомления: разрешены уведомления и значки значков приложений; оставьте категорию «Избранная папка Новые файлы» включенной.\n
+• Другие разрешения: разрешить ярлыки на главном экране.\n
+• Совет. Программа запуска MIUI может кэшировать закрепленные значки ярлыков — виджет избранного UFM всегда отображает живые значки.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+Автозапуск/Информация о приложении
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+Открыть информацию о приложении
+</string>
+    <string name="fav_badge_diag_close">
+Закрывать
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 Режим очистки смахивания (просмотр изображений и слайд-шоу)

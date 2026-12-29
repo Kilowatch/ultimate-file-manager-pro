@@ -23430,6 +23430,152 @@ UFM बंद होने पर नई फ़ाइलों की जाँ�
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+अब जांचें
+</string>
+    <string name="fav_badge_checking">
+जाँच हो रही है...
+</string>
+    <string name="fav_badge_check_none_toast">
+सभी मॉनिटर किए गए फ़ोल्डर अद्यतित हैं
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+सेटअप एवं निदान
+</string>
+    <string name="fav_badge_refresh_shortcut">
+शॉर्टकट ताज़ा करें
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+होम स्क्रीन शॉर्टकट ताज़ा किया गया
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+शॉर्टकट अपडेट किया गया. यदि MIUI अभी भी पुराना आइकन दिखाता है, तो लाइव बैज के लिए UFM पसंदीदा होम स्क्रीन विजेट का उपयोग करें।
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+लॉन्चर उपेक्षित चिह्न अद्यतन
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+आपके होम स्क्रीन लॉन्चर की दर सीमित है या डायनामिक आइकन अपडेट को अनदेखा किया गया है। अब आप एक नया शॉर्टकट पिन कर सकते हैं, या गारंटीकृत लाइव बैज के लिए यूएफएम पसंदीदा होम स्क्रीन विजेट जोड़ सकते हैं।
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+शॉर्टकट पुनः पिन करें
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+आपका लॉन्चर पिन किए गए शॉर्टकट का समर्थन नहीं करता है. इसके बजाय UFM पसंदीदा विजेट का उपयोग करें।
+</string>
+    <string name="fav_badge_diag_title">
+बैज और पृष्ठभूमि सेटअप
+</string>
+    <string name="fav_badge_diag_subtitle">
+फ़ोल्डर बैज और पृष्ठभूमि निगरानी के लिए लाइव तैयारी जांच
+</string>
+    <string name="fav_badge_diag_status_ready">
+तैयार
+</string>
+    <string name="fav_badge_diag_status_action">
+कार्रवाई आवश्यक
+</string>
+    <string name="fav_badge_diag_status_info">
+जानकारी
+</string>
+    <string name="fav_badge_diag_monitored_title">
+मॉनिटर किए गए फ़ोल्डर
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d निगरानी की गई (%2$d पृष्ठभूमि) • प्रत्येक %3$d मिनट
+</string>
+    <string name="fav_badge_diag_monitored_none">
+वर्तमान में किसी भी फ़ोल्डर में नई फ़ाइलों पर सूचना सक्षम नहीं है
+</string>
+    <string name="fav_badge_diag_last_scan">
+अंतिम जाँच: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+अंतिम जाँच: अभी तक नहीं चला
+</string>
+    <string name="fav_badge_diag_notif_title">
+सूचनाएं एवं श्रेणी
+</string>
+    <string name="fav_badge_diag_notif_ready">
+सूचनाएं और पसंदीदा फ़ोल्डर श्रेणी सक्षम हैं
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+अधिसूचना की अनुमति नहीं दी गई है (एंड्रॉइड 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+सिस्टम सेटिंग्स में ऐप नोटिफिकेशन या पसंदीदा फ़ोल्डर श्रेणी बंद कर दी गई है
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+अनुमति प्रदान करें
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+अधिसूचना सेटिंग्स
+</string>
+    <string name="fav_badge_diag_battery_title">
+बैटरी और पृष्ठभूमि गतिविधि
+</string>
+    <string name="fav_badge_diag_battery_ready">
+यूएफएम को एंड्रॉइड बैटरी अनुकूलन से छूट प्राप्त है (अप्रतिबंधित)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+बैटरी अनुकूलन सक्रिय है - पृष्ठभूमि जांच में देरी हो सकती है या छोड़ी जा सकती है
+</string>
+    <string name="fav_badge_diag_battery_btn">
+बैटरी सेटिंग्स
+</string>
+    <string name="fav_badge_diag_folders_title">
+फ़ोल्डर पहुंच की तैयारी
+</string>
+    <string name="fav_badge_diag_folders_ready">
+सभी %1$d मॉनिटर किए गए फ़ोल्डर पढ़ने योग्य हैं
+</string>
+    <string name="fav_badge_diag_folders_issues">
+पहुंच संबंधी समस्या: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+पहुंच की जांच करने के लिए स्थानीय या एसडी/यूएसबी पसंदीदा फ़ोल्डर पर निगरानी सक्षम करें
+</string>
+    <string name="fav_badge_diag_home_title">
+होम स्क्रीन शॉर्टकट और विजेट
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d पिन किए गए शॉर्टकट। कुछ लॉन्चर (जैसे MIUI) कैश शॉर्टकट आइकन - गारंटीकृत लाइव बैज के लिए UFM पसंदीदा होम स्क्रीन विजेट जोड़ें।
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+अभी तक कोई पिन किया हुआ शॉर्टकट नहीं. आप किसी भी लॉन्चर पर लाइव बैज के लिए यूएफएम पसंदीदा होम स्क्रीन विजेट भी जोड़ सकते हैं।
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+नई फ़ाइलों का पता चलने पर एंड्रॉइड टीवी पूर्वावलोकन पोस्टर और मुख्य मेनू टाइलें स्वचालित रूप से अपडेट हो जाती हैं।
+</string>
+    <string name="fav_badge_diag_oem_title">
+Xiaomi / MIUI और OEM सेटिंग्स
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI/Xiaomi का पता चला
+</string>
+    <string name="fav_badge_diag_oem_body">
+Xiaomi/MIUI/HyperOS और अन्य बैटरी-प्रतिबंधक उपकरणों पर, इन सेटिंग्स को सत्यापित करें:\n
+• बैटरी सेवर: कोई प्रतिबंध नहीं\n
+• ऑटोस्टार्ट/बैकग्राउंड ऑटोस्टार्ट: UFM के लिए सक्षम\n
+• सूचनाएं: सूचनाओं और ऐप आइकन बैज की अनुमति दें; \"पसंदीदा फ़ोल्डर नई फ़ाइलें\" श्रेणी को चालू रखें\n
+• अन्य अनुमतियाँ: होम स्क्रीन शॉर्टकट की अनुमति दें\n
+• टिप: MIUI लॉन्चर पिन किए गए शॉर्टकट आइकन को कैश कर सकता है - UFM पसंदीदा विजेट हमेशा लाइव बैज प्रदर्शित करता है।
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+ऑटोस्टार्ट / ऐप जानकारी
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+ऐप की जानकारी खोलें
+</string>
+    <string name="fav_badge_diag_close">
+बंद करना
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 स्वाइप क्लीनर मोड (छवि दर्शक और स्लाइड शो)

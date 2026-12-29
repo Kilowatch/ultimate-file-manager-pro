@@ -23461,6 +23461,152 @@ El acceso a la carpeta expiró. Vuelva a seleccionar esta carpeta para reanudar 
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+Compruébalo ahora
+</string>
+    <string name="fav_badge_checking">
+De cheques…
+</string>
+    <string name="fav_badge_check_none_toast">
+Todas las carpetas monitoreadas están actualizadas.
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+Configuración y diagnóstico
+</string>
+    <string name="fav_badge_refresh_shortcut">
+Actualizar acceso directo
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+Acceso directo a la pantalla de inicio actualizado
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+Acceso directo actualizado. Si MIUI todavía muestra el ícono anterior, use el widget de pantalla de inicio de Favoritos de UFM para obtener insignias en vivo.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+Actualización del icono del iniciador ignorado
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+El iniciador de su pantalla de inicio tiene una velocidad limitada o ignora la actualización dinámica del ícono. Puede fijar un nuevo acceso directo ahora o agregar el widget de pantalla de inicio de Favoritos de UFM para obtener insignias activas garantizadas.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+Volver a fijar el acceso directo
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+Su iniciador no admite atajos fijados. Utilice el widget de favoritos de UFM en su lugar.
+</string>
+    <string name="fav_badge_diag_title">
+Configuración de insignia y fondo
+</string>
+    <string name="fav_badge_diag_subtitle">
+Verificación de preparación en vivo para insignias de carpetas y monitoreo en segundo plano
+</string>
+    <string name="fav_badge_diag_status_ready">
+Listo
+</string>
+    <string name="fav_badge_diag_status_action">
+Acción necesaria
+</string>
+    <string name="fav_badge_diag_status_info">
+Información
+</string>
+    <string name="fav_badge_diag_monitored_title">
+Carpetas monitoreadas
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d monitoreado (%2$d fondo) • Cada %3$d min
+</string>
+    <string name="fav_badge_diag_monitored_none">
+Ninguna carpeta actualmente tiene habilitada Notificar sobre archivos nuevos
+</string>
+    <string name="fav_badge_diag_last_scan">
+Última comprobación: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+Última comprobación: aún no ejecutada
+</string>
+    <string name="fav_badge_diag_notif_title">
+Notificaciones y categoría
+</string>
+    <string name="fav_badge_diag_notif_ready">
+Las notificaciones y la categoría de carpeta favorita están habilitadas
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+No se concede permiso de notificación (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+Las notificaciones de aplicaciones o la categoría de carpeta favorita están desactivadas en la configuración del sistema
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+Conceder permiso
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+Configuración de notificaciones
+</string>
+    <string name="fav_badge_diag_battery_title">
+Batería y actividad en segundo plano
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM está exento de la optimización de la batería de Android (sin restricciones)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+La optimización de la batería está activa: las verificaciones de antecedentes pueden retrasarse u omitirse
+</string>
+    <string name="fav_badge_diag_battery_btn">
+Configuración de la batería
+</string>
+    <string name="fav_badge_diag_folders_title">
+Preparación para acceder a carpetas
+</string>
+    <string name="fav_badge_diag_folders_ready">
+Todas las %1$d carpetas monitoreadas son legibles
+</string>
+    <string name="fav_badge_diag_folders_issues">
+Problema de acceso en: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+Habilite el monitoreo en una carpeta favorita local o SD/USB para verificar el acceso
+</string>
+    <string name="fav_badge_diag_home_title">
+Atajos y widgets de la pantalla de inicio
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d accesos directos fijados. Algunos lanzadores (como MIUI) tienen íconos de acceso directo en caché: agregan el widget de pantalla de inicio de favoritos de UFM para obtener insignias activas garantizadas.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+Aún no hay atajos fijados. También puede agregar el widget de pantalla de inicio de Favoritos de UFM para obtener insignias en vivo en cualquier iniciador.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Los carteles de vista previa de Android TV y los mosaicos del menú principal se actualizan automáticamente cuando se detectan nuevos archivos.
+</string>
+    <string name="fav_badge_diag_oem_title">
+Configuración Xiaomi/MIUI y OEM
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI/Xiaomi detectado
+</string>
+    <string name="fav_badge_diag_oem_body">
+En Xiaomi / MIUI / HyperOS y otros dispositivos con restricción de batería, verifique estas configuraciones:\n
+• Ahorro de batería: sin restricciones\n
+• Inicio automático/inicio automático en segundo plano: habilitado para UFM\n
+• Notificaciones: permite notificaciones e insignias de íconos de aplicaciones; mantenga activada la categoría \"Archivos nuevos de carpeta favorita\"\n
+• Otros permisos: permitir accesos directos a la pantalla de inicio\n
+• Consejo: MIUI Launcher puede almacenar en caché los iconos de acceso directo anclados: el widget de favoritos de UFM siempre muestra insignias activas.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+Inicio automático/Información de la aplicación
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+Abrir información de la aplicación
+</string>
+    <string name="fav_badge_diag_close">
+Cerca
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 Modo Swipe Cleaner (visor de imágenes y presentación de diapositivas)

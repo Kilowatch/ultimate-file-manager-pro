@@ -1564,10 +1564,12 @@ class StorageBrowserActivity : AppCompatActivity() {
         } else {
             registerReceiver(updateReceiver, filter)
         }
+        za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.addBadgeChangeListener(favoriteBadgeListener)
     }
 
     override fun onStop() {
         super.onStop()
+        za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.removeBadgeChangeListener(favoriteBadgeListener)
         unregisterReceiver(updateReceiver)
     }
 
@@ -1616,6 +1618,12 @@ class StorageBrowserActivity : AppCompatActivity() {
     }
 
     private var favoriteBadgeRefreshJob: kotlinx.coroutines.Job? = null
+    private val favoriteBadgeListener = za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.BadgeChangeListener {
+        if (!isFinishing && !isDestroyed) {
+            // loadStorageVolumes() refreshes both storageAdapter and customCanvasController when in CUSTOM_CANVAS mode
+            loadStorageVolumes()
+        }
+    }
     private var isActivityResumed: Boolean = false
     private var homeRecentsObserveJob: kotlinx.coroutines.Job? = null
     private var homeRecentsRefreshJob: kotlinx.coroutines.Job? = null
@@ -6549,6 +6557,9 @@ class StorageBrowserActivity : AppCompatActivity() {
                 restoreSelectionAndScroll()
                 if (!capturedIsTv) {
                     updateFloatingBarUi()
+                    if (MainMenuViewModeManager.loadViewMode(this@StorageBrowserActivity) == MainMenuViewModeManager.ViewMode.CUSTOM_CANVAS) {
+                        customCanvasController?.refresh()
+                    }
                 }
             }
         }

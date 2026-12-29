@@ -23453,6 +23453,152 @@ PDF-файл, захищений паролем
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+Перевір зараз
+</string>
+    <string name="fav_badge_checking">
+Перевірка…
+</string>
+    <string name="fav_badge_check_none_toast">
+Усі контрольовані папки оновлені
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+Налаштування та діагностика
+</string>
+    <string name="fav_badge_refresh_shortcut">
+Оновити ярлик
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+Ярлик головного екрана оновлено
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+Ярлик оновлено. Якщо MIUI все ще відображає стару піктограму, скористайтеся віджетом головного екрана UFM Favorites для живих значків.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+Оновлення піктограми програми запуску
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+Ваша панель запуску на головному екрані обмежувала частоту або ігнорувала динамічне оновлення піктограм. Ви можете закріпити свіжий ярлик зараз або додати віджет головного екрана «Вибране» UFM для гарантованих живих значків.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+Повторно закріпити ярлик
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+Ваша панель запуску не підтримує закріплені ярлики. Натомість використовуйте віджет «Вибране» UFM.
+</string>
+    <string name="fav_badge_diag_title">
+Налаштування значка та фону
+</string>
+    <string name="fav_badge_diag_subtitle">
+Перевірка готовності в реальному часі для значків папок і фонового моніторингу
+</string>
+    <string name="fav_badge_diag_status_ready">
+Готовий
+</string>
+    <string name="fav_badge_diag_status_action">
+Потрібна дія
+</string>
+    <string name="fav_badge_diag_status_info">
+Інформація
+</string>
+    <string name="fav_badge_diag_monitored_title">
+Контрольовані папки
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d контролюється (%2$d фон) • Кожні %3$d хв
+</string>
+    <string name="fav_badge_diag_monitored_none">
+Наразі в жодній папці не ввімкнено сповіщення про нові файли
+</string>
+    <string name="fav_badge_diag_last_scan">
+Остання перевірка: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+Остання перевірка: ще не запущено
+</string>
+    <string name="fav_badge_diag_notif_title">
+Сповіщення та категорія
+</string>
+    <string name="fav_badge_diag_notif_ready">
+Увімкнено сповіщення та категорію «Вибрана папка».
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+Дозвіл на сповіщення не надано (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+Сповіщення програм або категорію «Вибрана папка» вимкнено в налаштуваннях системи
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+Надати дозвіл
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+Налаштування сповіщень
+</string>
+    <string name="fav_badge_diag_battery_title">
+Акумулятор і фонова активність
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM звільняється від оптимізації акумулятора Android (без обмежень)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+Оптимізація заряду батареї активна — фонові перевірки можуть бути відкладені або пропущені
+</string>
+    <string name="fav_badge_diag_battery_btn">
+Налаштування батареї
+</string>
+    <string name="fav_badge_diag_folders_title">
+Готовність доступу до папки
+</string>
+    <string name="fav_badge_diag_folders_ready">
+Усі %1$d контрольовані папки доступні для читання
+</string>
+    <string name="fav_badge_diag_folders_issues">
+Проблема з доступом на: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+Щоб перевірити доступ, увімкніть моніторинг локальної або улюбленої папки SD/USB
+</string>
+    <string name="fav_badge_diag_home_title">
+Ярлики та віджети на головному екрані
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d закріплені ярлики. Деякі програми запуску (такі як MIUI) кешують піктограми швидкого доступу — додайте віджет UFM Favorites Home Screen Widget для гарантованих живих значків.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+Ще немає закріплених ярликів. Ви також можете додати віджет головного екрана UFM Favorites для живих значків на будь-якій панелі запуску.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Постери попереднього перегляду Android TV і плитки головного меню оновлюються автоматично, коли виявляються нові файли.
+</string>
+    <string name="fav_badge_diag_oem_title">
+Налаштування Xiaomi / MIUI &amp; OEM
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+Виявлено MIUI / Xiaomi
+</string>
+    <string name="fav_badge_diag_oem_body">
+На Xiaomi / MIUI / HyperOS та інших пристроях, які обмежують заряд акумулятора, перевірте ці налаштування:\n
+• Економія заряду акумулятора: без обмежень\n
+• Автозапуск / Автозапуск у фоновому режимі: увімкнено для UFM\n
+• Сповіщення: дозволити сповіщення та значки додатків; Увімкніть категорію «Нові файли в улюбленій папці»\n
+• Інші дозволи: дозволити ярлики на головному екрані\n
+• Порада: програма запуску MIUI може кешувати закріплені піктограми ярликів — віджет «Вибране» UFM завжди відображає живі значки.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+Автозапуск / Інформація про додаток
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+Відкрийте інформацію про додаток
+</string>
+    <string name="fav_badge_diag_close">
+Закрити
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 Режим очищення пальцем (перегляд зображень і слайд-шоу)

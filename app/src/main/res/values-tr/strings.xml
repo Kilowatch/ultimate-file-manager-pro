@@ -23453,6 +23453,152 @@ Klasör erişiminin süresi doldu. İzlemeye devam etmek için bu klasörü yeni
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+Şimdi kontrol et
+</string>
+    <string name="fav_badge_checking">
+Kontrol ediliyor…
+</string>
+    <string name="fav_badge_check_none_toast">
+İzlenen tüm klasörler güncel
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+Kurulum ve Tanılama
+</string>
+    <string name="fav_badge_refresh_shortcut">
+Kısayolu Yenile
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+Ana ekran kısayolu yenilendi
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+Kısayol güncellendi. MIUI hala eski simgeyi gösteriyorsa canlı rozetler için UFM Favoriler Ana Ekran Widget\'ını kullanın.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+Başlatıcı Simge Güncellemesini Yoksaydı
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+Ana ekran başlatıcınızın hızı sınırlı veya dinamik simge güncellemesini yok sayıyor. Garantili canlı rozetler için şimdi yeni bir kısayol sabitleyebilir veya UFM Favoriler Ana Ekran Widget\'ını ekleyebilirsiniz.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+Kısayolu yeniden sabitle
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+Başlatıcınız sabitlenmiş kısayolları desteklemiyor. Bunun yerine UFM Favoriler Widget\'ını kullanın.
+</string>
+    <string name="fav_badge_diag_title">
+Rozet ve Arka Plan Kurulumu
+</string>
+    <string name="fav_badge_diag_subtitle">
+Klasör rozetleri ve arka plan izleme için canlı hazırlık kontrolü
+</string>
+    <string name="fav_badge_diag_status_ready">
+Hazır
+</string>
+    <string name="fav_badge_diag_status_action">
+İşlem gerekli
+</string>
+    <string name="fav_badge_diag_status_info">
+Bilgi
+</string>
+    <string name="fav_badge_diag_monitored_title">
+İzlenen Klasörler
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d izleniyor (%2$d arka plan) • Her %3$d dakikada bir
+</string>
+    <string name="fav_badge_diag_monitored_none">
+Şu anda hiçbir klasörde Yeni dosyalarda bildir özelliği etkin değil
+</string>
+    <string name="fav_badge_diag_last_scan">
+Son kontrol: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+Son kontrol: Henüz çalıştırılmadı
+</string>
+    <string name="fav_badge_diag_notif_title">
+Bildirimler ve Kategori
+</string>
+    <string name="fav_badge_diag_notif_ready">
+Bildirimler ve Favori Klasör kategorisi etkinleştirildi
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+Bildirim izni verilmedi (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+Uygulama bildirimleri veya Favori Klasör kategorisi sistem ayarlarında kapalı
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+İzin Ver
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+Bildirim Ayarları
+</string>
+    <string name="fav_badge_diag_battery_title">
+Pil ve Arka Plan Etkinliği
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM, Android pil optimizasyonundan muaftır (Kısıtlamasız)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+Pil optimizasyonu etkin; geçmiş kontrolleri gecikebilir veya atlanabilir
+</string>
+    <string name="fav_badge_diag_battery_btn">
+Pil Ayarları
+</string>
+    <string name="fav_badge_diag_folders_title">
+Klasör Erişimine Hazır Olma
+</string>
+    <string name="fav_badge_diag_folders_ready">
+İzlenen tüm %1$d klasörler okunabilir
+</string>
+    <string name="fav_badge_diag_folders_issues">
+Erişim sorunu: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+Erişimi kontrol etmek için yerel veya SD/USB favori klasöründe izlemeyi etkinleştirin
+</string>
+    <string name="fav_badge_diag_home_title">
+Ana Ekran Kısayolları ve Widget\'ı
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d sabitlenmiş kısayol(lar). Bazı başlatıcılar (MIUI gibi) kısayol simgelerini önbelleğe alır; garantili canlı rozetler için UFM Sık Kullanılanlar Ana Ekran Widget\'ını ekleyin.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+Henüz sabitlenmiş kısayol yok. Ayrıca herhangi bir başlatıcıya canlı rozetler için UFM Favoriler Ana Ekran Widget\'ını da ekleyebilirsiniz.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Android TV önizleme posterleri ve Ana Menü döşemeleri, yeni dosyalar algılandığında otomatik olarak güncellenir.
+</string>
+    <string name="fav_badge_diag_oem_title">
+Xiaomi / MIUI ve OEM Ayarları
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI/Xiaomi Algılandı
+</string>
+    <string name="fav_badge_diag_oem_body">
+Xiaomi / MIUI / HyperOS ve pil kullanımını kısıtlayan diğer cihazlarda şu ayarları doğrulayın:\n
+• Pil tasarrufu: Kısıtlama yok\n
+• Otomatik başlatma / Arka planda otomatik başlatma: UFM için etkin\n
+• Bildirimler: Bildirimlere ve Uygulama simgesi işaretlerine izin ver; \"Favori Klasör Yeni Dosyalar\" kategorisini AÇIK tutun\n
+• Diğer izinler: Ana ekran kısayollarına izin ver\n
+• İpucu: MIUI Başlatıcı sabitlenmiş kısayol simgelerini önbelleğe alabilir — UFM Favoriler Widget\'ı her zaman canlı rozetleri görüntüler.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+Otomatik başlatma / Uygulama Bilgisi
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+Uygulama Bilgilerini Aç
+</string>
+    <string name="fav_badge_diag_close">
+Kapalı
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 Kaydırma Temizleyici Modu (Resim Görüntüleyici ve Slayt Gösterisi)

@@ -125,4 +125,82 @@ class FavoriteBadgeManagerTest {
         FavoritesManager.setBadgePollIntervalMinutes(context, 999)
         assertEquals(15, FavoritesManager.getBadgePollIntervalMinutes(context))
     }
+
+    @Test
+    fun `addFavorite returns merged item preserving existing id on path collision`() {
+        val original = FavoritesManager.FavoriteItem(
+            id = "original-uuid",
+            path = tempDir.absolutePath,
+            label = "Recordings",
+            isFolder = true,
+            isNetwork = false,
+            showOnMainMenu = true,
+            monitorNewFiles = false
+        )
+        val firstSaved = FavoritesManager.addFavorite(context, original)
+        assertEquals("original-uuid", firstSaved.id)
+
+        val reAdded = FavoritesManager.FavoriteItem(
+            id = "discarded-uuid",
+            path = tempDir.absolutePath,
+            label = "Recordings",
+            isFolder = true,
+            isNetwork = false,
+            isPinnedMobile = true,
+            showOnMainMenu = true,
+            monitorNewFiles = true,
+            backgroundNotify = true
+        )
+        val merged = FavoritesManager.addFavorite(context, reAdded)
+        assertEquals("original-uuid", merged.id)
+        assertTrue(merged.isPinnedMobile)
+        assertTrue(merged.monitorNewFiles)
+        assertTrue(merged.backgroundNotify)
+    }
+
+    @Test
+    fun `refresh persists lastScanAt, diagnostics detect missing folder, and markFavoriteSeen resets cleanly`() {
+        assertEquals(0L, FavoriteBadgeManager.getLastScanAt(context))
+        val fav = FavoritesManager.addFavorite(
+            context,
+            FavoritesManager.FavoriteItem(
+                id = "fav-jemrec",
+                path = tempDir.absolutePath,
+                label = "JemRec",
+                isFolder = true,
+                isNetwork = false,
+                showOnMainMenu = true,
+                monitorNewFiles = true
+            )
+        )
+        FavoriteBadgeManager.establishBaseline(context, fav)
+        File(tempDir, "rec1.mp3").writeText("audio 1")
+
+        val counts = FavoriteBadgeManager.refreshAllMonitoredFolders(context, postNotifications = false)
+        assertEquals(1, counts[fav.id])
+        assertTrue(FavoriteBadgeManager.getLastScanAt(context) > 0L)
+
+        val diagsOk = FavoriteBadgeManager.getFolderDiagnostics(context)
+        assertEquals(1, diagsOk.size)
+        assertEquals(FavoriteBadgeManager.FolderAccessStatus.OK, diagsOk[0].status)
+
+        // Mark as seen -> badge clears, then a subsequent recording triggers count = 1
+        FavoriteBadgeManager.markFavoriteSeen(context, fav.id)
+        assertEquals(0, FavoriteBadgeManager.getUnseenCount(context, fav.id))
+
+        File(tempDir, "rec2.mp3").writeText("audio 2")
+        val countsAfterSeen = FavoriteBadgeManager.refreshAllMonitoredFolders(context, postNotifications = false)
+        assertEquals(1, countsAfterSeen[fav.id])
+
+        // Delete directory -> diagnostics report MISSING_OR_UNMOUNTED
+        tempDir.deleteRecursively()
+        val diagsMissing = FavoriteBadgeManager.getFolderDiagnostics(context)
+        assertEquals(FavoriteBadgeManager.FolderAccessStatus.MISSING_OR_UNMOUNTED, diagsMissing[0].status)
+    }
+
+    @Test
+    fun `FavoriteBadgeNotifier ensureChannel creates enabled channel`() {
+        FavoriteBadgeNotifier.ensureChannel(context)
+        assertTrue(FavoriteBadgeNotifier.isChannelEnabled(context))
+    }
 }

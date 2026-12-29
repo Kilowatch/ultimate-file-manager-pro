@@ -34,11 +34,30 @@ object FavoriteHomeScreenManager {
     }
     // ── Mobile Shortcut Operations ──────────────────────────────────────────
 
+    enum class ShortcutRefreshResult {
+        UPDATED,
+        RATE_LIMITED,
+        NOT_SUPPORTED,
+        FAILED
+    }
+
     /**
      * Checks if the default launcher supports pinning shortcuts.
      */
     fun isMobilePinSupported(context: Context): Boolean {
         return ShortcutManagerCompat.isRequestPinShortcutSupported(context)
+    }
+
+    /**
+     * Returns true if the launcher currently reports [favoriteId] in its pinned shortcut list.
+     */
+    fun isShortcutReportedPinned(context: Context, favoriteId: String): Boolean {
+        return try {
+            ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED)
+                .any { it.id == favoriteId }
+        } catch (_: Exception) {
+            false
+        }
     }
 
     /**
@@ -160,7 +179,8 @@ object FavoriteHomeScreenManager {
 
             val pinned = ShortcutManagerCompat.requestPinShortcut(context, shortcut, null)
             if (pinned) {
-                val updated = item.copy(isPinnedMobile = true)
+                val latest = FavoritesManager.getFavorites(context).firstOrNull { it.id == item.id } ?: item
+                val updated = latest.copy(isPinnedMobile = true)
                 FavoritesManager.updateItem(context, updated)
                 Toast.makeText(context, R.string.fav_shortcut_requested_toast, Toast.LENGTH_SHORT).show()
             }
@@ -182,7 +202,8 @@ object FavoriteHomeScreenManager {
         } catch (e: Exception) {
             Log.w(TAG, "Failed to disable shortcut ${item.id}: ${e.message}")
         } finally {
-            val updated = item.copy(isPinnedMobile = false)
+            val latest = FavoritesManager.getFavorites(context).firstOrNull { it.id == item.id } ?: item
+            val updated = latest.copy(isPinnedMobile = false)
             FavoritesManager.updateItem(context, updated)
             Toast.makeText(context, R.string.fav_shortcut_disabled_toast, Toast.LENGTH_SHORT).show()
         }
@@ -196,13 +217,22 @@ object FavoriteHomeScreenManager {
     fun updatePinnedShortcutBadges(
         context: Context,
         updates: List<Pair<FavoritesManager.FavoriteItem, Int>>
-    ) {
-        if (updates.isEmpty()) return
+    ): Boolean {
+        if (updates.isEmpty()) return true
         val canPin = isMobilePinSupported(context)
+        val reportedPinnedIds = try {
+            ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED)
+                .map { it.id }
+                .toSet()
+        } catch (_: Exception) {
+            emptySet()
+        }
         val shortcutsToUpdate = mutableListOf<ShortcutInfoCompat>()
 
         for ((item, badgeCount) in updates) {
-            val shouldUpdateShortcut = item.isPinnedMobile || (item.isPinnedTv && canPin)
+            val shouldUpdateShortcut = item.isPinnedMobile ||
+                reportedPinnedIds.contains(item.id) ||
+                (item.isPinnedTv && canPin)
             if (shouldUpdateShortcut) {
                 try {
                     val safeLabel = item.label.ifBlank { item.path }
@@ -229,12 +259,68 @@ object FavoriteHomeScreenManager {
             }
         }
 
-        if (shortcutsToUpdate.isNotEmpty()) {
-            try {
-                ShortcutManagerCompat.updateShortcuts(context, shortcutsToUpdate)
-            } catch (e: Exception) {
-                Log.w(TAG, "Batched pinned shortcut badge update skipped: ${e.message}")
+        if (shortcutsToUpdate.isEmpty()) return true
+        return try {
+            val ok = ShortcutManagerCompat.updateShortcuts(context, shortcutsToUpdate)
+            if (!ok) {
+                val rateLimited = isShortcutRateLimitingActive(context)
+                Log.w(TAG, "ShortcutManagerCompat.updateShortcuts returned false (rateLimited=$rateLimited, count=${shortcutsToUpdate.size})")
             }
+            ok
+        } catch (e: Exception) {
+            Log.w(TAG, "Batched pinned shortcut badge update skipped: ${e.message}")
+            false
+        }
+    }
+
+    /**
+     * Immediately pushes the current icon + badge state for a single pinned shortcut.
+     * Used by the manual "Refresh Shortcut" fallback action (Issue #109).
+     */
+    fun refreshPinnedShortcut(
+        context: Context,
+        item: FavoritesManager.FavoriteItem
+    ): ShortcutRefreshResult {
+        if (!isMobilePinSupported(context)) return ShortcutRefreshResult.NOT_SUPPORTED
+        val badgeCount = if (item.monitorNewFiles) {
+            za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeManager.getUnseenCount(context, item.id)
+        } else {
+            0
+        }
+        return try {
+            val safeLabel = item.label.ifBlank { item.path }
+            val launchIntent = createLaunchIntent(context, item)
+            val icon = FavoriteIconComposer.createShortcutIcon(context, item, badgeCount)
+            val shortcut = ShortcutInfoCompat.Builder(context, item.id)
+                .setShortLabel(safeLabel.take(12))
+                .setLongLabel(safeLabel)
+                .setIcon(icon)
+                .setIntent(launchIntent)
+                .build()
+            val ok = ShortcutManagerCompat.updateShortcuts(context, listOf(shortcut))
+            if (ok) {
+                ShortcutRefreshResult.UPDATED
+            } else if (isShortcutRateLimitingActive(context)) {
+                ShortcutRefreshResult.RATE_LIMITED
+            } else {
+                ShortcutRefreshResult.FAILED
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Manual shortcut refresh failed for ${item.id}: ${e.message}")
+            ShortcutRefreshResult.FAILED
+        }
+    }
+
+    private fun isShortcutRateLimitingActive(context: Context): Boolean {
+        return try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N_MR1) {
+                val sm = context.getSystemService(android.content.pm.ShortcutManager::class.java)
+                sm?.isRateLimitingActive == true
+            } else {
+                false
+            }
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -256,20 +342,30 @@ object FavoriteHomeScreenManager {
         return try {
             val shortcuts = ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED)
             val pinnedIds = shortcuts.map { it.id }.toSet()
-            var changed = false
+            val existingPinnedCount = favorites.count { it.isPinnedMobile }
+            // Non-destructive guard for MIUI 14 / HyperOS & OEM launchers that return an empty
+            // pinned shortcuts list even when shortcuts exist on the home screen (Issue #109).
+            if (za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiagnosticsHelper
+                    .shouldPreservePinnedFlagOnEmptyReconcile(pinnedIds, existingPinnedCount)
+            ) {
+                Log.d(TAG, "reconcileMobile: launcher returned empty pinned list; preserving $existingPinnedCount tracked pinned shortcut(s)")
+                return favorites
+            }
 
+            val modified = mutableListOf<FavoritesManager.FavoriteItem>()
             val reconciled = favorites.map { item ->
                 val actuallyPinned = pinnedIds.contains(item.id)
                 if (item.isPinnedMobile != actuallyPinned) {
-                    changed = true
-                    item.copy(isPinnedMobile = actuallyPinned)
+                    val updated = item.copy(isPinnedMobile = actuallyPinned)
+                    modified.add(updated)
+                    updated
                 } else {
                     item
                 }
             }
 
-            if (changed) {
-                reconciled.forEach { FavoritesManager.updateItem(context, it) }
+            if (modified.isNotEmpty()) {
+                FavoritesManager.updateItemsBatch(context, modified)
             }
             reconciled
         } catch (e: Exception) {

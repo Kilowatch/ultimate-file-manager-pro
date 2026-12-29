@@ -23453,6 +23453,152 @@ UFM이 닫혀 있는 동안 새 파일을 확인하고 Android 알림을 게시�
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+지금 확인하세요
+</string>
+    <string name="fav_badge_checking">
+확인 중…
+</string>
+    <string name="fav_badge_check_none_toast">
+모니터링되는 모든 폴더가 최신 상태입니다.
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+설정 및 진단
+</string>
+    <string name="fav_badge_refresh_shortcut">
+바로가기 새로고침
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+홈 화면 바로가기가 새로고침되었습니다.
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+바로가기가 업데이트되었습니다. MIUI가 여전히 기존 아이콘을 표시하는 경우 라이브 배지용 UFM 즐겨찾기 홈 화면 위젯을 사용하세요.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+런처 무시 아이콘 업데이트
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+홈 화면 실행 프로그램의 속도가 제한되거나 동적 아이콘 업데이트를 무시했습니다. 지금 새로운 바로가기를 고정하거나 보장된 실시간 배지를 위해 UFM 즐겨찾기 홈 화면 위젯을 추가할 수 있습니다.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+바로가기 다시 고정
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+귀하의 런처는 고정된 바로가기를 지원하지 않습니다. 대신 UFM 즐겨찾기 위젯을 사용하세요.
+</string>
+    <string name="fav_badge_diag_title">
+배지 및 배경 설정
+</string>
+    <string name="fav_badge_diag_subtitle">
+폴더 배지 및 백그라운드 모니터링에 대한 실시간 준비 상태 확인
+</string>
+    <string name="fav_badge_diag_status_ready">
+준비가 된
+</string>
+    <string name="fav_badge_diag_status_action">
+필요한 조치
+</string>
+    <string name="fav_badge_diag_status_info">
+정보
+</string>
+    <string name="fav_badge_diag_monitored_title">
+모니터링되는 폴더
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d 모니터링됨(%2$d 배경) • %3$d분마다
+</string>
+    <string name="fav_badge_diag_monitored_none">
+현재 새 파일에 대한 알림이 활성화된 폴더가 없습니다.
+</string>
+    <string name="fav_badge_diag_last_scan">
+마지막 확인: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+마지막 확인: 아직 실행되지 않음
+</string>
+    <string name="fav_badge_diag_notif_title">
+알림 및 카테고리
+</string>
+    <string name="fav_badge_diag_notif_ready">
+알림 및 즐겨찾기 폴더 카테고리가 활성화되었습니다.
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+알림 권한이 부여되지 않았습니다(Android 13+).
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+시스템 설정에서 앱 알림 또는 즐겨찾기 폴더 카테고리가 꺼져 있습니다.
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+권한 부여
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+알림 설정
+</string>
+    <string name="fav_badge_diag_battery_title">
+배터리 및 백그라운드 활동
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM은 Android 배터리 최적화에서 제외됩니다(제한 없음).
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+배터리 최적화가 활성화되어 있습니다. 신원 조사가 지연되거나 건너뛸 수 있습니다.
+</string>
+    <string name="fav_badge_diag_battery_btn">
+배터리 설정
+</string>
+    <string name="fav_badge_diag_folders_title">
+폴더 액세스 준비
+</string>
+    <string name="fav_badge_diag_folders_ready">
+모든 %1$d 모니터링 폴더를 읽을 수 있습니다.
+</string>
+    <string name="fav_badge_diag_folders_issues">
+액세스 문제: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+로컬 또는 SD/USB 즐겨찾기 폴더에 대한 모니터링을 활성화하여 액세스 확인
+</string>
+    <string name="fav_badge_diag_home_title">
+홈 화면 바로가기 및 위젯
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d 바로가기가 고정되었습니다. 일부 런처(예: MIUI)는 바로가기 아이콘을 캐시합니다. 실시간 배지를 보장하려면 UFM 즐겨찾기 홈 화면 위젯을 추가하세요.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+아직 고정된 바로가기가 없습니다. 또한 모든 런처에 라이브 배지를 위한 UFM 즐겨찾기 홈 화면 위젯을 추가할 수도 있습니다.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Android TV 미리보기 포스터와 기본 메뉴 타일은 새 파일이 감지되면 자동으로 업데이트됩니다.
+</string>
+    <string name="fav_badge_diag_oem_title">
+샤오미/MIUI 및 OEM 설정
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI / 샤오미 감지됨
+</string>
+    <string name="fav_badge_diag_oem_body">
+Xiaomi/MIUI/HyperOS 및 기타 배터리 제한 장치에서 다음 설정을 확인하십시오.\n
+• 배터리 절약: 제한 없음\n
+• 자동 시작/백그라운드 자동 시작: UFM에 대해 활성화됨\n
+• 알림: 알림 및 앱 아이콘 배지 허용; \"즐겨찾는 폴더 새 파일\" 카테고리를 ON으로 유지\n
+• 기타 권한: 홈 화면 바로가기 허용\n
+• 팁: MIUI Launcher는 고정된 바로가기 아이콘을 캐시할 수 있습니다. UFM 즐겨찾기 위젯은 항상 라이브 배지를 표시합니다.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+자동 시작/앱 정보
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+앱 정보 열기
+</string>
+    <string name="fav_badge_diag_close">
+닫다
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 스와이프 클리너 모드(이미지 뷰어 및 슬라이드쇼)

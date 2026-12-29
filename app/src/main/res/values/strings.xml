@@ -8325,6 +8325,57 @@
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">Check now</string>
+    <string name="fav_badge_checking">Checking…</string>
+    <string name="fav_badge_check_none_toast">All monitored folders are up to date</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">Setup &amp; Diagnostics</string>
+    <string name="fav_badge_refresh_shortcut">Refresh Shortcut</string>
+    <string name="fav_badge_shortcut_refreshed_toast">Home screen shortcut refreshed</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">Shortcut updated. If MIUI still shows the old icon, use the UFM Favorites Home Screen Widget for live badges.</string>
+    <string name="fav_badge_shortcut_repin_title">Launcher Ignored Icon Update</string>
+    <string name="fav_badge_shortcut_repin_message">Your home screen launcher rate-limited or ignored the dynamic icon update. You can pin a fresh shortcut now, or add the UFM Favorites Home Screen Widget for guaranteed live badges.</string>
+    <string name="fav_badge_shortcut_repin_btn">Re-pin Shortcut</string>
+    <string name="fav_badge_shortcut_not_supported_toast">Your launcher does not support pinned shortcuts. Use the UFM Favorites Widget instead.</string>
+    <string name="fav_badge_diag_title">Badge &amp; Background Setup</string>
+    <string name="fav_badge_diag_subtitle">Live readiness check for folder badges and background monitoring</string>
+    <string name="fav_badge_diag_status_ready">Ready</string>
+    <string name="fav_badge_diag_status_action">Action needed</string>
+    <string name="fav_badge_diag_status_info">Info</string>
+    <string name="fav_badge_diag_monitored_title">Monitored Folders</string>
+    <string name="fav_badge_diag_monitored_summary">%1$d monitored (%2$d background) • Every %3$d min</string>
+    <string name="fav_badge_diag_monitored_none">No folders currently have Notify on new files enabled</string>
+    <string name="fav_badge_diag_last_scan">Last check: %1$s</string>
+    <string name="fav_badge_diag_last_scan_never">Last check: Not yet run</string>
+    <string name="fav_badge_diag_notif_title">Notifications &amp; Category</string>
+    <string name="fav_badge_diag_notif_ready">Notifications and Favorite Folder category are enabled</string>
+    <string name="fav_badge_diag_notif_missing_perm">Notification permission is not granted (Android 13+)</string>
+    <string name="fav_badge_diag_notif_disabled">App notifications or Favorite Folder category are turned off in system settings</string>
+    <string name="fav_badge_diag_notif_grant_btn">Grant Permission</string>
+    <string name="fav_badge_diag_notif_settings_btn">Notification Settings</string>
+    <string name="fav_badge_diag_battery_title">Battery &amp; Background Activity</string>
+    <string name="fav_badge_diag_battery_ready">UFM is exempt from Android battery optimization (Unrestricted)</string>
+    <string name="fav_badge_diag_battery_restricted">Battery optimization is active — background checks may be delayed or skipped</string>
+    <string name="fav_badge_diag_battery_btn">Battery Settings</string>
+    <string name="fav_badge_diag_folders_title">Folder Access Readiness</string>
+    <string name="fav_badge_diag_folders_ready">All %1$d monitored folder(s) are readable</string>
+    <string name="fav_badge_diag_folders_issues">Access issue on: %1$s</string>
+    <string name="fav_badge_diag_folders_empty">Enable monitoring on a local or SD/USB favorite folder to check access</string>
+    <string name="fav_badge_diag_home_title">Home Screen Shortcuts &amp; Widget</string>
+    <string name="fav_badge_diag_home_mobile_ready">%1$d pinned shortcut(s). Some launchers (such as MIUI) cache shortcut icons — add the UFM Favorites Home Screen Widget for guaranteed live badges.</string>
+    <string name="fav_badge_diag_home_mobile_none">No pinned shortcuts yet. You can also add the UFM Favorites Home Screen Widget for live badges on any launcher.</string>
+    <string name="fav_badge_diag_home_tv_ready">Android TV preview posters and Main Menu tiles update automatically when new files are detected.</string>
+    <string name="fav_badge_diag_oem_title">Xiaomi / MIUI &amp; OEM Settings</string>
+    <string name="fav_badge_diag_oem_detected_badge">MIUI / Xiaomi Detected</string>
+    <string name="fav_badge_diag_oem_body">On Xiaomi / MIUI / HyperOS and other battery-restrictive devices, verify these settings:\n• Battery saver: No restrictions\n• Autostart / Background autostart: Enabled for UFM\n• Notifications: Allow notifications &amp; App icon badges; keep \"Favorite Folder New Files\" category ON\n• Other permissions: Allow Home screen shortcuts\n• Tip: MIUI Launcher may cache pinned shortcut icons — the UFM Favorites Widget always displays live badges.</string>
+    <string name="fav_badge_diag_oem_autostart_btn">Autostart / App Info</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">Open App Info</string>
+    <string name="fav_badge_diag_close">Close</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">Swipe Cleaner Mode (Image Viewer &amp; Slideshow)</string>
     <string name="swipe_cleaner_menu_toggle">Swipe Cleaner Mode</string>

@@ -21,6 +21,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
+import kotlinx.coroutines.launch
 import java.util.UUID
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.FavoriteBadgeDiffEngine
@@ -140,17 +141,19 @@ object FavoriteDialogHelper {
                 backgroundNotify = badgeEligible && monitorNewFiles && backgroundNotify
             )
 
-            FavoritesManager.addFavorite(context, favorite)
-            if (favorite.monitorNewFiles) {
-                val saved = FavoritesManager.getFavorites(context).firstOrNull { it.path == path } ?: favorite
-                FavoriteBadgeManager.establishBaselineAsync(context, saved)
+            val existingBefore = FavoritesManager.getFavorites(context).firstOrNull { it.path == path }
+            val saved = FavoritesManager.addFavorite(context, favorite)
+            if (saved.monitorNewFiles) {
+                if (existingBefore == null || !existingBefore.monitorNewFiles) {
+                    FavoriteBadgeManager.establishBaselineAsync(context, saved)
+                }
                 FavoriteBadgeWorker.syncSchedule(context)
             }
             onSaved?.invoke()
             dialog.dismiss()
 
             if (wantDeviceHome) {
-                FavoriteHomeScreenManager.pinOrSchedule(context, favorite, activity)
+                FavoriteHomeScreenManager.pinOrSchedule(context, saved, activity)
             }
         }
 
@@ -245,6 +248,49 @@ object FavoriteDialogHelper {
                     }
                 }
             }
+            val btnRefreshShortcut = dialogView.findViewById<View>(R.id.btnRefreshShortcut)
+            if (!isOnTv && (favorite.isPinnedMobile || FavoriteHomeScreenManager.isShortcutReportedPinned(context, favorite.id))) {
+                btnRefreshShortcut?.visibility = View.VISIBLE
+                btnRefreshShortcut?.setOnClickListener {
+                    btnRefreshShortcut.isEnabled = false
+                    val appCtx = context.applicationContext
+                    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                        val result = FavoriteHomeScreenManager.refreshPinnedShortcut(appCtx, favorite)
+                        val isXiaomi = FavoriteBadgeDiagnosticsDialog.isCurrentDeviceXiaomiOrMiui()
+                        Handler(Looper.getMainLooper()).post {
+                            if (activity?.isFinishing == true || activity?.isDestroyed == true) return@post
+                            btnRefreshShortcut.isEnabled = true
+                            when (result) {
+                                FavoriteHomeScreenManager.ShortcutRefreshResult.UPDATED -> {
+                                    val toastRes = if (isXiaomi) {
+                                        R.string.fav_badge_shortcut_refreshed_miui_toast
+                                    } else {
+                                        R.string.fav_badge_shortcut_refreshed_toast
+                                    }
+                                    Toast.makeText(context, toastRes, Toast.LENGTH_LONG).show()
+                                }
+                                FavoriteHomeScreenManager.ShortcutRefreshResult.NOT_SUPPORTED -> {
+                                    Toast.makeText(context, R.string.fav_badge_shortcut_not_supported_toast, Toast.LENGTH_LONG).show()
+                                }
+                                FavoriteHomeScreenManager.ShortcutRefreshResult.RATE_LIMITED,
+                                FavoriteHomeScreenManager.ShortcutRefreshResult.FAILED -> {
+                                    showRepinShortcutPrompt(context, activity, favorite)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            val btnBadgeSetup = dialogView.findViewById<View>(R.id.btnBadgeSetup)
+            btnBadgeSetup?.visibility = View.VISIBLE
+            btnBadgeSetup?.setOnClickListener {
+                FavoriteBadgeDiagnosticsDialog.show(
+                    context = context,
+                    activity = activity,
+                    onRequestNotificationPermission = onRequestNotificationPermission,
+                    onCheckNowCompleted = { onMarkedSeen?.invoke() }
+                )
+            }
         }
 
         btnSave?.setOnClickListener {
@@ -274,9 +320,9 @@ object FavoriteDialogHelper {
 
             if (wasPinned && !wantPinned) {
                 if (isOnTv) {
-                    FavoriteHomeScreenManager.removeProgram(context, favorite)
+                    FavoriteHomeScreenManager.removeProgram(context, updated)
                 } else {
-                    FavoriteHomeScreenManager.disableShortcut(context, favorite)
+                    FavoriteHomeScreenManager.disableShortcut(context, updated)
                 }
             } else if (!wasPinned && wantPinned) {
                 FavoriteHomeScreenManager.pinOrSchedule(context, updated, activity)
@@ -425,5 +471,78 @@ object FavoriteDialogHelper {
                 onBackgroundEnabled?.invoke()
             }
         }
+    }
+
+    private fun showRepinShortcutPrompt(
+        context: Context,
+        activity: Activity?,
+        favorite: FavoriteItem
+    ) {
+        if (activity?.isFinishing == true || activity?.isDestroyed == true) return
+        val density = context.resources.displayMetrics.density
+        val pad = (22 * density).toInt()
+        val gap = (12 * density).toInt()
+
+        val root = android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_dialog_glass)
+            setPadding(pad, pad, pad, pad)
+        }
+        val titleView = TextView(context).apply {
+            text = context.getString(R.string.fav_badge_shortcut_repin_title)
+            setTextColor(context.getColor(R.color.mobile_text_primary))
+            textSize = 17f
+            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)
+        }
+        val msgView = TextView(context).apply {
+            text = context.getString(R.string.fav_badge_shortcut_repin_message)
+            setTextColor(context.getColor(R.color.mobile_text_secondary))
+            textSize = 13.5f
+            setPadding(0, (8 * density).toInt(), 0, (16 * density).toInt())
+        }
+        val btnRepin = com.google.android.material.button.MaterialButton(
+            context,
+            null,
+            com.google.android.material.R.attr.materialButtonStyle
+        ).apply {
+            text = context.getString(R.string.fav_badge_shortcut_repin_btn)
+            cornerRadius = (12 * density).toInt()
+            insetTop = 0
+            insetBottom = 0
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                (48 * density).toInt()
+            ).apply { bottomMargin = (6 * density).toInt() }
+        }
+        val btnCancel = com.google.android.material.button.MaterialButton(
+            context,
+            null,
+            android.R.attr.borderlessButtonStyle
+        ).apply {
+            text = context.getString(R.string.cancel)
+            setTextColor(context.getColor(R.color.mobile_text_secondary))
+            insetTop = 0
+            insetBottom = 0
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                (44 * density).toInt()
+            ).apply { topMargin = (gap / 4) }
+        }
+        root.addView(titleView)
+        root.addView(msgView)
+        root.addView(btnRepin)
+        root.addView(btnCancel)
+
+        val repinDialog = MaterialAlertDialogBuilder(context, R.style.UFM_Dialog)
+            .setView(root)
+            .create()
+        btnRepin.setOnClickListener {
+            repinDialog.dismiss()
+            FavoriteHomeScreenManager.pinShortcut(context, favorite)
+        }
+        btnCancel.setOnClickListener { repinDialog.dismiss() }
+        attachAutoDismiss(repinDialog, activity)
+        repinDialog.show()
+        repinDialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
     }
 }

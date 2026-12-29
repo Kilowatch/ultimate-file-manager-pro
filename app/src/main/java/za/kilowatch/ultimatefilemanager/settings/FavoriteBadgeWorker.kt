@@ -74,15 +74,17 @@ class FavoriteBadgeWorker(
                 .toLong()
                 .coerceAtLeast(15L)
 
-            val constraints = Constraints.Builder()
-                .setRequiresBatteryNotLow(true)
-                .build()
+            // Pre-create notification channel so it appears in Android / MIUI system settings immediately
+            FavoriteBadgeNotifier.ensureChannel(appCtx)
+
+            val constraints = Constraints.Builder().build()
 
             val request = PeriodicWorkRequestBuilder<FavoriteBadgeWorker>(
                 intervalMinutes,
                 TimeUnit.MINUTES
             )
                 .setConstraints(constraints)
+                .setInitialDelay(5L, TimeUnit.SECONDS)
                 .build()
 
             WorkManager.getInstance(appCtx).enqueueUniquePeriodicWork(

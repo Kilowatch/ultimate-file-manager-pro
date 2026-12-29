@@ -1,4 +1,4 @@
-# Clarifications: First-Page Document & Openable File Thumbnails
+# Clarifications: Fix Favorite Folder Notification Badge Display, Pinned Shortcut Sync & Background Setup Diagnostics (Issue #109)
 
 ## Status
 Answers received — ready for `/tasks`
@@ -6,25 +6,22 @@ Answers received — ready for `/tasks`
 ## Questions and Answers
 
 ### UI and Layout
-**Q1.** Should document thumbnails display a small corner format badge (like PDF / DOCX / XLSX) over the preview?
-**A:** No corner badge overlay — thumbnails should look clean like a regular PNG image thumbnail (clean full-bleed first-page or cover preview with only a subtle 1px edge border on light pages so white pages remain crisp on Light Mode backgrounds).
+**Q1.** When should the "Check now" and "Setup & Diagnostics" card be visible in Manage Favorites?
+**A:** Show the card whenever at least 1 favorite has **Notify on new files** enabled (showing the background interval spinner subsection only when **Background monitoring** is also enabled).
 
-**Q2.** What visual style should source code and config file thumbnails (`.kt`, `.py`, `.json`, `.xml`, `.yaml`, `.sh`, etc.) use?
-**A:** Dark IDE-style code card (subtle slate background, light monospace text, line-number gutter) to visually distinguish code/JSON/XML/config files from white prose documents.
+**Q3.** On Custom Canvas, if a standalone Pinned Folder card points to the same path as a monitored Favorite folder, should it also show the notification badge?
+**A:** Yes — show the badge on both Custom Canvas Favorite/Custom Tile cards (`MAIN_MENU_TILE`) and matching Pinned Folder cards (`PINNED_FOLDER`).
 
-### Business Logic, Privacy & State
-**Q3.** How should thumbnails behave when browsing decrypted files inside a Vault (`vault_mirror/`)?
-**A:** Skip thumbnails inside Vault completely — show generic file icons only, with zero memory or disk preview of decrypted Vault files (both `LocalThumbnailCacheManager` and `FileAdapter` bypass thumbnail loading/caching for `PlaybackResumePolicy.isPrivateOrVaultPath(...)`).
+### Business Logic and Edge Cases
+**Q2.** How should the "Refresh Shortcut" button behave if the launcher rate-limits or ignores the dynamic icon update?
+**A:** Push `ShortcutManagerCompat.updateShortcuts()` immediately; show a confirmation toast (with a brief MIUI/Widget note on Xiaomi devices), and if the update is rate-limited or rejected (`false`), offer a one-tap **"Re-pin Shortcut"** fallback (plus mention the UFM Favorites Widget).
 
-**Q4.** When the user toggles Document Thumbnails OFF in Settings, what should happen to already-cached document thumbnails?
-**A:** Keep cached WebP files on disk and simply hide/skip them while OFF so re-enabling is instant; the existing **Clear Cache** button continues to wipe all cached thumbnails.
+**Q4.** When the user taps "Check now" in Manage Favorites, should it also post an Android status-bar notification if new files are found?
+**A:** Update in-app badges, widgets, and pinned shortcuts and show a summary toast only (`postNotifications = false`) — no redundant Android status-bar notification while the user is actively inside UFM.
 
 ## Spec / Plan Impact
-- **No architectural changes required to `spec.md` or `plan.md`.** All four answers lock in concrete visual and behavioral details directly within the existing design:
-  - `DocumentThumbnailRenderer` will NOT draw a corner text badge (`PDF`/`DOCX`/etc.) on top of rendered thumbnails; previews render cleanly like PNG images with a subtle 1px edge border on light pages.
-  - Code/config files (`TEXT_CODE`) render as dark IDE-style cards with a line-number gutter and light monospace text.
-  - Both `LocalThumbnailCacheManager` and `FileAdapter` will skip thumbnail loading and caching completely for `PlaybackResumePolicy.isPrivateOrVaultPath(...)` paths.
-  - Toggling Document Thumbnails OFF does not purge existing cached `.webp` files on disk.
+- All 4 confirmed answers align directly with `.plans/spec.md` and `.plans/plan.md` with no breaking changes required.
+- Note for `/tasks` & `/implement`: Ensure `FavoriteDialogHelper`'s **Refresh Shortcut** flow handles `ShortcutRefreshResult.RATE_LIMITED` / `FAILED` by offering a one-tap **Re-pin Shortcut** confirmation dialog (`UFMStandard` glass dialog or direct re-pin action) and shows the MIUI/Widget note on Xiaomi devices.
 
 ## Confirmed — Ready for /tasks
-All ambiguities have been resolved and confirmed. Proceed to `/tasks` to generate the ordered implementation task list.
+All questions have been answered and no spec or plan changes are outstanding. Ready to proceed to `/tasks`.

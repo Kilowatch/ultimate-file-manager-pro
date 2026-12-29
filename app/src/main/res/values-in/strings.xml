@@ -23453,6 +23453,152 @@ Akses folder telah habis masa berlakunya. Pilih kembali folder ini untuk melanju
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+Periksa sekarang
+</string>
+    <string name="fav_badge_checking">
+Memeriksa…
+</string>
+    <string name="fav_badge_check_none_toast">
+Semua folder yang dipantau adalah yang terbaru
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+Pengaturan &amp; Diagnostik
+</string>
+    <string name="fav_badge_refresh_shortcut">
+Segarkan Pintasan
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+Pintasan layar beranda disegarkan
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+Pintasan diperbarui. Jika MIUI masih menampilkan ikon lama, gunakan Widget Layar Beranda Favorit UFM untuk lencana langsung.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+Peluncur Mengabaikan Pembaruan Ikon
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+Peluncur layar beranda Anda membatasi kecepatan atau mengabaikan pembaruan ikon dinamis. Anda dapat menyematkan pintasan baru sekarang, atau menambahkan Widget Layar Beranda Favorit UFM untuk mendapatkan jaminan lencana langsung.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+Sematkan ulang Pintasan
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+Peluncur Anda tidak mendukung pintasan yang dipasangi pin. Gunakan Widget Favorit UFM sebagai gantinya.
+</string>
+    <string name="fav_badge_diag_title">
+Pengaturan Lencana &amp; Latar Belakang
+</string>
+    <string name="fav_badge_diag_subtitle">
+Pemeriksaan kesiapan langsung untuk lencana folder dan pemantauan latar belakang
+</string>
+    <string name="fav_badge_diag_status_ready">
+Siap
+</string>
+    <string name="fav_badge_diag_status_action">
+Diperlukan tindakan
+</string>
+    <string name="fav_badge_diag_status_info">
+Informasi
+</string>
+    <string name="fav_badge_diag_monitored_title">
+Folder yang Dipantau
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d dipantau (%2$d latar belakang) • Setiap %3$d menit
+</string>
+    <string name="fav_badge_diag_monitored_none">
+Saat ini tidak ada folder yang mengaktifkan Notifikasi pada file baru
+</string>
+    <string name="fav_badge_diag_last_scan">
+Pemeriksaan terakhir: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+Pemeriksaan terakhir: Belum dijalankan
+</string>
+    <string name="fav_badge_diag_notif_title">
+Pemberitahuan &amp; Kategori
+</string>
+    <string name="fav_badge_diag_notif_ready">
+Notifikasi dan kategori Folder Favorit diaktifkan
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+Izin notifikasi tidak diberikan (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+Notifikasi aplikasi atau kategori Folder Favorit dimatikan dalam pengaturan sistem
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+Berikan Izin
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+Pengaturan Pemberitahuan
+</string>
+    <string name="fav_badge_diag_battery_title">
+Baterai &amp; Aktivitas Latar Belakang
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM dikecualikan dari pengoptimalan baterai Android (Tidak Dibatasi)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+Pengoptimalan baterai aktif — pemeriksaan latar belakang mungkin tertunda atau dilewati
+</string>
+    <string name="fav_badge_diag_battery_btn">
+Pengaturan Baterai
+</string>
+    <string name="fav_badge_diag_folders_title">
+Kesiapan Akses Folder
+</string>
+    <string name="fav_badge_diag_folders_ready">
+Semua %1$d folder yang dipantau dapat dibaca
+</string>
+    <string name="fav_badge_diag_folders_issues">
+Masalah akses pada: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+Aktifkan pemantauan pada folder favorit lokal atau SD/USB untuk memeriksa akses
+</string>
+    <string name="fav_badge_diag_home_title">
+Pintasan &amp; Widget Layar Beranda
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d pintasan yang dipasangi pin. Beberapa ikon pintasan cache peluncur (seperti MIUI) — tambahkan Widget Layar Beranda Favorit UFM untuk jaminan lencana langsung.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+Belum ada pintasan yang dipasangi pin. Anda juga dapat menambahkan Widget Layar Beranda Favorit UFM untuk lencana langsung di peluncur apa pun.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Poster pratinjau Android TV dan ubin Menu Utama diperbarui secara otomatis ketika file baru terdeteksi.
+</string>
+    <string name="fav_badge_diag_oem_title">
+Pengaturan Xiaomi / MIUI &amp; OEM
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI / Xiaomi Terdeteksi
+</string>
+    <string name="fav_badge_diag_oem_body">
+Di Xiaomi / MIUI / HyperOS dan perangkat lain yang membatasi baterai, verifikasi setelan berikut:\n
+• Penghemat baterai: Tidak ada batasan\n
+• Mulai otomatis / Mulai otomatis di latar belakang: Diaktifkan untuk UFM\n
+• Notifikasi: Izinkan notifikasi &amp; lencana ikon aplikasi; tetap aktifkan kategori \"File Baru Folder Favorit\"\n
+• Izin lainnya: Izinkan pintasan layar Utama\n
+• Tip: Peluncur MIUI mungkin menyimpan ikon pintasan yang disematkan dalam cache — Widget Favorit UFM selalu menampilkan lencana langsung.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+Mulai Otomatis / Info Aplikasi
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+Buka Info Aplikasi
+</string>
+    <string name="fav_badge_diag_close">
+Menutup
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 Mode Pembersih Gesek (Penampil Gambar &amp; Tayangan Slide)

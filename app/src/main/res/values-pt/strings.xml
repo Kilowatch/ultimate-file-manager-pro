@@ -23452,6 +23452,152 @@ O acesso à pasta expirou. Selecione novamente esta pasta para retomar o monitor
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+Verifique agora
+</string>
+    <string name="fav_badge_checking">
+Verificando…
+</string>
+    <string name="fav_badge_check_none_toast">
+Todas as pastas monitoradas estão atualizadas
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+Configuração e diagnóstico
+</string>
+    <string name="fav_badge_refresh_shortcut">
+Atualizar atalho
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+Atalho da tela inicial atualizado
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+Atalho atualizado. Se o MIUI ainda mostrar o ícone antigo, use o widget da tela inicial dos favoritos do UFM para emblemas ao vivo.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+Atualização do ícone ignorado do iniciador
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+A taxa do inicializador da tela inicial foi limitada ou ignorou a atualização dinâmica do ícone. Você pode fixar um novo atalho agora ou adicionar o widget da tela inicial dos favoritos do UFM para obter emblemas ao vivo garantidos.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+Fixar novamente o atalho
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+Seu iniciador não oferece suporte a atalhos fixados. Use o widget Favoritos do UFM.
+</string>
+    <string name="fav_badge_diag_title">
+Configuração de emblema e plano de fundo
+</string>
+    <string name="fav_badge_diag_subtitle">
+Verificação de prontidão ao vivo para emblemas de pastas e monitoramento em segundo plano
+</string>
+    <string name="fav_badge_diag_status_ready">
+Preparar
+</string>
+    <string name="fav_badge_diag_status_action">
+Ação necessária
+</string>
+    <string name="fav_badge_diag_status_info">
+Informações
+</string>
+    <string name="fav_badge_diag_monitored_title">
+Pastas monitoradas
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d monitorado (%2$d segundo plano) • A cada %3$d min
+</string>
+    <string name="fav_badge_diag_monitored_none">
+Nenhuma pasta atualmente tem Notificação sobre novos arquivos ativada
+</string>
+    <string name="fav_badge_diag_last_scan">
+Última verificação: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+Última verificação: ainda não executada
+</string>
+    <string name="fav_badge_diag_notif_title">
+Notificações e categoria
+</string>
+    <string name="fav_badge_diag_notif_ready">
+Notificações e categoria de pasta favorita estão habilitadas
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+A permissão de notificação não foi concedida (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+As notificações de aplicativos ou a categoria Pasta favorita estão desativadas nas configurações do sistema
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+Conceder permissão
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+Configurações de notificação
+</string>
+    <string name="fav_badge_diag_battery_title">
+Bateria e atividade em segundo plano
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM está isento de otimização de bateria do Android (Irrestrito)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+A otimização da bateria está ativa – as verificações de antecedentes podem ser atrasadas ou ignoradas
+</string>
+    <string name="fav_badge_diag_battery_btn">
+Configurações da bateria
+</string>
+    <string name="fav_badge_diag_folders_title">
+Preparação para acesso a pastas
+</string>
+    <string name="fav_badge_diag_folders_ready">
+Todas as %1$d pastas monitoradas são legíveis
+</string>
+    <string name="fav_badge_diag_folders_issues">
+Problema de acesso em: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+Habilite o monitoramento em uma pasta favorita local ou SD/USB para verificar o acesso
+</string>
+    <string name="fav_badge_diag_home_title">
+Atalhos e widget da tela inicial
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d atalho(s) fixado(s). Alguns iniciadores (como MIUI) armazenam ícones de atalho em cache – adicione o widget da tela inicial de favoritos do UFM para obter emblemas ao vivo garantidos.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+Ainda não há atalhos fixados. Você também pode adicionar o widget da tela inicial dos favoritos do UFM para emblemas ao vivo em qualquer iniciador.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Os pôsteres de visualização do Android TV e os blocos do menu principal são atualizados automaticamente quando novos arquivos são detectados.
+</string>
+    <string name="fav_badge_diag_oem_title">
+Configurações Xiaomi / MIUI e OEM
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI/Xiaomi detectado
+</string>
+    <string name="fav_badge_diag_oem_body">
+No Xiaomi / MIUI / HyperOS e outros dispositivos com restrição de bateria, verifique estas configurações:\n
+• Economia de bateria: sem restrições\n
+• Inicialização automática/inicialização automática em segundo plano: ativado para UFM\n
+• Notificações: permite notificações e emblemas de ícones de aplicativos; mantenha a categoria \"Novos arquivos da pasta favorita\" ATIVADA\n
+• Outras permissões: permitir atalhos na tela inicial\n
+• Dica: o MIUI Launcher pode armazenar em cache ícones de atalho fixados — o widget Favoritos do UFM sempre exibe emblemas ativos.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+Início automático/informações do aplicativo
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+Abra as informações do aplicativo
+</string>
+    <string name="fav_badge_diag_close">
+Fechar
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 Modo Swipe Cleaner (Visualizador de imagens e apresentação de slides)

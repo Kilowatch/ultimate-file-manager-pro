@@ -90,10 +90,11 @@ object FavoriteIconComposer {
             baseDrawable.draw(canvas)
         }
 
-        // 3. Draw numeric new-file badge (when badgeCount > 0) or gold star badge at top-right
+        // 3. Draw numeric new-file badge (when badgeCount > 0) or gold star badge inside the
+        // adaptive icon safe zone so MIUI 14 / OEM circular & squircle masks never clip it (Issue #109).
         val badgeText = FavoriteBadgeDiffEngine.formatBadgeCount(badgeCount)
         if (badgeText != null) {
-            drawNumericBadge(canvas, badgeText, BITMAP_SIZE - 8f, 8f, 54f, 26f)
+            drawNumericBadge(canvas, badgeText, BITMAP_SIZE - 22f, 20f, 48f, 24f)
         } else {
             val starBadge = try {
                 ContextCompat.getDrawable(context, R.drawable.ic_star_badge)?.mutate()
@@ -101,9 +102,9 @@ object FavoriteIconComposer {
                 null
             }
             if (starBadge != null) {
-                val badgeSize = 54
-                val badgeRight = BITMAP_SIZE - 10
-                val badgeTop = 10
+                val badgeSize = 48
+                val badgeRight = BITMAP_SIZE - 22
+                val badgeTop = 20
                 starBadge.setBounds(badgeRight - badgeSize, badgeTop, badgeRight, badgeTop + badgeSize)
                 starBadge.draw(canvas)
             }

@@ -8,6 +8,8 @@ import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
 import za.kilowatch.ultimatefilemanager.R
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 /**
  * Manages user "Favorites" saved across the application.
@@ -16,6 +18,7 @@ object FavoritesManager {
     private const val PREFS_NAME = "ufm_favorites_prefs"
     private const val KEY_FAVORITES = "favorites_array"
     private const val KEY_BADGE_POLL_INTERVAL_MINUTES = "favorite_badge_poll_interval_minutes"
+    private val favoritesLock = ReentrantLock()
 
     enum class FavoriteDestination {
         NONE,
@@ -141,47 +144,86 @@ object FavoritesManager {
         return list
     }
 
-    fun addFavorite(context: Context, favorite: FavoriteItem) {
-        val currentFavorites = getFavorites(context).toMutableList()
-        val existingIndex = currentFavorites.indexOfFirst { it.path == favorite.path }
-        if (existingIndex != -1) {
-            val existing = currentFavorites[existingIndex]
-            val merged = favorite.copy(
-                id = existing.id,
-                isPinnedMobile = favorite.isPinnedMobile || existing.isPinnedMobile,
-                isPinnedTv = favorite.isPinnedTv || existing.isPinnedTv,
-                tvProgramUri = favorite.tvProgramUri ?: existing.tvProgramUri,
-                isStorageTileFavorite = favorite.isStorageTileFavorite || existing.isStorageTileFavorite,
-                showOnMainMenu = favorite.showOnMainMenu || existing.showOnMainMenu,
-                monitorNewFiles = favorite.monitorNewFiles || existing.monitorNewFiles,
-                backgroundNotify = favorite.backgroundNotify || existing.backgroundNotify
-            )
-            currentFavorites[existingIndex] = merged
-            saveFavorites(context, currentFavorites)
-            notifyWidget(context)
-        } else {
-            currentFavorites.add(favorite)
-            saveFavorites(context, currentFavorites)
+    fun addFavorite(context: Context, favorite: FavoriteItem): FavoriteItem {
+        val persisted = favoritesLock.withLock {
+            val currentFavorites = getFavorites(context).toMutableList()
+            val existingIndex = currentFavorites.indexOfFirst { it.path == favorite.path }
+            if (existingIndex != -1) {
+                val existing = currentFavorites[existingIndex]
+                val merged = favorite.copy(
+                    id = existing.id,
+                    isPinnedMobile = favorite.isPinnedMobile || existing.isPinnedMobile,
+                    isPinnedTv = favorite.isPinnedTv || existing.isPinnedTv,
+                    tvProgramUri = favorite.tvProgramUri ?: existing.tvProgramUri,
+                    isStorageTileFavorite = favorite.isStorageTileFavorite || existing.isStorageTileFavorite,
+                    showOnMainMenu = favorite.showOnMainMenu || existing.showOnMainMenu,
+                    monitorNewFiles = favorite.monitorNewFiles || existing.monitorNewFiles,
+                    backgroundNotify = favorite.backgroundNotify || existing.backgroundNotify
+                )
+                currentFavorites[existingIndex] = merged
+                saveFavorites(context, currentFavorites)
+                merged
+            } else {
+                currentFavorites.add(favorite)
+                saveFavorites(context, currentFavorites)
+                favorite
+            }
+        }
+        notifyWidget(context)
+        return persisted
+    }
+
+    fun updateItem(context: Context, updatedItem: FavoriteItem) {
+        val updated = favoritesLock.withLock {
+            val currentFavorites = getFavorites(context).toMutableList()
+            val index = currentFavorites.indexOfFirst { it.id == updatedItem.id }
+            if (index != -1) {
+                currentFavorites[index] = updatedItem
+                saveFavorites(context, currentFavorites)
+                true
+            } else {
+                false
+            }
+        }
+        if (updated) {
             notifyWidget(context)
         }
     }
 
-    fun updateItem(context: Context, updatedItem: FavoriteItem) {
-        val currentFavorites = getFavorites(context).toMutableList()
-        val index = currentFavorites.indexOfFirst { it.id == updatedItem.id }
-        if (index != -1) {
-            currentFavorites[index] = updatedItem
-            saveFavorites(context, currentFavorites)
+    fun updateItemsBatch(context: Context, updatedItems: List<FavoriteItem>) {
+        if (updatedItems.isEmpty()) return
+        val byId = updatedItems.associateBy { it.id }
+        val changed = favoritesLock.withLock {
+            val currentFavorites = getFavorites(context).toMutableList()
+            var anyModified = false
+            for (i in currentFavorites.indices) {
+                val replacement = byId[currentFavorites[i].id]
+                if (replacement != null && replacement != currentFavorites[i]) {
+                    currentFavorites[i] = replacement
+                    anyModified = true
+                }
+            }
+            if (anyModified) {
+                saveFavorites(context, currentFavorites)
+            }
+            anyModified
+        }
+        if (changed) {
             notifyWidget(context)
         }
     }
 
     fun removeFavorite(context: Context, path: String) {
-        val currentFavorites = getFavorites(context).toMutableList()
-        val toRemove = currentFavorites.filter { it.path == path }
-        val removed = currentFavorites.removeAll { it.path == path }
-        if (removed) {
-            saveFavorites(context, currentFavorites)
+        val toRemove = favoritesLock.withLock {
+            val currentFavorites = getFavorites(context).toMutableList()
+            val matching = currentFavorites.filter { it.path == path }
+            if (matching.isNotEmpty()) {
+                currentFavorites.removeAll { it.path == path }
+                saveFavorites(context, currentFavorites)
+            }
+            matching
+        }
+        if (toRemove.isNotEmpty()) {
             notifyWidget(context)
             // Trigger cleanup for pinned shortcuts / TV programs and badge state
             toRemove.forEach { item ->
@@ -200,8 +242,11 @@ object FavoritesManager {
     }
 
     fun clearAllFavorites(context: Context) {
-        val existing = getFavorites(context)
-        getPrefs(context).edit().remove(KEY_FAVORITES).apply()
+        val existing = favoritesLock.withLock {
+            val list = getFavorites(context)
+            getPrefs(context).edit().remove(KEY_FAVORITES).apply()
+            list
+        }
         notifyWidget(context)
         existing.forEach { item ->
             try {

@@ -23147,6 +23147,152 @@ Toegang tot de map is verlopen. Selecteer deze map opnieuw om de monitoring te h
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+Controleer nu
+</string>
+    <string name="fav_badge_checking">
+Controleren…
+</string>
+    <string name="fav_badge_check_none_toast">
+Alle bewaakte mappen zijn up-to-date
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+Installatie en diagnostiek
+</string>
+    <string name="fav_badge_refresh_shortcut">
+Snelkoppeling vernieuwen
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+Snelkoppeling op startscherm vernieuwd
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+Snelkoppeling bijgewerkt. Als MIUI nog steeds het oude pictogram toont, gebruik dan de UFM Favorites Home Screen Widget voor live badges.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+Launcher genegeerd pictogramupdate
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+Het startscherm van uw startscherm heeft de dynamische pictogramupdate beperkt of genegeerd. U kunt nu een nieuwe snelkoppeling vastzetten of de UFM Favorites Home Screen Widget toevoegen voor gegarandeerde live badges.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+Snelkoppeling opnieuw vastzetten
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+Uw opstartprogramma ondersteunt geen vastgezette snelkoppelingen. Gebruik in plaats daarvan de UFM Favorieten Widget.
+</string>
+    <string name="fav_badge_diag_title">
+Badge- en achtergrondconfiguratie
+</string>
+    <string name="fav_badge_diag_subtitle">
+Live gereedheidscontrole voor mapbadges en achtergrondmonitoring
+</string>
+    <string name="fav_badge_diag_status_ready">
+Klaar
+</string>
+    <string name="fav_badge_diag_status_action">
+Actie nodig
+</string>
+    <string name="fav_badge_diag_status_info">
+Info
+</string>
+    <string name="fav_badge_diag_monitored_title">
+Bewaakte mappen
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d bewaakt (%2$d achtergrond) • Elke %3$d min
+</string>
+    <string name="fav_badge_diag_monitored_none">
+Er zijn momenteel geen mappen waarin Melding bij nieuwe bestanden is ingeschakeld
+</string>
+    <string name="fav_badge_diag_last_scan">
+Laatste controle: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+Laatste controle: Nog niet uitgevoerd
+</string>
+    <string name="fav_badge_diag_notif_title">
+Meldingen en categorie
+</string>
+    <string name="fav_badge_diag_notif_ready">
+Meldingen en de categorie Favoriete map zijn ingeschakeld
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+Er is geen toestemming voor meldingen verleend (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+App-meldingen of de categorie Favoriete map zijn uitgeschakeld in de systeeminstellingen
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+Toestemming verlenen
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+Meldingsinstellingen
+</string>
+    <string name="fav_badge_diag_battery_title">
+Batterij- en achtergrondactiviteit
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM is vrijgesteld van Android-batterijoptimalisatie (onbeperkt)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+Batterijoptimalisatie is actief. Antecedentenonderzoek kan worden uitgesteld of overgeslagen
+</string>
+    <string name="fav_badge_diag_battery_btn">
+Batterij-instellingen
+</string>
+    <string name="fav_badge_diag_folders_title">
+Gereedheid voor maptoegang
+</string>
+    <string name="fav_badge_diag_folders_ready">
+Alle %1$d bewaakte map(pen) zijn leesbaar
+</string>
+    <string name="fav_badge_diag_folders_issues">
+Toegangsprobleem op: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+Schakel monitoring in van een lokale of SD/USB-favoriete map om de toegang te controleren
+</string>
+    <string name="fav_badge_diag_home_title">
+Snelkoppelingen en widgets op het startscherm
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d heeft snelkoppeling(en) vastgezet. Sommige draagraketten (zoals MIUI) cache snelkoppelingspictogrammen - voeg de UFM Favorites Home Screen Widget toe voor gegarandeerde live badges.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+Nog geen vastgezette snelkoppelingen. U kunt ook de UFM Favorites Home Screen Widget voor live badges toevoegen aan elk opstartprogramma.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Previewposters en hoofdmenutegels van Android TV worden automatisch bijgewerkt wanneer er nieuwe bestanden worden gedetecteerd.
+</string>
+    <string name="fav_badge_diag_oem_title">
+Xiaomi / MIUI &amp; OEM-instellingen
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI / Xiaomi gedetecteerd
+</string>
+    <string name="fav_badge_diag_oem_body">
+Controleer deze instellingen op Xiaomi / MIUI / HyperOS en andere apparaten met een beperkte batterijlading:\n
+• Batterijbesparing: geen beperkingen\n
+• Autostart / Autostart op de achtergrond: ingeschakeld voor UFM\n
+• Meldingen: meldingen en app-pictogrambadges toestaan; laat de categorie \"Favoriete map nieuwe bestanden\" AAN staan\n
+• Overige machtigingen: Snelkoppelingen op het startscherm toestaan\n
+• Tip: MIUI Launcher kan vastgezette snelkoppelingspictogrammen in de cache opslaan - de UFM Favorietenwidget geeft altijd live badges weer.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+Autostart / App-info
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+Open App-info
+</string>
+    <string name="fav_badge_diag_close">
+Dichtbij
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 Swipe Cleaner-modus (Image Viewer en diavoorstelling)

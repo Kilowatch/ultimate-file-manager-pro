@@ -23424,6 +23424,152 @@ Mappåtkomst upphörde. Välj den här mappen igen för att återuppta övervakn
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+Kolla nu
+</string>
+    <string name="fav_badge_checking">
+Kontroll…
+</string>
+    <string name="fav_badge_check_none_toast">
+Alla övervakade mappar är uppdaterade
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+Installation och diagnostik
+</string>
+    <string name="fav_badge_refresh_shortcut">
+Uppdatera genväg
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+Genvägen på startskärmen har uppdaterats
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+Genväg uppdaterad. Om MIUI fortfarande visar den gamla ikonen, använd UFM Favorites Home Screen Widget för live-märken.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+Launcher ignorerade ikonuppdatering
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+Startskärmen på startsidan begränsade eller ignorerade den dynamiska ikonuppdateringen. Du kan fästa en ny genväg nu eller lägga till UFM Favorites Home Screen Widget för garanterade livemärken.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+Återstift genväg
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+Startprogrammet stöder inte fästa genvägar. Använd UFM Favorites Widget istället.
+</string>
+    <string name="fav_badge_diag_title">
+Badge &amp; Bakgrundsinställningar
+</string>
+    <string name="fav_badge_diag_subtitle">
+Live beredskapskontroll för mappmärken och bakgrundsövervakning
+</string>
+    <string name="fav_badge_diag_status_ready">
+Redo
+</string>
+    <string name="fav_badge_diag_status_action">
+Åtgärd behövs
+</string>
+    <string name="fav_badge_diag_status_info">
+Info
+</string>
+    <string name="fav_badge_diag_monitored_title">
+Övervakade mappar
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d övervakad (%2$d bakgrund) • Var %3$d min
+</string>
+    <string name="fav_badge_diag_monitored_none">
+Inga mappar har för närvarande Avisering om nya filer aktiverade
+</string>
+    <string name="fav_badge_diag_last_scan">
+Senaste kontroll: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+Senaste kontroll: Inte körd ännu
+</string>
+    <string name="fav_badge_diag_notif_title">
+Meddelanden och kategori
+</string>
+    <string name="fav_badge_diag_notif_ready">
+Aviseringar och kategorin Favoritmapp är aktiverade
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+Aviseringstillstånd beviljas inte (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+Appaviseringar eller kategorin Favoritmapp är avstängda i systeminställningarna
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+Ge tillstånd
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+Aviseringsinställningar
+</string>
+    <string name="fav_badge_diag_battery_title">
+Batteri- och bakgrundsaktivitet
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM är undantaget från Android-batterioptimering (Obegränsad)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+Batterioptimering är aktiv — bakgrundskontroller kan försenas eller hoppas över
+</string>
+    <string name="fav_badge_diag_battery_btn">
+Batteriinställningar
+</string>
+    <string name="fav_badge_diag_folders_title">
+Mappåtkomstberedskap
+</string>
+    <string name="fav_badge_diag_folders_ready">
+Alla %1$d övervakade mappar är läsbara
+</string>
+    <string name="fav_badge_diag_folders_issues">
+Åtkomstproblem på: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+Aktivera övervakning på en lokal eller SD/USB-favoritmapp för att kontrollera åtkomst
+</string>
+    <string name="fav_badge_diag_home_title">
+Hemskärmsgenvägar och widget
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d fästa genväg(ar). Vissa startprogram (som MIUI) cache-genvägsikoner — lägg till UFM Favorites Home Screen Widget för garanterade livemärken.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+Inga fästa genvägar ännu. Du kan också lägga till UFM Favorites Home Screen Widget för live-märken på valfri startare.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Android TV förhandsvisningsaffischer och huvudmenyrutor uppdateras automatiskt när nya filer upptäcks.
+</string>
+    <string name="fav_badge_diag_oem_title">
+Xiaomi / MIUI &amp; OEM-inställningar
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+MIUI / Xiaomi upptäckt
+</string>
+    <string name="fav_badge_diag_oem_body">
+På Xiaomi/MIUI/HyperOS och andra batteribegränsande enheter, verifiera dessa inställningar:\n
+• Batterisparläge: Inga begränsningar\n
+• Autostart/Bakgrundsautostart: Aktiverad för UFM\n
+• Aviseringar: Tillåt aviseringar och appikonmärken; behåll kategorin \"Favoritmapp Nya filer\" PÅ\n
+• Andra behörigheter: Tillåt genvägar på startskärmen\n
+• Tips: MIUI Launcher kan cachelagra fastnade genvägsikoner — UFM Favorites Widget visar alltid livemärken.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+Autostart / App Info
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+Öppna App Info
+</string>
+    <string name="fav_badge_diag_close">
+Nära
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 Sveprensningsläge (bildvisare och bildspel)

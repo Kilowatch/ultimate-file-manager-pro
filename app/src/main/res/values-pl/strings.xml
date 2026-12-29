@@ -11266,6 +11266,152 @@ Dostęp do folderu wygasł. Re-select this folder to resume monitoring.
         <item quantity="other">%1$d new files added</item>
     </plurals>
 
+    <!-- Favorite Folder Badge Diagnostics, Check Now & Shortcut Refresh (Issue #109) -->
+    <string name="fav_badge_check_now">
+Sprawdź teraz
+</string>
+    <string name="fav_badge_checking">
+Kontrola…
+</string>
+    <string name="fav_badge_check_none_toast">
+Wszystkie monitorowane foldery są aktualne
+</string>
+    <plurals name="fav_badge_check_found_toast">
+        <item quantity="one">Found %1$d new file across monitored folders</item>
+        <item quantity="other">Found %1$d new files across monitored folders</item>
+    </plurals>
+    <string name="fav_badge_setup_btn">
+Konfiguracja i diagnostyka
+</string>
+    <string name="fav_badge_refresh_shortcut">
+Odśwież skrót
+</string>
+    <string name="fav_badge_shortcut_refreshed_toast">
+Odświeżono skrót na ekranie głównym
+</string>
+    <string name="fav_badge_shortcut_refreshed_miui_toast">
+Skrót zaktualizowany. Jeśli MIUI nadal wyświetla starą ikonę, użyj widżetu ekranu głównego UFM Ulubione, aby uzyskać aktywne odznaki.
+</string>
+    <string name="fav_badge_shortcut_repin_title">
+Program uruchamiający zignorował aktualizację ikony
+</string>
+    <string name="fav_badge_shortcut_repin_message">
+Twój program uruchamiający ekran główny ma ograniczoną szybkość lub zignorował dynamiczną aktualizację ikon. Możesz teraz przypiąć nowy skrót lub dodać widżet ekranu głównego Ulubionych UFM, aby zagwarantować odznaki na żywo.
+</string>
+    <string name="fav_badge_shortcut_repin_btn">
+Przypnij ponownie skrót
+</string>
+    <string name="fav_badge_shortcut_not_supported_toast">
+Twój program uruchamiający nie obsługuje przypiętych skrótów. Zamiast tego użyj widżetu ulubionych UFM.
+</string>
+    <string name="fav_badge_diag_title">
+Konfiguracja odznaki i tła
+</string>
+    <string name="fav_badge_diag_subtitle">
+Sprawdzanie gotowości na żywo dla identyfikatorów folderów i monitorowanie w tle
+</string>
+    <string name="fav_badge_diag_status_ready">
+Gotowy
+</string>
+    <string name="fav_badge_diag_status_action">
+Potrzebne działanie
+</string>
+    <string name="fav_badge_diag_status_info">
+Informacje
+</string>
+    <string name="fav_badge_diag_monitored_title">
+Monitorowane foldery
+</string>
+    <string name="fav_badge_diag_monitored_summary">
+%1$d monitorowany (%2$d tło) • Co %3$d min
+</string>
+    <string name="fav_badge_diag_monitored_none">
+Obecnie w żadnym folderze nie jest włączona funkcja powiadamiania o nowych plikach
+</string>
+    <string name="fav_badge_diag_last_scan">
+Ostatnie sprawdzenie: %1$s
+</string>
+    <string name="fav_badge_diag_last_scan_never">
+Ostatnia kontrola: jeszcze nie uruchomiona
+</string>
+    <string name="fav_badge_diag_notif_title">
+Powiadomienia i kategoria
+</string>
+    <string name="fav_badge_diag_notif_ready">
+Powiadomienia i kategoria Ulubione foldery są włączone
+</string>
+    <string name="fav_badge_diag_notif_missing_perm">
+Zezwolenie na powiadomienia nie zostało przyznane (Android 13+)
+</string>
+    <string name="fav_badge_diag_notif_disabled">
+Powiadomienia aplikacji lub kategoria Ulubione foldery są wyłączone w ustawieniach systemu
+</string>
+    <string name="fav_badge_diag_notif_grant_btn">
+Udziel pozwolenia
+</string>
+    <string name="fav_badge_diag_notif_settings_btn">
+Ustawienia powiadomień
+</string>
+    <string name="fav_badge_diag_battery_title">
+Aktywność baterii i tła
+</string>
+    <string name="fav_badge_diag_battery_ready">
+UFM jest zwolniony z optymalizacji baterii Androida (bez ograniczeń)
+</string>
+    <string name="fav_badge_diag_battery_restricted">
+Optymalizacja baterii jest aktywna — sprawdzanie w tle może zostać opóźnione lub pominięte
+</string>
+    <string name="fav_badge_diag_battery_btn">
+Ustawienia baterii
+</string>
+    <string name="fav_badge_diag_folders_title">
+Gotowość dostępu do folderu
+</string>
+    <string name="fav_badge_diag_folders_ready">
+Wszystkie %1$d monitorowane foldery są czytelne
+</string>
+    <string name="fav_badge_diag_folders_issues">
+Problem z dostępem na: %1$s
+</string>
+    <string name="fav_badge_diag_folders_empty">
+Włącz monitorowanie ulubionego folderu lokalnego lub SD/USB, aby sprawdzić dostęp
+</string>
+    <string name="fav_badge_diag_home_title">
+Skróty i widżety na ekranie głównym
+</string>
+    <string name="fav_badge_diag_home_mobile_ready">
+%1$d przypięte skróty. Niektóre programy uruchamiające (takie jak MIUI) mają ikony skrótów w pamięci podręcznej — dodaj widżet ekranu głównego UFM Ulubione, aby zagwarantować odznaki na żywo.
+</string>
+    <string name="fav_badge_diag_home_mobile_none">
+Nie ma jeszcze przypiętych skrótów. Możesz także dodać widżet ekranu głównego Ulubionych UFM, aby wyświetlać odznaki na żywo w dowolnym programie uruchamiającym.
+</string>
+    <string name="fav_badge_diag_home_tv_ready">
+Plakaty podglądu Android TV i kafelki menu głównego aktualizują się automatycznie po wykryciu nowych plików.
+</string>
+    <string name="fav_badge_diag_oem_title">
+Ustawienia Xiaomi / MIUI i OEM
+</string>
+    <string name="fav_badge_diag_oem_detected_badge">
+Wykryto MIUI/Xiaomi
+</string>
+    <string name="fav_badge_diag_oem_body">
+Na urządzeniach Xiaomi / MIUI / HyperOS i innych urządzeniach z ograniczonym zużyciem baterii sprawdź następujące ustawienia:\n
+ • Oszczędzanie baterii: brak ograniczeń\n
+ • Autostart / autostart w tle: włączone dla UFM\n
+ • Powiadomienia: Zezwalaj na powiadomienia i plakietki ikon aplikacji; pozostaw WŁĄCZONĄ kategorię „Folder Ulubione Nowe pliki”\n
+ • Inne uprawnienia: Zezwalaj na skróty na ekranie głównym\n
+ • Wskazówka: MIUI Launcher może buforować przypięte ikony skrótów — widżet UFM Ulubione zawsze wyświetla aktywne odznaki.
+</string>
+    <string name="fav_badge_diag_oem_autostart_btn">
+Autostart / Informacje o aplikacji
+</string>
+    <string name="fav_badge_diag_oem_appinfo_btn">
+Otwórz Informacje o aplikacji
+</string>
+    <string name="fav_badge_diag_close">
+Zamknąć
+</string>
+
     <!-- Mobile Swipe Cleaner Mode (Issue #101) -->
     <string name="backup_pref_swipe_cleaner">
 Tryb czyszczenia przesuwaniem (przeglądarka zdjęć i pokaz slajdów)

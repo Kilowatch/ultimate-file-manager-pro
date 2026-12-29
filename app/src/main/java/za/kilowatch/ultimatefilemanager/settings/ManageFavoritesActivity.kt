@@ -43,14 +43,25 @@ class ManageFavoritesActivity : AppCompatActivity() {
     private var isTv = false
     private var activeDialog: AlertDialog? = null
     private var badgeRefreshJob: Job? = null
+    private var manualCheckJob: Job? = null
     private lateinit var recyclerFavorites: RecyclerView
     private lateinit var layoutEmpty: View
     private lateinit var cardInfo: View
     private var cardBadgeInterval: View? = null
+    private var layoutBadgeIntervalRow: View? = null
     private var spinnerBadgeInterval: Spinner? = null
+    private var btnCheckNow: com.google.android.material.button.MaterialButton? = null
+    private var btnBadgeSetup: com.google.android.material.button.MaterialButton? = null
+    private var isManualChecking = false
     private var suppressIntervalCallback = false
     private lateinit var btnClearAll: View
     private lateinit var adapter: ManageFavoritesAdapter
+
+    private val badgeChangeListener = FavoriteBadgeManager.BadgeChangeListener { counts ->
+        if (!isFinishing && !isDestroyed) {
+            loadFavorites(countsOverride = counts)
+        }
+    }
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -96,11 +107,34 @@ class ManageFavoritesActivity : AppCompatActivity() {
 
         cardInfo = findViewById(R.id.cardInfo)
         cardBadgeInterval = findViewById(R.id.cardBadgeInterval)
+        layoutBadgeIntervalRow = findViewById(R.id.layoutBadgeIntervalRow)
         spinnerBadgeInterval = findViewById(R.id.spinnerBadgeInterval)
+        btnCheckNow = findViewById(R.id.btnCheckNow)
+        btnBadgeSetup = findViewById(R.id.btnBadgeSetup)
         recyclerFavorites = findViewById(R.id.recyclerFavorites)
         layoutEmpty = findViewById(R.id.layoutEmpty)
 
         setupBadgeIntervalSpinner()
+        btnCheckNow?.setOnClickListener { runManualCheckNow() }
+        btnBadgeSetup?.setOnClickListener {
+            activeDialog?.dismiss()
+            activeDialog = za.kilowatch.ultimatefilemanager.shortcuts.FavoriteBadgeDiagnosticsDialog.show(
+                context = this,
+                activity = this,
+                onRequestNotificationPermission = {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                        !FavoriteBadgeNotifier.hasRuntimeNotificationPermission(this)
+                    ) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+                onCheckNowCompleted = { counts ->
+                    if (!isFinishing && !isDestroyed) {
+                        loadFavorites(countsOverride = counts)
+                    }
+                }
+            )
+        }
 
         recyclerFavorites.layoutManager = LinearLayoutManager(this)
         adapter = ManageFavoritesAdapter(
@@ -113,7 +147,7 @@ class ManageFavoritesActivity : AppCompatActivity() {
                     favorite = favorite,
                     onRequestNotificationPermission = {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                            !FavoriteBadgeNotifier.canPostNotifications(this)
+                            !FavoriteBadgeNotifier.hasRuntimeNotificationPermission(this)
                         ) {
                             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                         }
@@ -142,6 +176,55 @@ class ManageFavoritesActivity : AppCompatActivity() {
         btn.imageTintList = whiteCsl
         btn.setOnFocusChangeListener { _, hasFocus ->
             btn.imageTintList = if (hasFocus) blackCsl else whiteCsl
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        FavoriteBadgeManager.addBadgeChangeListener(badgeChangeListener)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        FavoriteBadgeManager.removeBadgeChangeListener(badgeChangeListener)
+    }
+
+    private fun runManualCheckNow() {
+        if (isManualChecking) return
+        isManualChecking = true
+        btnCheckNow?.isEnabled = false
+        btnCheckNow?.text = getString(R.string.fav_badge_checking)
+        manualCheckJob?.cancel()
+        manualCheckJob = lifecycleScope.launch(Dispatchers.IO) {
+            try {
+                val counts = try {
+                    FavoriteBadgeManager.refreshAllMonitoredFolders(
+                        context = applicationContext,
+                        postNotifications = false
+                    )
+                } catch (_: Exception) {
+                    FavoriteBadgeManager.getAllUnseenCounts(applicationContext)
+                }
+                withContext(Dispatchers.Main) {
+                    if (isFinishing || isDestroyed) return@withContext
+                    loadFavorites(countsOverride = counts)
+                    val totalNew = counts.values.sum()
+                    val msg = if (totalNew > 0) {
+                        resources.getQuantityString(R.plurals.fav_badge_check_found_toast, totalNew, totalNew)
+                    } else {
+                        getString(R.string.fav_badge_check_none_toast)
+                    }
+                    Toast.makeText(this@ManageFavoritesActivity, msg, Toast.LENGTH_SHORT).show()
+                }
+            } finally {
+                withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) {
+                    isManualChecking = false
+                    if (!isFinishing && !isDestroyed) {
+                        btnCheckNow?.isEnabled = true
+                        btnCheckNow?.text = getString(R.string.fav_badge_check_now)
+                    }
+                }
+            }
         }
     }
 
@@ -214,7 +297,6 @@ class ManageFavoritesActivity : AppCompatActivity() {
                 }
                 if (FavoritesManager.getBadgePollIntervalMinutes(this@ManageFavoritesActivity) != selectedMinutes) {
                     FavoritesManager.setBadgePollIntervalMinutes(this@ManageFavoritesActivity, selectedMinutes)
-                    FavoriteBadgeWorker.syncSchedule(this@ManageFavoritesActivity)
                 }
             }
 
@@ -257,11 +339,16 @@ class ManageFavoritesActivity : AppCompatActivity() {
         } else {
             recyclerFavorites.visibility = View.VISIBLE
             cardInfo.visibility = View.VISIBLE
+            val hasMonitored = list.any {
+                it.monitorNewFiles &&
+                    FavoriteBadgeDiffEngine.isEligible(it.isFolder, it.isNetwork, it.isStorageTileFavorite)
+            }
             val hasBackground = list.any {
                 it.monitorNewFiles && it.backgroundNotify &&
                     FavoriteBadgeDiffEngine.isEligible(it.isFolder, it.isNetwork, it.isStorageTileFavorite)
             }
-            cardBadgeInterval?.visibility = if (hasBackground) View.VISIBLE else View.GONE
+            cardBadgeInterval?.visibility = if (hasMonitored) View.VISIBLE else View.GONE
+            layoutBadgeIntervalRow?.visibility = if (hasBackground) View.VISIBLE else View.GONE
             btnClearAll.visibility = View.VISIBLE
             layoutEmpty.visibility = View.GONE
             val counts = countsOverride ?: FavoriteBadgeManager.getAllUnseenCounts(this)
