@@ -200,7 +200,7 @@
             android:clickable="true"
             android:focusable="true"
             android:nextFocusUp="@id/cardKeepNewest"
-            android:nextFocusDown="@id/checkRememberStrategy">
+            android:nextFocusDown="@id/rowRememberStrategy">
 
             <FrameLayout
                 android:layout_width="44dp"
@@ -258,22 +258,39 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Remember Choice Checkbox -->
-    <androidx.appcompat.widget.AppCompatCheckBox
-        android:id="@+id/checkRememberStrategy"
+    <!-- Remember Choice Toggle -->
+    <LinearLayout
+        android:id="@+id/rowRememberStrategy"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/analyzer_strategy_remember"
-        android:textColor="@color/tv_button_text_selector"
-        android:textSize="13.5sp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:background="@drawable/selector_tv_button"
         android:paddingHorizontal="12dp"
         android:paddingVertical="8dp"
+        android:clickable="true"
         android:focusable="true"
         android:nextFocusUp="@id/cardKeepMostComplete"
         android:nextFocusDown="@id/btnConfirmStrategy"
-        app:buttonTint="@color/tv_button_text_selector"
-        android:layout_marginBottom="22dp" />
+        android:layout_marginBottom="22dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:text="@string/analyzer_strategy_remember"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="13.5sp"
+            android:duplicateParentState="true" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/checkRememberStrategy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false" />
+    </LinearLayout>
 
     <!-- Action Buttons -->
     <com.google.android.material.button.MaterialButton
@@ -290,7 +307,7 @@
         android:background="@drawable/selector_tv_button_yellow"
         app:backgroundTint="@null"
         android:focusable="true"
-        android:nextFocusUp="@id/checkRememberStrategy"
+        android:nextFocusUp="@id/rowRememberStrategy"
         android:nextFocusDown="@id/btnCancelStrategy"
         android:layout_marginBottom="8dp" />
 

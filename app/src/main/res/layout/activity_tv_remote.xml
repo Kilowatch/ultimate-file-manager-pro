@@ -361,7 +361,7 @@
                             app:autoSizeMaxTextSize="14sp"
                             app:cornerRadius="32dp"
                             android:elevation="4dp"
-                            android:contentDescription="OK" />
+                            android:contentDescription="@string/btn_ok" />
 
                     </FrameLayout>
 
@@ -427,7 +427,7 @@
                     android:src="@drawable/ic_volume_down"
                     app:tint="?android:attr/textColorPrimary"
                     android:background="@drawable/bg_remote_nav_btn"
-                    android:contentDescription="Volume Down"
+                    android:contentDescription="@string/cd_volume_down"
                     android:scaleType="center"
                     android:padding="12dp"
                     android:layout_marginHorizontal="10dp" />
@@ -441,7 +441,7 @@
                     android:src="@drawable/ic_volume_off"
                     app:tint="?android:attr/textColorPrimary"
                     android:background="@drawable/bg_remote_mute_btn"
-                    android:contentDescription="Mute"
+                    android:contentDescription="@string/cd_mute"
                     android:scaleType="center"
                     android:padding="12dp"
                     android:layout_marginHorizontal="10dp" />
@@ -455,7 +455,7 @@
                     android:src="@drawable/ic_add"
                     app:tint="?android:attr/textColorPrimary"
                     android:background="@drawable/bg_remote_nav_btn"
-                    android:contentDescription="Volume Up"
+                    android:contentDescription="@string/cd_volume_up"
                     android:scaleType="center"
                     android:padding="12dp"
                     android:layout_marginHorizontal="10dp" />
@@ -478,7 +478,7 @@
                     android:src="@drawable/ic_replay_10"
                     app:tint="?android:attr/textColorPrimary"
                     android:background="@drawable/bg_remote_nav_btn"
-                    android:contentDescription="Rewind"
+                    android:contentDescription="@string/cd_rewind"
                     android:scaleType="center"
                     android:padding="10dp"
                     android:layout_marginHorizontal="12dp" />
@@ -505,7 +505,7 @@
                     android:src="@drawable/ic_forward_10"
                     app:tint="?android:attr/textColorPrimary"
                     android:background="@drawable/bg_remote_nav_btn"
-                    android:contentDescription="Fast Forward"
+                    android:contentDescription="@string/cd_fast_forward"
                     android:scaleType="center"
                     android:padding="10dp"
                     android:layout_marginHorizontal="12dp" />
@@ -604,7 +604,7 @@
         android:layout_margin="20dp"
         android:src="@drawable/ic_keyboard"
         app:tint="?attr/colorOnPrimary"
-        android:contentDescription="Toggle Keyboard"
+        android:contentDescription="@string/cd_toggle_keyboard"
         app:backgroundTint="?attr/colorPrimary"
         app:fabSize="normal"
         android:elevation="8dp" />

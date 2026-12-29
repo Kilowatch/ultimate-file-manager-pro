@@ -251,17 +251,62 @@ class ChecksumDialogFragment : DialogFragment() {
             dialogView.findViewById<TextView>(R.id.txtTitle)?.text = getString(R.string.checksum_large_file_warning_title)
             dialogView.findViewById<TextView>(R.id.txtMessage)?.text = getString(R.string.checksum_large_file_warning_msg, formattedSize)
 
-            val cbDontAsk = CheckBox(requireContext()).apply {
-                text = getString(R.string.checksum_dont_ask_again)
-                setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), if (isTv) R.color.tv_text_secondary else R.color.mobile_text_secondary))
-                setPadding(0, 8, 0, 16)
+            val density = resources.displayMetrics.density
+            val cbDontAsk = com.google.android.material.materialswitch.MaterialSwitch(requireContext()).apply {
+                isClickable = false
+                isFocusable = false
+            }
+            val dontAskRow = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = (8 * density).toInt()
+                    bottomMargin = (16 * density).toInt()
+                }
+                isFocusable = true
+                isClickable = true
+                setOnClickListener { cbDontAsk.isChecked = !cbDontAsk.isChecked }
+                if (isTv) {
+                    setBackgroundResource(R.drawable.selector_tv_button)
+                    setPadding((12 * density).toInt(), (8 * density).toInt(), (12 * density).toInt(), (8 * density).toInt())
+                } else {
+                    val outValue = android.util.TypedValue()
+                    if (requireContext().theme.resolveAttribute(android.R.attr.selectableItemBackground, outValue, true)) {
+                        setBackgroundResource(outValue.resourceId)
+                    }
+                    setPadding((4 * density).toInt(), (8 * density).toInt(), (4 * density).toInt(), (8 * density).toInt())
+                }
+                addView(
+                    TextView(requireContext()).apply {
+                        text = getString(R.string.checksum_dont_ask_again)
+                        if (isTv) {
+                            setTextColor(androidx.core.content.ContextCompat.getColorStateList(requireContext(), R.color.tv_button_text_selector))
+                            isDuplicateParentStateEnabled = true
+                        } else {
+                            setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.mobile_text_secondary))
+                        }
+                    },
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginEnd = (12 * density).toInt()
+                    }
+                )
+                addView(
+                    cbDontAsk,
+                    LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                )
             }
             val rootLayout = dialogView as? LinearLayout
             val btnConfirmIndex = rootLayout?.indexOfChild(dialogView.findViewById(R.id.btnConfirm)) ?: -1
             if (btnConfirmIndex >= 0) {
-                rootLayout?.addView(cbDontAsk, btnConfirmIndex)
+                rootLayout?.addView(dontAskRow, btnConfirmIndex)
             } else {
-                rootLayout?.addView(cbDontAsk)
+                rootLayout?.addView(dontAskRow)
             }
 
             val btnConfirm = dialogView.findViewById<MaterialButton>(R.id.btnConfirm)

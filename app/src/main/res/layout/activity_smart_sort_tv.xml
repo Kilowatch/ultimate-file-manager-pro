@@ -451,7 +451,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                     </LinearLayout>
                     </LinearLayout>
@@ -507,7 +507,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                     </LinearLayout>
                     </LinearLayout>
@@ -563,7 +563,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                     </LinearLayout>
                     </LinearLayout>
@@ -619,7 +619,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                     </LinearLayout>
                     </LinearLayout>
@@ -675,7 +675,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                     </LinearLayout>
                     </LinearLayout>
@@ -731,7 +731,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                     </LinearLayout>
                     </LinearLayout>
@@ -787,7 +787,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                     </LinearLayout>
                     </LinearLayout>
@@ -851,7 +851,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -906,7 +906,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -961,7 +961,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -1016,7 +1016,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -1071,7 +1071,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -1134,7 +1134,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -1189,7 +1189,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -1244,7 +1244,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -1299,7 +1299,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -1354,7 +1354,7 @@
                             android:focusable="true"
                             android:focusableInTouchMode="false"
                             android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@null" />
+                            android:contentDescription="@string/cd_reset_filter" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -1410,7 +1410,7 @@
                         android:focusable="true"
                         android:focusableInTouchMode="false"
                         android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@null" />
+                        android:contentDescription="@string/cd_reset_filter" />
                 </LinearLayout>
             </LinearLayout>
             </LinearLayout>

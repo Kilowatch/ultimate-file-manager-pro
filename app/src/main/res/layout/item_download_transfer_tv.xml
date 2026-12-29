@@ -66,7 +66,7 @@
                 app:tint="@color/tv_text_primary"
                 android:focusable="true"
                 android:background="@drawable/selector_tv_icon_btn"
-                android:contentDescription="Pause/Resume transfer" />
+                android:contentDescription="@string/cd_pause_resume_transfer" />
 
             <ImageView
                 android:id="@+id/btnTransferMore"
@@ -90,7 +90,7 @@
                 app:tint="@color/tv_text_secondary"
                 android:focusable="true"
                 android:background="@drawable/selector_tv_icon_btn"
-                android:contentDescription="Cancel transfer" />
+                android:contentDescription="@string/cd_cancel_transfer" />
         </LinearLayout>
 
         <!-- Progress Row (Bar + Percentage) -->

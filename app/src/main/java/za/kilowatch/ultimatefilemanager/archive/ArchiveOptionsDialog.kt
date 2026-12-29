@@ -8,7 +8,6 @@ import android.widget.*
 import androidx.fragment.app.DialogFragment
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.android.material.textfield.TextInputLayout
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
@@ -76,7 +75,9 @@ class ArchiveOptionsDialog : DialogFragment() {
         
         val cgFormat = view.findViewById<com.google.android.material.chip.ChipGroup>(R.id.cgFormat)
         val edtFilename = view.findViewById<EditText>(R.id.edtFilename)
+        val rowSwitchPassword = view.findViewById<View>(R.id.rowSwitchPassword)
         val switchPassword = view.findViewById<CompoundButton>(R.id.switchPassword)
+        val rowUseCurrentFolder = view.findViewById<View>(R.id.rowUseCurrentFolder)
         val switchUseCurrentFolder = view.findViewById<CompoundButton>(R.id.switchUseCurrentFolder)
         val layoutPasswordFields = view.findViewById<View>(R.id.layoutPasswordFields)
         val edtPassword = view.findViewById<EditText>(R.id.edtPassword)
@@ -113,10 +114,19 @@ class ArchiveOptionsDialog : DialogFragment() {
             if (!selectedFormat.supportsPassword) {
                 switchPassword.isChecked = false
                 switchPassword.visibility = View.GONE
+                rowSwitchPassword?.visibility = View.GONE
                 layoutPasswordFields.visibility = View.GONE
             } else {
                 switchPassword.visibility = View.VISIBLE
+                rowSwitchPassword?.visibility = View.VISIBLE
             }
+        }
+
+        rowSwitchPassword?.setOnClickListener {
+            switchPassword.isChecked = !switchPassword.isChecked
+        }
+        rowUseCurrentFolder?.setOnClickListener {
+            switchUseCurrentFolder?.let { it.isChecked = !it.isChecked }
         }
 
         switchPassword.setOnCheckedChangeListener { _, isChecked ->

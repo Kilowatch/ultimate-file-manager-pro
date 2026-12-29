@@ -156,30 +156,41 @@
                             android:fontFamily="sans-serif-medium" />
                     </LinearLayout>
 
-                    <CheckBox
-                        android:id="@+id/chkExactSize"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:id="@+id/rowExactSize"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="@string/compress_mode_exact_size"
-                        android:textColor="@color/mobile_card_text_primary"
-                        android:textSize="15sp" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="12dp"
+                            android:text="@string/compress_mode_exact_size"
+                            android:textColor="@color/mobile_card_text_primary"
+                            android:textSize="15sp" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/chkExactSize"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/layoutExactSizeFields"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
+                        android:orientation="vertical"
                         android:visibility="gone">
 
                         <com.google.android.material.textfield.TextInputLayout
                             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="10dp"
-                            android:layout_weight="1"
                             android:hint="@string/compress_target_size_hint"
                             app:hintTextColor="@color/mobile_card_text_secondary">
 
@@ -192,12 +203,28 @@
                                 android:textColor="@color/mobile_card_text_primary" />
                         </com.google.android.material.textfield.TextInputLayout>
 
-                        <CheckBox
-                            android:id="@+id/chkTargetUnitMb"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:id="@+id/rowTargetUnitMb"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/compress_unit_mb"
-                            android:textColor="@color/mobile_card_text_primary" />
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="12dp"
+                                android:text="@string/compress_unit_mb"
+                                android:textColor="@color/mobile_card_text_primary"
+                                android:textSize="14sp" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/chkTargetUnitMb"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+                        </LinearLayout>
                     </LinearLayout>
 
                     <TextView
@@ -229,13 +256,27 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <CheckBox
-                        android:id="@+id/chkResize"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:id="@+id/rowResize"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/compress_image_resize"
-                        android:textColor="@color/mobile_card_text_primary"
-                        android:textSize="16sp" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="12dp"
+                            android:text="@string/compress_image_resize"
+                            android:textColor="@color/mobile_card_text_primary"
+                            android:textSize="16sp" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/chkResize"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/layoutResizeFields"
@@ -305,15 +346,29 @@
                             </com.google.android.material.textfield.TextInputLayout>
                         </LinearLayout>
 
-                        <CheckBox
-                            android:id="@+id/chkLockAspect"
-                            android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:id="@+id/rowLockAspect"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:checked="true"
-                            android:text="@string/compress_lock_aspect"
-                            android:textColor="@color/mobile_card_text_primary"
-                            android:textSize="14sp" />
+                            android:layout_marginTop="8dp"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="12dp"
+                                android:text="@string/compress_lock_aspect"
+                                android:textColor="@color/mobile_card_text_primary"
+                                android:textSize="14sp" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/chkLockAspect"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:checked="true" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

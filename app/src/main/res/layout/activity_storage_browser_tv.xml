@@ -90,6 +90,7 @@
                         android:src="@drawable/ic_grid_view_custom"
                         android:clickable="true"
                         android:focusable="true"
+                        android:contentDescription="@string/cd_grid_view"
                         android:background="@android:color/transparent"
                         app:tint="@color/white" />
 
@@ -101,6 +102,7 @@
                         android:src="@drawable/ic_list_view_custom"
                         android:clickable="true"
                         android:focusable="true"
+                        android:contentDescription="@string/cd_list_view"
                         android:background="@android:color/transparent"
                         app:tint="@color/white" />
                 </LinearLayout>
@@ -113,6 +115,7 @@
                     android:src="@drawable/ic_tune"
                     android:clickable="true"
                     android:focusable="true"
+                    android:contentDescription="@string/cd_manage_tiles"
                     android:background="@drawable/selector_tv_button_yellow"
                     app:tint="@color/selector_tv_button_text"
                     android:visibility="gone"

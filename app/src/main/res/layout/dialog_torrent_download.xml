@@ -122,7 +122,7 @@
                 android:src="@drawable/ic_close"
                 app:tint="@color/mobile_text_secondary"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Remove selected file" />
+                android:contentDescription="@string/cd_remove_selected_file" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

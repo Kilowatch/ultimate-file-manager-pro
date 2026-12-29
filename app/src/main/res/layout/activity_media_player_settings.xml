@@ -177,7 +177,7 @@
                                                         android:textSize="12sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchSideBySideVideo"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -239,7 +239,7 @@
                                                         android:textSize="12sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchSideBySideVideoShowControlsOnRepeat"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -301,7 +301,7 @@
                                                         android:textSize="12sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchAutoplayNext"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -362,7 +362,7 @@
                                     android:textSize="12sp" />
                             </LinearLayout>
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
+                            <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/switchAutoSkipOnError"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -424,7 +424,7 @@
                                                         android:textSize="12sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchBackgroundVideoMode"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -486,7 +486,7 @@
                                                         android:textSize="12sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchResumeAfterInterruption"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -583,7 +583,7 @@
                                                         android:textSize="12sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchMiniPlayer"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -645,7 +645,7 @@
                                     android:textSize="12sp" />
                             </LinearLayout>
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
+                            <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/switchPlayerGestures"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -707,7 +707,7 @@
                                     android:textSize="12sp" />
                             </LinearLayout>
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
+                            <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/switchPlayerButtonToasts"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -1189,7 +1189,7 @@
                                     android:textColor="@color/mobile_text_secondary"
                                     android:textSize="12sp" />
                             </LinearLayout>
-                            <com.google.android.material.switchmaterial.SwitchMaterial
+                            <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/switchMpvInterpolation"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"

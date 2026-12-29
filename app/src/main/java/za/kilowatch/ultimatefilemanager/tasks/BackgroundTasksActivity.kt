@@ -354,7 +354,7 @@ class BackgroundTasksActivity : AppCompatActivity() {
         }
 
         val cardApplyAll = view.findViewById<LinearLayout>(R.id.cardApplyAll)
-        val cbApplyAll = view.findViewById<CheckBox>(R.id.cbApplyAll)
+        val cbApplyAll = view.findViewById<android.widget.CompoundButton>(R.id.cbApplyAll)
         if (conflict.showApplyToAll) {
             cardApplyAll.visibility = View.VISIBLE
             fun syncChecked(checked: Boolean) {

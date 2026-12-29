@@ -116,19 +116,20 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginEnd="12dp"
             android:text="@string/custom_tile_show_in_picker"
-            android:textColor="@color/tv_text_primary"
+            android:textColor="@color/tv_button_text_selector"
             android:textSize="15sp"
-            android:padding="12dp" />
+            android:padding="12dp"
+            android:duplicateParentState="true" />
 
-        <androidx.appcompat.widget.SwitchCompat
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switchShowInPicker"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="12dp"
             android:focusable="false"
-            android:clickable="false"
-            android:duplicateParentState="true" />
+            android:clickable="false" />
 
     </LinearLayout>
 

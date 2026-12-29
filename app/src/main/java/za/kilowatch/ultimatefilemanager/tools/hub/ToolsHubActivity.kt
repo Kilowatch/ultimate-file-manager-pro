@@ -1,49 +1,43 @@
 package za.kilowatch.ultimatefilemanager.tools.hub
 
 import android.content.Context
-import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import za.kilowatch.ultimatefilemanager.R
-import za.kilowatch.ultimatefilemanager.scanner.DocumentScannerActivity
 import za.kilowatch.ultimatefilemanager.settings.LocaleHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
-import za.kilowatch.ultimatefilemanager.storage.StorageAnalyzerActivity
-import za.kilowatch.ultimatefilemanager.tools.audio.AudioConvertActivity
-import za.kilowatch.ultimatefilemanager.tools.audio.AudioToolsActivity
+import za.kilowatch.ultimatefilemanager.tools.common.ToolLauncher
 import za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager
-import za.kilowatch.ultimatefilemanager.tools.image.BackgroundRemoverActivity
-import za.kilowatch.ultimatefilemanager.tools.image.ImageOcrActivity
-import za.kilowatch.ultimatefilemanager.tools.image.PhotoCollageActivity
-import za.kilowatch.ultimatefilemanager.tools.image.PhotoQrScannerActivity
 import za.kilowatch.ultimatefilemanager.tools.model.SearchableTool
 import za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog
 import za.kilowatch.ultimatefilemanager.tools.model.ToolCategory
 import za.kilowatch.ultimatefilemanager.tools.model.ToolIds
 import za.kilowatch.ultimatefilemanager.tools.model.ToolSearchEngine
-import za.kilowatch.ultimatefilemanager.tools.pdf.PdfEditSignActivity
-import za.kilowatch.ultimatefilemanager.tools.pdf.PdfLockUnlockActivity
-import za.kilowatch.ultimatefilemanager.tools.pdf.PdfMergeSplitActivity
-import za.kilowatch.ultimatefilemanager.tools.pdf.PdfPageToolsActivity
-import za.kilowatch.ultimatefilemanager.tools.video.VideoToolsActivity
-import za.kilowatch.ultimatefilemanager.storage.VaultActivity
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
-import za.kilowatch.ultimatefilemanager.viewer.ExifToolsActivity
-import za.kilowatch.ultimatefilemanager.viewer.GifCreatorActivity
-import za.kilowatch.ultimatefilemanager.viewer.ImageCompressActivity
+import za.kilowatch.ultimatefilemanager.util.safeDismiss
 
 /**
  * Unified Tools Hub (Mobile + Android TV) with instant search bar, category filtering,
@@ -68,6 +62,7 @@ class ToolsHubActivity : AppCompatActivity() {
     private lateinit var layoutEmptyState: View
     private lateinit var txtEmptyMessage: TextView
     private var tvCategoryButtons: List<Pair<MaterialButton, ToolCategory?>> = emptyList()
+    private var tvOptionsDialog: AlertDialog? = null
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -113,7 +108,9 @@ class ToolsHubActivity : AppCompatActivity() {
         adapter = ToolsHubAdapter(
             isTv = isTv,
             spanCount = spanCount,
-            onTopRowFocusUp = if (isTv) { { focusActiveTvCategoryButton() } } else null
+            onTopRowFocusUp = if (isTv) { { focusActiveTvCategoryButton() } } else null,
+            onPinToggle = if (!isTv) { { tool -> togglePinTool(tool) } } else null,
+            onTvCardOptions = if (isTv) { { tool, isPinned -> showTvToolOptionsDialog(tool, isPinned) } } else null
         ) { tool -> launchTool(tool) }
         gridLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int {
@@ -142,6 +139,8 @@ class ToolsHubActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        tvOptionsDialog.safeDismiss(this)
+        tvOptionsDialog = null
         recyclerTools.adapter = null
         super.onDestroy()
     }
@@ -254,11 +253,12 @@ class ToolsHubActivity : AppCompatActivity() {
         layoutEmptyState.visibility = View.GONE
 
         val rows = mutableListOf<ToolsHubRow>()
+        val pinnedIds = ToolPreferencesManager.getPinnedToolIds(this).toSet()
 
         // When user typed a search query, preserve ToolSearchEngine relevance ordering directly
         // so an exact title match in Audio/Utility isn't buried beneath weak keyword matches in PDF.
         if (currentQuery.isNotBlank()) {
-            filtered.forEach { rows.add(ToolsHubRow.ToolCard(it)) }
+            filtered.forEach { rows.add(ToolsHubRow.ToolCard(it, isPinned = it.definition.id in pinnedIds)) }
         } else {
             // Show "Recently Used" quick section only on unfiltered "All" view
             if (selectedCategory == null) {
@@ -266,7 +266,9 @@ class ToolsHubActivity : AppCompatActivity() {
                 val recentTools = recentIds.mapNotNull { id -> allSearchableTools.firstOrNull { it.definition.id == id } }
                 if (recentTools.isNotEmpty()) {
                     rows.add(ToolsHubRow.SectionHeader(getString(R.string.tools_hub_section_recent)))
-                    recentTools.forEach { rows.add(ToolsHubRow.ToolCard(it, isRecent = true)) }
+                    recentTools.forEach {
+                        rows.add(ToolsHubRow.ToolCard(it, isRecent = true, isPinned = it.definition.id in pinnedIds))
+                    }
                 }
             }
 
@@ -282,7 +284,9 @@ class ToolsHubActivity : AppCompatActivity() {
                 val catTools = filtered.filter { it.definition.category == cat }
                 if (catTools.isNotEmpty()) {
                     rows.add(ToolsHubRow.SectionHeader(categoryTitle(cat)))
-                    catTools.forEach { rows.add(ToolsHubRow.ToolCard(it)) }
+                    catTools.forEach {
+                        rows.add(ToolsHubRow.ToolCard(it, isPinned = it.definition.id in pinnedIds))
+                    }
                 }
             }
         }
@@ -290,13 +294,106 @@ class ToolsHubActivity : AppCompatActivity() {
         val newKeys = rows.map {
             when (it) {
                 is ToolsHubRow.SectionHeader -> "H:${it.title}"
-                is ToolsHubRow.ToolCard -> "${if (it.isRecent) "R:" else "T:"}${it.tool.definition.id}"
+                is ToolsHubRow.ToolCard -> "${if (it.isRecent) "R:" else "T:"}${it.tool.definition.id}:${if (it.isPinned) "1" else "0"}"
             }
         }
         if (newKeys != lastSubmittedIds) {
             lastSubmittedIds = newKeys
             adapter.submitRows(rows)
         }
+    }
+
+    private fun togglePinTool(tool: SearchableTool) {
+        val nowPinned = ToolPreferencesManager.togglePinTool(this, tool.definition.id)
+        refreshList()
+        val msgRes = if (nowPinned) R.string.tool_pinned_toast else R.string.tool_unpinned_toast
+        Toast.makeText(this, getString(msgRes, tool.title), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showTvToolOptionsDialog(tool: SearchableTool, isPinned: Boolean) {
+        if (isFinishing || isDestroyed) return
+        tvOptionsDialog.safeDismiss(this)
+        tvOptionsDialog = null
+
+        val density = resources.displayMetrics.density
+        val dialogWidth = (650 * density).toInt()
+        val pad = (24 * density).toInt()
+        val btnHeight = (48 * density).toInt()
+        val btnGap = (10 * density).toInt()
+        val btnTextColors = ContextCompat.getColorStateList(this, R.color.tv_button_text_selector)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = ViewGroup.LayoutParams(dialogWidth, ViewGroup.LayoutParams.WRAP_CONTENT)
+            minimumWidth = dialogWidth
+            setBackgroundResource(R.drawable.bg_dialog_glass)
+            setPadding(pad, pad, pad, pad)
+        }
+
+        val titleView = TextView(this).apply {
+            text = tool.title
+            setTextColor(getColor(R.color.tv_text_primary))
+            textSize = 20f
+            typeface = Typeface.create("sans-serif-bold", Typeface.NORMAL)
+        }
+        val subtitleView = TextView(this).apply {
+            text = tool.subtitle
+            setTextColor(getColor(R.color.tv_text_secondary))
+            textSize = 14f
+            setPadding(0, (6 * density).toInt(), 0, (18 * density).toInt())
+        }
+
+        fun makeTvButton(label: String, bgRes: Int, bottomMargin: Int): Button = Button(this).apply {
+            text = label
+            isAllCaps = false
+            textSize = 15f
+            gravity = Gravity.CENTER
+            isFocusable = true
+            isClickable = true
+            setBackgroundResource(bgRes)
+            if (btnTextColors != null) setTextColor(btnTextColors)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                btnHeight
+            ).apply { this.bottomMargin = bottomMargin }
+        }
+
+        val btnOpen = makeTvButton(getString(R.string.tool_open), R.drawable.selector_tv_button_yellow, btnGap).apply {
+            typeface = Typeface.create("sans-serif-bold", Typeface.BOLD)
+        }
+        val pinLabel = getString(if (isPinned) R.string.tool_unpin_from_main_menu else R.string.tool_pin_to_main_menu)
+        val btnPin = makeTvButton(pinLabel, R.drawable.selector_tv_button, btnGap)
+        val btnCancel = makeTvButton(getString(R.string.cancel), R.drawable.selector_tv_button, 0)
+
+        root.addView(titleView)
+        root.addView(subtitleView)
+        root.addView(btnOpen)
+        root.addView(btnPin)
+        root.addView(btnCancel)
+
+        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(root)
+            .create()
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        btnOpen.setOnClickListener {
+            dialog.safeDismiss(this)
+            launchTool(tool)
+        }
+        btnPin.setOnClickListener {
+            dialog.safeDismiss(this)
+            togglePinTool(tool)
+        }
+        btnCancel.setOnClickListener { dialog.safeDismiss(this) }
+        dialog.setOnDismissListener {
+            if (tvOptionsDialog === dialog) tvOptionsDialog = null
+        }
+
+        dialog.setOnShowListener {
+            btnOpen.requestFocus()
+        }
+        tvOptionsDialog = dialog
+        dialog.show()
     }
 
     private fun categoryTitle(category: ToolCategory): String = when (category) {
@@ -316,115 +413,6 @@ class ToolsHubActivity : AppCompatActivity() {
     }
 
     private fun launchTool(tool: SearchableTool) {
-        val id = tool.definition.id
-        ToolPreferencesManager.recordToolUsed(this, id)
-        val matching = compatiblePreselected(tool)
-
-        when (id) {
-            // ── Existing / Extended Tools ──────────────────────────────────
-            ToolIds.IMG_EXACT_SIZE -> startActivity(Intent(this, ImageCompressActivity::class.java).apply {
-                putStringArrayListExtra(ImageCompressActivity.EXTRA_FILE_PATHS, matching)
-                putExtra(ImageCompressActivity.EXTRA_INITIAL_MODE, ImageCompressActivity.MODE_EXACT_SIZE)
-            })
-            ToolIds.IMG_RESIZE -> startActivity(Intent(this, ImageCompressActivity::class.java).apply {
-                putStringArrayListExtra(ImageCompressActivity.EXTRA_FILE_PATHS, matching)
-                putExtra(ImageCompressActivity.EXTRA_INITIAL_MODE, ImageCompressActivity.MODE_RESIZE)
-            })
-            ToolIds.IMG_CONVERT -> startActivity(Intent(this, ImageCompressActivity::class.java).apply {
-                putStringArrayListExtra(ImageCompressActivity.EXTRA_FILE_PATHS, matching)
-                putExtra(ImageCompressActivity.EXTRA_INITIAL_MODE, ImageCompressActivity.MODE_CONVERT)
-            })
-            ToolIds.IMG_REMOVE_LOCATION -> {
-                if (isTv) {
-                    Toast.makeText(this, R.string.tools_hub_mobile_optimized_badge, Toast.LENGTH_SHORT).show()
-                }
-                startActivity(Intent(this, ExifToolsActivity::class.java).apply {
-                    putStringArrayListExtra(ExifToolsActivity.EXTRA_FILE_PATHS, matching)
-                    putExtra(ExifToolsActivity.EXTRA_INITIAL_TAB, 1)
-                    putExtra(ExifToolsActivity.EXTRA_CLEAN_PRESET, ExifToolsActivity.PRESET_GPS_ONLY)
-                })
-            }
-            ToolIds.PDF_LOCK_UNLOCK -> startActivity(Intent(this, PdfLockUnlockActivity::class.java).apply {
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-            ToolIds.AUD_VIDEO_TO_MP3 -> startActivity(Intent(this, AudioConvertActivity::class.java).apply {
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-                putExtra(AudioConvertActivity.EXTRA_DEFAULT_FORMAT, "mp3")
-                putExtra(AudioConvertActivity.EXTRA_TITLE_OVERRIDE, getString(R.string.tool_aud_video_to_mp3_title))
-            })
-            ToolIds.AUD_CONVERT -> startActivity(Intent(this, AudioConvertActivity::class.java).apply {
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-
-            // ── PDF Suite ──────────────────────────────────────────────────
-            ToolIds.PDF_EDIT_SIGN -> startActivity(Intent(this, PdfEditSignActivity::class.java).apply {
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-            ToolIds.PDF_MERGE -> startActivity(Intent(this, PdfMergeSplitActivity::class.java).apply {
-                putExtra(PdfMergeSplitActivity.EXTRA_MODE, PdfMergeSplitActivity.MODE_MERGE)
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-            ToolIds.PDF_SPLIT -> startActivity(Intent(this, PdfMergeSplitActivity::class.java).apply {
-                putExtra(PdfMergeSplitActivity.EXTRA_MODE, PdfMergeSplitActivity.MODE_SPLIT)
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-            ToolIds.PDF_IMAGES_TO_PDF,
-            ToolIds.PDF_TO_WORD,
-            ToolIds.WORD_TO_PDF,
-            ToolIds.PDF_TO_IMAGES,
-            ToolIds.PDF_OCR_SEARCHABLE,
-            ToolIds.PDF_WATERMARK,
-            ToolIds.PDF_CROP_MARGINS,
-            ToolIds.PDF_REMOVE_BLANK,
-            ToolIds.PDF_EXTRACT_IMAGES,
-            ToolIds.MARKDOWN_TO_PDF -> startActivity(Intent(this, PdfPageToolsActivity::class.java).apply {
-                putExtra(PdfPageToolsActivity.EXTRA_TOOL_ID, id)
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-
-            // ── Image Suite ────────────────────────────────────────────────
-            ToolIds.IMG_REMOVE_BG -> startActivity(Intent(this, BackgroundRemoverActivity::class.java).apply {
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-            ToolIds.IMG_OCR_COPY_TEXT -> startActivity(Intent(this, ImageOcrActivity::class.java).apply {
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-            ToolIds.IMG_QR_SCAN -> startActivity(Intent(this, PhotoQrScannerActivity::class.java).apply {
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-            ToolIds.IMG_COLLAGE -> startActivity(Intent(this, PhotoCollageActivity::class.java).apply {
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-
-            // ── Video Suite ────────────────────────────────────────────────
-            ToolIds.VID_TRIM,
-            ToolIds.VID_JOIN,
-            ToolIds.VID_CROP,
-            ToolIds.VID_ROTATE,
-            ToolIds.VID_REMOVE_AUDIO,
-            ToolIds.VID_SPEED,
-            ToolIds.VID_TO_GIF -> startActivity(Intent(this, VideoToolsActivity::class.java).apply {
-                putExtra(VideoToolsActivity.EXTRA_TOOL_ID, id)
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-
-            // ── Audio Suite ────────────────────────────────────────────────
-            ToolIds.AUD_CUT,
-            ToolIds.AUD_JOIN,
-            ToolIds.AUD_REMOVE_SILENCE,
-            ToolIds.AUD_SPEED_PITCH,
-            ToolIds.AUD_VOICE_CLEANER -> startActivity(Intent(this, AudioToolsActivity::class.java).apply {
-                putExtra(AudioToolsActivity.EXTRA_TOOL_ID, id)
-                putStringArrayListExtra(EXTRA_PRESELECTED_PATHS, matching)
-            })
-
-            // ── Existing UFM Utilities ─────────────────────────────────────
-            ToolIds.UTIL_SCANNER -> startActivity(Intent(this, DocumentScannerActivity::class.java))
-            ToolIds.UTIL_GIF_CREATOR -> startActivity(Intent(this, GifCreatorActivity::class.java).apply {
-                putStringArrayListExtra(GifCreatorActivity.EXTRA_FILE_PATHS, matching)
-            })
-            ToolIds.UTIL_ANALYZER -> startActivity(Intent(this, StorageAnalyzerActivity::class.java))
-            ToolIds.UTIL_VAULT -> startActivity(Intent(this, VaultActivity::class.java))
-        }
+        ToolLauncher.launch(this, tool.definition.id, compatiblePreselected(tool))
     }
 }

@@ -172,16 +172,34 @@
                 </com.google.android.material.chip.ChipGroup>
             </HorizontalScrollView>
 
-            <CheckBox
-                android:id="@+id/switchPassword"
+            <LinearLayout
+                android:id="@+id/rowSwitchPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/compress_password_protect"
-                android:textColor="@color/tv_text_primary"
-                android:buttonTint="?attr/ufmFocusAccent"
-                android:focusable="true"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
                 android:background="@drawable/selector_tv_button"
-                android:padding="12dp" />
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="12dp"
+                    android:text="@string/compress_password_protect"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:duplicateParentState="true" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchPassword"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="false"
+                    android:focusable="false" />
+            </LinearLayout>
 
         </LinearLayout>
 
@@ -226,18 +244,36 @@
     </LinearLayout>
 
     <!-- Use current folder toggle -->
-    <CheckBox
-        android:id="@+id/switchUseCurrentFolder"
+    <LinearLayout
+        android:id="@+id/rowUseCurrentFolder"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/compress_use_current_folder"
-        android:textColor="@color/selector_tv_button_text"
-        android:buttonTint="?attr/ufmFocusAccent"
-        android:checked="true"
-        android:focusable="true"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
         android:background="@drawable/selector_tv_button"
-        android:padding="12dp"
-        android:layout_marginBottom="16dp" />
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:layout_marginBottom="16dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:text="@string/compress_use_current_folder"
+            android:textColor="@color/selector_tv_button_text"
+            android:duplicateParentState="true" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchUseCurrentFolder"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:clickable="false"
+            android:focusable="false" />
+    </LinearLayout>
 
     <!-- Buttons row — Compress left, Cancel right -->
     <LinearLayout

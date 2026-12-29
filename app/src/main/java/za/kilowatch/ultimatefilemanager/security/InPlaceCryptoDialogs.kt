@@ -388,7 +388,7 @@ object InPlaceCryptoDialogs {
         val imgCheckZip = view.findViewById<ImageView>(R.id.imgCheckZip)
         val imgCheckIndividual = view.findViewById<ImageView>(R.id.imgCheckIndividual)
         val cardDelete = view.findViewById<LinearLayout>(R.id.cardDeleteOriginals)
-        val chkDelete = view.findViewById<CheckBox>(R.id.chkDeleteOriginals)
+        val chkDelete = view.findViewById<android.widget.CompoundButton>(R.id.chkDeleteOriginals)
         val btnEncrypt = view.findViewById<MaterialButton>(R.id.btnEncrypt)
         val btnCancel = view.findViewById<MaterialButton>(R.id.btnCancel)
 
@@ -514,7 +514,7 @@ object InPlaceCryptoDialogs {
         val tilPasskey = view.findViewById<TextInputLayout>(R.id.tilDecryptPasskey)
         val edtPasskey = view.findViewById<TextInputEditText>(R.id.edtDecryptPasskey)
         val cardUnencrypt = view.findViewById<LinearLayout>(R.id.cardUnencryptOption)
-        val chkUnencrypt = view.findViewById<CheckBox>(R.id.chkUnencrypt)
+        val chkUnencrypt = view.findViewById<android.widget.CompoundButton>(R.id.chkUnencrypt)
         val txtUnencryptLabel = view.findViewById<TextView>(R.id.txtUnencryptLabel)
         val btnDecrypt = view.findViewById<MaterialButton>(R.id.btnDecrypt)
         val btnCancel = view.findViewById<MaterialButton>(R.id.btnCancel)

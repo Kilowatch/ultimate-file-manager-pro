@@ -558,7 +558,7 @@
                 android:nextFocusUp="@+id/seekBar"
                 android:nextFocusLeft="@+id/btnPrev"
                 android:nextFocusRight="@+id/btnPlayPause"
-                android:contentDescription="Skip back" />
+                android:contentDescription="@string/cd_skip_back" />
 
             <ImageButton
                 android:id="@+id/btnPlayPause"
@@ -573,7 +573,7 @@
                 android:nextFocusUp="@+id/seekBar"
                 android:nextFocusLeft="@+id/btnSkipBack"
                 android:nextFocusRight="@+id/btnSkipForward"
-                android:contentDescription="Play or Pause" />
+                android:contentDescription="@string/cd_play_pause" />
 
             <ImageButton
                 android:id="@+id/btnSkipForward"
@@ -588,7 +588,7 @@
                 android:nextFocusUp="@+id/seekBar"
                 android:nextFocusLeft="@+id/btnPlayPause"
                 android:nextFocusRight="@+id/btnNext"
-                android:contentDescription="Skip forward" />
+                android:contentDescription="@string/cd_skip_forward" />
 
             <ImageButton
                 android:id="@+id/btnNext"

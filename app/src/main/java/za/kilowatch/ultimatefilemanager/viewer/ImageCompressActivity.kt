@@ -50,12 +50,12 @@ class ImageCompressActivity : AppCompatActivity() {
         const val MODE_CONVERT = "convert"
     }
 
-    private var chkExactSize: android.widget.CheckBox? = null
+    private var chkExactSize: com.google.android.material.materialswitch.MaterialSwitch? = null
     private var layoutExactSizeFields: View? = null
     private var editTargetSize: android.widget.EditText? = null
-    private var chkTargetUnitMb: android.widget.CheckBox? = null
+    private var chkTargetUnitMb: com.google.android.material.materialswitch.MaterialSwitch? = null
     private var txtExactSizePngNote: TextView? = null
-    private var chkLockAspect: android.widget.CheckBox? = null
+    private var chkLockAspect: com.google.android.material.materialswitch.MaterialSwitch? = null
     private var txtSourceDims: TextView? = null
 
     private var pickerTempDir: File? = null
@@ -110,7 +110,7 @@ class ImageCompressActivity : AppCompatActivity() {
     private lateinit var layoutImageList: LinearLayout
     private lateinit var seekQuality: android.widget.SeekBar
     private lateinit var txtQualityValue: TextView
-    private lateinit var chkResize: android.widget.CheckBox
+    private lateinit var chkResize: com.google.android.material.materialswitch.MaterialSwitch
     private lateinit var layoutResizeFields: View
     private lateinit var editWidth: android.widget.EditText
     private lateinit var editHeight: android.widget.EditText
@@ -231,6 +231,19 @@ class ImageCompressActivity : AppCompatActivity() {
         chkExactSize?.setOnCheckedChangeListener { _, isChecked ->
             layoutExactSizeFields?.visibility = if (isChecked) View.VISIBLE else View.GONE
             syncQualityAndExactSizeUi()
+        }
+
+        findViewById<View?>(R.id.rowExactSize)?.setOnClickListener {
+            chkExactSize?.let { sw -> sw.isChecked = !sw.isChecked }
+        }
+        findViewById<View?>(R.id.rowTargetUnitMb)?.setOnClickListener {
+            chkTargetUnitMb?.let { sw -> sw.isChecked = !sw.isChecked }
+        }
+        findViewById<View?>(R.id.rowResize)?.setOnClickListener {
+            chkResize.isChecked = !chkResize.isChecked
+        }
+        findViewById<View?>(R.id.rowLockAspect)?.setOnClickListener {
+            chkLockAspect?.let { sw -> sw.isChecked = !sw.isChecked }
         }
 
         initialMode = intent.getStringExtra(EXTRA_INITIAL_MODE)

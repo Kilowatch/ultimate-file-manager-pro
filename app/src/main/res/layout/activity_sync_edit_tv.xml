@@ -509,16 +509,37 @@
                         </LinearLayout>
 
                         <!-- Notifications Switch -->
-                        <com.google.android.material.materialswitch.MaterialSwitch
-                            android:id="@+id/switchNotifications"
+                        <LinearLayout
+                            android:id="@+id/rowNotifications"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:layout_marginTop="16dp"
-                            android:checked="true"
-                            android:textColor="@color/tv_text_primary"
-                            android:textSize="14sp"
-                            android:text="@string/show_sync_notifications"
-                            android:focusable="true" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="6dp"
+                            android:background="@drawable/selector_tv_list_item"
+                            android:focusable="true"
+                            android:clickable="true">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="12dp"
+                                android:text="@string/show_sync_notifications"
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="14sp" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/switchNotifications"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:checked="true"
+                                android:focusable="false"
+                                android:clickable="false" />
+                        </LinearLayout>
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

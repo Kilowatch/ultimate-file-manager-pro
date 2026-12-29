@@ -214,24 +214,23 @@
             android:focusableInTouchMode="false"
             android:background="@drawable/selector_tv_storage_category_bg">
 
-            <CheckBox
-                android:id="@+id/checkIncludeNomedia"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="false"
-                android:focusable="false"
-                android:duplicateParentState="true" />
-
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
+                android:layout_marginEnd="12dp"
                 android:text="@string/empty_cleaner_toggle_nomedia"
                 android:textColor="@color/selector_tv_storage_category_text_primary"
                 android:textSize="13.5sp"
                 android:fontFamily="sans-serif-medium"
                 android:duplicateParentState="true" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/checkIncludeNomedia"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clickable="false"
+                android:focusable="false" />
         </LinearLayout>
 
         <LinearLayout
@@ -249,24 +248,23 @@
             android:focusableInTouchMode="false"
             android:background="@drawable/selector_tv_storage_category_bg">
 
-            <CheckBox
-                android:id="@+id/checkProtectStandard"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="false"
-                android:focusable="false"
-                android:duplicateParentState="true" />
-
             <TextView
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
+                android:layout_marginEnd="12dp"
                 android:text="@string/empty_cleaner_toggle_protect_standard"
                 android:textColor="@color/selector_tv_storage_category_text_primary"
                 android:textSize="13.5sp"
                 android:fontFamily="sans-serif-medium"
                 android:duplicateParentState="true" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/checkProtectStandard"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clickable="false"
+                android:focusable="false" />
         </LinearLayout>
     </LinearLayout>
 

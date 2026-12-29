@@ -197,7 +197,8 @@
         "epub_theme_sepia": "7464e26f387097b342f2e00df8c86f2d10701d5ace894665087deddb4fa76427",
         "compress_source_dims": "5fcab7b4789b43320355754271e869e160061095f62fb48f05e85b025451a1de",
         "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190",
-        "fav_badge_diag_status_info": "170322a32f3c35b2c61576a5553d352d7b3c8ae7086dab78f15fc891a28c067c"
+        "fav_badge_diag_status_info": "170322a32f3c35b2c61576a5553d352d7b3c8ae7086dab78f15fc891a28c067c",
+        "cd_shuffle": "317cb3a7efadd989cf93430f492995c8a33f10a31ea74699f2c0152bb6c3b9fb"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1543,7 +1544,9 @@
         "vid_gif_preset_3": "9d2db16e8f9effde78601c1dbe7dabd0d8488e2fa01a8b562f71a27801c2b814",
         "vid_gif_preset_4": "64bb95db97204229496081b080538136fa55879ebfd1e4236f2e5e80cacf7987",
         "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190",
-        "fav_badge_diag_status_info": "170322a32f3c35b2c61576a5553d352d7b3c8ae7086dab78f15fc891a28c067c"
+        "fav_badge_diag_status_info": "170322a32f3c35b2c61576a5553d352d7b3c8ae7086dab78f15fc891a28c067c",
+        "cd_backspace": "292fffe328d07afdaba6f7f1a135258b1b6d2586b5edc54e6e22e599dd3ec077",
+        "cd_open_manager": "ed077f3d8125d60dca1979c7133601bd187d47c73ed9975028f677e49e709942"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1676,7 +1679,8 @@
         "background_tasks_type_download": "d6eafe82359100423c93c5ce53c352c1b51ca1e699215fcec3f5c5dd9bf12d24",
         "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32",
         "media_gif_fps_label": "22173fc73ee9a3218f219cf15225231f531a5c418f0817f61582d7ab16f00702",
-        "swipe_cleaner_review_subtitle_one": "ef3c8fc9f14996f6b47f95c2e0bd371a4d5b4c40c225067de590526244b49fcd"
+        "swipe_cleaner_review_subtitle_one": "ef3c8fc9f14996f6b47f95c2e0bd371a4d5b4c40c225067de590526244b49fcd",
+        "cd_download_manager": "d6eafe82359100423c93c5ce53c352c1b51ca1e699215fcec3f5c5dd9bf12d24"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -1732,7 +1736,8 @@
         "download_batch_hint": "496b1cdc445e6d9b71a357fa50e8b46ddf0ae76a96c4fa7910a47a740bb2fd8e",
         "player_engine_mpv_pro": "a5cf9f7b9ec9bba52102b2697d0ef7679b2d5c5b9af94a880282ff2e0a7873a6",
         "player_lyrics_badge_cdg": "b74a605f1cd7d051fee36bb0e6dcf3af927bfa31e2717c50e53ce3117f0f9a14",
-        "media_gif_fps_label": "22173fc73ee9a3218f219cf15225231f531a5c418f0817f61582d7ab16f00702"
+        "media_gif_fps_label": "22173fc73ee9a3218f219cf15225231f531a5c418f0817f61582d7ab16f00702",
+        "cd_backspace": "292fffe328d07afdaba6f7f1a135258b1b6d2586b5edc54e6e22e599dd3ec077"
       },
       "strings_policy.xml": {
         "policy_play_store_url": "f492aeea982e6bef3764b81b7d33b2b1138ecf7d84cbd878dfd53e76dffdc233",
@@ -2261,7 +2266,8 @@
         "download_torrent_android_9_badge": "64ad4a7d1e33c5d57622a006710b8575ac6821fd71511c780a7619d795924b32",
         "vid_rot_90": "2da5b5c23d0135ccbe9c269a72a207b7b521156dba104a2b20321bb07de5cf1b",
         "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190",
-        "swipe_cleaner_mode_badge_active": "641a745e61969085ea5f48b22f3537f5627becb5867049d47d0395e5d9d4bf82"
+        "swipe_cleaner_mode_badge_active": "641a745e61969085ea5f48b22f3537f5627becb5867049d47d0395e5d9d4bf82",
+        "cd_backspace": "292fffe328d07afdaba6f7f1a135258b1b6d2586b5edc54e6e22e599dd3ec077"
       },
       "strings_policy.xml": {
         "policy_company": "b230a67db21b4d0319e1837d1eb41a398ef995ef38ae67b754e942fc264c6737",
@@ -2423,7 +2429,8 @@
         "epub_theme_system": "6725e7bbcd28f3a8a586fa34bf191fd72dde8b61756932cd3237c17a6f196f1a",
         "epub_theme_sepia": "7464e26f387097b342f2e00df8c86f2d10701d5ace894665087deddb4fa76427",
         "vid_rot_90": "2da5b5c23d0135ccbe9c269a72a207b7b521156dba104a2b20321bb07de5cf1b",
-        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190"
+        "vid_rot_270": "8d416338f237e625ecdcd6413928583b00ca8ba1ba4521baee9769d0bb99e190",
+        "cd_backspace": "292fffe328d07afdaba6f7f1a135258b1b6d2586b5edc54e6e22e599dd3ec077"
       },
       "strings_policy.xml": {
         "policy_contact_email": "0db175d5669fe7db35d2c597adb0b43e844eb84f3061ded107dbf4c6dd4d2b26",

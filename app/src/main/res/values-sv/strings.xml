@@ -1109,7 +1109,7 @@ Arkivikon
 Gå tillbaka
 </string>
     <string name="cd_new_folder">
-Skapa ny mapp
+Ny mapp
 </string>
     <string name="cd_view_toggle">
 Växla visningsläge
@@ -23810,6 +23810,204 @@ Ingenting raderas när du sveper åt vänster. Tryck på det röda räknemärket
 Jag förstår
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+Index nu
+</string>
+    <string name="storage_indexer_refresh_index">
+Uppdatera index
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+Skanna om denna lagring nu och ta bort raderade poster
+</string>
+    <string name="storage_indexer_pick_storage_title">
+Index nu
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+Välj en lagringsvolym att indexera eller uppdatera
+</string>
+    <string name="storage_indexer_all_storages">
+Alla förråd
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+Indexera eller uppdatera alla %1$d tillgängliga lagringsvolymer
+</string>
+    <string name="storage_indexer_already_running">
+Indexering körs redan för denna lagring
+</string>
+    <string name="storage_indexer_no_storages_available">
+Inga lokala lagringsvolymer tillgängliga att indexera
+</string>
+    <string name="storage_indexer_refresh_complete">
+Indexet har uppdaterats (%1$d filer)
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+Alla lagringsindex har uppdaterats
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+Verktyg
+</string>
+    <string name="tool_pin_to_main_menu">
+Fäst till huvudmenyn
+</string>
+    <string name="tool_unpin_from_main_menu">
+Lossa från huvudmenyn
+</string>
+    <string name="tool_pinned_toast">
+Fäste %1$s till huvudmenyn
+</string>
+    <string name="tool_unpinned_toast">
+Lossade %1$s från huvudmenyn
+</string>
+    <string name="tool_open">
+Öppna Verktyg
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+Betygsätt F-Droid
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+F-Droid-notering kommer snart! Under tiden kan du dela feedback eller stjärna UFM på GitHub.
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+Om &amp; Support
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+Rutnätsvy
+</string>
+    <string name="cd_list_view">
+Listvy
+</string>
+    <string name="cd_reset_filter">
+Återställ filter
+</string>
+    <string name="cd_shuffle">
+Blanda
+</string>
+    <string name="cd_previous">
+Tidigare
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+Spela eller pausa
+</string>
+    <string name="cd_repeat">
+Upprepa
+</string>
+    <string name="cd_fullscreen">
+Helskärm
+</string>
+    <string name="cd_mute">
+Stum
+</string>
+    <string name="cd_search_previous">
+Föregående match
+</string>
+    <string name="cd_search_next">
+Nästa match
+</string>
+    <string name="cd_search_close">
+Stäng sökning
+</string>
+    <string name="cd_volume_down">
+Sänk volymen
+</string>
+    <string name="cd_volume_up">
+Volym upp
+</string>
+    <string name="cd_rewind">
+Spola tillbaka
+</string>
+    <string name="cd_fast_forward">
+Snabbspolning
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+Växla tangentbord
+</string>
+    <string name="cd_skip_back">
+Hoppa tillbaka
+</string>
+    <string name="cd_skip_forward">
+Hoppa framåt
+</string>
+    <string name="cd_copy_md5">
+Kopiera MD5
+</string>
+    <string name="cd_copy_sha1">
+Kopiera SHA-1
+</string>
+    <string name="cd_copy_sha256">
+Kopiera SHA-256
+</string>
+    <string name="cd_edit_tags">
+Redigera taggar
+</string>
+    <string name="cd_remove_selected_file">
+Ta bort vald fil
+</string>
+    <string name="cd_pause_resume_transfer">
+Pausa eller återuppta överföringen
+</string>
+    <string name="cd_cancel_transfer">
+Avbryt överföringen
+</string>
+    <string name="cd_expand_collapse_folder">
+Expandera eller komprimera mappen
+</string>
+    <string name="cd_backspace">
+Backsteg
+</string>
+    <string name="cd_send_command">
+Skicka kommando
+</string>
+    <string name="cd_clear_all">
+Rensa alla
+</string>
+    <string name="cd_delete_selected">
+Ta bort markerade
+</string>
+    <string name="cd_clean_selected">
+Rengör valt
+</string>
+    <string name="cd_add_profile">
+Lägg till profil
+</string>
+    <string name="cd_rename_file">
+Byt namn på filen
+</string>
+    <string name="cd_sort_apps">
+Sortera appar
+</string>
+    <string name="cd_proceed">
+Fortsätta
+</string>
+    <string name="cd_download_manager">
+Ladda ner
+</string>
+    <string name="cd_open_manager">
+Öppna
+</string>
+    <string name="cd_delete_favorite">
+Ta bort favorit
+</string>
+    <string name="cd_edit_drive_name">
+Redigera enhetsnamn
+</string>
+    <string name="cd_confirm_delete">
+Bekräfta borttagning
+</string>
+    <string name="cd_review_deletions">
+Granska markerade objekt
+</string>
 </resources>
 
 

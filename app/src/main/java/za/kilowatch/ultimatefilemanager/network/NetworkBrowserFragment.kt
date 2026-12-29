@@ -23,6 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import za.kilowatch.ultimatefilemanager.ui.setAccessibleTooltip
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
@@ -2191,7 +2192,7 @@ class NetworkBrowserFragment : Fragment() {
                 val isAll = fileAdapter.isAllSelected()
                 if (btnSelectAll is ImageView) {
                     btnSelectAll.setImageResource(if (isAll) R.drawable.ic_deselect_all else R.drawable.ic_select_all)
-                    btnSelectAll.contentDescription = getString(if (isAll) R.string.action_deselect_all else R.string.action_select_all)
+                    btnSelectAll.setAccessibleTooltip(getString(if (isAll) R.string.action_deselect_all else R.string.action_select_all))
                 } else if (btnSelectAll is MaterialButton) {
                     btnSelectAll.text = if (isAll) getString(R.string.action_deselect_all) else getString(R.string.action_select_all)
                 }

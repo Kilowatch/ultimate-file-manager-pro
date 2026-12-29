@@ -23,7 +23,7 @@ import kotlinx.coroutines.launch
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager
 import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
@@ -66,7 +66,7 @@ class SettingsActivity : AppCompatActivity() {
     // Mobile Security & App Lock views
     private var layoutSectionSecurity: View? = null
     private var cardSecurityEnabled: View? = null
-    private var switchSecurityEnabled: SwitchMaterial? = null
+    private var switchSecurityEnabled: MaterialSwitch? = null
     private var txtSecurityEnabledSubtitle: TextView? = null
     private var dividerSecurityMethod: View? = null
     private var cardSecurityMethod: View? = null
@@ -83,91 +83,91 @@ class SettingsActivity : AppCompatActivity() {
     private var cardEncryptionPasskey: View? = null
     private var txtEncryptionPasskeySubtitle: TextView? = null
 
-    private lateinit var switchAnalytics: SwitchMaterial
+    private lateinit var switchAnalytics: MaterialSwitch
     private lateinit var txtAnalyticsSubtitle: TextView
 
-    private lateinit var switchCrashReport: SwitchMaterial
+    private lateinit var switchCrashReport: MaterialSwitch
     private lateinit var txtCrashReportSubtitle: TextView
 
     private var cardFossUpdateCheck: View? = null
     private var dividerFossUpdateCheck: View? = null
-    private var switchFossUpdateCheck: SwitchMaterial? = null
+    private var switchFossUpdateCheck: MaterialSwitch? = null
     private var txtFossUpdateCheckSubtitle: TextView? = null
 
     private var cardAllFilesAccess: View? = null
     private var dividerAllFilesAccess: View? = null
-    private var switchAllFilesAccess: SwitchMaterial? = null
+    private var switchAllFilesAccess: MaterialSwitch? = null
     private var txtAllFilesAccessSubtitle: TextView? = null
 
     private var cardRootAccess: View? = null
     private var dividerRootAccess: View? = null
-    private var switchRootAccess: SwitchMaterial? = null
+    private var switchRootAccess: MaterialSwitch? = null
     private var txtRootAccessSubtitle: TextView? = null
 
-    private lateinit var switchHiddenFiles: SwitchMaterial
+    private lateinit var switchHiddenFiles: MaterialSwitch
     private lateinit var txtHiddenFilesSubtitle: TextView
-    private var switchIndexIndicator: SwitchMaterial? = null
+    private var switchIndexIndicator: MaterialSwitch? = null
     private var txtIndexIndicatorSubtitle: TextView? = null
 
     private lateinit var txtMediaThumbnailsSubtitle: TextView
 
-    private lateinit var switchCacheCopy: SwitchMaterial
+    private lateinit var switchCacheCopy: MaterialSwitch
     private lateinit var txtCacheCopySubtitle: TextView
 
-    private lateinit var switchQuickTransfer: SwitchMaterial
+    private lateinit var switchQuickTransfer: MaterialSwitch
     private lateinit var txtQuickTransferSubtitle: TextView
     private var txtDownloadManagerSubtitle: TextView? = null
 
-    private lateinit var switchNetworkOpenCache: SwitchMaterial
+    private lateinit var switchNetworkOpenCache: MaterialSwitch
     private lateinit var txtNetworkOpenCacheSubtitle: TextView
-    private lateinit var switchNetworkMediaProcessCache: SwitchMaterial
+    private lateinit var switchNetworkMediaProcessCache: MaterialSwitch
     private lateinit var txtNetworkMediaProcessCacheSubtitle: TextView
     private lateinit var txtNetworkTransferThreadsSubtitle: TextView
 
-    private lateinit var switchRecycleBin: SwitchMaterial
+    private lateinit var switchRecycleBin: MaterialSwitch
     private lateinit var txtRecycleBinSubtitle: TextView
 
-    private var switchTwinWindowLayout: SwitchMaterial? = null
+    private var switchTwinWindowLayout: MaterialSwitch? = null
     private var txtTwinWindowLayoutSubtitle: TextView? = null
 
-    private var switchTwinWindowStartup: SwitchMaterial? = null
+    private var switchTwinWindowStartup: MaterialSwitch? = null
     private var txtTwinWindowStartupSubtitle: TextView? = null
 
     // Media & Player Settings (hosted in MediaPlayerSettingsActivity)
 
-    private var switchBreadcrumbs: SwitchMaterial? = null
+    private var switchBreadcrumbs: MaterialSwitch? = null
     private var txtBreadcrumbsSubtitle: TextView? = null
 
-    private var switchIconTapEditMode: SwitchMaterial? = null
+    private var switchIconTapEditMode: MaterialSwitch? = null
     private var txtIconTapEditModeSubtitle: TextView? = null
 
-    private var switchSelectionCheckbox: SwitchMaterial? = null
+    private var switchSelectionCheckbox: MaterialSwitch? = null
     private var txtSelectionCheckboxSubtitle: TextView? = null
 
-    private var switchScrollingText: SwitchMaterial? = null
+    private var switchScrollingText: MaterialSwitch? = null
     private lateinit var txtScrollingTextSubtitle: TextView
 
-    private lateinit var switchGridIndicators: SwitchMaterial
+    private lateinit var switchGridIndicators: MaterialSwitch
     private lateinit var txtGridIndicatorsSubtitle: TextView
 
-    private lateinit var switchTipJarPopup: SwitchMaterial
+    private lateinit var switchTipJarPopup: MaterialSwitch
     private lateinit var txtTipJarPopupSubtitle: TextView
 
-    private var switchLeftHandedFab: SwitchMaterial? = null
+    private var switchLeftHandedFab: MaterialSwitch? = null
     private var txtLeftHandedFabSubtitle: TextView? = null
 
-    private var switchFloatingBar: SwitchMaterial? = null
+    private var switchFloatingBar: MaterialSwitch? = null
     private var txtQuickAccessStyleSubtitle: TextView? = null
     private var cardQuickAccessEdge: View? = null
     private var txtQuickAccessEdgeSubtitle: TextView? = null
     private var cardQuickAccessEdgeHandle: View? = null
-    private var switchQuickAccessEdgeHandle: SwitchMaterial? = null
+    private var switchQuickAccessEdgeHandle: MaterialSwitch? = null
     private var cardQuickAccessHideTiles: View? = null
-    private var switchQuickAccessHideTiles: SwitchMaterial? = null
+    private var switchQuickAccessHideTiles: MaterialSwitch? = null
     private var cardFloatingBarManage: View? = null
     private var dividerQuickAccessManage: View? = null
 
-    private var switchTvBackgroundServer: SwitchMaterial? = null
+    private var switchTvBackgroundServer: MaterialSwitch? = null
     private var txtTvBackgroundServerSubtitle: TextView? = null
 
     private lateinit var cardNetworkThumbnails: View
@@ -194,7 +194,7 @@ class SettingsActivity : AppCompatActivity() {
     private var cardSearchContainer: MaterialCardView? = null
     private var edtSettingsSearch: EditText? = null
     private var btnSearchClear: ImageView? = null
-    private var switchSettingsSearch: SwitchMaterial? = null
+    private var switchSettingsSearch: MaterialSwitch? = null
     private var txtSettingsSearchSubtitle: TextView? = null
     private val originalVisibilities = HashMap<View, Int>()
 
@@ -402,7 +402,7 @@ class SettingsActivity : AppCompatActivity() {
         } else {
             cardMockUsb?.visibility = View.VISIBLE
             val cardMockUsbToggle = findViewById<View>(R.id.cardMockUsbToggle)
-            val switchMockUsb = findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.switchMockUsb)
+            val switchMockUsb = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchMockUsb)
             val rowRemount = findViewById<View>(R.id.rowRemountMockUsb)
             val btnRemount = findViewById<View>(R.id.btnRemountMockUsb)
 
@@ -481,7 +481,7 @@ class SettingsActivity : AppCompatActivity() {
 
         // Optional Delete Folder vs. Contents Only prompt toggle (default OFF)
         val cardPromptFolderOrContents = findViewById<View>(R.id.cardPromptFolderOrContents)
-        val switchPromptFolderOrContents = findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.switchPromptFolderOrContents)
+        val switchPromptFolderOrContents = findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchPromptFolderOrContents)
         val txtPromptFolderOrContentsSubtitle = findViewById<TextView>(R.id.txtPromptFolderOrContentsSubtitle)
         val promptEnabled = za.kilowatch.ultimatefilemanager.recycle.RecycleBinSettingsManager.isPromptFolderOrContentsEnabled(this)
         switchPromptFolderOrContents?.isChecked = promptEnabled
@@ -917,7 +917,7 @@ class SettingsActivity : AppCompatActivity() {
         if (za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(this)) {
             cardFolderTransitions?.visibility = android.view.View.GONE
         } else {
-            val switchFolderTransitions = findViewById<com.google.android.material.switchmaterial.SwitchMaterial?>(R.id.switchFolderTransitions)
+            val switchFolderTransitions = findViewById<com.google.android.material.materialswitch.MaterialSwitch?>(R.id.switchFolderTransitions)
             switchFolderTransitions?.isChecked = za.kilowatch.ultimatefilemanager.util.AnimationHelper.areFolderTransitionsEnabled(this)
             cardFolderTransitions?.setOnClickListener {
                 val newState = !(switchFolderTransitions?.isChecked ?: true)
@@ -1040,6 +1040,33 @@ class SettingsActivity : AppCompatActivity() {
 
         findViewById<View>(R.id.cardBackgroundTasks)?.setOnClickListener {
             startActivitySafely(za.kilowatch.ultimatefilemanager.tasks.BackgroundTasksActivity.createIntent(this))
+        }
+
+        // About & Support section rows
+        findViewById<View>(R.id.cardAbout)?.setOnClickListener {
+            startActivitySafely(Intent(this, AboutActivity::class.java))
+        }
+        findViewById<View>(R.id.cardFuelDev)?.setOnClickListener {
+            if (DeviceUtils.isAmazonDevice(this) && !za.kilowatch.ultimatefilemanager.BuildConfig.AMAZON_IAP_ENABLED) {
+                Toast.makeText(this, R.string.billing_unavailable_amazon_coming_soon, Toast.LENGTH_LONG).show()
+            } else {
+                startActivitySafely(Intent(this, za.kilowatch.ultimatefilemanager.billing.SupporterLoyaltyActivity::class.java))
+            }
+        }
+        findViewById<View>(R.id.cardReportBug)?.setOnClickListener {
+            startActivitySafely(
+                Intent(this, za.kilowatch.ultimatefilemanager.support.SupportActivity::class.java)
+                    .putExtra(za.kilowatch.ultimatefilemanager.support.SupportActivity.EXTRA_INITIAL_FORM, "bug")
+            )
+        }
+        findViewById<View>(R.id.cardHelpSupport)?.setOnClickListener {
+            startActivitySafely(Intent(this, za.kilowatch.ultimatefilemanager.support.SupportActivity::class.java))
+        }
+        findViewById<View>(R.id.cardRateUs)?.setOnClickListener {
+            startActivitySafely(Intent(this, RateUsActivity::class.java))
+        }
+        findViewById<View>(R.id.cardLegal)?.setOnClickListener {
+            za.kilowatch.ultimatefilemanager.ui.policy.PolicySelectionActivity.start(this)
         }
 
         applyListSize()
@@ -1422,8 +1449,8 @@ class SettingsActivity : AppCompatActivity() {
         val layoutRes = if (isTv) R.layout.dialog_flat_view_settings_tv else R.layout.dialog_flat_view_settings
         val dialogView = layoutInflater.inflate(layoutRes, null)
 
-        val switchSystem = dialogView.findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.switchSystemFolders)
-        val switchExpanded = dialogView.findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.switchDefaultExpanded)
+        val switchSystem = dialogView.findViewById<MaterialSwitch>(R.id.switchSystemFolders)
+        val switchExpanded = dialogView.findViewById<MaterialSwitch>(R.id.switchDefaultExpanded)
         val cardSystem = dialogView.findViewById<View>(R.id.cardSystemFolders)
         val cardExpanded = dialogView.findViewById<View>(R.id.cardDefaultExpanded)
         val btnDone = dialogView.findViewById<View>(R.id.btnDone)
@@ -2273,7 +2300,7 @@ class SettingsActivity : AppCompatActivity() {
             startActivitySafely(Intent(this, FloatingBarManageActivity::class.java))
         }
 
-        val swShowAdd = findViewById<SwitchMaterial>(R.id.switchQuickAccessShowAdd)
+        val swShowAdd = findViewById<MaterialSwitch>(R.id.switchQuickAccessShowAdd)
         findViewById<View>(R.id.cardQuickAccessShowAdd)?.setOnClickListener {
             swShowAdd?.let { it.isChecked = !it.isChecked }
         }
@@ -2281,7 +2308,7 @@ class SettingsActivity : AppCompatActivity() {
             QuickAccessManager.setShowAddButton(this, isChecked)
         }
 
-        val swEffects = findViewById<SwitchMaterial>(R.id.switchQuickAccessEffects)
+        val swEffects = findViewById<MaterialSwitch>(R.id.switchQuickAccessEffects)
         findViewById<View>(R.id.cardQuickAccessEffects)?.setOnClickListener {
             swEffects?.let { it.isChecked = !it.isChecked }
         }
@@ -2289,7 +2316,7 @@ class SettingsActivity : AppCompatActivity() {
             QuickAccessManager.setEffectsEnabled(this, isChecked)
         }
 
-        val swAutoHide = findViewById<SwitchMaterial>(R.id.switchQuickAccessAutoHide)
+        val swAutoHide = findViewById<MaterialSwitch>(R.id.switchQuickAccessAutoHide)
         findViewById<View>(R.id.cardQuickAccessAutoHide)?.setOnClickListener {
             swAutoHide?.let { it.isChecked = !it.isChecked }
         }
@@ -2414,9 +2441,9 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.cardQuickAccessAutoHide)?.visibility = View.VISIBLE
         findViewById<View>(R.id.dividerQuickAccessAutoHide)?.visibility = View.VISIBLE
 
-        findViewById<SwitchMaterial>(R.id.switchQuickAccessShowAdd)?.isChecked = QuickAccessManager.isShowAddButton(this)
-        findViewById<SwitchMaterial>(R.id.switchQuickAccessEffects)?.isChecked = QuickAccessManager.isEffectsEnabled(this)
-        findViewById<SwitchMaterial>(R.id.switchQuickAccessAutoHide)?.isChecked = QuickAccessManager.isAutoHideOnScroll(this)
+        findViewById<MaterialSwitch>(R.id.switchQuickAccessShowAdd)?.isChecked = QuickAccessManager.isShowAddButton(this)
+        findViewById<MaterialSwitch>(R.id.switchQuickAccessEffects)?.isChecked = QuickAccessManager.isEffectsEnabled(this)
+        findViewById<MaterialSwitch>(R.id.switchQuickAccessAutoHide)?.isChecked = QuickAccessManager.isAutoHideOnScroll(this)
 
         cardFloatingBarManage?.visibility = if (isEnabled) View.VISIBLE else View.GONE
         dividerQuickAccessManage?.visibility = if (isEnabled) View.VISIBLE else View.GONE
@@ -3002,7 +3029,13 @@ class SettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardGridIndicators, "settings_grid_indicators", R.drawable.ic_view_list),
             CardIcon(R.id.cardGridTextPosition, "settings_grid_text_position", R.drawable.ic_view_grid_medium),
             CardIcon(R.id.cardTipJarPopup, "settings_tip_jar_popup", R.drawable.ic_tip_jar_glow),
-            CardIcon(R.id.cardFossUpdateCheck, "settings_foss_update", R.drawable.ic_install)
+            CardIcon(R.id.cardFossUpdateCheck, "settings_foss_update", R.drawable.ic_install),
+            CardIcon(R.id.cardAbout, "settings_about", R.drawable.ic_about),
+            CardIcon(R.id.cardFuelDev, "settings_fuel_dev", R.drawable.ic_coffee),
+            CardIcon(R.id.cardReportBug, "settings_report_bug", R.drawable.ic_bug_report),
+            CardIcon(R.id.cardHelpSupport, "settings_help_support", R.drawable.ic_support),
+            CardIcon(R.id.cardRateUs, "settings_rate_us", R.drawable.ic_star),
+            CardIcon(R.id.cardLegal, "settings_legal", R.drawable.ic_policy)
         )
 
         for (card in cards) {
@@ -3144,7 +3177,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun getAllTextFromView(view: View, sb: StringBuilder) {
-        if (view is SwitchMaterial) return
+        if (view is MaterialSwitch) return
         if (view is TextView) {
             sb.append(view.text).append(" ")
         } else if (view is android.view.ViewGroup) {
@@ -3826,7 +3859,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun refreshHomeRecentFilesSettingsUi(updateOriginalVisibilities: Boolean) {
         val dividerToggle = findViewById<View?>(R.id.dividerHomeRecentFiles)
         val cardToggle = findViewById<View?>(R.id.cardHomeRecentFiles)
-        val switchToggle = findViewById<SwitchMaterial?>(R.id.switchHomeRecentFiles) ?: return
+        val switchToggle = findViewById<MaterialSwitch?>(R.id.switchHomeRecentFiles) ?: return
         val txtSubtitle = findViewById<TextView?>(R.id.txtHomeRecentFilesSubtitle)
         val dividerCount = findViewById<View?>(R.id.dividerHomeRecentFilesCount)
         val cardCount = findViewById<View?>(R.id.cardHomeRecentFilesCount)

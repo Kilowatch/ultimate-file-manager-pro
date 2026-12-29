@@ -65,5 +65,18 @@
                 android:textSize="11sp"
                 android:visibility="gone" />
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/imgPinBadge"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="top"
+            android:layout_marginStart="8dp"
+            android:clickable="false"
+            android:contentDescription="@null"
+            android:focusable="false"
+            android:src="@drawable/ic_canvas_pin"
+            android:visibility="gone"
+            app:tint="@color/tv_accent" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

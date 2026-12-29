@@ -217,6 +217,7 @@ android {
             // Google Play Billing active; Amazon IAP never used in this variant.
             buildConfigField("Boolean", "AMAZON_IAP_ENABLED", "false")
             buildConfigField("Boolean", "AMAZON_RATING_ENABLED", "false")
+            buildConfigField("Boolean", "FDROID_RATING_ENABLED", "false")
             // OneDrive (MSAL) is available on Google Play builds.
             buildConfigField("Boolean", "ONEDRIVE_ENABLED", "true")
             // Box — available on Google Play builds.
@@ -229,6 +230,7 @@ android {
             // ─── FLIP TO true ONCE YOU ARE READY TO RELEASE ON THE AMAZON APPSTORE ───
             buildConfigField("Boolean", "AMAZON_IAP_ENABLED", "true")
             buildConfigField("Boolean", "AMAZON_RATING_ENABLED", "true")
+            buildConfigField("Boolean", "FDROID_RATING_ENABLED", "false")
             // OneDrive is disabled on Amazon builds: MSAL pulls in Google Play Services
             // (com.google.android.gms:*) which Amazon's policy scanner rejects.
             buildConfigField("Boolean", "ONEDRIVE_ENABLED", "false")
@@ -244,6 +246,7 @@ android {
             // All proprietary SDKs disabled — pure open-source build.
             buildConfigField("Boolean", "AMAZON_IAP_ENABLED", "false")
             buildConfigField("Boolean", "AMAZON_RATING_ENABLED", "false")
+            buildConfigField("Boolean", "FDROID_RATING_ENABLED", "false")
             buildConfigField("Boolean", "ONEDRIVE_ENABLED", "false")
             buildConfigField("Boolean", "GOOGLE_DRIVE_ENABLED", "false")
             buildConfigField("Boolean", "DROPBOX_ENABLED", "false")

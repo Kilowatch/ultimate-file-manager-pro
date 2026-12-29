@@ -159,6 +159,7 @@
     <!-- Delete FAB -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabDeleteDuplicates"
+        android:contentDescription="@string/cd_delete_selected"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="24dp"

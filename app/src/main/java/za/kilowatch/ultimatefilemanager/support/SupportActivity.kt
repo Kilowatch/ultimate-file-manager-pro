@@ -8,7 +8,6 @@ import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -25,6 +24,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import za.kilowatch.ultimatefilemanager.BuildConfig
@@ -95,6 +95,13 @@ class SupportActivity : AppCompatActivity() {
         }
 
         setupViews()
+
+        if (savedInstanceState == null) {
+            val initialForm = intent.getStringExtra(EXTRA_INITIAL_FORM)
+            if (initialForm == "bug" || initialForm == "feature" || initialForm == "general") {
+                showForm(initialForm)
+            }
+        }
     }
 
     // ─── View Setup ─────────────────────────────────────────────
@@ -158,8 +165,8 @@ class SupportActivity : AppCompatActivity() {
             }
         }
 
-        // Remember-email checkbox — persists the preference immediately on toggle (FR-11)
-        val chkRememberEmail = findViewById<CheckBox>(R.id.chkRememberEmail)
+        // Remember-email switch — persists the preference immediately on toggle (FR-11)
+        val chkRememberEmail = findViewById<MaterialSwitch>(R.id.chkRememberEmail)
         chkRememberEmail.setOnCheckedChangeListener { _, checked ->
             if (!isApplyingRememberState) {
                 SupportEmailPrefs.setEnabled(this, checked)
@@ -303,7 +310,7 @@ class SupportActivity : AppCompatActivity() {
         val prefill = SupportEmailPrefs.isEmailRemembered(this)
         rememberedEmailValue = email
         isApplyingRememberState = true
-        findViewById<CheckBox>(R.id.chkRememberEmail).isChecked = SupportEmailPrefs.isEnabled(this)
+        findViewById<MaterialSwitch>(R.id.chkRememberEmail).isChecked = SupportEmailPrefs.isEnabled(this)
         findViewById<TextInputEditText>(R.id.edtEmail).setText(if (prefill) email else "")
         isApplyingRememberState = false
     }
@@ -569,7 +576,7 @@ class SupportActivity : AppCompatActivity() {
      * - checked + empty email     → no-op; stored email retained as-is (spec edge case)
      */
     private fun persistRememberedEmail(email: String) {
-        val checked = findViewById<CheckBox>(R.id.chkRememberEmail).isChecked
+        val checked = findViewById<MaterialSwitch>(R.id.chkRememberEmail).isChecked
         when {
             checked && email.isNotEmpty() -> SupportEmailPrefs.saveEmail(this, email)
             !checked -> SupportEmailPrefs.purge(this)
@@ -754,6 +761,7 @@ class SupportActivity : AppCompatActivity() {
         za.kilowatch.ultimatefilemanager.util.MimeTypeHelper.getOrFallback(extension)
 
     companion object {
+        const val EXTRA_INITIAL_FORM = "extra_initial_form"
         private const val SUPPORT_ENDPOINT = "https://www.kilowatch.co.za/UFM/api/support.php"
         private const val MAX_ATTACHMENT_SIZE = 10L * 1024 * 1024 // 10MB
         private const val MAX_ATTACHMENT_COUNT = 5

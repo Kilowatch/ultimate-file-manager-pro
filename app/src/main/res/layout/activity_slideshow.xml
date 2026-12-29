@@ -279,6 +279,7 @@
 
             <ImageButton
                 android:id="@+id/btnShuffle"
+                android:contentDescription="@string/cd_shuffle"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?selectableItemBackgroundBorderless"
@@ -287,6 +288,7 @@
 
             <ImageButton
                 android:id="@+id/btnPrev"
+                android:contentDescription="@string/cd_previous"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:layout_marginStart="16dp"
@@ -296,6 +298,7 @@
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/btnPlayPause"
+                android:contentDescription="@string/cd_play_pause"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="24dp"
@@ -306,6 +309,7 @@
 
             <ImageButton
                 android:id="@+id/btnNext"
+                android:contentDescription="@string/cd_next"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:background="?selectableItemBackgroundBorderless"
@@ -314,6 +318,7 @@
 
             <ImageButton
                 android:id="@+id/btnRepeat"
+                android:contentDescription="@string/cd_repeat"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginStart="16dp"

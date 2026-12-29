@@ -208,17 +208,53 @@ object NetworkFileOpener {
             ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = dp(24) })
 
-        val checkbox = CheckBox(activity).apply {
-            text = activity.getString(R.string.remember_my_choice)
-            setTextColor(textSecondary)
-            textSize = 14f
-            buttonTintList = android.content.res.ColorStateList.valueOf(textSecondary)
+        val checkbox = com.google.android.material.materialswitch.MaterialSwitch(activity).apply {
+            isClickable = false
+            isFocusable = false
         }
-        root.addView(checkbox, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
+        val rememberLabel = TextView(activity).apply {
+            text = activity.getString(R.string.remember_my_choice)
+            textSize = 14f
+            if (isTv) {
+                setTextColor(androidx.core.content.ContextCompat.getColorStateList(activity, R.color.tv_button_text_selector))
+                isDuplicateParentStateEnabled = true
+            } else {
+                setTextColor(textSecondary)
+            }
+        }
+        val rememberRow = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isClickable = true
+            isFocusable = true
+            if (isTv) {
+                setBackgroundResource(R.drawable.selector_tv_button)
+            } else {
+                val outValue = android.util.TypedValue()
+                if (activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, outValue, true)) {
+                    setBackgroundResource(outValue.resourceId)
+                }
+            }
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setOnClickListener { checkbox.isChecked = !checkbox.isChecked }
+            addView(
+                rememberLabel,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = dp(12)
+                }
+            )
+            addView(
+                checkbox,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+        root.addView(rememberRow, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
             bottomMargin = dp(16)
         })
 

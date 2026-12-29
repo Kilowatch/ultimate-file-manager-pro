@@ -345,7 +345,8 @@
                 android:background="@drawable/bg_btn_icon_frosted"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:contentDescription="@string/tip_jar_dismiss_cd">
 
                 <ImageView
                     android:layout_width="16dp"
@@ -353,7 +354,7 @@
                     android:layout_gravity="center"
                     android:src="@drawable/ic_close"
                     app:tint="@color/mobile_icon_tint"
-                    android:contentDescription="@string/tip_jar_dismiss_cd" />
+                    android:importantForAccessibility="no" />
 
             </FrameLayout>
 
@@ -418,6 +419,7 @@
                 android:src="@drawable/ic_grid_view_custom"
                 android:clickable="true"
                 android:focusable="true"
+                android:contentDescription="@string/cd_grid_view"
                 android:background="@android:color/transparent"
                 app:tint="@color/mobile_text_secondary" />
 
@@ -429,6 +431,7 @@
                 android:src="@drawable/ic_list_view_custom"
                 android:clickable="true"
                 android:focusable="true"
+                android:contentDescription="@string/cd_list_view"
                 android:background="@drawable/bg_view_toggle_item_active"
                 app:tint="@color/ufm_on_primary" />
         </LinearLayout>

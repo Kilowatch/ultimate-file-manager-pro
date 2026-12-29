@@ -1,25 +1,35 @@
 package za.kilowatch.ultimatefilemanager.tools.hub
 
+import android.content.res.ColorStateList
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.color.MaterialColors
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.tools.model.SearchableTool
+import za.kilowatch.ultimatefilemanager.ui.setAccessibleTooltip
 
 sealed class ToolsHubRow {
     data class SectionHeader(val title: String) : ToolsHubRow()
-    data class ToolCard(val tool: SearchableTool, val isRecent: Boolean = false) : ToolsHubRow()
+    data class ToolCard(
+        val tool: SearchableTool,
+        val isRecent: Boolean = false,
+        val isPinned: Boolean = false
+    ) : ToolsHubRow()
 }
 
 class ToolsHubAdapter(
     private val isTv: Boolean,
     private val spanCount: Int = 3,
     private val onTopRowFocusUp: (() -> Boolean)? = null,
+    private val onPinToggle: ((SearchableTool) -> Unit)? = null,
+    private val onTvCardOptions: ((SearchableTool, Boolean) -> Unit)? = null,
     private val onToolClicked: (SearchableTool) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -100,23 +110,68 @@ class ToolsHubAdapter(
             is ToolsHubRow.ToolCard -> {
                 val vh = holder as ToolVH
                 val tool = row.tool
+                val ctx = vh.itemView.context
                 vh.imgIcon.setImageResource(tool.definition.iconRes)
                 vh.txtTitle.text = tool.title
                 vh.txtDesc.text = tool.subtitle
                 vh.txtTvBadge?.visibility = if (isTv && !tool.definition.tvSupported) View.VISIBLE else View.GONE
                 vh.itemView.contentDescription = "${tool.title}. ${tool.subtitle}"
                 vh.itemView.setOnClickListener { onToolClicked(tool) }
-                if (isTv && onTopRowFocusUp != null) {
+
+                if (isTv) {
+                    vh.imgPinBadge?.visibility = if (row.isPinned) View.VISIBLE else View.GONE
+                    if (row.isPinned) {
+                        vh.itemView.contentDescription =
+                            "${vh.itemView.contentDescription}. ${ctx.getString(R.string.properties_attr_pinned)}"
+                    }
+                    vh.itemView.setOnLongClickListener {
+                        onTvCardOptions?.invoke(tool, row.isPinned)
+                        true
+                    }
                     vh.itemView.setOnKeyListener { _, keyCode, event ->
-                        if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-                            val pos = vh.bindingAdapterPosition
-                            if (pos != RecyclerView.NO_POSITION && isInFirstToolRow(pos)) {
-                                return@setOnKeyListener onTopRowFocusUp.invoke()
+                        if (event.action == KeyEvent.ACTION_DOWN) {
+                            when (keyCode) {
+                                KeyEvent.KEYCODE_MENU -> {
+                                    onTvCardOptions?.invoke(tool, row.isPinned)
+                                    return@setOnKeyListener true
+                                }
+                                KeyEvent.KEYCODE_DPAD_UP -> {
+                                    if (onTopRowFocusUp != null) {
+                                        val pos = vh.bindingAdapterPosition
+                                        if (pos != RecyclerView.NO_POSITION && isInFirstToolRow(pos)) {
+                                            return@setOnKeyListener onTopRowFocusUp.invoke()
+                                        }
+                                    }
+                                }
                             }
                         }
                         false
                     }
                 } else {
+                    vh.btnPinTool?.let { btnPin ->
+                        val tintColor = if (row.isPinned) {
+                            MaterialColors.getColor(
+                                btnPin,
+                                androidx.appcompat.R.attr.colorPrimary,
+                                ctx.getColor(R.color.ufm_primary)
+                            )
+                        } else {
+                            ctx.getColor(R.color.mobile_card_text_secondary)
+                        }
+                        ImageViewCompat.setImageTintList(btnPin, ColorStateList.valueOf(tintColor))
+                        btnPin.alpha = if (row.isPinned) 1.0f else 0.55f
+                        btnPin.setAccessibleTooltip(
+                            ctx.getString(
+                                if (row.isPinned) R.string.tool_unpin_from_main_menu
+                                else R.string.tool_pin_to_main_menu
+                            )
+                        )
+                        btnPin.setOnClickListener { onPinToggle?.invoke(tool) }
+                    }
+                    vh.itemView.setOnLongClickListener {
+                        onPinToggle?.invoke(tool)
+                        true
+                    }
                     vh.itemView.setOnKeyListener(null)
                 }
             }
@@ -132,5 +187,7 @@ class ToolsHubAdapter(
         val txtTitle: TextView = view.findViewById(R.id.txtToolTitle)
         val txtDesc: TextView = view.findViewById(R.id.txtToolDesc)
         val txtTvBadge: TextView? = view.findViewById(R.id.txtTvBadge)
+        val btnPinTool: ImageView? = view.findViewById(R.id.btnPinTool)
+        val imgPinBadge: ImageView? = view.findViewById(R.id.imgPinBadge)
     }
 }

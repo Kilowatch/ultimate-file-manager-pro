@@ -194,7 +194,7 @@
                             android:layout_weight="1"
                             android:orientation="vertical"
                             android:layout_marginStart="14dp"
-                            android:layout_marginEnd="8dp">
+                            android:layout_marginEnd="12dp">
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -212,7 +212,7 @@
                                 android:textSize="12sp" />
                         </LinearLayout>
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchAutoBackup"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -261,7 +261,7 @@
                             android:layout_weight="1"
                             android:orientation="vertical"
                             android:layout_marginStart="14dp"
-                            android:layout_marginEnd="8dp">
+                            android:layout_marginEnd="12dp">
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -279,14 +279,13 @@
                                 android:textSize="12sp" />
                         </LinearLayout>
 
-                        <CheckBox
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/chkBackupSettings"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checked="true"
                             android:clickable="false"
-                            android:focusable="false"
-                            android:buttonTint="?attr/colorPrimary" />
+                            android:focusable="false" />
                     </LinearLayout>
 
                     <!-- Divider -->
@@ -329,7 +328,7 @@
                             android:layout_weight="1"
                             android:orientation="vertical"
                             android:layout_marginStart="14dp"
-                            android:layout_marginEnd="8dp">
+                            android:layout_marginEnd="12dp">
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -347,14 +346,13 @@
                                 android:textSize="12sp" />
                         </LinearLayout>
 
-                        <CheckBox
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/chkBackupTheme"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checked="true"
                             android:clickable="false"
-                            android:focusable="false"
-                            android:buttonTint="?attr/colorPrimary" />
+                            android:focusable="false" />
                     </LinearLayout>
 
                 </LinearLayout>

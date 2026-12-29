@@ -1111,7 +1111,7 @@ VeryLongFileName_ProjectReport_2026_Final_v2.docx
 Назад
 </string>
     <string name="cd_new_folder">
-Створити нову папку
+Нова папка
 </string>
     <string name="cd_view_toggle">
 Перемкнути режим перегляду
@@ -23839,6 +23839,204 @@ Swipe Cleaner
 Зрозуміло
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+Індекс зараз
+</string>
+    <string name="storage_indexer_refresh_index">
+Оновити індекс
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+Перескануйте це сховище зараз і видаліть видалені записи
+</string>
+    <string name="storage_indexer_pick_storage_title">
+Індекс зараз
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+Виберіть обсяг пам’яті для індексації або оновлення
+</string>
+    <string name="storage_indexer_all_storages">
+Усі сховища
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+Проіндексуйте або оновіть усі %1$d доступні томи пам’яті
+</string>
+    <string name="storage_indexer_already_running">
+Індексування цього сховища вже запущено
+</string>
+    <string name="storage_indexer_no_storages_available">
+Немає доступних для індексування томів локального сховища
+</string>
+    <string name="storage_indexer_refresh_complete">
+Індекс оновлено (%1$d файлів)
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+Усі індекси зберігання оновлено
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+Інструменти
+</string>
+    <string name="tool_pin_to_main_menu">
+Закріпити в головному меню
+</string>
+    <string name="tool_unpin_from_main_menu">
+Відкріпити від головного меню
+</string>
+    <string name="tool_pinned_toast">
+Закріплено %1$s у головному меню
+</string>
+    <string name="tool_unpinned_toast">
+Відкріплено %1$s із головного меню
+</string>
+    <string name="tool_open">
+Відкрити інструмент
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+Оцініть на F-Droid
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+Незабаром список F-Droid! Тим часом ви можете поділитися відгуками або позначити UFM на GitHub.
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+Про та підтримку
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+Вигляд сітки
+</string>
+    <string name="cd_list_view">
+Перегляд списку
+</string>
+    <string name="cd_reset_filter">
+Скинути фільтр
+</string>
+    <string name="cd_shuffle">
+Перетасувати
+</string>
+    <string name="cd_previous">
+Попередній
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+Відтворення або пауза
+</string>
+    <string name="cd_repeat">
+Повторіть
+</string>
+    <string name="cd_fullscreen">
+Повний екран
+</string>
+    <string name="cd_mute">
+Вимкнути звук
+</string>
+    <string name="cd_search_previous">
+Попередній матч
+</string>
+    <string name="cd_search_next">
+Наступний матч
+</string>
+    <string name="cd_search_close">
+Закрити пошук
+</string>
+    <string name="cd_volume_down">
+Зменшити гучність
+</string>
+    <string name="cd_volume_up">
+Збільшити гучність
+</string>
+    <string name="cd_rewind">
+Перемотати назад
+</string>
+    <string name="cd_fast_forward">
+Швидка перемотка вперед
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+Переключити клавіатуру
+</string>
+    <string name="cd_skip_back">
+Пропустити назад
+</string>
+    <string name="cd_skip_forward">
+Пропустити вперед
+</string>
+    <string name="cd_copy_md5">
+Скопіюйте MD5
+</string>
+    <string name="cd_copy_sha1">
+Скопіюйте SHA-1
+</string>
+    <string name="cd_copy_sha256">
+Скопіюйте SHA-256
+</string>
+    <string name="cd_edit_tags">
+Редагувати теги
+</string>
+    <string name="cd_remove_selected_file">
+Видалити вибраний файл
+</string>
+    <string name="cd_pause_resume_transfer">
+Призупинити або відновити передачу
+</string>
+    <string name="cd_cancel_transfer">
+Скасувати передачу
+</string>
+    <string name="cd_expand_collapse_folder">
+Розгорнути або згорнути папку
+</string>
+    <string name="cd_backspace">
+Backspace
+</string>
+    <string name="cd_send_command">
+Відправити команду
+</string>
+    <string name="cd_clear_all">
+Очистити все
+</string>
+    <string name="cd_delete_selected">
+Видалити вибране
+</string>
+    <string name="cd_clean_selected">
+Очистити вибране
+</string>
+    <string name="cd_add_profile">
+Додати профіль
+</string>
+    <string name="cd_rename_file">
+Перейменувати файл
+</string>
+    <string name="cd_sort_apps">
+Сортувати програми
+</string>
+    <string name="cd_proceed">
+Продовжити
+</string>
+    <string name="cd_download_manager">
+Завантажити
+</string>
+    <string name="cd_open_manager">
+ВІДЧИНЕНО
+</string>
+    <string name="cd_delete_favorite">
+Видалити улюблене
+</string>
+    <string name="cd_edit_drive_name">
+Редагувати назву диска
+</string>
+    <string name="cd_confirm_delete">
+Підтвердити видалення
+</string>
+    <string name="cd_review_deletions">
+Перегляньте позначені елементи
+</string>
 </resources>
 
 

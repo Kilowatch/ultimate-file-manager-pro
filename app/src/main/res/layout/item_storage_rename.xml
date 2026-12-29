@@ -111,6 +111,7 @@
 
             <ImageView
                 android:id="@+id/btnEditDrive"
+                android:contentDescription="@string/cd_edit_drive_name"
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:layout_gravity="center"

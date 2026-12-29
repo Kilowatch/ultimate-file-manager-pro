@@ -64,6 +64,7 @@
         <!-- Sort -->
         <ImageView
             android:id="@+id/btnSortApp"
+            android:contentDescription="@string/cd_sort_apps"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:padding="8dp"

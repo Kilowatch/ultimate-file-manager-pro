@@ -22,7 +22,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import za.kilowatch.ultimatefilemanager.R
@@ -145,7 +145,7 @@ class DownloadSettingsActivity : AppCompatActivity() {
     }
 
     private fun bindConstraintsSection() {
-        val switchWifi = findViewById<SwitchMaterial>(R.id.switchWifiOnly)
+        val switchWifi = findViewById<MaterialSwitch>(R.id.switchWifiOnly)
         switchWifi.isChecked = DownloadPreferencesManager.isWifiOnly(this)
         switchWifi.setOnCheckedChangeListener { _, isChecked ->
             val policy = if (isChecked) {
@@ -156,19 +156,28 @@ class DownloadSettingsActivity : AppCompatActivity() {
             DownloadPreferencesManager.setNetworkPolicy(this, policy)
             DownloadTransferManager.reloadPreferences(this)
         }
+        findViewById<View?>(R.id.rowWifiOnly)?.setOnClickListener {
+            switchWifi.isChecked = !switchWifi.isChecked
+        }
 
-        val switchRoaming = findViewById<SwitchMaterial>(R.id.switchPauseRoaming)
+        val switchRoaming = findViewById<MaterialSwitch>(R.id.switchPauseRoaming)
         switchRoaming.isChecked = DownloadPreferencesManager.isPauseOnRoaming(this)
         switchRoaming.setOnCheckedChangeListener { _, isChecked ->
             DownloadPreferencesManager.setPauseOnRoaming(this, isChecked)
             DownloadTransferManager.reloadPreferences(this)
         }
+        findViewById<View?>(R.id.rowPauseRoaming)?.setOnClickListener {
+            switchRoaming.isChecked = !switchRoaming.isChecked
+        }
 
-        val switchCharging = findViewById<SwitchMaterial>(R.id.switchRequireCharging)
+        val switchCharging = findViewById<MaterialSwitch>(R.id.switchRequireCharging)
         switchCharging.isChecked = DownloadPreferencesManager.isRequireCharging(this)
         switchCharging.setOnCheckedChangeListener { _, isChecked ->
             DownloadPreferencesManager.setRequireCharging(this, isChecked)
             DownloadTransferManager.reloadPreferences(this)
+        }
+        findViewById<View?>(R.id.rowRequireCharging)?.setOnClickListener {
+            switchCharging.isChecked = !switchCharging.isChecked
         }
 
         val batteryThresholds = listOf(0, 15, 20, 30, 50)
@@ -186,10 +195,13 @@ class DownloadSettingsActivity : AppCompatActivity() {
     }
 
     private fun bindOrganizationSection() {
-        val switchAutoCat = findViewById<SwitchMaterial>(R.id.switchAutoCategorize)
+        val switchAutoCat = findViewById<MaterialSwitch>(R.id.switchAutoCategorize)
         switchAutoCat.isChecked = DownloadPreferencesManager.isAutoCategorizeEnabled(this)
         switchAutoCat.setOnCheckedChangeListener { _, isChecked ->
             DownloadPreferencesManager.setAutoCategorizeEnabled(this, isChecked)
+        }
+        findViewById<View?>(R.id.rowAutoCategorize)?.setOnClickListener {
+            switchAutoCat.isChecked = !switchAutoCat.isChecked
         }
 
         findViewById<MaterialButton>(R.id.btnEditCategoryRules)?.setOnClickListener {
@@ -214,16 +226,22 @@ class DownloadSettingsActivity : AppCompatActivity() {
             DownloadPreferencesManager.setDuplicatePolicy(this, dupPolicies[pos])
         }
 
-        val switchClipboard = findViewById<SwitchMaterial>(R.id.switchClipboardCapture)
+        val switchClipboard = findViewById<MaterialSwitch>(R.id.switchClipboardCapture)
         switchClipboard.isChecked = DownloadPreferencesManager.isClipboardCaptureEnabled(this)
         switchClipboard.setOnCheckedChangeListener { _, isChecked ->
             DownloadPreferencesManager.setClipboardCaptureEnabled(this, isChecked)
         }
+        findViewById<View?>(R.id.rowClipboardCapture)?.setOnClickListener {
+            switchClipboard.isChecked = !switchClipboard.isChecked
+        }
 
-        val switchAutoResume = findViewById<SwitchMaterial>(R.id.switchAutoResumeOnOpen)
+        val switchAutoResume = findViewById<MaterialSwitch>(R.id.switchAutoResumeOnOpen)
         switchAutoResume.isChecked = DownloadPreferencesManager.isAutoResumeOnOpen(this)
         switchAutoResume.setOnCheckedChangeListener { _, isChecked ->
             DownloadPreferencesManager.setAutoResumeOnOpen(this, isChecked)
+        }
+        findViewById<View?>(R.id.rowAutoResumeOnOpen)?.setOnClickListener {
+            switchAutoResume.isChecked = !switchAutoResume.isChecked
         }
     }
 

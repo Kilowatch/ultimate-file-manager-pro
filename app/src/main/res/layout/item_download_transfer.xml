@@ -37,7 +37,7 @@
                     android:layout_gravity="center"
                     android:src="@drawable/ic_download"
                     app:tint="?attr/colorPrimary"
-                    android:contentDescription="Transfer type" />
+                    android:contentDescription="@null" />
             </FrameLayout>
 
             <TextView
@@ -63,7 +63,7 @@
                 android:src="@drawable/ic_pause"
                 app:tint="?attr/colorControlNormal"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Pause/Resume transfer" />
+                android:contentDescription="@string/cd_pause_resume_transfer" />
 
             <!-- Overflow menu button -->
             <ImageView
@@ -85,7 +85,7 @@
                 android:src="@drawable/ic_close"
                 app:tint="@color/mobile_text_secondary"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Cancel transfer" />
+                android:contentDescription="@string/cd_cancel_transfer" />
         </LinearLayout>
 
         <!-- Progress Row (Bar + Percentage) -->

@@ -1,197 +1,239 @@
-# Implementation Plan: Fix Favorite Folder Notification Badge Display, Pinned Shortcut Sync & Background Setup Diagnostics (Issue #109)
+# Implementation Plan: Usability, UI Consistency & Navigation Polish Pack (6 Enhancements)
 
 ## Goals
-Resolve all root causes behind GitHub Issue #109 so that monitored local and SAF favorite folders reliably detect new files, display accurate numeric badges (`1`–`99`, `99+`) on **every** UFM Main Menu layout (including **Custom Canvas**), synchronize pinned Android home screen shortcuts without breaking on restrictive OEM launchers (such as **Xiaomi MIUI 14 / Android 13**), and give users immediate **"Check now"**, **"Refresh Shortcut"**, and **Badge & Background Setup / Diagnostics** tools across Mobile and Android TV (Google Play, Amazon, FOSS — zero new dependencies).
-
-Success criteria mapped from `.plans/spec.md`:
-- Badges render & refresh live across Modern Categorized, Custom Canvas (`MAIN_MENU_TILE` + `PINNED_FOLDER` + Custom Tile containers), Classic List, Classic Grid, Custom Tiles, and Manage Favorites.
-- Pinned shortcut reconciliation never wipes `isPinnedMobile` on MIUI/OEM launchers returning an empty pinned list; re-adding a favorite never mismatches the shortcut UUID; unpinning never clobbers monitoring flags; shortcut badge stays inside the launcher icon safe zone.
-- Immediate **Check now** scan in Manage Favorites, **Refresh Shortcut** fallback in Favorite Edit, and live **Badge & Background Setup / Diagnostics** dialog (Mobile + Android TV 3-state D-pad compliant) with safe OEM/system settings shortcuts.
-- All new/modified strings verified via `python -u translate_strings.py verify`, unit tests pass, and Mobile & TV builds succeed cleanly.
+Implement all six enhancements specified in `.plans/spec.md` across Mobile and Android TV (Google Play, Amazon Appstore, and FOSS / F-Droid flavours) with zero new third-party dependencies:
+1. **Storage Indexer Manual Refresh (`FR-01`–`FR-03`)**: Race-free **"Refresh Index"** on `StorageIndexDetailActivity` and **"Index Now / Refresh Index"** storage-picker dialog (**All Storages** or any individual available storage) on `StorageIndexerActivity` (Mobile & TV) with live progress and stale-record pruning.
+2. **Tool Shortcuts on Main Menu (`FR-04`–`FR-07`)**: Pin/unpin any of the 40 Tools Hub tools (39 on TV, excluding `util_scanner`) as first-class Main Menu tiles across all 5 Main Menu layouts, Custom Tiles, Edge Menu, and Settings Backup/Restore.
+3. **F-Droid Rating Placeholder (`FR-08`–`FR-09`)**: Replace the broken 404 F-Droid link on FOSS builds with a `BuildConfig.FDROID_RATING_ENABLED = false` placeholder across `ReviewHelper`, `RateUsActivity`, and `ReviewUiHelper`.
+4. **Settings Accessibility (`FR-10`–`FR-11`)**: Add an **About & Support** section in `SettingsActivity` (Mobile & TV) exposing About, Fuel the Developer, Report Bugs (direct form launch), Help & Support, Rate Us, and Legal & Policies.
+5. **UI Toggle Consistency (`FR-12`–`FR-15`)**: Standardize all **50** boolean option checkboxes, **134** `SwitchMaterial`, and **4** `SwitchCompat` instances onto Material 3 **`MaterialSwitch`** with verified Kotlin bindings and UFMStandard TV focusable rows, while preserving all **92** legitimate multi-select and legal consent checkboxes.
+6. **Icon Tooltips on Long-Press (`FR-16`–`FR-19`)**: Create a centralized `IconTooltipHelper` wired globally via `UfmApplication` (162 Activities + 40 DialogFragments/BottomSheets + RecyclerView inline icon buttons) with strict long-click/drag conflict protection and full XML `contentDescription` accessibility/localization cleanup.
 
 ---
 
 ## Architecture Overview
 
-```mermaid
-flowchart TD
-    UI[StorageBrowserActivity / CustomCanvas / CustomTileActivity / ManageFavoritesActivity]
-    Worker[FavoriteBadgeWorker - Periodic 15/30/60m]
-    Diag[FavoriteBadgeDiagnosticsDialog + Helper]
-    Mgr[FavoriteBadgeManager + Live Listeners + LastScanAt]
-    Diff[FavoriteBadgeDiffEngine - Pure Kotlin]
-    Notif[FavoriteBadgeNotifier - Channel Pre-Create + Full Status]
-    Home[FavoriteHomeScreenManager + FavoriteIconComposer]
-    Widget[BookmarkWidgetFactory]
-
-    UI -->|onResume / Check Now / Mark Seen| Mgr
-    Worker -->|doWork - no battery-not-low block| Mgr
-    Mgr --> Diff
-    Mgr -->|notifyListeners on Main| UI
-    Mgr -->|returns Boolean posted| Notif
-    Mgr -->|safe MIUI reconcile + updateShortcuts| Home
-    Mgr -->|notifyWidget| Widget
-    Diag -->|reads live state & folder readability| Mgr
-    Diag -->|reads permission & channel status| Notif
-    Diag -->|safe system/OEM intents| UI
-```
+### Parallel Execution & Coordination Strategy
+To prevent file-merge conflicts across the 6 tracks when executed via parallel subagents in `/implement`, work is organized into **3 waves**:
+- **Wave 0 (Setup & Foundation):** `app/build.gradle.kts` (`FDROID_RATING_ENABLED`), `strings.xml` (main + FOSS + Polish cleanup).
+- **Wave 1 (Independent Parallel Tracks):**
+  - **Track A** — Storage Indexer Refresh (indexing engine + `StorageIndexerActivity` + `StorageIndexDetailActivity`).
+  - **Track B** — Tool Shortcuts (`ToolLauncher`, `ToolPreferencesManager`, `ToolsHub*`, `MainMenuViewModeManager`, `StorageItem`, `StorageBrowserActivity`, `StorageAdapter`, `TileOrderManager`, `CustomTileActivity`, `StorageTileActionHandler`).
+  - **Track C** — F-Droid Placeholder & Settings Accessibility (`foss/ReviewHelper`, `foss/RateUsActivity`, `ReviewUiHelper`, `SupportActivity`, `SettingsActivity`, `activity_settings[_tv].xml`).
+  - **Track E** — UI Consistency Part B (non-activity XML dialogs/sheets/items + 6 programmatic Kotlin files).
+- **Wave 2 (Dependent / Coordinating Tracks):**
+  - **Track D** — UI Consistency Part A (activity XMLs + Kotlin bindings, running after Track C finishes `activity_settings[_tv].xml` and `SupportActivity.kt`).
+  - **Track F** — Icon Tooltips (`IconTooltipHelper`, `UfmApplication`, dynamic tooltip sites, and XML accessibility cleanup, running after Track B finishes `StorageBrowserActivity.kt` and Track C/D finish `activity_settings.xml`).
+- **Wave 3 (Final Verification):** Unit tests, `assembleMobileGoogleDebug`, `assembleMobileFossDebug`, and `python -u translate_strings.py verify`.
 
 ### Key Architectural Decisions
-1. **Pure-Kotlin Diagnostics Logic (`FavoriteBadgeDiagnosticsHelper.kt`):** Keep OEM detection (`isXiaomiOrMiui(manufacturer, brand, miuiVersionProp)`), status evaluation (`ReadinessStatus`: `READY`, `ACTION_NEEDED`, `INFO`), and timestamp formatting free of `android.util.Log` so they run directly under plain JUnit 4 tests alongside `FavoriteBadgeDiffEngineTest`.
-2. **Non-Destructive Mobile Shortcut Reconciliation:** In `FavoriteHomeScreenManager.reconcileMobile()`, when `ShortcutManagerCompat.getShortcuts(context, FLAG_MATCH_PINNED)` returns an **empty** list on an OEM launcher (MIUI 14 / HyperOS), do **not** clear `isPinnedMobile = false` for already-pinned favorites. Only flip `isPinnedMobile = false` when the launcher actually reports a non-empty pinned set (proving the API is functional on this launcher) OR when the user explicitly disables/unpins the shortcut. Also allow `updatePinnedShortcutBadges()` to attempt updating any favorite that is marked `isPinnedMobile == true` OR appears in the launcher's pinned set, log `updateShortcuts()` return value and `isRateLimitingActive`, and return a structured `ShortcutRefreshResult` for **Refresh Shortcut**.
-3. **Canonical `addFavorite()` Return Value & Fresh Item Re-Read:** Change `FavoritesManager.addFavorite()` to return the persisted/merged `FavoriteItem` (preserving `existing.id` on path collision) and synchronize `FavoritesManager` mutations with an internal lock. Update `FavoriteDialogHelper.showAddFavoriteDialog()` to pass `saved` (never the discarded-UUID `favorite`) to `pinOrSchedule()`, and update `FavoriteHomeScreenManager.pinShortcut()` / `disableShortcut()` to re-read the latest persisted `FavoriteItem` before mutating `isPinnedMobile` so monitoring flags are never clobbered.
-4. **Adaptive Safe-Zone Shortcut Badge Positioning:** Move `FavoriteIconComposer.drawNumericBadge()` inward into the adaptive icon safe zone (with generous margin from the 192×192 edge) so circular/squircle MIUI 14 icon masks never clip the numeric pill.
-5. **Custom Canvas Full Badge Support + Live Refresh:** Add `txtFavBadgeCount` to `item_canvas_card_shortcut.xml` and `item_canvas_card_folder.xml`, bind it in `CustomCanvasCardBinder` (both `MAIN_MENU_TILE` and `PINNED_FOLDER`, hiding during canvas edit mode), aggregate Custom Tile child badges in `CustomCanvasController.loadAllCanvasTiles()`, and call `customCanvasController?.refresh()` whenever `StorageBrowserActivity` reloads volumes or receives a live badge change notification.
-6. **Live Badge Change Listener & Hardened Background Worker:** Add a lightweight thread-safe listener registry (`addBadgeChangeListener` / `removeBadgeChangeListener`) and persisted `lastScanAt` + per-folder `lastOutcome` in `FavoriteBadgeManager`. Remove `.setRequiresBatteryNotLow(true)` from `FavoriteBadgeWorker.syncSchedule()`, add a brief initial delay (`5` seconds) only when newly enqueued so it never races `establishBaselineAsync()`, pre-create `FavoriteBadgeNotifier.CHANNEL_ID` on app startup and when background monitoring is enabled, and check both `NotificationManagerCompat.areNotificationsEnabled()` and `channel.importance != IMPORTANCE_NONE`.
+1. **Race-Free Index Refresh (Track A):**
+   - `FileIndexingService.clearIndexForStorage()` runs an async delete on `serviceScope`, so calling it immediately before `startFirstTimeIndex()` races.
+   - Instead, add `FileIndexingService.startManualRefresh(storageId, storagePath, storageType)` which runs a single serialized coroutine job per `storageId`: `firstTimeFullIndex(...)` (upserts all current files with `OnConflictStrategy.REPLACE` while streaming progress) followed by `reconcileDeletedEntries(storageId, storagePath)` (prunes stale DB rows whose files no longer exist), then updates `markStorageAsFullyIndexed(storageId)` and `saveLastIndexedAt(storageId)`.
+   - Include `reconcilingStorages.contains(storageId)` inside `IndexingRepository.isIndexing(storageId)` so manual refresh never collides with startup or WorkManager reconciliation.
+2. **Single-Source Tool Launching & Zero-Schema-Bump Backup (Track B):**
+   - Extract `ToolsHubActivity.launchTool()` into `tools/common/ToolLauncher.kt` (`buildIntent` + `launch`), eliminating any duplicated 40-tool `when` dispatch.
+   - Store `pinned_tool_ids` as a JSON array inside existing `ToolPreferencesManager.PREFS_NAME` (`tools_hub_prefs`), which is **already registered** in `SettingsBackupManager.kt:346,786` — zero backup schema bump and automatic export/import support.
+   - Reuse existing `R.drawable.ic_canvas_pin` (zero new `ic_*.xml` drawables needed).
+3. **Flavor-Consistent Placeholder Flag (Track C):**
+   - Add `buildConfigField("Boolean", "FDROID_RATING_ENABLED", "false")` to all three `store` product flavors (`google`, `amazon`, `foss`) in `app/build.gradle.kts:215-252`, mirroring `AMAZON_RATING_ENABLED` so flipping one flag enables F-Droid rating once published.
+   - Reuse existing drawables (`ic_about`, `ic_coffee`, `ic_bug_report`, `ic_support`, `ic_star`, `ic_policy`) in Settings' new `layoutSectionAboutSupport` section.
+4. **Material 3 `MaterialSwitch` Standard + TV Focusable-Row Pattern (Tracks D & E):**
+   - Standardize all boolean option controls onto `com.google.android.material.materialswitch.MaterialSwitch` (matching `Theme.Material3Expressive.DayNight.NoActionBar` / `Theme.Material3.DayNight.NoActionBar`).
+   - Update Kotlin `findViewById` types to `MaterialSwitch` (or `CompoundButton` where shared across layouts) to guarantee zero `ClassCastException`s.
+   - On Android TV, wrap every switch in a focusable parent row (`selector_tv_button` / `attachTvSettingsRowFocus`) with `android:focusable="false"` and `android:clickable="false"` on the switch itself, toggled via the parent row's click listener.
+   - **Zero-Clipping Layout Rule:** Because `MaterialSwitch` (`~52dp` wide, `48dp` min touch height) is larger than `CheckBox`, every converted toggle row MUST use a clean horizontal `LinearLayout` (`MATCH_PARENT`, `WRAP_CONTENT`, `gravity="center_vertical"`) with the label `TextView` at `layout_width="0dp" layout_weight="1" layout_marginEnd="12dp"` (allowing multi-line wrap, no forced `singleLine="true"`) and `MaterialSwitch` at `layout_width="wrap_content" layout_height="wrap_content"` with no restrictive `maxWidth`/`maxHeight` or `clipChildren` clipping the thumb/track. Compact inline checkboxes like `chkTargetUnitMb` (next to `editTargetSize` in `activity_image_compress[_tv].xml`) and all 6 programmatic Kotlin toggles must be placed on their own clean unclipped row or given full unclipped width so neither text nor toggle is ever cut off.
+5. **Zero-Boilerplate Global Tooltip Attachment — Mobile Only (Track F):**
+   - Because `minSdk = 26`, native `View.setTooltipText` (via `TooltipCompat.setTooltipText`) is universally supported.
+   - Gate `IconTooltipHelper` to **Mobile devices only** (`if (DeviceUtils.isTvDevice(context)) return`) so holding OK slightly too long on an Android TV remote never suppresses a click.
+   - Hook `IconTooltipHelper.attachTooltips(decorView)` inside `UfmApplication.onActivityCreated`'s `mainHandler.post` (unconditionally on mobile, outside `if (shouldPaintRoot)`) and attach `FragmentLifecycleCallbacks.onFragmentViewCreated` on every `FragmentActivity`.
+   - Enforce strict safety invariants in `IconTooltipHelper`:
+     - Only attach when `view.isClickable && !view.isLongClickable && view.tooltipText == null` and `view.contentDescription` is non-blank.
+     - Only target icon-only views: `ImageButton`, `FloatingActionButton`, `Button`/`MaterialButton` with `text.isNullOrBlank()`, clickable `ImageView`, or clickable single-`ImageView` `FrameLayout` wrappers.
+     - Skip `0dp` `GONE` compat stubs and explicit `excludeIds` (`R.id.dividerHandle`).
+     - For `RecyclerView`s, attach a tagged-once `OnChildAttachStateChangeListener` that traverses **children inside** each attached item view (never the item root itself!) so inline icon buttons get tooltips without interfering with row long-press multi-select or tab drag.
 
 ---
 
 ## Files to Create
 
-### 1. `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeDiagnosticsHelper.kt`
-- **What:** Pure-Kotlin diagnostics evaluator and OEM detection helper (zero `android.util.Log` imports for plain-JUnit 4 compatibility).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolLauncher.kt`
+- **What:** Centralized launcher for all 40 Tools Hub tools (`ToolCatalog`).
 - **Key details:**
-  - `enum class ReadinessStatus { READY, ACTION_NEEDED, INFO }`
-  - `data class DiagnosticsInput(...)` & `data class DiagnosticsReport(...)` evaluating:
-    1. Monitored folders summary (`monitoredCount`, `backgroundCount`, `pollIntervalMinutes`, `lastScanAtMs`)
-    2. Notifications (`canPost`, `notificationsEnabled`, `channelEnabled`, `isApi33Plus`)
-    3. Battery optimization (`isIgnoringBatteryOptimizations`)
-    4. Folder readability (`readableCount`, `unreadableLabels`, `safRevokedLabels`)
-    5. Home screen presence (`pinnedCount`, `isTv`, `isMiuiOrXiaomi`, `isPinSupported`)
-  - `fun isXiaomiOrMiui(manufacturer: String, brand: String, miuiVersion: String = ""): Boolean`
-  - `fun evaluate(input: DiagnosticsInput): DiagnosticsReport`
-  - `fun shouldPreservePinnedFlagOnEmptyReconcile(reportedPinnedIds: Set<String>, existingPinnedCount: Int): Boolean` (pure helper unit-tested directly and reused by `FavoriteHomeScreenManager.reconcileMobile`).
+  - `fun buildIntent(context: Context, toolId: String, preselectedPaths: ArrayList<String> = arrayListOf()): Intent?`
+  - `fun launch(context: Context, toolId: String, preselectedPaths: ArrayList<String> = arrayListOf()): Boolean` — calls `ToolPreferencesManager.recordToolUsed(context, toolId)`, displays the TV mobile-optimized toast for `ToolIds.IMG_REMOVE_LOCATION`, and starts the Activity.
+  - Pure `toolId -> Intent` routing extracted verbatim from `ToolsHubActivity.kt:336-429`.
 
-### 2. `app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteBadgeDiagnosticsDialog.kt`
-- **What:** UFMStandard glass dialog controller (Mobile + Android TV) displaying live Badge & Background Setup / Diagnostics, quick-open system/OEM setting actions, and MIUI/Xiaomi + Favorites Widget tips.
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/IconTooltipHelper.kt`
+- **What:** Centralized, non-destructive long-press tooltip utility for all icon-only buttons.
 - **Key details:**
-  - Inflates `R.layout.dialog_favorite_badge_diagnostics` (Mobile) or `R.layout.dialog_favorite_badge_diagnostics_tv` (TV), uses `MaterialAlertDialogBuilder(context, R.style.UFM_Dialog)` + transparent window background + embedded buttons (never `.setPositiveButton()`).
-  - Loads folder readability & live status off the main thread (`Dispatchers.IO`), updates status pills/icons on `Dispatchers.Main` with `ColorblindPalette` + high-contrast colors.
-  - Safe intent launchers with `try/catch` + `resolveActivity` fallbacks to `Settings.ACTION_APPLICATION_DETAILS_SETTINGS`:
-    - Notification channel settings (`Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS` on API 26+, fallback `ACTION_APP_NOTIFICATION_SETTINGS`) or runtime `POST_NOTIFICATIONS` callback.
-    - Battery optimization settings (`Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` / App Info fallback).
-    - Best-effort MIUI/Xiaomi Autostart (`com.miui.securitycenter` / `AutoStartManagementActivity`) & MIUI Power/Battery settings, falling back cleanly to App Info on non-MIUI devices or if blocked.
-  - Adapts automatically for Android TV (hides mobile-only MIUI/pinned-shortcut tips, shows TV Preview Channel status, ensures initial D-pad focus and vertical scrollbar navigation).
+  - `fun attachTooltips(root: View?, excludeIds: Set<Int> = DEFAULT_EXCLUDED_IDS)` — single-pass traversal attaching `TooltipCompat.setTooltipText(view, label)` to qualifying icon-only clickable views, plus installing a tagged-once `RecyclerView.OnChildAttachStateChangeListener` for inline item icon buttons (skipping item root views).
+  - `fun View.setAccessibleTooltip(text: CharSequence?)` — extension function that sets `this.contentDescription = text` and, if `!this.isLongClickable`, calls `TooltipCompat.setTooltipText(this, text)` (used at all dynamic label sites).
+  - `DEFAULT_EXCLUDED_IDS = setOf(R.id.dividerHandle)` — protects touch-drag views whose `isLongClickable` is `false`.
+  - Pure helper predicate `internal fun isQualifyingIconControl(...)` testable in JVM unit tests.
 
-### 3. `app/src/main/res/layout/dialog_favorite_badge_diagnostics.xml`
-- **What:** Mobile `UFMStandard` glass dialog layout (`bg_dialog_glass`, compact frosted header, `NestedScrollView` with `scrollbars="vertical"`, `fadeScrollbars="true"`, `fillViewport="true"`, glass status cards with action buttons, OEM/MIUI tips card, and embedded "Check now" + "Close" buttons).
-
-### 4. `app/src/main/res/layout/dialog_favorite_badge_diagnostics_tv.xml`
-- **What:** Android TV `UFMStandard` glass dialog layout (`layout_width="650dp"`, `bg_dialog_glass`, `NestedScrollView` with `scrollbars="vertical"`, `fadeScrollbars="true"`, `fillViewport="true"`, 3-state D-pad focusable action rows using `selector_tv_button` / `selector_tv_button_yellow`, `app:backgroundTint="@null"`, `tv_button_text_selector`, crisp white unfocused text, yellow focus + dark text).
-
-### 5. `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeDiagnosticsHelperTest.kt`
-- **What:** Plain-JUnit 4 unit tests verifying `FavoriteBadgeDiagnosticsHelper` (Xiaomi/MIUI detection, readiness states for notifications/channel/battery/SAF-revoked/unreadable folders, TV vs Mobile mode, and non-destructive empty-reconcile policy).
+### Unit Test Files to Create
+- `app/src/test/java/za/kilowatch/ultimatefilemanager/tools/common/ToolPinningLogicTest.kt` — pure-Kotlin tests for pin/unpin ordering, deduplication, tile ID prefix/parsing (`tool_shortcut_*`), and `TileOrderManager.isFeatureTile` / `StorageItem.isHideable` / `isActualStorage`.
+- `app/src/test/java/za/kilowatch/ultimatefilemanager/ui/IconTooltipHelperTest.kt` — unit tests for icon-only qualification rules & exclusion logic.
 
 ---
 
 ## Files to Modify
 
-### Track A — Main Menu & Custom Canvas Badge Rendering + Live Refresh
-1. **`app/src/main/res/layout/item_canvas_card_shortcut.xml`**
-   - Wrap the inner content `LinearLayout` (`containerShortcutContent`) inside a `FrameLayout` (keeping `MaterialCardView` as root) and add `TextView` `@+id/txtFavBadgeCount` anchored `top|end` (`margin="8dp"`, `minWidth="22dp"`, `height="22dp"`, `bg_favorite_badge_pill`, `visibility="gone"`).
-2. **`app/src/main/res/layout/item_canvas_card_folder.xml`**
-   - Add `TextView` `@+id/txtFavBadgeCount` inside the existing root `FrameLayout` (line 13) anchored `top|end` (`margin="8dp"`, `visibility="gone"`).
-3. **`app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CustomCanvasCardBinder.kt`**
-   - Add `var isEditMode: Boolean = false` (or parameter on `createAndBindCardView`) so badges hide cleanly during Canvas edit mode when resize/delete handles occupy corners.
-   - In `bindShortcutCard()` (L820–976): bind `txtFavBadgeCount` from `tile.badgeCount` (covers both Favorite folder tiles and Custom Tile containers).
-   - In `bindFolderCard()` (L334–472): resolve matching monitored favorite for `card.targetPath` / `card.targetUri` via `FavoriteBadgeDiffEngine.normalizePath` and bind `txtFavBadgeCount` from `FavoriteBadgeManager.getUnseenCount(context, fav.id)`.
-   - Reuse a shared helper `bindCanvasFavoriteBadge(txtBadge, label, badgeCount)` matching `StorageAdapter.bindFavoriteBadge` (Colorblind-aware badge fill, white bold text, TalkBack plurals).
-4. **`app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CustomCanvasView.kt`**
-   - Pass `isEditMode` to `CustomCanvasCardBinder` before rendering cards (`L156`) so badges hide in edit mode and reappear on exit.
-5. **`app/src/main/java/za/kilowatch/ultimatefilemanager/canvas/CustomCanvasController.kt`**
-   - In `loadAllCanvasTiles()` (L250–269): fetch `FavoriteBadgeManager.getAllUnseenCounts(activity)` and set `badgeCount = FavoriteBadgeDiffEngine.aggregateCounts(CustomTileManager.getChildTiles(activity, ct.id), badgeCountsById)` on every `StorageItem(..., isCustomTile = true)`.
-6. **`app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt`**
-   - Refresh `customCanvasController?.refresh()` inside `loadStorageVolumes()` (when `MainMenuViewModeManager.loadViewMode(this) == ViewMode.CUSTOM_CANVAS`) AND inside `onResume()`'s `favoriteBadgeRefreshJob` when `afterCounts != beforeCounts`.
-   - Register a lightweight `FavoriteBadgeManager` live listener in `onStart()` / unregister in `onStop()` so background worker scans or async `markFolderSeenByPathAsync()` completions immediately refresh both `storageAdapter` and `customCanvasController`.
+### Setup & Foundation
+- `app/build.gradle.kts:215-252` — Add `buildConfigField("Boolean", "FDROID_RATING_ENABLED", "false")` to `google`, `amazon`, and `foss` flavors.
+- `app/src/main/res/values/strings.xml` — Add new string resources for Storage Indexer Refresh, Tool Shortcuts, Settings About & Support section, and missing/extracted `contentDescription` labels (all new keys; no existing English keys modified in `main`).
+- `app/src/foss/res/values/strings.xml:19-21` — Add `rating_unavailable_fdroid_msg`; if any existing FOSS rating key is updated, delete that key from `app/src/foss/res/values-pl/strings.xml:19-21`.
 
-### Track B — Pinned Shortcut Reconciliation, Icon Safe Zone & Dialog Fixes
-7. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FavoritesManager.kt`**
-   - Guard `addFavorite`, `updateItem`, `removeFavorite`, `clearAll` with a `favoritesLock` (`ReentrantLock`) to prevent concurrent read-modify-write races.
-   - Change `addFavorite(context, favorite): FavoriteItem` to return the persisted/merged `FavoriteItem` (existing callers ignoring the return value remain source-compatible).
-   - Add `updateItemsBatch(context, items)` so reconciliation writes once and calls `notifyWidget()` once instead of N times.
-8. **`app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteHomeScreenManager.kt`**
-   - Fix `reconcileMobile()` (L252–278): if `pinnedIds.isEmpty()` and any favorite already has `isPinnedMobile == true`, preserve existing `isPinnedMobile` flags (MIUI 14 / OEM launcher guard via `FavoriteBadgeDiagnosticsHelper.shouldPreservePinnedFlagOnEmptyReconcile`). Only write back when a genuine change occurred using `FavoritesManager.updateItemsBatch()`.
-   - Fix `pinShortcut()` (L139–171) & `disableShortcut()` (L176–189): re-read the latest persisted `FavoriteItem` from `FavoritesManager` before flipping `isPinnedMobile` so monitoring/background flags are never clobbered.
-   - Harden `updatePinnedShortcutBadges()` (L196–239): also include any favorite whose ID is present in `ShortcutManagerCompat.getShortcuts(FLAG_MATCH_PINNED)` even if `isPinnedMobile` was false; check and log the `Boolean` return value of `ShortcutManagerCompat.updateShortcuts()` and `ShortcutManager.isRateLimitingActive`.
-   - Add `refreshPinnedShortcut(context, item): ShortcutRefreshResult` (`UPDATED`, `RATE_LIMITED`, `NOT_SUPPORTED`, `FAILED`) for the **"Refresh Shortcut"** fallback action.
-9. **`app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteIconComposer.kt`**
-   - Adjust `drawNumericBadge()` coordinates inside `composeIconBitmap()` (L95) from `(BITMAP_SIZE - 8f, 8f)` inward to the launcher safe zone (e.g., `right = BITMAP_SIZE - 20f`, `top = 20f`, slightly adjusted pill height `48f` / text `24f`) so MIUI 14 / Android 13 circular & squircle masks never clip the numeric badge.
-10. **`app/src/main/java/za/kilowatch/ultimatefilemanager/shortcuts/FavoriteDialogHelper.kt`**
-    - Fix `showAddFavoriteDialog()` (L143–154): capture `val saved = FavoritesManager.addFavorite(context, favorite)` and pass `saved` (not `favorite`) to `FavoriteHomeScreenManager.pinOrSchedule(context, saved, activity)` and `establishBaselineAsync(context, saved)` (only establishing baseline if `!wasAlreadyMonitored`).
-    - Fix `showDestinationPickerDialog()` (L257–283): pass `updated` (not stale `favorite`) to `disableShortcut(context, updated)` / `removeProgram(context, updated)`.
-    - Wire new `btnRefreshShortcut` (visible on Mobile when `favorite.isPinnedMobile` is true, or when launcher reports it pinned) and `btnBadgeSetup` (opening `FavoriteBadgeDiagnosticsDialog`) inside `showDestinationPickerDialog()`.
+### Track A — Storage Indexer Manual Refresh
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/FileIndexingService.kt:146-180, 510`
+  - Add `startManualRefresh(storageId: String, storagePath: String, storageType: String)`: runs `firstTimeFullIndex(...)` followed by `reconcileDeletedEntries(storageId, storagePath)` inside a single `activeIndexingJobs[storageId]` coroutine, then marks indexed, saves `lastIndexedAt`, and calls `notifyIndexingCompleted(storageId, actualCount)`.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/IndexingRepository.kt:55, 364`
+  - Update `isIndexing(storageId: String)` to return `service.isIndexing(storageId) || reconcilingStorages.contains(storageId)`.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/IndexingManager.kt:38-95`
+  - Add `startManualRefresh(storageId, storagePath, storageType, onProgress, onComplete, onError)` (bypassing `hasUserDeclinedIndexing` since the user explicitly tapped Refresh) and wire listener to `FileIndexingService.startManualRefresh(...)`.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/StorageIndexDetailActivity.kt:38-175` + `activity_storage_index_detail.xml` + `activity_storage_index_detail_tv.xml`
+  - Add `cardRefreshIndex` ("Refresh Index" / `R.drawable.ic_refresh`) above `cardDeleteRecords` in the Maintenance card (Mobile & TV, with standard TV focus row).
+  - On click: check `IndexingRepository.isIndexing(storageId)` (toast `storage_indexer_already_running` if active), otherwise call `IndexingManager.startManualRefresh(...)` with `IndexingUiHelper.showIndexingProgressDialog(...)`; on completion reload indexed count & last-indexed timestamp on the current screen.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/StorageIndexerActivity.kt:1-464` + `activity_storage_indexer.xml` + `activity_storage_indexer_tv.xml`
+  - Add **"Index Now" / "Refresh Index"** button (`btnRefreshIndex`) in the top card/header (Mobile: `MaterialButton` with `ic_refresh`; TV: `selector_tv_button_yellow` with `tv_button_text_selector`).
+  - On click: open a UFMStandard glass dialog (`bg_dialog_glass`, `R.style.UFM_Dialog`, transparent window, embedded buttons, vertical fading scrollbars, full TV D-pad focus compliance) listing **All Storages** plus each available detected storage volume (indexed or un-indexed). Selecting one storage or **All Storages** guards against already-running jobs and runs `IndexingManager.startManualRefresh(...)` sequentially with live progress dialog, refreshing the RecyclerView counts on completion.
 
-### Track C — Badge Engine, Worker, Notifications & Live Diagnostics
-11. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeManager.kt`**
-    - Persist global `last_scan_at_ms` and per-folder `lastOutcome` (`OK`, `MISSING_OR_UNMOUNTED`, `SAF_REVOKED`) in `ufm_favorite_badge_state`; expose `getLastScanAt(context): Long` and `getFolderDiagnostics(context): List<FolderDiagnosticInfo>`.
-    - Guard `establishBaseline()` so it does not clobber a newer completed scan if monitoring was already active with valid state.
-    - Move `FavoriteBadgeNotifier.notifyNewFiles()` / `cancelNotification()` calls **outside** `stateLock.withLock`; only advance `lastNotifiedCount` when `notifyNewFiles()` returns `true` (actually posted).
-    - Coalesce concurrent `refreshAllMonitoredFolders()` calls cleanly and emit callbacks to registered `BadgeChangeListener`s whenever counts change (on `refreshAllMonitoredFolders`, `markFavoriteSeen`, `markFolderSeenByPath`, `onFavoriteDisabledOrRemoved`).
-12. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeWorker.kt`**
-    - Remove `.setRequiresBatteryNotLow(true)` constraint from `syncSchedule()` so user-opted background monitoring is not silently stalled when battery is low.
-    - Ensure `FavoriteBadgeNotifier.ensureChannel(appCtx)` is called when `syncSchedule()` schedules active work so the notification channel immediately appears in Android / MIUI system settings.
-13. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeNotifier.kt`**
-    - Expose `ensureChannel(context: Context)` publicly (called at `UfmApplication` startup when background monitoring is active and when enabling background monitoring).
-    - Upgrade `canPostNotifications(context)` to check `POST_NOTIFICATIONS` (API 33+), `NotificationManagerCompat.from(context).areNotificationsEnabled()`, AND on API 26+ that `nm.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE`.
-    - Add granular status helpers `areAppNotificationsEnabled(context)` and `isChannelEnabled(context)` for `FavoriteBadgeDiagnosticsDialog`.
-    - Change `notifyNewFiles(...)` to return `Boolean` (`true` if posted, `false` if suppressed/failed).
-14. **`app/src/main/java/za/kilowatch/ultimatefilemanager/UfmApplication.kt`**
-    - Alongside `FavoriteBadgeWorker.syncSchedule(this@UfmApplication)` (L721–726), call `FavoriteBadgeNotifier.ensureChannel(this@UfmApplication)` if any background-monitored favorite exists.
+### Track B — Tool Shortcuts (Pin Individual Tools to Main Menu)
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolPreferencesManager.kt:1-53`
+  - Add `TILE_ID_PREFIX = "tool_shortcut_"`, `tileIdForTool(toolId)`, `toolIdFromTileId(tileId)`, `getPinnedToolIds(context)`, `isToolPinned(context, toolId)`, `pinTool(context, toolId)`, `unpinTool(context, toolId)`, `togglePinTool(context, toolId)` backed by `KEY_PINNED_TOOLS = "pinned_tool_ids"` in `tools_hub_prefs`.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/tools/hub/ToolsHubActivity.kt:93, 336-429` + `ToolsHubAdapter.kt` + `item_tool_card.xml` + `item_tool_card_tv.xml`
+  - Refactor `launchTool()` to delegate to `ToolLauncher.launch(...)`.
+  - Add `isPinned: Boolean` to `ToolsHubRow.ToolCard` (DiffUtil-aware).
+  - Mobile (`item_tool_card.xml`): add top-right pin toggle `ImageView` (`btnPinTool`, `R.drawable.ic_canvas_pin`, active `colorPrimary` tint when pinned, muted tint when unpinned, `contentDescription` dynamically synced via `setAccessibleTooltip`) + card long-press fallback.
+  - TV (`item_tool_card_tv.xml`): add non-focusable `imgPinBadge` (`visibility = VISIBLE` when pinned); wire `setOnLongClickListener` and `KEYCODE_MENU` to a UFMStandard TV glass dialog (`bg_dialog_glass`, `R.style.UFM_Dialog`, embedded buttons: *Open Tool*, *Pin to Main Menu* / *Unpin from Main Menu*, *Cancel*).
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageItem.kt:61, 105-133`
+  - Add `val isToolShortcutTile: Boolean = false` and `val toolId: String? = null`; include `isToolShortcutTile` in `isHideable`; add `!isToolShortcutTile` to `isActualStorage`.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt:526-690, 2530-2538, 3128-3320, 4476-4510, 5142-5215, 5795`
+  - Add `companion object` helper `buildPinnedToolTiles(context: Context, isTv: Boolean): List<StorageItem>` reading `ToolPreferencesManager.getPinnedToolIds(context)` → `ToolCatalog.findById(id)` (filtering out `ToolIds.UTIL_SCANNER` when `isTv == true`).
+  - Append `buildPinnedToolTiles(...)` inside `buildAllKnownTiles(context)` (after `tools_tile`) and `loadStorageVolumes()` (inside `if (showFeatureTiles)`).
+  - Exclude `!item.isToolShortcutTile` in `filterForTileIconPicker()`.
+  - Dispatch `item.isToolShortcutTile -> item.toolId?.let { ToolLauncher.launch(this, it) }` in `onStorageTileClicked(item)`.
+  - In `hideTile(item)`: if `item.isToolShortcutTile`, unpin via `ToolPreferencesManager.unpinTool(this, item.toolId!!)`, remove from `CustomTileManager` parent map if nested, show Snackbar with **Undo** (re-pins on undo), and reload volumes.
+  - In `showTvEditOptionsMenu(item)`: show **"Unpin from Main Menu"** option when `item.isToolShortcutTile` is true.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/MainMenuViewModeManager.kt:16-24, 108-115, 160-197`
+  - Add `const val CATEGORY_TOOLS = "category_tools"`, add it to `DEFAULT_CATEGORY_ORDER` (after `CATEGORY_UTILITIES`), insert it after `CATEGORY_UTILITIES` in `mergeCategoryOrder(...)` for users with existing saved category order, and default `isCategoryExpanded` to `true` for `CATEGORY_TOOLS` so newly pinned tools are immediately visible.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAdapter.kt:212-253, 375-420, 1949, 2206`
+  - Include `item.isToolShortcutTile` in `isFeatureTile()`, route `defaultCategoryForTile()` to `MainMenuViewModeManager.CATEGORY_TOOLS`, register `CATEGORY_TOOLS` in `allCategoriesInfo` (`R.string.main_menu_category_tools` + tools icon — line 415 `if (groupItems.isNotEmpty() || ...)` automatically hides the **Tools** category when zero tools are pinned and shows it as soon as ≥1 tool is pinned), and include `isToolShortcutTile` in both `isSpecialTile` checks.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TileOrderManager.kt:41-50`
+  - Include `item.isToolShortcutTile` in `isFeatureTile()`.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/CustomTileActivity.kt:480-520` & `StorageTileActionHandler.kt:26-50`
+  - Dispatch `item.isToolShortcutTile -> item.toolId?.let { ToolLauncher.launch(..., it) }`.
 
-### Track D — Manage Favorites & Favorite Edit UI + Strings + Tests
-15. **`app/src/main/res/layout/activity_manage_favorites.xml`** & **`activity_manage_favorites_tv.xml`**
-    - Update `cardBadgeInterval` so the interval spinner container (`layoutBadgeIntervalRow`) is visible when any favorite has `backgroundNotify`, while the card itself stays visible whenever any favorite has `monitorNewFiles`, and add an action row below it containing:
-      - `btnCheckNow` (**"Check now"**)
-      - `btnBadgeSetup` (**"Setup & Diagnostics"**)
-    - On TV, style both as `UFMStandard` 3-state focusable `MaterialButton`s (`selector_tv_button`, `app:backgroundTint="@null"`, `tv_button_text_selector`, `focusable="true"`).
-16. **`app/src/main/java/za/kilowatch/ultimatefilemanager/settings/ManageFavoritesActivity.kt`**
-    - Wire `btnCheckNow` (coalesced off-main-thread `FavoriteBadgeManager.refreshAllMonitoredFolders`, refreshes adapter, shows concise summary toast with total unseen files or "All monitored folders are up to date") and `btnBadgeSetup` (opens `FavoriteBadgeDiagnosticsDialog`, passing `notificationPermissionLauncher` and an `onCheckNow` callback).
-    - Register `FavoriteBadgeManager` live listener in `onStart()` / unregister in `onStop()` so background updates refresh the list live.
-17. **`app/src/main/res/layout/dialog_favorite_destination.xml`** & **`dialog_favorite_destination_tv.xml`**
-    - Inside `layoutBadgeSection` (below `btnMarkSeen`), add `btnRefreshShortcut` (**"Refresh Shortcut"**) and `btnBadgeSetup` (**"Badge & Background Setup"**), styled identically to `btnMarkSeen` on both Mobile and TV.
-18. **`app/src/main/res/values/strings.xml`**
-    - Add all new `fav_badge_*` strings (Check now, Refresh Shortcut, Setup & Diagnostics dialog titles/statuses/actions/MIUI tips/widget recommendation, scan result toasts). No existing string keys need modification (if any are modified, delete obsolete keys from `values-*/strings.xml`), and run `python -u translate_strings.py verify` as the final implementation step.
-19. **`app/src/test/java/za/kilowatch/ultimatefilemanager/settings/FavoriteBadgeManagerTest.kt`**
-    - Expand Robolectric tests to cover `lastScanAt` persistence, folder diagnostics outcomes, live listener notification, `FavoritesManager.addFavorite` returning merged item on path collision, and `FavoriteBadgeNotifier` channel/permission checks.
+### Track C — F-Droid Placeholder & Settings Accessibility
+- `app/src/foss/java/za/kilowatch/ultimatefilemanager/util/ReviewHelper.kt:14-36`
+  - Guard with `if (!BuildConfig.FDROID_RATING_ENABLED)` → show `Toast.makeText(activity, R.string.rating_unavailable_fdroid_msg, Toast.LENGTH_LONG).show()` and return early (never launch the 404 F-Droid URL).
+- `app/src/foss/java/za/kilowatch/ultimatefilemanager/settings/RateUsActivity.kt:79-86` & `app/src/foss/res/layout/activity_rate_us[_tv].xml`
+  - Respect `BuildConfig.FDROID_RATING_ENABLED` cleanly when tapping `btnRateUs` (delegate to `ReviewHelper.launchInAppReview(this)` which displays the placeholder message without 404).
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/util/ReviewUiHelper.kt:51-73`
+  - Add `BuildConfig.IS_FOSS` branch: set button text appropriately (`rate_us_button_play_foss` or placeholder text, never "Rate on Google Play") and respect `!BuildConfig.FDROID_RATING_ENABLED` placeholder guard matching the Amazon pattern.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/support/SupportActivity.kt:109`
+  - Add `companion object { const val EXTRA_INITIAL_FORM = "extra_initial_form" }` and in `onCreate()`, if `intent.getStringExtra(EXTRA_INITIAL_FORM)` is `"bug"`, `"feature"`, or `"general"`, call `showForm(it)` directly.
+- `app/src/main/res/layout/activity_settings.xml` (~L6575) & `activity_settings_tv.xml` (~L3948)
+  - Add `layoutSectionAboutSupport` (`headerAboutSupport` + `cardGroupAboutSupport`) after `layoutSectionPrivacyDiagnostics` with 6 standard rows separated by dividers: `cardAbout`, `cardFuelDev`, `cardReportBug`, `cardHelpSupport`, `cardRateUs`, `cardLegal`.
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`
+  - Wire click listeners for all 6 rows:
+    - `cardAbout` → `AboutActivity`
+    - `cardFuelDev` → `SupporterLoyaltyActivity` (with `if (DeviceUtils.isAmazonDevice(this) && !BuildConfig.AMAZON_IAP_ENABLED)` toast guard)
+    - `cardReportBug` → `SupportActivity` with `putExtra(SupportActivity.EXTRA_INITIAL_FORM, "bug")`
+    - `cardHelpSupport` → `SupportActivity`
+    - `cardRateUs` → `RateUsActivity`
+    - `cardLegal` → `PolicySelectionActivity.start(this)`
+  - Register all 6 rows in `applySettingsCardIcons()` (`settings_about`, `settings_fuel_dev`, `settings_report_bug`, `settings_help_support`, `settings_rate_us`, `settings_legal`).
+
+### Track D — UI Consistency Part A (Activities & Settings → `MaterialSwitch`)
+- **Convert 27 boolean option CheckBoxes → `MaterialSwitch`** across 15 `activity_*.xml` files + update Kotlin `findViewById` bindings in:
+  - `AutoBackupActivity` (`activity_auto_backup[_tv].xml` + remove `app:thumbTint` outlier at `_tv:196`)
+  - `EmptyFolderCleanerActivity` (`activity_empty_folder_cleaner[_tv].xml`)
+  - `NetworkShareEditActivity` (`activity_network_share_edit[_tv].xml`)
+  - `WebDavSetupActivity` (`activity_webdav_setup[_tv].xml`)
+  - `SupportActivity` (`activity_support[_tv].xml`)
+  - `GifCreatorActivity` (`activity_gif_creator[_tv].xml`)
+  - `ImageCompressActivity` (`activity_image_compress[_tv].xml` — ensure `chkTargetUnitMb` fits cleanly beside `editTargetSize`)
+  - `VideoToolsActivity` (`activity_video_tools.xml:222` — align `chkMuteAudio` with TV layout)
+- **Upgrade 109 `SwitchMaterial` → `MaterialSwitch`** across 21 `activity_*.xml` files (`activity_settings[_tv]`, `activity_media_player_settings[_tv]`, `activity_download_settings[_tv]`, `activity_list_metadata_settings[_tv]`, `activity_file_server_tiles`, `activity_keyboard_shortcuts`, `activity_local_thumbnails[_tv]`, `activity_network_thumbnails[_tv]`, `activity_auto_backup[_tv]`, `activity_download_manager[_tv]`, `activity_file_tags_settings`, `activity_floating_bar_manage`) and update all strict `findViewById<SwitchMaterial>` casts in corresponding Kotlin classes.
+- **Fix TV focusable-row wrappers** on `activity_download_settings_tv.xml` (6 switches), `activity_advanced_sync_edit_tv.xml` (6 switches), and `activity_sync_edit_tv.xml` (1 switch).
+
+### Track E — UI Consistency Part B (Dialogs, Sheets, Items & Programmatic Kotlin → `MaterialSwitch`)
+- **Convert 17 dialog option CheckBoxes → `MaterialSwitch`** across 14 `dialog_*.xml` files (`dialog_archive_options_tv`, `dialog_background_conflict`, `dialog_conflict_mobile`, `dialog_convert_pdf[_tv]`, `dialog_duplicate_strategy[_tv]`, `dialog_file_delete_confirm[_tv]`, `dialog_saf_file_action[_tv]`, `dialog_ufm_decrypt_prompt[_tv]`, `dialog_ufm_encrypt_options[_tv]`, `dialog_volume_guidance`) + update Kotlin bindings and wrap TV dialog switches in focusable `selector_tv_button` rows.
+- **Convert 6 programmatic Kotlin option CheckBoxes → `MaterialSwitch`**: `ChecksumDialogFragment.kt:254`, `NetworkBrowserActivity.kt:6730`, `NetworkFileOpener.kt:211`, `FileViewerRouter.kt:556`, `SmartSortSheet.kt:553`, `SmartSortTvActivity.kt:510`.
+- **Upgrade 4 `SwitchCompat` & 25 `SwitchMaterial` → `MaterialSwitch`** across non-activity layouts (`dialog_create_custom_tile[_tv]`, `dialog_subtitle_style[_tv]`, `bottom_sheet_record_screen`, `dialog_archive_options`, `dialog_batch_download[_tv]`, `dialog_direct_download[_tv]`, `dialog_download_scheduler[_tv]`, `dialog_download_speed_limit[_tv]`, `dialog_flat_view_settings[_tv]`, `item_extract_apk_toggle_*`, `item_file[_tv]`, `item_toolbar_icon*`) + update Kotlin casts and fix TV focus rows on `dialog_subtitle_style_tv.xml:367` and `dialog_bookmark_create_group_tv.xml:112`.
+
+### Track F — Icon Tooltips Infrastructure & XML Accessibility Cleanup
+- `app/src/main/java/za/kilowatch/ultimatefilemanager/UfmApplication.kt:405-445`
+  - Inside `onActivityCreated`: post `IconTooltipHelper.attachTooltips(activity.window?.decorView)` unconditionally on `mainHandler` (guarded by `!activity.isFinishing && !activity.isDestroyed`).
+  - Register `FragmentLifecycleCallbacks.onFragmentViewCreated` on `activity as? FragmentActivity` to run `IconTooltipHelper.attachTooltips(v)`.
+- Dynamic tooltip sync sites (using `setAccessibleTooltip`):
+  - `FloatingQuickActionBar.kt:445`, `TabAdapter.kt` (`btnTabClose`, `btnAddTab`), `UFMPlayerActivity.kt:5329`, `FileBrowserActivity.kt:4427`, `FileBrowserFragment.kt:3076`, `NetworkBrowserActivity.kt:3670`, `NetworkBrowserFragment.kt:2194`, `TabbedBrowserActivity.kt:2540`, `StorageBrowserActivity.kt:2404-2466, 7300-7308`.
+- Non-Fragment AlertDialogs: call `IconTooltipHelper.attachTooltips(dialogView)` in `UfmDialogHelper.kt` and standalone AlertDialogs with icon buttons (`dialog_remote_tv_folder_picker`, `dialog_remote_device_row`, `dialog_torrent_download`, `dialog_server_guide`, `dialog_create_custom_tile_tv`).
+- Primary & Secondary XML `contentDescription` cleanup:
+  - Fix wrapper `contentDescription` placement in `activity_storage_browser.xml:339-350` (`btnDismissTipJar`) and `activity_settings.xml:955-1366` (7 `btnEditPreset*` wrappers).
+  - Add missing `contentDescription` to `activity_storage_browser[_tv].xml` (`btnToggleGrid`, `btnToggleList`, `btnManageTiles`) and all 52 secondary layout files (132 missing/`@null` interactive icon buttons).
+  - Extract 33 hardcoded English `contentDescription` strings to `strings.xml`.
 
 ---
 
 ## Data Model
-- **`ufm_favorite_badge_state` (device-local `SharedPreferences`, excluded from cross-device backup):**
-  - Existing per-favorite JSON (`state_<favoriteId>`): add optional field `"lastOutcome": "OK" | "MISSING_OR_UNMOUNTED" | "SAF_REVOKED"` (backward-compatible default `"OK"`).
-  - New global key `"last_scan_at_ms": Long` (epoch millis of last completed scan; `0L` if never scanned).
-- **`FavoritesManager.FavoriteItem`:** No schema changes (100% backward-compatible with existing JSON and `SettingsBackupManager`).
+- **`StorageItem` (extended):**
+  ```kotlin
+  val isToolShortcutTile: Boolean = false,
+  val toolId: String? = null
+  ```
+  - Deterministic tile ID: `"tool_shortcut_${toolDef.id}"`.
+- **`ToolPreferencesManager` (`tools_hub_prefs`, already backed up by `SettingsBackupManager`):**
+  - `KEY_PINNED_TOOLS = "pinned_tool_ids"` — JSON array of `ToolIds.*` strings preserving user pin order (e.g., `["pdf_merge","img_exact_size","vid_trim"]`).
+- **`SupportActivity` Intent Extra:**
+  - `EXTRA_INITIAL_FORM = "extra_initial_form"` (`"bug"` | `"feature"` | `"general"`).
+- **`BuildConfig` Flag:**
+  - `BuildConfig.FDROID_RATING_ENABLED: Boolean` (`false` across all store flavors until published on F-Droid).
 
 ---
 
 ## Dependencies
-- **Zero new third-party dependencies.** Uses existing AndroidX Core (`ShortcutManagerCompat`, `NotificationManagerCompat`), WorkManager, Coroutines, Material Components, JUnit 4, and Robolectric.
-- **Zero new ProGuard / R8 keep rules.**
+- **Zero new third-party dependencies.**
+- Uses existing AndroidX / Material 3 / Android SDK (API 26+) components:
+  - `com.google.android.material.materialswitch.MaterialSwitch`
+  - `androidx.core.widget.TooltipCompat` / `android.view.View.setTooltipText`
+  - `androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks`
+  - `androidx.recyclerview.widget.RecyclerView.OnChildAttachStateChangeListener`
 
 ---
 
 ## Test Plan
-1. **Plain-JUnit 4 (`FavoriteBadgeDiffEngineTest`, `FavoriteBadgeDiagnosticsHelperTest`):**
-   - Xiaomi/MIUI/HyperOS detection across manufacturer/brand/property combinations.
-   - Diagnostics readiness states (all ready, missing notification permission, disabled channel, battery restricted, revoked SAF, unreadable local folder, Android TV mode).
-   - Non-destructive empty-reconcile policy (`shouldPreservePinnedFlagOnEmptyReconcile`).
-2. **Robolectric (`FavoriteBadgeManagerTest`):**
-   - `addFavorite()` returns merged item preserving `existing.id` on path collision.
-   - `refreshAllMonitoredFolders()` updates `lastScanAt`, emits live listener callback, detects newly added files after `establishBaseline` and after `markFavoriteSeen`.
-   - `FavoriteBadgeNotifier.ensureChannel()` + `canPostNotifications()` + `isChannelEnabled()` behavior.
-3. **Build Verification:**
-   - `./gradlew :app:testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.settings.FavoriteBadge*"`
-   - `./gradlew :app:assembleMobileGoogleDebug :app:assembleTvGoogleDebug`
-4. **Translation Verification:**
-   - `python -u translate_strings.py verify`
-5. **On-Device Manual Verification (during `/test`):**
-   - Mobile: Classic List, Classic Grid, Modern Categorized, Custom Canvas (Favorite tile, Pinned Folder card, Custom Tile container), Manage Favorites (**Check now**, **Mark as seen**, **Setup & Diagnostics**), Pinned Shortcut (**Refresh Shortcut**), and Favorites Widget.
-   - Android TV: Manage Favorites (**Check now**, **Setup & Diagnostics**), Favorite Edit dialog, verifying 3-state D-pad focus (yellow focus + dark text, crisp white unfocused text, vertical scrollbars, Colorblind Palette).
+1. **Automated Unit Tests (`./gradlew testMobileGoogleDebugUnitTest testMobileFossDebugUnitTest`):**
+   - `SettingsManifestResolutionTest` — confirms all 6 new Settings activities resolve in both Google and FOSS manifests.
+   - `ToolPinningLogicTest` — verifies pin/unpin/toggle order, dedup, tile ID prefixing, `StorageItem.isHideable` / `isActualStorage`, `TileOrderManager.isFeatureTile`, and `MainMenuViewModeManager.mergeCategoryOrder` inserting `CATEGORY_TOOLS`.
+   - `IconTooltipHelperTest` — verifies icon-only qualification, `isLongClickable` skip, `excludeIds` skip, and non-clickable decorative `ImageView` rejection.
+2. **Build Verification:**
+   - `./gradlew assembleMobileGoogleDebug`
+   - `./gradlew assembleMobileFossDebug`
+   - Zero `SwitchMaterial` / `SwitchCompat` references remaining in `app/src/main/res/layout*` (verified via grep audit).
+3. **Localization Verification:**
+   - `python -u translate_strings.py verify` (as the final implementation step).
+4. **Manual Device Verification (Mobile + Android TV):**
+   - **Track A:** Trigger Refresh Index on `StorageIndexDetailActivity` and Index Now on `StorageIndexerActivity`; verify live progress, deleted-file pruning, and double-tap guard.
+   - **Track B:** Pin/unpin multiple tools from Tools Hub (Mobile & TV); verify tiles appear and launch across Modern Categorized, Classic List, Classic Grid, Custom Canvas, Custom Tiles, and Edge Menu; verify unpin + Undo; verify backup/restore preserves pinned tools.
+   - **Track C:** Verify FOSS build tapping Rate on F-Droid shows placeholder (no 404); verify all 6 new Settings rows launch correctly on Mobile & TV, appear in Settings Search, and highlight properly under TV D-pad focus.
+   - **Tracks D & E:** Spot-check converted switches across Auto Backup, Empty Folder Cleaner, Network Share Edit, WebDAV, Image Compress, Video Tools, and dialogs on Mobile & TV (no `ClassCastException`, crisp TV row focus, multi-select & legal checkboxes untouched).
+   - **Track F:** Long-press icon-only buttons across Main Menu, File/Network Browsers (Standalone/Tab/Twin), FloatingQuickActionBar, Settings, Media Player, Slideshow, and Dialogs; verify tooltips appear in the active language and verify `btnToggleGrid`/`btnToggleList` long-press menus, `dividerHandle` drag, and tab pill drag still work normally.
 
 ---
 
 ## Risks & Mitigations
-- **MIUI / OEM launcher still caches pinned shortcut bitmaps even after `ShortcutManagerCompat.updateShortcuts()` succeeds:** Mitigated by (a) preserving `isPinnedMobile` on empty reconcile, (b) moving the badge into the adaptive safe zone so masks never clip it, (c) offering **Refresh Shortcut** (which can re-push or prompt re-pinning), and (d) explicitly guiding MIUI/OEM users to the **UFM Favorites Home Screen Widget** inside Diagnostics.
-- **OEM-specific intents (`com.miui.securitycenter`) unavailable or throwing `SecurityException` / `ActivityNotFoundException` on non-Xiaomi or locked-down ROMs:** Mitigated by wrapping every OEM intent in `try/catch` with `resolveActivity` checks and automatic fallback to `Settings.ACTION_APPLICATION_DETAILS_SETTINGS`.
-- **Concurrent `FavoriteBadgeManager` scans from `onResume`, `Check now`, and `FavoriteBadgeWorker`:** Mitigated by coalescing/serializing scan state transitions and updating `lastScanAt` / notifying listeners cleanly on `Dispatchers.Main`.
-- **No flavour resource overrides:** Verified `app/src/foss/res/` and `app/src/tv/res/` have zero overrides for any touched layouts or `fav_badge_*` strings.
+- **Risk 1: `ClassCastException` during `CheckBox`/`SwitchMaterial`/`SwitchCompat` → `MaterialSwitch` migration (Tracks D & E).**
+  - *Mitigation:* Every XML widget edit is paired in the same task with grepping all Kotlin references to that view ID and updating strict casts to `MaterialSwitch` (or `CompoundButton`), verified by full Google + FOSS debug compilation and runtime spot-checks.
+- **Risk 2: Tooltips stealing clicks from parent rows or overriding existing long-press gestures (Track F).**
+  - *Mitigation:* `IconTooltipHelper` strictly requires `view.isClickable && !view.isLongClickable`, runs after `onCreate` via `mainHandler.post` (after all `setOnLongClickListener` calls), explicitly excludes `R.id.dividerHandle`, and never attaches to RecyclerView item roots or non-clickable decorative `ImageView`s.
+- **Risk 3: File-merge collisions across parallel subagents.**
+  - *Mitigation:* 3-wave execution separates Track C (`activity_settings[_tv].xml`, `SupportActivity.kt`) from Track D, and Track B (`StorageBrowserActivity.kt`) from Track F.
+- **Risk 4: Manual index refresh racing with async deletion or background reconciliation (Track A).**
+  - *Mitigation:* Never call async `clearIndexForStorage()` before scanning; instead run `firstTimeFullIndex` + `reconcileDeletedEntries` sequentially in one `activeIndexingJobs[storageId]` coroutine and expose `reconcilingStorages` in `isIndexing()`.
+- **Risk 5: Stale non-English FOSS translations if existing F-Droid strings are edited (Track C).**
+  - *Mitigation:* Prefer adding a new `rating_unavailable_fdroid_msg` key; if any existing key in `app/src/foss/res/values/strings.xml` is modified, delete that key from `app/src/foss/res/values-pl/strings.xml` per `AGENTS.md`.
+- **Risk 6: Label truncation or switch thumb/track clipping when replacing compact `CheckBox` with wider/taller `MaterialSwitch` (Tracks D & E).**
+  - *Mitigation:* Enforce the Zero-Clipping Layout Rule on every converted XML and programmatic toggle (`0dp` + `layout_weight="1"` multi-line label + `wrap_content` `MaterialSwitch` with `12dp` spacing, no cramped fixed widths/heights), and visually verify narrow screens & verbose text during `/verify` and `/test`.

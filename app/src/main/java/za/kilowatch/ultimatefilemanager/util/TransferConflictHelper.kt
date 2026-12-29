@@ -136,8 +136,8 @@ object TransferConflictHelper {
             val btnKeepBoth    = view.findViewById<MaterialButton>(R.id.btnConflictKeepBoth)
             val btnCancel      = view.findViewById<MaterialButton>(R.id.btnConflictCancel)
 
-            // "Apply to all" — CheckBox on mobile; toggle Button on TV
-            val chkApplyToAll  = view.findViewById<CheckBox?>(R.id.chkApplyToAll)
+            // "Apply to all" — MaterialSwitch on mobile; toggle Button on TV
+            val chkApplyToAll  = view.findViewById<android.widget.CompoundButton?>(R.id.chkApplyToAll)
             val btnApplyToAll  = view.findViewById<MaterialButton?>(R.id.btnApplyToAll)
 
             txtFileName.text = fileName

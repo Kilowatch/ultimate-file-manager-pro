@@ -217,7 +217,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
         item.isTipJarTile || item.isSyncTile || item.isAdvancedSyncTile || item.isTwinWindowTile || item.isShizukuTile || item.isTerminalTile || item.isFileServerTile || item.isSupportTile || item.isAboutTile ||
         item.isNotepadTile || item.isRecycleBinTile || item.isScannerTile ||
         item.isSmartSortTile || item.isOnlineStoragesTile || item.isFavoriteTile ||
-        item.isRecentFilesTile || item.isMediaGalleryTile || item.isToolsTile ||
+        item.isRecentFilesTile || item.isMediaGalleryTile || item.isToolsTile || item.isToolShortcutTile ||
         item.isSettingsTile || item.isCustomTile
 
     fun defaultCategoryForTile(item: StorageItem): String {
@@ -240,6 +240,9 @@ private fun ImageView.safeSetIcon(resId: Int) {
             item.isScannerTile || item.isNotepadTile || item.isAppsTile ||
             item.isExtractsTile || item.isTwinWindowTile || item.isDownloadsTile ||
             item.isToolsTile -> MainMenuViewModeManager.CATEGORY_UTILITIES
+
+            // Category 5b: Tools (pinned individual tool shortcuts)
+            item.isToolShortcutTile -> MainMenuViewModeManager.CATEGORY_TOOLS
 
             // Category 6: Security & Advanced
             item.isVaultTile || item.isTerminalTile || item.isShizukuTile -> MainMenuViewModeManager.CATEGORY_SECURITY
@@ -381,6 +384,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
                 MainMenuViewModeManager.CATEGORY_SYNC to Pair(R.string.main_menu_category_sync, R.drawable.ic_sync),
                 MainMenuViewModeManager.CATEGORY_ORGANIZE to Pair(R.string.main_menu_category_organize, R.drawable.ic_folder_special),
                 MainMenuViewModeManager.CATEGORY_UTILITIES to Pair(R.string.main_menu_category_utilities, R.drawable.ic_apps),
+                MainMenuViewModeManager.CATEGORY_TOOLS to Pair(R.string.main_menu_category_tools, R.drawable.ic_tools_hub),
                 MainMenuViewModeManager.CATEGORY_SECURITY to Pair(R.string.main_menu_category_security, R.drawable.ic_shield),
                 MainMenuViewModeManager.CATEGORY_SETTINGS to Pair(R.string.main_menu_category_settings, R.drawable.ic_settings)
             )
@@ -416,7 +420,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
                     val expanded = if (ctx != null) {
                         MainMenuViewModeManager.isCategoryExpanded(ctx, catId)
                     } else {
-                        catId == MainMenuViewModeManager.CATEGORY_STORAGE || isHomeRecentsCat
+                        catId == MainMenuViewModeManager.CATEGORY_STORAGE || isHomeRecentsCat || catId == MainMenuViewModeManager.CATEGORY_TOOLS
                     }
                     val header = StorageItem(
                         id = "header_$catId",
@@ -1946,7 +1950,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
                     item.isSearchTile || item.isAnalyzerTile ||
                     item.isVaultTile  || item.isLegalTile   || item.isRateUsTile || item.isSafTile ||
                     item.isNetworkTile || item.isNetworkRoot || item.isPairedDevicesTile ||
-                    item.isExtractsTile || item.isTipJarTile || item.isSyncTile || item.isAdvancedSyncTile || item.isSettingsTile || item.isFavoriteTile || item.isTwinWindowTile  || item.isRecentFilesTile || item.isMediaGalleryTile || item.isToolsTile || item.isTerminalTile || item.isShizukuTile || item.isOnlineStoragesTile || item.isOnlineStorage || item.isFileServerTile || item.isAboutTile || item.isSupportTile || item.isRecycleBinTile || item.isNotepadTile || item.isScannerTile || item.isSmartSortTile || item.isBookmarkHubTile || item.isCustomTile || item.isAddStorageLocationTile || item.isOtherStorageTile || item.isSafCustomLocation || item.isDocumentProviderTile
+                    item.isExtractsTile || item.isTipJarTile || item.isSyncTile || item.isAdvancedSyncTile || item.isSettingsTile || item.isFavoriteTile || item.isTwinWindowTile  || item.isRecentFilesTile || item.isMediaGalleryTile || item.isToolsTile || item.isToolShortcutTile || item.isTerminalTile || item.isShizukuTile || item.isOnlineStoragesTile || item.isOnlineStorage || item.isFileServerTile || item.isAboutTile || item.isSupportTile || item.isRecycleBinTile || item.isNotepadTile || item.isScannerTile || item.isSmartSortTile || item.isBookmarkHubTile || item.isCustomTile || item.isAddStorageLocationTile || item.isOtherStorageTile || item.isSafCustomLocation || item.isDocumentProviderTile
 
             if (isSpecialTile) {
                 circularProgress?.visibility = View.GONE
@@ -2203,7 +2207,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
                 item.isVaultTile || item.isLegalTile || item.isRateUsTile || item.isSafTile ||
                 item.isNetworkTile || item.isNetworkRoot || item.isPairedDevicesTile ||
                 item.isExtractsTile || item.isTipJarTile || item.isSyncTile || item.isAdvancedSyncTile ||
-                item.isSettingsTile || item.isFavoriteTile || item.isTwinWindowTile || item.isRecentFilesTile || item.isMediaGalleryTile || item.isToolsTile ||
+                item.isSettingsTile || item.isFavoriteTile || item.isTwinWindowTile || item.isRecentFilesTile || item.isMediaGalleryTile || item.isToolsTile || item.isToolShortcutTile ||
                 item.isTerminalTile || item.isShizukuTile || item.isOnlineStoragesTile || item.isOnlineStorage ||
                 item.isFileServerTile || item.isAboutTile || item.isSupportTile || item.isRecycleBinTile ||
                 item.isNotepadTile || item.isScannerTile || item.isSmartSortTile || item.isBookmarkHubTile || item.isCustomTile ||
@@ -2214,6 +2218,7 @@ private fun ImageView.safeSetIcon(resId: Int) {
                 item.isRecentFilesTile -> item.subtitle ?: context.getString(R.string.recent_files_subtitle)
                 item.isMediaGalleryTile -> item.subtitle ?: context.getString(R.string.media_gallery_subtitle)
                 item.isToolsTile -> item.subtitle ?: context.getString(R.string.tile_tools_hub_subtitle)
+                item.isToolShortcutTile -> item.subtitle ?: ""
                 item.isAddStorageLocationTile -> context.getString(R.string.add_storage_location_subtitle)
                 item.isDocumentProviderTile -> item.subtitle ?: context.getString(R.string.document_provider_tile_subtitle)
                 item.isOtherStorageTile -> item.subtitle ?: context.getString(R.string.other_storage_subtitle)

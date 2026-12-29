@@ -18,6 +18,7 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import za.kilowatch.ultimatefilemanager.ui.setAccessibleTooltip
 import za.kilowatch.ultimatefilemanager.viewer.OpenAsBottomSheet
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -4424,7 +4425,7 @@ class FileBrowserActivity : AppCompatActivity(), VolumeEjectHost {
                 val isAll = fileAdapter.isAllSelected()
                 if (btnSelectAll is ImageView) {
                     (btnSelectAll as ImageView).setImageResource(if (isAll) R.drawable.ic_deselect_all else R.drawable.ic_select_all)
-                    (btnSelectAll as ImageView).contentDescription = getString(if (isAll) R.string.action_deselect_all else R.string.action_select_all)
+                    (btnSelectAll as ImageView).setAccessibleTooltip(getString(if (isAll) R.string.action_deselect_all else R.string.action_select_all))
                 } else if (btnSelectAll is MaterialButton) {
                     (btnSelectAll as MaterialButton).text = if (isAll) getString(R.string.action_deselect_all) else getString(R.string.action_select_all)
                 }

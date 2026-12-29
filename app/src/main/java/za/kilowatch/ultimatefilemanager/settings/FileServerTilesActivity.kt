@@ -14,7 +14,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.server.DlnaServerPrefs
 import za.kilowatch.ultimatefilemanager.server.FtpServerProfileRepository
@@ -32,13 +32,13 @@ import java.util.concurrent.Executors
  */
 class FileServerTilesActivity : AppCompatActivity() {
 
-    private lateinit var switchFtpTile: SwitchMaterial
+    private lateinit var switchFtpTile: MaterialSwitch
     private lateinit var txtFtpTileSubtitle: TextView
 
-    private lateinit var switchSftpTile: SwitchMaterial
+    private lateinit var switchSftpTile: MaterialSwitch
     private lateinit var txtSftpTileSubtitle: TextView
 
-    private lateinit var switchDlnaTile: SwitchMaterial
+    private lateinit var switchDlnaTile: MaterialSwitch
     private lateinit var txtDlnaTileSubtitle: TextView
 
     // Persisted through recreate() to prevent looping when restartPending is still true.

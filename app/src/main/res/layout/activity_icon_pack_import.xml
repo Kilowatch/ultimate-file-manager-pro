@@ -26,6 +26,7 @@
             android:background="@drawable/bg_btn_icon_frosted">
             <ImageView
                 android:id="@+id/btnBack"
+                android:contentDescription="@string/cd_back"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:layout_gravity="center"

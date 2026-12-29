@@ -193,14 +193,13 @@
                             android:layout_marginTop="3dp" />
                     </LinearLayout>
 
-                    <com.google.android.material.switchmaterial.SwitchMaterial
+                    <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchAutoBackup"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="false"
                         android:clickable="false"
-                        android:focusable="false"
-                        app:thumbTint="?attr/ufmFocusFill" />
+                        android:focusable="false" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -270,14 +269,13 @@
                             android:layout_marginTop="3dp" />
                     </LinearLayout>
 
-                    <CheckBox
+                    <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/chkBackupSettings"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
                         android:clickable="false"
-                        android:focusable="false"
-                        android:buttonTint="?attr/ufmFocusFill" />
+                        android:focusable="false" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -347,14 +345,13 @@
                             android:layout_marginTop="3dp" />
                     </LinearLayout>
 
-                    <CheckBox
+                    <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/chkBackupTheme"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:checked="true"
                         android:clickable="false"
-                        android:focusable="false"
-                        android:buttonTint="?attr/ufmFocusFill" />
+                        android:focusable="false" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

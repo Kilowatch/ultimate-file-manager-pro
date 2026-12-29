@@ -1,7 +1,7 @@
-# Reddit Post: Favorite Folder Notification Badges Fix
+# Reddit Post: Tool Shortcuts, Index Now, Icon Tooltips and UI Polish
 
 ## Title
-Bug Fixed - Favorite folder notification badges not showing
+New Feature Added - Tool Shortcuts, Index Now, Icon Tooltips and UI Polish
 
 ## Platform
 TV and Mobile
@@ -11,40 +11,44 @@ TV and Mobile
 Good Day Community,
 
 ### What's new
-I fixed a bug where monitored favorite folders detected new files in the background yet failed to display the notification badge on the favorite folder tile inside the app or on pinned home screen shortcuts.
-I also added a manual Check now button, a Refresh Shortcut fallback, and an in-app Badge and Background Setup screen so you can verify your device settings in seconds.
+I have put together a set of six usability, navigation, and interface improvements based directly on community feedback.
+This update adds manual storage index refreshing, pinnable tool shortcuts on the main menu, long-press tooltips for icon buttons, consistent toggle switches across the app, direct access to About and Support screens from Settings, and a clean placeholder for the F-Droid rating option.
 
-### Why I fixed it
-* A community member reported that after enabling Notify on new files and background monitoring on a Xiaomi device running MIUI 14, the Mark as seen option appeared in Manage Favorites, yet no badge showed up on the folder tile or on the home screen shortcut.
-* When I dug into the problem, I found several separate issues working together.
-* Custom Canvas favorite cards and pinned folder cards on the mobile home page were missing the badge overlay and did not refresh when background scans completed.
-* On Xiaomi and MIUI launchers, asking the launcher for its list of pinned shortcuts can return an empty list, which caused the app to clear its pinned shortcut flag and stop sending badge updates altogether.
-* Re-adding an existing favorite folder with home screen pinning enabled could also create a shortcut with an outdated identifier that could never receive badge updates.
-* The numeric badge on pinned shortcut icons sat too close to the outer corner, where round or squircle launcher masks on MIUI could clip it out of view.
-* This fix and the new setup tools are available on both the mobile and TV versions of the app across Google Play, Amazon, and FOSS builds.
+### Why I built it
+Several users pointed out small friction points that added up during everyday use.
+People wanted a direct way to refresh their file index without waiting for automatic background updates.
+Power users asked to pin individual tools directly onto the main menu instead of opening the Tools Hub every time.
+Others noticed that some options used checkboxes while others used toggle switches, and that icon-only buttons did not explain what they did on a long-press.
+I also heard that having About, Fuel the Developer, and Report Bugs tucked away outside Settings felt less intuitive than having everything in one place.
+Most of these improvements are available on both the mobile and TV versions of the app.
+Long-press icon tooltips are available on mobile only, so holding the OK button slightly too long on a TV remote never interrupts a normal click.
 
-### What changed
-* Favorite folder tiles now display and refresh their numeric badge count reliably across every Main Menu layout, including Modern Categorized, Custom Canvas, Classic List, Classic Grid, Custom Tiles, and Manage Favorites.
-* Standalone pinned folder cards and Custom Tile containers on Custom Canvas now display their matching unseen file counts and update automatically whenever a scan finishes or a folder is marked as seen.
-* Reconciling pinned home screen shortcuts no longer wipes out tracked shortcuts when an OEM launcher returns an empty list.
-* Re-adding a monitored favorite folder now keeps the exact same shortcut identifier so badge updates always reach the pinned icon.
-* Turning off a home screen shortcut no longer resets your monitoring or background notification toggles.
-* Pinned shortcut icons now place the numeric badge safely inside the launcher icon safe zone so circular and squircle themes do not clip the number.
-* Background monitoring no longer gets stalled by low battery constraints, and the Favorite Folder notification category is now created ahead of time so you can inspect it immediately in Android settings.
-
-### New tools to verify and troubleshoot badges
-* Manage Favorites now includes a Check now button whenever at least one folder is being monitored so you can scan immediately without waiting for the 15 minute background interval.
-* Editing a pinned favorite on mobile now includes a Refresh Shortcut button that immediately pushes the latest badge icon to your launcher.
-* If your launcher ignores or rate-limits dynamic shortcut icon updates, the app offers a one-tap option to re-pin the shortcut and points you toward the UFM Favorites Home Screen Widget for guaranteed live badges.
-* Both Manage Favorites and the Favorite Edit screen now include a Setup and Diagnostics screen that checks your monitored folder count, last check time, notification permission and category status, battery optimization setting, folder access, and home screen readiness in real time.
-* On Xiaomi, Redmi, POCO, and MIUI devices, the diagnostics screen highlights the exact system settings to check, including unrestricted battery usage, autostart, notification badges, home screen shortcut permission, and quick links straight into Android settings.
+### What's included
+* Manual Storage Indexer refresh with a new Index Now button on the Storage Indexer screen and a Refresh Index option inside each indexed storage detail screen.
+* Choosing Index Now opens a picker where you can refresh all available local storages at once or pick one specific storage volume.
+* Refreshing rescans files with live progress and removes entries for files that were deleted, without kicking you out to the file browser when it finishes.
+* Pinnable Tool Shortcuts that let you pin any individual tool from the Tools Hub directly onto the main menu as its own tile.
+* All 40 tools can be pinned on mobile, and 39 tools can be pinned on TV (Document Scanner stays mobile only).
+* In Modern Categorized view on mobile, pinned tools automatically appear inside a dedicated Tools category on the main menu.
+* That Tools category stays completely hidden until you pin at least one tool, and hides again if you unpin them all.
+* Every original tool stays inside the Tools Hub, and all existing built-in main menu tiles remain untouched.
+* Pinned tool tiles work across Modern Categorized, Classic List, Classic Grid, Custom Canvas, Custom Tiles, Edge Menu, and the TV main menu, and they are saved automatically in Settings Backup and Restore.
+* A new About and Support section at the bottom of Settings on both mobile and TV with quick access to About, Fuel the Developer, Report Bugs, Help and Support, Rate Us, and Legal and Policies.
+* Tapping Report Bugs in Settings opens directly onto the bug report form across all builds.
+* All on and off option toggles across settings, tools, and dialogs now use one consistent modern toggle switch style with full room for labels so neither text nor switches get cut off.
+* Multi-select checkboxes for picking files, filters, and legal agreements stay as checkboxes where they belong.
+* Long-pressing any icon-only button on mobile now displays a localized tooltip describing its action, while keeping existing long-press menus and drag handles working normally.
+* On FOSS builds, tapping Rate on F-Droid now shows a friendly coming-soon notice instead of opening a broken webpage while the F-Droid listing is still pending.
 
 ### How to use it
-* Open Manage Favorites from the Main Menu or tap a favorite folder to edit its options.
-* Turn on Notify on new files, and turn on Background monitoring and notification if you want checks while the app is closed.
-* Tap Check now inside the monitoring card in Manage Favorites at any time to scan your monitored folders immediately and see how many new files were found.
-* Tap Setup and Diagnostics inside Manage Favorites or the Favorite Edit dialog to check whether notifications, battery settings, and folder access are ready, and use the action buttons to jump straight to any system setting that needs attention.
-* On mobile, if you pinned a favorite folder to your home screen and the launcher cached the old icon, open that favorite in Manage Favorites and tap Refresh Shortcut, or add the UFM Favorites Home Screen Widget for live badges on any launcher.
-* On Android TV, navigate to Manage Favorites with your D-pad to access Check now and Setup and Diagnostics, where your TV preview posters and Main Menu tiles update automatically.
+* To refresh your storage index, open Settings and tap Storage Indexer.
+* Tap the Index Now button at the top to choose either All Storages or a single storage volume to index or refresh immediately.
+* You can also tap any already indexed storage in the list and select Refresh Index under Maintenance to rescan just that drive.
+* To pin a tool to your main menu on mobile, open the Tools Hub from the main menu and tap the pin icon in the top corner of any tool card, or long-press the card.
+* To pin a tool on TV, highlight any tool card in the Tools Hub, hold the OK button or press the Menu key, and choose Pin to Main Menu from the dialog.
+* Your pinned tool appears immediately on the main menu, grouped under the new Tools category in Modern Categorized mode.
+* To unpin a tool, tap its pin icon again in the Tools Hub, or remove it from the main menu in edit mode on mobile or via the edit options menu on TV.
+* To reach About, Fuel the Developer, Report Bugs, Help and Support, Rate Us, or Legal from Settings, scroll to the bottom of the Settings screen or search for any of them in the Settings search bar.
+* To see an icon tooltip on mobile, press and hold any icon-only button in a toolbar, quick action bar, viewer, editor, or dialog.
 
 Thank you and kind regards

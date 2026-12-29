@@ -17,7 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -43,9 +43,9 @@ class LocalThumbnailSettingsActivity : AppCompatActivity() {
 
     private lateinit var folderPickerLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
 
-    private lateinit var switchEnable: SwitchMaterial
+    private lateinit var switchEnable: MaterialSwitch
     private lateinit var cardDocumentThumbnails: View
-    private lateinit var switchDocumentThumbnails: SwitchMaterial
+    private lateinit var switchDocumentThumbnails: MaterialSwitch
     private lateinit var txtCacheFolder: TextView
     private lateinit var txtCacheLimit: TextView
     private lateinit var txtStats: TextView
@@ -478,7 +478,7 @@ class LocalThumbnailSettingsActivity : AppCompatActivity() {
     private fun setChildTextColors(view: View, color: Int) {
         if (view is TextView) {
             view.setTextColor(color)
-        } else if (view is ImageView && view !is SwitchMaterial) {
+        } else if (view is ImageView && view !is MaterialSwitch) {
             view.imageTintList = ColorStateList.valueOf(color)
         }
         if (view is ViewGroup) {
@@ -497,7 +497,7 @@ class LocalThumbnailSettingsActivity : AppCompatActivity() {
             } else {
                 view.setTextColor(primary)
             }
-        } else if (view is ImageView && view !is SwitchMaterial) {
+        } else if (view is ImageView && view !is MaterialSwitch) {
             if (isErrorCard) {
                 view.imageTintList = ColorStateList.valueOf(error)
             } else {

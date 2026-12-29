@@ -11,7 +11,6 @@ import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
@@ -28,6 +27,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -64,9 +64,9 @@ class EmptyFolderCleanerActivity : AppCompatActivity() {
     private lateinit var layoutDrivePicker: View
     private lateinit var spinnerDrive: Spinner
     private lateinit var rowToggleNomedia: View
-    private lateinit var checkIncludeNomedia: CheckBox
+    private lateinit var checkIncludeNomedia: MaterialSwitch
     private lateinit var rowToggleProtectStandard: View
-    private lateinit var checkProtectStandard: CheckBox
+    private lateinit var checkProtectStandard: MaterialSwitch
     private lateinit var layoutSelectionBar: View
     private var tvToolbar: View? = null
     private var btnCloseSelection: View? = null

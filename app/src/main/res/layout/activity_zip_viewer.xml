@@ -179,6 +179,7 @@
     <!-- Archive Tools FAB -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabArchiveTools"
+        android:contentDescription="@string/action_tools"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"
@@ -197,6 +198,7 @@
     <!-- Paste / Move into Archive FAB -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabPaste"
+        android:contentDescription="@string/action_paste"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"

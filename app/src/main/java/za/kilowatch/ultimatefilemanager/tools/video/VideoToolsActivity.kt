@@ -224,9 +224,10 @@ class VideoToolsActivity : AppCompatActivity() {
                 getString(R.string.vid_rot_flip)
             )
             ToolIds.VID_SPEED -> {
+                findViewById<View?>(R.id.rowMuteAudio)?.visibility = View.VISIBLE
                 chkMuteAudioView.visibility = View.VISIBLE
                 when (val v = chkMuteAudioView) {
-                    is CheckBox -> {
+                    is android.widget.CompoundButton -> {
                         v.isChecked = muteAudioOnSpeed
                         v.setOnCheckedChangeListener { _, checked -> muteAudioOnSpeed = checked }
                     }

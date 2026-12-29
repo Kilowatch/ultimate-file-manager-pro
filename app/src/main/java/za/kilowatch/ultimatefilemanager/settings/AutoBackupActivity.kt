@@ -10,7 +10,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
-import android.widget.CheckBox
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -23,7 +22,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import za.kilowatch.ultimatefilemanager.R
@@ -42,9 +41,9 @@ class AutoBackupActivity : AppCompatActivity() {
     private var handledLocaleChange = false
 
     // Views
-    private lateinit var switchAutoBackup: SwitchMaterial
-    private lateinit var chkBackupSettings: CheckBox
-    private lateinit var chkBackupTheme: CheckBox
+    private lateinit var switchAutoBackup: MaterialSwitch
+    private lateinit var chkBackupSettings: MaterialSwitch
+    private lateinit var chkBackupTheme: MaterialSwitch
     private lateinit var toggleSchedule: MaterialButtonToggleGroup
     private lateinit var btnDaily: MaterialButton
     private lateinit var btnWeekly: MaterialButton

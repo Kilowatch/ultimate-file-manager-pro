@@ -138,6 +138,9 @@ class SyncEditActivity : AppCompatActivity() {
         layoutDayOfMonth = findViewById(R.id.layoutDayOfMonth)
         timePicker = findViewById(R.id.timePicker)
         switchNotifications = findViewById(R.id.switchNotifications)
+        findViewById<View?>(R.id.rowNotifications)?.setOnClickListener {
+            switchNotifications.isChecked = !switchNotifications.isChecked
+        }
         btnDelete = findViewById(R.id.btnDelete)
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }

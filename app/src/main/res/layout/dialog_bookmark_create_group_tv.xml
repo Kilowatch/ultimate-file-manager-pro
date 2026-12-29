@@ -72,9 +72,11 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="@drawable/bg_reindex_option_card"
+        android:background="@drawable/selector_tv_button"
         android:paddingHorizontal="14dp"
         android:paddingVertical="10dp"
+        android:clickable="true"
+        android:focusable="true"
         android:layout_marginBottom="20dp">
 
         <ImageView
@@ -89,30 +91,35 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_marginStart="12dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="12dp"
+            android:duplicateParentState="true"
             android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/bookmark_lock_group_title"
-                android:textColor="@color/tv_text_primary"
+                android:textColor="@color/tv_button_text_selector"
                 android:textSize="14sp"
-                android:fontFamily="sans-serif-medium" />
+                android:fontFamily="sans-serif-medium"
+                android:duplicateParentState="true" />
 
             <TextView
                 android:id="@+id/txtLockGroupDesc"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/bookmark_lock_group_desc"
-                android:textColor="@color/tv_text_secondary"
-                android:textSize="11.5sp" />
+                android:textColor="@color/selector_tv_btn_secondary_text"
+                android:textSize="11.5sp"
+                android:duplicateParentState="true" />
         </LinearLayout>
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switchLockGroup"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false" />
     </LinearLayout>
 
     <!-- Action Buttons Row -->

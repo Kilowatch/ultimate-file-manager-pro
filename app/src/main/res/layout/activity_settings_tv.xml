@@ -312,7 +312,7 @@
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchSettingsSearch"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -886,7 +886,7 @@
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchScrollingText"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -942,7 +942,7 @@
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchGridIndicators"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -1234,7 +1234,7 @@
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchTwinWindowLayout"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -1290,7 +1290,7 @@
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchTwinWindowStartup"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -1381,7 +1381,7 @@
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchHiddenFiles"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -1436,7 +1436,7 @@
                                     android:textSize="14sp" />
                             </LinearLayout>
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
+                            <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/switchIndexIndicator"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -1745,7 +1745,7 @@
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchRecycleBin"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -1847,7 +1847,7 @@
                                     android:textSize="14sp" />
                             </LinearLayout>
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
+                            <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/switchPromptFolderOrContents"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -2609,7 +2609,8 @@
                             android:background="@android:color/transparent">
                             <LinearLayout
                                                     android:layout_width="match_parent"
-                                                    android:layout_height="88dp"
+                                                    android:layout_height="wrap_content"
+                                                    android:minHeight="88dp"
                                                     android:orientation="horizontal"
                                                     android:gravity="center_vertical">
 
@@ -2644,7 +2645,7 @@
                                                             android:textSize="14sp" />
                                                     </LinearLayout>
 
-                                                    <com.google.android.material.switchmaterial.SwitchMaterial
+                                                    <com.google.android.material.materialswitch.MaterialSwitch
                                                         android:id="@+id/switchQuickTransfer"
                                                         android:layout_width="wrap_content"
                                                         android:layout_height="wrap_content"
@@ -2737,7 +2738,8 @@
                             android:background="@android:color/transparent">
                             <LinearLayout
                                                     android:layout_width="match_parent"
-                                                    android:layout_height="88dp"
+                                                    android:layout_height="wrap_content"
+                                                    android:minHeight="88dp"
                                                     android:orientation="horizontal"
                                                     android:gravity="center_vertical">
 
@@ -2772,7 +2774,7 @@
                                                             android:textSize="14sp" />
                                                     </LinearLayout>
 
-                                                    <com.google.android.material.switchmaterial.SwitchMaterial
+                                                    <com.google.android.material.materialswitch.MaterialSwitch
                                                         android:id="@+id/switchCacheCopy"
                                                         android:layout_width="wrap_content"
                                                         android:layout_height="wrap_content"
@@ -2930,7 +2932,7 @@
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchNetworkOpenCache"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -2986,7 +2988,7 @@
                                     android:textSize="14sp" />
                             </LinearLayout>
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
+                            <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/switchNetworkMediaProcessCache"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -3150,7 +3152,7 @@
                                     android:textSize="14sp" />
                             </LinearLayout>
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
+                            <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/switchTvBackgroundServer"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -3764,7 +3766,7 @@
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchTipJarPopup"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -3819,7 +3821,7 @@
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchAnalytics"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -3874,7 +3876,7 @@
                                                         android:textSize="14sp" />
                                                 </LinearLayout>
 
-                                                <com.google.android.material.switchmaterial.SwitchMaterial
+                                                <com.google.android.material.materialswitch.MaterialSwitch
                                                     android:id="@+id/switchCrashReport"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
@@ -3932,13 +3934,401 @@
                                     android:textSize="14sp" />
                             </LinearLayout>
 
-                            <com.google.android.material.switchmaterial.SwitchMaterial
+                            <com.google.android.material.materialswitch.MaterialSwitch
                                 android:id="@+id/switchFossUpdateCheck"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:checked="false"
                                 android:clickable="false"
                                 android:focusable="false" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- layoutSectionAboutSupport -->
+            <LinearLayout
+                android:id="@+id/layoutSectionAboutSupport"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginBottom="24dp">
+
+                <TextView
+                    android:id="@+id/headerAboutSupport"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_section_about_support"
+                    android:textColor="@color/tv_accent"
+                    android:textSize="14sp"
+                    android:fontFamily="sans-serif-bold"
+                    android:letterSpacing="0.08"
+                    android:textAllCaps="true"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginBottom="10dp" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardGroupAboutSupport"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:focusable="false"
+                    app:cardBackgroundColor="@color/tv_glass_white_10"
+                    app:cardCornerRadius="@dimen/card_radius_lg"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="2dp"
+                    app:strokeColor="@color/tv_glass_border">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:id="@+id/cardAbout"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="@dimen/margin_xl"
+                            android:paddingVertical="@dimen/margin_md"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:focusableInTouchMode="false"
+                            android:background="@android:color/transparent"
+                            android:tag="about version info details">
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@drawable/ic_about"
+                                android:layout_marginEnd="@dimen/margin_lg"
+                                app:tint="@color/tv_icon_tint"
+                                android:contentDescription="@string/about_title" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/about_title"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="22sp"
+                                    android:fontFamily="sans-serif-medium" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/about_tile_subtitle"
+                                    android:textColor="@color/tv_text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_arrow_down"
+                                android:rotation="-90"
+                                app:tint="@color/tv_text_secondary"
+                                android:contentDescription="@null" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="72dp"
+                            android:background="@color/tv_glass_border" />
+
+                        <LinearLayout
+                            android:id="@+id/cardFuelDev"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="@dimen/margin_xl"
+                            android:paddingVertical="@dimen/margin_md"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:focusableInTouchMode="false"
+                            android:background="@android:color/transparent"
+                            android:tag="fuel developer donate tip jar support coffee">
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@drawable/ic_coffee"
+                                android:layout_marginEnd="@dimen/margin_lg"
+                                app:tint="@color/tv_icon_tint"
+                                android:contentDescription="@string/tip_jar_title" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/tip_jar_title"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="22sp"
+                                    android:fontFamily="sans-serif-medium" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/tip_jar_subtitle"
+                                    android:textColor="@color/tv_text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_arrow_down"
+                                android:rotation="-90"
+                                app:tint="@color/tv_text_secondary"
+                                android:contentDescription="@null" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="72dp"
+                            android:background="@color/tv_glass_border" />
+
+                        <LinearLayout
+                            android:id="@+id/cardReportBug"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="@dimen/margin_xl"
+                            android:paddingVertical="@dimen/margin_md"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:focusableInTouchMode="false"
+                            android:background="@android:color/transparent"
+                            android:tag="report bug issue crash feedback">
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@drawable/ic_bug_report"
+                                android:layout_marginEnd="@dimen/margin_lg"
+                                app:tint="@color/tv_icon_tint"
+                                android:contentDescription="@string/support_report_bug" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/support_report_bug"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="22sp"
+                                    android:fontFamily="sans-serif-medium" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/support_report_bug_subtitle"
+                                    android:textColor="@color/tv_text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_arrow_down"
+                                android:rotation="-90"
+                                app:tint="@color/tv_text_secondary"
+                                android:contentDescription="@null" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="72dp"
+                            android:background="@color/tv_glass_border" />
+
+                        <LinearLayout
+                            android:id="@+id/cardHelpSupport"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="@dimen/margin_xl"
+                            android:paddingVertical="@dimen/margin_md"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:focusableInTouchMode="false"
+                            android:background="@android:color/transparent"
+                            android:tag="help support contact developer feedback">
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@drawable/ic_support"
+                                android:layout_marginEnd="@dimen/margin_lg"
+                                app:tint="@color/tv_icon_tint"
+                                android:contentDescription="@string/support_title" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/support_title"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="22sp"
+                                    android:fontFamily="sans-serif-medium" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/support_tile_subtitle"
+                                    android:textColor="@color/tv_text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_arrow_down"
+                                android:rotation="-90"
+                                app:tint="@color/tv_text_secondary"
+                                android:contentDescription="@null" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="72dp"
+                            android:background="@color/tv_glass_border" />
+
+                        <LinearLayout
+                            android:id="@+id/cardRateUs"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="@dimen/margin_xl"
+                            android:paddingVertical="@dimen/margin_md"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:focusableInTouchMode="false"
+                            android:background="@android:color/transparent"
+                            android:tag="rate review feedback store">
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@drawable/ic_star"
+                                android:layout_marginEnd="@dimen/margin_lg"
+                                app:tint="@color/tv_icon_tint"
+                                android:contentDescription="@string/rate_us_title" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/rate_us_title"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="22sp"
+                                    android:fontFamily="sans-serif-medium" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/rate_us_subtitle"
+                                    android:textColor="@color/tv_text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_arrow_down"
+                                android:rotation="-90"
+                                app:tint="@color/tv_text_secondary"
+                                android:contentDescription="@null" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginStart="72dp"
+                            android:background="@color/tv_glass_border" />
+
+                        <LinearLayout
+                            android:id="@+id/cardLegal"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="@dimen/margin_xl"
+                            android:paddingVertical="@dimen/margin_md"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:focusableInTouchMode="false"
+                            android:background="@android:color/transparent"
+                            android:tag="legal privacy policy terms licenses">
+
+                            <ImageView
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:src="@drawable/ic_policy"
+                                android:layout_marginEnd="@dimen/margin_lg"
+                                app:tint="@color/tv_icon_tint"
+                                android:contentDescription="@string/policy_selection_title" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/policy_selection_title"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="22sp"
+                                    android:fontFamily="sans-serif-medium" />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/policy_selection_subtitle"
+                                    android:textColor="@color/tv_text_secondary"
+                                    android:textSize="14sp" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:src="@drawable/ic_arrow_down"
+                                android:rotation="-90"
+                                app:tint="@color/tv_text_secondary"
+                                android:contentDescription="@null" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

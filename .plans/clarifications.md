@@ -1,27 +1,37 @@
-# Clarifications: Fix Favorite Folder Notification Badge Display, Pinned Shortcut Sync & Background Setup Diagnostics (Issue #109)
+# Clarifications: Usability, UI Consistency & Navigation Polish Pack (6 Enhancements)
 
 ## Status
-Answers received — ready for `/tasks`
+Answers received — `spec.md` and `plan.md` updated to match — ready for `/tasks`.
 
 ## Questions and Answers
 
-### UI and Layout
-**Q1.** When should the "Check now" and "Setup & Diagnostics" card be visible in Manage Favorites?
-**A:** Show the card whenever at least 1 favorite has **Notify on new files** enabled (showing the background interval spinner subsection only when **Background monitoring** is also enabled).
+### Storage Indexer ("Index Now" / "Refresh Index")
+**Q1.** Storage Indexer: What should tapping 'Index Now' on the main Storage Indexer screen do when 0 volumes are indexed yet?
+**A:** Show a UFMStandard glass dialog listing **All Storages** plus each available detected storage volume individually so the user can choose either all storages or any specific storage (indexed or un-indexed) to index/refresh immediately.
 
-**Q3.** On Custom Canvas, if a standalone Pinned Folder card points to the same path as a monitored Favorite folder, should it also show the notification badge?
-**A:** Yes — show the badge on both Custom Canvas Favorite/Custom Tile cards (`MAIN_MENU_TILE`) and matching Pinned Folder cards (`PINNED_FOLDER`).
+### Tool Shortcuts on Main Menu
+**Q2.** Tool Shortcuts: Should users be able to pin the 3 tools that already have built-in Main Menu tiles (Scanner, Analyzer, Vault)?
+**A:** Allow pinning all tools (40 on Mobile, 39 on TV excluding `util_scanner`) so users can group any tool under the dedicated **Tools** category on the Main Menu (hidden when 0 tools are pinned). All original Tools Hub entries and built-in Main Menu tiles remain intact.
 
-### Business Logic and Edge Cases
-**Q2.** How should the "Refresh Shortcut" button behave if the launcher rate-limits or ignores the dynamic icon update?
-**A:** Push `ShortcutManagerCompat.updateShortcuts()` immediately; show a confirmation toast (with a brief MIUI/Widget note on Xiaomi devices), and if the update is rate-limited or rejected (`false`), offer a one-tap **"Re-pin Shortcut"** fallback (plus mention the UFM Favorites Widget).
+### F-Droid Rating Placeholder
+**Q3.** F-Droid Placeholder: What should happen when a FOSS user taps 'Rate on F-Droid' while `FDROID_RATING_ENABLED` is false?
+**A:** Show a friendly "F-Droid listing coming soon" toast (mirroring the existing Amazon placeholder) without opening any URL.
 
-**Q4.** When the user taps "Check now" in Manage Favorites, should it also post an Android status-bar notification if new files are found?
-**A:** Update in-app badges, widgets, and pinned shortcuts and show a summary toast only (`postNotifications = false`) — no redundant Android status-bar notification while the user is actively inside UFM.
+### Settings Accessibility — Report Bugs
+**Q4.** Settings → Report Bugs: On FOSS builds, where should tapping 'Report Bugs' in Settings navigate?
+**A:** Open UFM's in-app `SupportActivity` directly on the Bug Report form (`EXTRA_INITIAL_FORM = "bug"`) across all flavors (Google, Amazon, and FOSS).
+
+### Icon Tooltips on Long-Press (Android TV)
+**Q5.** Icon Tooltips: Should long-press icon tooltips be enabled on Android TV as well as Mobile?
+**A:** Enable on **Mobile only** (skip Android TV so holding OK slightly too long on a TV remote never suppresses a click). Accessibility `contentDescription` cleanup still applies to both Mobile and TV layouts for TalkBack.
+
+### Pre-Clarify User Confirmations (Captured from Spec/Plan Review)
+- **Modern Categorized "Tools" Category:** Pinned tools appear under a dedicated built-in **Tools** category (`MainMenuViewModeManager.CATEGORY_TOOLS`, expanded by default), which stays hidden unless at least 1 tool is pinned. Original tools in Tools Hub and built-in Main Menu tiles stay intact.
+- **UI Consistency Zero-Clipping Rule:** Every converted `MaterialSwitch` row (XML and programmatic Kotlin, Mobile and TV) must allow multi-line label wrapping (`0dp` + `layout_weight="1"`) and unclipped `wrap_content` switch dimensions so no text or toggle is ever cut off or squished.
 
 ## Spec / Plan Impact
-- All 4 confirmed answers align directly with `.plans/spec.md` and `.plans/plan.md` with no breaking changes required.
-- Note for `/tasks` & `/implement`: Ensure `FavoriteDialogHelper`'s **Refresh Shortcut** flow handles `ShortcutRefreshResult.RATE_LIMITED` / `FAILED` by offering a one-tap **Re-pin Shortcut** confirmation dialog (`UFMStandard` glass dialog or direct re-pin action) and shows the MIUI/Widget note on Xiaomi devices.
+- **Q1 (`FR-02`, Track A):** Updated `.plans/spec.md` and `.plans/plan.md` so tapping **"Index Now" / "Refresh Index"** on `StorageIndexerActivity` opens a UFMStandard glass selection dialog (Mobile & TV) offering **All Storages** or any individual detected storage volume.
+- **Q5 (`FR-16`, `FR-17`, Track F):** Updated `.plans/spec.md` and `.plans/plan.md` to gate `IconTooltipHelper` attachment to **Mobile only** (`if (DeviceUtils.isTvDevice(context)) return`), while preserving `contentDescription` XML cleanup across both Mobile and TV layouts.
 
 ## Confirmed — Ready for /tasks
-All questions have been answered and no spec or plan changes are outstanding. Ready to proceed to `/tasks`.
+All 5 questions are answered, both impacted areas have been synced into `.plans/spec.md` and `.plans/plan.md`, and no plan gaps remain. Proceed with `/tasks`.

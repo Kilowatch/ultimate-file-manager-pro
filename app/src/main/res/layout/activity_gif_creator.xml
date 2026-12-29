@@ -207,14 +207,28 @@
                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <CheckBox
-                        android:id="@+id/chkResize"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:id="@+id/rowResize"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:checked="true"
-                        android:text="@string/gif_creator_output_size_label"
-                        android:textColor="@color/mobile_card_text_primary"
-                        android:textSize="16sp" />
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="12dp"
+                            android:text="@string/gif_creator_output_size_label"
+                            android:textColor="@color/mobile_card_text_primary"
+                            android:textSize="16sp" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/chkResize"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/layoutResizeFields"

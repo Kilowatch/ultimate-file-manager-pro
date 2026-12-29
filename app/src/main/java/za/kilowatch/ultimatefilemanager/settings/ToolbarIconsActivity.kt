@@ -18,7 +18,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.switchmaterial.SwitchMaterial
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
@@ -294,7 +293,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
         val imgMasterIcon = masterRow.findViewById<ImageView>(R.id.imgIcon)
         val txtMasterName = masterRow.findViewById<TextView>(R.id.txtName)
         val txtMasterSubtitle = masterRow.findViewById<TextView>(R.id.txtSubtitle)
-        val switchMaster = masterRow.findViewById<SwitchMaterial>(R.id.switchToggle)
+        val switchMaster = masterRow.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchToggle)
         val btnMasterQuickToggle = masterRow.findViewById<View>(R.id.btnQuickBarToggle)
 
         btnMasterQuickToggle.visibility = View.GONE
@@ -414,7 +413,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
                 val imgIcon = row.findViewById<ImageView>(R.id.imgIcon)
                 val txtName = row.findViewById<TextView>(R.id.txtName)
                 val txtSubtitle = row.findViewById<TextView>(R.id.txtSubtitle)
-                val switchToggle = row.findViewById<SwitchMaterial>(R.id.switchToggle)
+                val switchToggle = row.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchToggle)
                 val btnQuickBarToggle = row.findViewById<View>(R.id.btnQuickBarToggle)
                 val txtQuickBarStatus = row.findViewById<TextView>(R.id.txtQuickBarStatus)
                 val imgQuickBarStatusIcon = row.findViewById<ImageView>(R.id.imgQuickBarStatusIcon)
@@ -605,7 +604,7 @@ class ToolbarIconsActivity : AppCompatActivity() {
                 val imgIcon = card.findViewById<ImageView>(R.id.imgIcon)
                 val txtLabel = card.findViewById<TextView>(R.id.txtLabel)
                 val txtSubtitle = card.findViewById<TextView>(R.id.txtSubtitle)
-                val switchToggle = card.findViewById<SwitchMaterial>(R.id.switchToggle)
+                val switchToggle = card.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchToggle)
 
                 imgIcon.setImageResource(item.iconResId)
                 if (item.customIconKey != null) {

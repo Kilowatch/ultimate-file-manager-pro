@@ -1111,7 +1111,7 @@ VeryLongFileName_ProjectReport_2026_Final_v2.docx
 العودة
 </string>
     <string name="cd_new_folder">
-إنشاء مجلد جديد
+مجلد جديد
 </string>
     <string name="cd_view_toggle">
 تبديل وضع العرض
@@ -23841,6 +23841,204 @@ UFM معفاة من تحسين بطارية Android (غير مقيد)
 فهمتها
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+الفهرس الآن
+</string>
+    <string name="storage_indexer_refresh_index">
+تحديث الفهرس
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+أعد فحص وحدة التخزين هذه الآن وقم بإزالة الإدخالات المحذوفة
+</string>
+    <string name="storage_indexer_pick_storage_title">
+الفهرس الآن
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+اختر وحدة تخزين للفهرسة أو التحديث
+</string>
+    <string name="storage_indexer_all_storages">
+جميع المخازن
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+قم بفهرسة أو تحديث جميع وحدات التخزين المتوفرة %1$d
+</string>
+    <string name="storage_indexer_already_running">
+الفهرسة قيد التشغيل بالفعل لوحدة التخزين هذه
+</string>
+    <string name="storage_indexer_no_storages_available">
+لا توجد وحدات تخزين محلية متاحة للفهرسة
+</string>
+    <string name="storage_indexer_refresh_complete">
+تم تحديث الفهرس (%1$d ملفات)
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+تم تحديث كافة فهارس التخزين
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+أدوات
+</string>
+    <string name="tool_pin_to_main_menu">
+تثبيت على القائمة الرئيسية
+</string>
+    <string name="tool_unpin_from_main_menu">
+إلغاء التثبيت من القائمة الرئيسية
+</string>
+    <string name="tool_pinned_toast">
+تم تثبيت %1$s في القائمة الرئيسية
+</string>
+    <string name="tool_unpinned_toast">
+تمت إزالة تثبيت %1$s من القائمة الرئيسية
+</string>
+    <string name="tool_open">
+أداة مفتوحة
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+معدل على F-Droid
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+قائمة F-Droid قريبا! في هذه الأثناء، يمكنك مشاركة التعليقات أو تمييز UFM على GitHub.
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+حول والدعم
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+عرض الشبكة
+</string>
+    <string name="cd_list_view">
+عرض القائمة
+</string>
+    <string name="cd_reset_filter">
+إعادة تعيين عامل التصفية
+</string>
+    <string name="cd_shuffle">
+خلط
+</string>
+    <string name="cd_previous">
+سابق
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+تشغيل أو إيقاف مؤقت
+</string>
+    <string name="cd_repeat">
+يكرر
+</string>
+    <string name="cd_fullscreen">
+ملء الشاشة
+</string>
+    <string name="cd_mute">
+صامت
+</string>
+    <string name="cd_search_previous">
+المباراة السابقة
+</string>
+    <string name="cd_search_next">
+المباراة القادمة
+</string>
+    <string name="cd_search_close">
+إغلاق البحث
+</string>
+    <string name="cd_volume_down">
+خفض مستوى الصوت
+</string>
+    <string name="cd_volume_up">
+رفع مستوى الصوت
+</string>
+    <string name="cd_rewind">
+الترجيع
+</string>
+    <string name="cd_fast_forward">
+سريع إلى الأمام
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+تبديل لوحة المفاتيح
+</string>
+    <string name="cd_skip_back">
+تخطي مرة أخرى
+</string>
+    <string name="cd_skip_forward">
+تخطي إلى الأمام
+</string>
+    <string name="cd_copy_md5">
+انسخ MD5
+</string>
+    <string name="cd_copy_sha1">
+انسخ SHA-1
+</string>
+    <string name="cd_copy_sha256">
+انسخ SHA-256
+</string>
+    <string name="cd_edit_tags">
+تحرير العلامات
+</string>
+    <string name="cd_remove_selected_file">
+إزالة الملف المحدد
+</string>
+    <string name="cd_pause_resume_transfer">
+إيقاف النقل مؤقتًا أو استئنافه
+</string>
+    <string name="cd_cancel_transfer">
+إلغاء النقل
+</string>
+    <string name="cd_expand_collapse_folder">
+قم بتوسيع المجلد أو طيه
+</string>
+    <string name="cd_backspace">
+مسافة للخلف
+</string>
+    <string name="cd_send_command">
+إرسال الأمر
+</string>
+    <string name="cd_clear_all">
+مسح الكل
+</string>
+    <string name="cd_delete_selected">
+حذف المحدد
+</string>
+    <string name="cd_clean_selected">
+تنظيف المحدد
+</string>
+    <string name="cd_add_profile">
+إضافة الملف الشخصي
+</string>
+    <string name="cd_rename_file">
+إعادة تسمية الملف
+</string>
+    <string name="cd_sort_apps">
+فرز التطبيقات
+</string>
+    <string name="cd_proceed">
+يكمل
+</string>
+    <string name="cd_download_manager">
+تحميل
+</string>
+    <string name="cd_open_manager">
+يفتح
+</string>
+    <string name="cd_delete_favorite">
+حذف المفضلة
+</string>
+    <string name="cd_edit_drive_name">
+تحرير اسم محرك الأقراص
+</string>
+    <string name="cd_confirm_delete">
+تأكيد الحذف
+</string>
+    <string name="cd_review_deletions">
+مراجعة العناصر المميزة
+</string>
 </resources>
 
 

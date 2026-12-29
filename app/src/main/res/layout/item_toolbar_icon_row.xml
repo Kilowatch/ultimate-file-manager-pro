@@ -92,13 +92,12 @@
     </LinearLayout>
 
     <!-- Switch -->
-    <com.google.android.material.switchmaterial.SwitchMaterial
+    <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/switchToggle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="4dp"
         android:clickable="false"
-        android:focusable="false"
-        app:useMaterialThemeColors="true" />
+        android:focusable="false" />
 
 </LinearLayout>

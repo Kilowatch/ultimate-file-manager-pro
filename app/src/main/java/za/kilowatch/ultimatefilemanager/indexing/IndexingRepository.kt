@@ -359,9 +359,10 @@ class IndexingRepository(
     }
 
     /**
-     * Check if the indexing service is currently actively scanning a storage.
+     * Check if the indexing service is currently actively scanning or reconciling a storage.
      */
-    fun isIndexing(storageId: String): Boolean = indexingService.isIndexing(storageId)
+    fun isIndexing(storageId: String): Boolean =
+        indexingService.isIndexing(storageId) || reconcilingStorages.contains(storageId)
 
     suspend fun reindexFolder(folderPath: String, storageId: String, storageType: String, recursive: Boolean): Int {
         if (hasUserDeclinedIndexing(storageId)) return 0
@@ -762,6 +763,12 @@ class IndexingRepository(
     fun setUserDeclinedIndexing(storageId: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit().putBoolean("$PREF_DECLINED$storageId", true).apply()
+    }
+
+    /** Clear a previous "Not Now" choice when the user explicitly starts indexing/refreshing. */
+    fun clearUserDeclinedIndexing(storageId: String) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().remove("$PREF_DECLINED$storageId").apply()
     }
 
     fun cancelAllIndexing() = indexingService.cancelAllIndexing()

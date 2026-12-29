@@ -1079,7 +1079,7 @@ Bestandspictogram
 Ga terug
 </string>
     <string name="cd_new_folder">
-Maak een nieuwe map
+Nieuwe map
 </string>
     <string name="cd_view_toggle">
 Schakel de weergavemodus in
@@ -23533,6 +23533,204 @@ Er wordt niets verwijderd als u naar links veegt. Tik op de rode telbadge op het
 Ik heb het
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+Nu indexeren
+</string>
+    <string name="storage_indexer_refresh_index">
+Index vernieuwen
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+Scan deze opslag nu opnieuw en verwijder verwijderde vermeldingen
+</string>
+    <string name="storage_indexer_pick_storage_title">
+Nu indexeren
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+Kies een opslagvolume dat u wilt indexeren of vernieuwen
+</string>
+    <string name="storage_indexer_all_storages">
+Alle opslagruimtes
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+Indexeer of vernieuw alle %1$d beschikbare opslagvolumes
+</string>
+    <string name="storage_indexer_already_running">
+Er wordt al geïndexeerd voor deze opslag
+</string>
+    <string name="storage_indexer_no_storages_available">
+Er zijn geen lokale opslagvolumes beschikbaar om te indexeren
+</string>
+    <string name="storage_indexer_refresh_complete">
+Index vernieuwd (%1$d bestanden)
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+Alle opslagindexen zijn vernieuwd
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+Hulpmiddelen
+</string>
+    <string name="tool_pin_to_main_menu">
+Vastmaken aan hoofdmenu
+</string>
+    <string name="tool_unpin_from_main_menu">
+Losmaken van het hoofdmenu
+</string>
+    <string name="tool_pinned_toast">
+%1$s vastgezet in het hoofdmenu
+</string>
+    <string name="tool_unpinned_toast">
+%1$s is losgemaakt van het hoofdmenu
+</string>
+    <string name="tool_open">
+Gereedschap openen
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+Beoordeel op F-Droid
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+F-Droid-lijst komt binnenkort! In de tussentijd kun je feedback delen of UFM een ster geven op GitHub.
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+Over en ondersteuning
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+Rasterweergave
+</string>
+    <string name="cd_list_view">
+Lijstweergave
+</string>
+    <string name="cd_reset_filter">
+Filter opnieuw instellen
+</string>
+    <string name="cd_shuffle">
+Schudden
+</string>
+    <string name="cd_previous">
+Vorig
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+Afspelen of pauzeren
+</string>
+    <string name="cd_repeat">
+Herhalen
+</string>
+    <string name="cd_fullscreen">
+Volledig scherm
+</string>
+    <string name="cd_mute">
+Stom
+</string>
+    <string name="cd_search_previous">
+Vorige wedstrijd
+</string>
+    <string name="cd_search_next">
+Volgende wedstrijd
+</string>
+    <string name="cd_search_close">
+Zoekopdracht sluiten
+</string>
+    <string name="cd_volume_down">
+Volume lager
+</string>
+    <string name="cd_volume_up">
+Volume omhoog
+</string>
+    <string name="cd_rewind">
+Terugspoelen
+</string>
+    <string name="cd_fast_forward">
+Snel vooruit
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+Schakel toetsenbord in
+</string>
+    <string name="cd_skip_back">
+Terugspringen
+</string>
+    <string name="cd_skip_forward">
+Vooruit springen
+</string>
+    <string name="cd_copy_md5">
+Kopieer MD5
+</string>
+    <string name="cd_copy_sha1">
+Kopieer SHA-1
+</string>
+    <string name="cd_copy_sha256">
+Kopieer SHA-256
+</string>
+    <string name="cd_edit_tags">
+Tags bewerken
+</string>
+    <string name="cd_remove_selected_file">
+Geselecteerd bestand verwijderen
+</string>
+    <string name="cd_pause_resume_transfer">
+Pauzeer of hervat de overdracht
+</string>
+    <string name="cd_cancel_transfer">
+Overdracht annuleren
+</string>
+    <string name="cd_expand_collapse_folder">
+Map uit- of samenvouwen
+</string>
+    <string name="cd_backspace">
+Backspace
+</string>
+    <string name="cd_send_command">
+Stuur opdracht
+</string>
+    <string name="cd_clear_all">
+Alles wissen
+</string>
+    <string name="cd_delete_selected">
+Geselecteerde verwijderen
+</string>
+    <string name="cd_clean_selected">
+Schoon geselecteerd
+</string>
+    <string name="cd_add_profile">
+Profiel toevoegen
+</string>
+    <string name="cd_rename_file">
+Bestand hernoemen
+</string>
+    <string name="cd_sort_apps">
+Sorteer apps
+</string>
+    <string name="cd_proceed">
+Doorgaan
+</string>
+    <string name="cd_download_manager">
+Downloaden
+</string>
+    <string name="cd_open_manager">
+Open
+</string>
+    <string name="cd_delete_favorite">
+Favoriet verwijderen
+</string>
+    <string name="cd_edit_drive_name">
+Schijfnaam bewerken
+</string>
+    <string name="cd_confirm_delete">
+Bevestig het verwijderen
+</string>
+    <string name="cd_review_deletions">
+Gemarkeerde items bekijken
+</string>
 </resources>
 
 

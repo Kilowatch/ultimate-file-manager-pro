@@ -332,12 +332,15 @@
 
             <!-- Embedded Styles Row -->
             <LinearLayout
+                android:id="@+id/rowApplyEmbedded"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:background="@drawable/bg_tv_card_glass"
+                android:background="@drawable/selector_tv_button"
                 android:padding="16dp"
+                android:clickable="true"
+                android:focusable="true"
                 android:layout_marginBottom="16dp">
 
                 <LinearLayout
@@ -345,30 +348,34 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:orientation="vertical"
+                    android:duplicateParentState="true"
                     android:layout_marginEnd="12dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/subtitle_style_apply_embedded"
-                        android:textColor="@color/tv_text_primary"
+                        android:textColor="@color/tv_button_text_selector"
                         android:textSize="16sp"
-                        android:fontFamily="sans-serif-medium" />
+                        android:fontFamily="sans-serif-medium"
+                        android:duplicateParentState="true" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/subtitle_style_apply_embedded_desc"
-                        android:textColor="@color/tv_text_secondary"
-                        android:textSize="13sp" />
+                        android:textColor="@color/selector_tv_btn_secondary_text"
+                        android:textSize="13sp"
+                        android:duplicateParentState="true" />
                 </LinearLayout>
 
-                <androidx.appcompat.widget.SwitchCompat
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchApplyEmbedded"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:focusable="true" />
+                    android:clickable="false"
+                    android:focusable="false" />
             </LinearLayout>
 
             <!-- Done Action Button -->

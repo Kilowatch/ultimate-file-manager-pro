@@ -87,7 +87,7 @@ class SubtitleStyleBottomSheet : BottomSheetDialogFragment() {
     private lateinit var layoutEdgeChips: LinearLayout
     private lateinit var txtBottomMarginValue: TextView
     private lateinit var seekBottomMargin: SeekBar
-    private lateinit var switchApplyEmbedded: SwitchCompat
+    private lateinit var switchApplyEmbedded: com.google.android.material.materialswitch.MaterialSwitch
 
     override fun onCreateDialog(savedInstanceState: Bundle?): android.app.Dialog {
         val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog

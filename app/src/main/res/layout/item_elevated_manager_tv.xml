@@ -196,6 +196,7 @@
         <!-- Download. Visible only when this manager is not installed. -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnManagerDownload"
+            android:contentDescription="@string/cd_download_manager"
             style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
@@ -225,6 +226,7 @@
         <!-- Open the manager app. Visible whenever it is installed. -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnManagerOpen"
+            android:contentDescription="@string/cd_open_manager"
             style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
             android:layout_height="40dp"

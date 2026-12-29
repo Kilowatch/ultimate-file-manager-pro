@@ -299,7 +299,7 @@
                                 android:textSize="12sp" />
                         </LinearLayout>
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchFtpTile"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -368,7 +368,7 @@
                                 android:textSize="12sp" />
                         </LinearLayout>
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchSftpTile"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -437,7 +437,7 @@
                                 android:textSize="12sp" />
                         </LinearLayout>
 
-                        <com.google.android.material.switchmaterial.SwitchMaterial
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/switchDlnaTile"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"

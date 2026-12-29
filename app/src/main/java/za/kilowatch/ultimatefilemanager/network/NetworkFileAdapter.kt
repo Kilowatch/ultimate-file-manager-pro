@@ -764,6 +764,12 @@ class NetworkFileAdapter(
                     val item = items[pos]
                     if (item is za.kilowatch.ultimatefilemanager.storage.ListItem.NetworkEntry) {
                         val file = item.file
+                        if (file.isToggle) {
+                            itemView.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchToggle)?.let { sw ->
+                                sw.isChecked = !sw.isChecked
+                            }
+                            return@setOnClickListener
+                        }
                         if (isPickerMode) {
                             onItemClick(file)
                         } else if (isSelectionMode) {
@@ -1452,7 +1458,7 @@ class NetworkFileAdapter(
             }
 
             // Toggle item handling (e.g. "Enable WiFi Remote" switch)
-            val switchToggle = itemView.findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.switchToggle)
+            val switchToggle = itemView.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchToggle)
             val imgChevron = itemView.findViewById<ImageView>(R.id.imgChevron)
             val txtFileSize = itemView.findViewById<TextView>(R.id.txtFileSize)
             val isDriveEntry = file.freeSpace >= 0 && file.size > 0

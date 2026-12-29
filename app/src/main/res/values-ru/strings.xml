@@ -1111,7 +1111,7 @@ VeryLongFileName_ProjectReport_2026_Final_v2.docx
 Назад
 </string>
     <string name="cd_new_folder">
-Создать новую папку
+Новая папка
 </string>
     <string name="cd_view_toggle">
 Переключить режим просмотра
@@ -23839,6 +23839,204 @@ MIUI / Xiaomi обнаружена
 Понятно
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+Индексировать сейчас
+</string>
+    <string name="storage_indexer_refresh_index">
+Обновить индекс
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+Пересканируйте это хранилище сейчас и удалите удаленные записи.
+</string>
+    <string name="storage_indexer_pick_storage_title">
+Индексировать сейчас
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+Выберите том хранилища для индексации или обновления.
+</string>
+    <string name="storage_indexer_all_storages">
+Все хранилища
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+Проиндексируйте или обновите все доступные тома хранения %1$d
+</string>
+    <string name="storage_indexer_already_running">
+Для этого хранилища уже выполняется индексирование.
+</string>
+    <string name="storage_indexer_no_storages_available">
+Нет томов локального хранилища, доступных для индексирования.
+</string>
+    <string name="storage_indexer_refresh_complete">
+Индекс обновлен (%1$d файлов)
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+Все индексы хранилища обновлены.
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+Инструменты
+</string>
+    <string name="tool_pin_to_main_menu">
+Закрепить в главном меню
+</string>
+    <string name="tool_unpin_from_main_menu">
+Открепить от главного меню
+</string>
+    <string name="tool_pinned_toast">
+Закреплен %1$s в главном меню.
+</string>
+    <string name="tool_unpinned_toast">
+Откреплено %1$s из главного меню.
+</string>
+    <string name="tool_open">
+Открыть инструмент
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+Ставка на F-Droid
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+Скоро появится список F-Droid! А пока вы можете поделиться отзывами или отметить UFM на GitHub.
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+О компании и поддержка
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+Представление в виде сетки
+</string>
+    <string name="cd_list_view">
+Просмотр списка
+</string>
+    <string name="cd_reset_filter">
+Сбросить фильтр
+</string>
+    <string name="cd_shuffle">
+Перетасовать
+</string>
+    <string name="cd_previous">
+Предыдущий
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+Воспроизвести или поставить на паузу
+</string>
+    <string name="cd_repeat">
+Повторить
+</string>
+    <string name="cd_fullscreen">
+Полноэкранный
+</string>
+    <string name="cd_mute">
+Немой
+</string>
+    <string name="cd_search_previous">
+Предыдущий матч
+</string>
+    <string name="cd_search_next">
+Следующий матч
+</string>
+    <string name="cd_search_close">
+Закрыть поиск
+</string>
+    <string name="cd_volume_down">
+Уменьшить громкость
+</string>
+    <string name="cd_volume_up">
+Увеличение громкости
+</string>
+    <string name="cd_rewind">
+Перемотка назад
+</string>
+    <string name="cd_fast_forward">
+Перемотка вперед
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+Переключить клавиатуру
+</string>
+    <string name="cd_skip_back">
+Перейти назад
+</string>
+    <string name="cd_skip_forward">
+Перейти вперед
+</string>
+    <string name="cd_copy_md5">
+Копировать MD5
+</string>
+    <string name="cd_copy_sha1">
+Копировать SHA-1
+</string>
+    <string name="cd_copy_sha256">
+Копировать SHA-256
+</string>
+    <string name="cd_edit_tags">
+Редактировать теги
+</string>
+    <string name="cd_remove_selected_file">
+Удалить выбранный файл
+</string>
+    <string name="cd_pause_resume_transfer">
+Приостановить или возобновить передачу
+</string>
+    <string name="cd_cancel_transfer">
+Отменить передачу
+</string>
+    <string name="cd_expand_collapse_folder">
+Развернуть или свернуть папку
+</string>
+    <string name="cd_backspace">
+Backspace
+</string>
+    <string name="cd_send_command">
+Отправить команду
+</string>
+    <string name="cd_clear_all">
+Очистить все
+</string>
+    <string name="cd_delete_selected">
+Удалить выбранное
+</string>
+    <string name="cd_clean_selected">
+Очистить выбранное
+</string>
+    <string name="cd_add_profile">
+Добавить профиль
+</string>
+    <string name="cd_rename_file">
+Переименовать файл
+</string>
+    <string name="cd_sort_apps">
+Сортировать приложения
+</string>
+    <string name="cd_proceed">
+Продолжать
+</string>
+    <string name="cd_download_manager">
+Скачать
+</string>
+    <string name="cd_open_manager">
+Открыть
+</string>
+    <string name="cd_delete_favorite">
+Удалить избранное
+</string>
+    <string name="cd_edit_drive_name">
+Изменить имя диска
+</string>
+    <string name="cd_confirm_delete">
+Подтвердить удаление
+</string>
+    <string name="cd_review_deletions">
+Просмотр отмеченных элементов
+</string>
 </resources>
 
 

@@ -468,6 +468,7 @@
     <!-- Extended FAB to Add Profile -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabAddProfile"
+        android:contentDescription="@string/cd_add_profile"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_margin="16dp"

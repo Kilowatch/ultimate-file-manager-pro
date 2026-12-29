@@ -554,6 +554,7 @@ class TvRemoteActivity : AppCompatActivity() {
                     btnTrash.visibility = android.view.View.GONE
                     btnTrash.setOnClickListener(null)
                 }
+                za.kilowatch.ultimatefilemanager.ui.IconTooltipHelper.attachTooltips(view)
                 return view
             }
         }
@@ -1241,6 +1242,7 @@ class TvRemoteActivity : AppCompatActivity() {
                     btnTrash?.visibility = android.view.View.GONE
                     btnTrash?.setOnClickListener(null)
                 }
+                za.kilowatch.ultimatefilemanager.ui.IconTooltipHelper.attachTooltips(view)
                 return view
             }
         }
@@ -1528,7 +1530,7 @@ class TvRemoteActivity : AppCompatActivity() {
                 val showGuidance = prefs.getBoolean("show_volume_guidance", true)
                 if (showGuidance) {
                     val dialogView = layoutInflater.inflate(R.layout.dialog_volume_guidance, null)
-                    val cbDontShowAgain = dialogView.findViewById<com.google.android.material.checkbox.MaterialCheckBox>(R.id.cbDontShowAgain)
+                    val cbDontShowAgain = dialogView.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.cbDontShowAgain)
                     val btnOk = dialogView.findViewById<View>(R.id.btnOk)
                     
                     val dialog = MaterialAlertDialogBuilder(this@TvRemoteActivity, R.style.UFM_Dialog)

@@ -720,16 +720,35 @@
                                 android:textColorHint="@color/mobile_text_secondary" />
                         </com.google.android.material.textfield.TextInputLayout>
 
-                        <!-- Remember email checkbox -->
-                        <CheckBox
-                            android:id="@+id/chkRememberEmail"
+                        <!-- Remember email switch -->
+                        <LinearLayout
+                            android:id="@+id/cardRememberEmail"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="14dp"
-                            android:text="@string/support_remember_email"
-                            android:textColor="@color/mobile_text_primary"
-                            android:buttonTint="?attr/colorPrimary"
-                            android:checked="false" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:background="?attr/selectableItemBackground">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="12dp"
+                                android:text="@string/support_remember_email"
+                                android:textColor="@color/mobile_text_primary"
+                                android:textSize="14sp" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/chkRememberEmail"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:clickable="false"
+                                android:focusable="false"
+                                android:checked="false" />
+                        </LinearLayout>
 
                         <!-- Dynamic Container for attached files -->
                         <LinearLayout

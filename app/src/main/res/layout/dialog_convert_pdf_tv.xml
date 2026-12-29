@@ -34,15 +34,35 @@
             android:focusable="true" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <CheckBox
-        android:id="@+id/chkPassword"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/rowChkPassword"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/pdf_convert_encrypt"
-        android:textColor="@color/tv_text_primary"
-        android:buttonTint="?attr/ufmFocusFill"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/selector_tv_button"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        android:clickable="true"
         android:focusable="true"
-        android:layout_marginBottom="16dp" />
+        android:layout_marginBottom="16dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:text="@string/pdf_convert_encrypt"
+            android:textColor="@color/tv_button_text_selector"
+            android:duplicateParentState="true" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/chkPassword"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false" />
+    </LinearLayout>
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilPassword"

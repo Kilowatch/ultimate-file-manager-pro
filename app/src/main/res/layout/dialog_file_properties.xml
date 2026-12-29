@@ -1017,7 +1017,7 @@
                     android:padding="6dp"
                     android:background="@drawable/bg_btn_icon_frosted"
                     android:src="@drawable/ic_edit"
-                    android:contentDescription="Edit Tags"
+                    android:contentDescription="@string/cd_edit_tags"
                     app:tint="?attr/colorPrimary"
                     android:clickable="true"
                     android:focusable="true" />

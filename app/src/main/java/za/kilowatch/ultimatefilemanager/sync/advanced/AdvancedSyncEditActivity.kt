@@ -300,6 +300,28 @@ class AdvancedSyncEditActivity : AppCompatActivity() {
             }
         }
 
+        // TV focusable row click wrappers for switches
+        findViewById<View?>(R.id.rowDownloadSubfolders)?.setOnClickListener {
+            switchDownloadSubfolders?.let { sw -> sw.isChecked = !sw.isChecked }
+        }
+        findViewById<View?>(R.id.rowInstantSync)?.setOnClickListener {
+            switchInstantSync.isChecked = !switchInstantSync.isChecked
+        }
+        findViewById<View?>(R.id.rowWifiOnly)?.setOnClickListener {
+            switchWifiOnly.isChecked = !switchWifiOnly.isChecked
+        }
+        findViewById<View?>(R.id.rowMoveFiles)?.setOnClickListener {
+            switchMoveFiles?.let { sw -> sw.isChecked = !sw.isChecked }
+        }
+        findViewById<View?>(R.id.rowSyncDeletions)?.setOnClickListener {
+            switchSyncDeletions?.let { sw ->
+                if (sw.isEnabled) sw.isChecked = !sw.isChecked
+            }
+        }
+        findViewById<View?>(R.id.rowNotifications)?.setOnClickListener {
+            switchNotifications.isChecked = !switchNotifications.isChecked
+        }
+
         // Apply initial state
         selectDirection("upload")
 
@@ -475,8 +497,9 @@ class AdvancedSyncEditActivity : AppCompatActivity() {
             if (selectedDirection == "twoway") View.VISIBLE else View.GONE
         layoutSyncDeletions?.visibility =
             if (selectedDirection == "twoway") View.GONE else View.VISIBLE
-        switchMoveFiles?.visibility =
-            if (selectedDirection == "twoway") View.GONE else View.VISIBLE
+        val moveFilesVisibility = if (selectedDirection == "twoway") View.GONE else View.VISIBLE
+        findViewById<View?>(R.id.rowMoveFiles)?.visibility = moveFilesVisibility
+        switchMoveFiles?.visibility = moveFilesVisibility
         txtMoveFilesSummary?.visibility =
             if (selectedDirection == "twoway") View.GONE else View.VISIBLE
         layoutDownloadSubfolders?.visibility = View.VISIBLE
@@ -500,11 +523,20 @@ class AdvancedSyncEditActivity : AppCompatActivity() {
             if (selectedDirection == "download") R.string.sync_deletions_summary_download
             else R.string.sync_deletions_summary_upload
         )
+        val txtMoveFilesLabel = findViewById<TextView?>(R.id.txtMoveFilesLabel)
         if (selectedDirection == "download") {
-            switchMoveFiles?.setText(R.string.move_files_download)
+            if (txtMoveFilesLabel != null) {
+                txtMoveFilesLabel.setText(R.string.move_files_download)
+            } else {
+                switchMoveFiles?.setText(R.string.move_files_download)
+            }
             txtMoveFilesSummary?.setText(R.string.move_files_download_summary)
         } else {
-            switchMoveFiles?.setText(R.string.move_files_upload)
+            if (txtMoveFilesLabel != null) {
+                txtMoveFilesLabel.setText(R.string.move_files_upload)
+            } else {
+                switchMoveFiles?.setText(R.string.move_files_upload)
+            }
             txtMoveFilesSummary?.setText(R.string.move_files_upload_summary)
         }
     }

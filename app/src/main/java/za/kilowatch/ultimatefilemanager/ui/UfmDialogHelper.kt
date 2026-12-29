@@ -90,6 +90,7 @@ object UfmDialogHelper {
             btnCancel?.visibility = View.GONE
         }
 
+        IconTooltipHelper.attachTooltips(dialogView)
         dialog.safeShow()
         return dialog
     }
@@ -125,6 +126,7 @@ object UfmDialogHelper {
             onCancel?.invoke()
         }
 
+        IconTooltipHelper.attachTooltips(dialogView)
         dialog.safeShow()
         return dialog
     }
@@ -167,6 +169,7 @@ object UfmDialogHelper {
             dialog.dismiss()
         }
 
+        IconTooltipHelper.attachTooltips(dialogView)
         dialog.safeShow()
         return dialog
     }
@@ -226,6 +229,7 @@ object UfmDialogHelper {
             dialog.dismiss()
         }
 
+        IconTooltipHelper.attachTooltips(dialogView)
         dialog.safeShow()
         return dialog
     }
@@ -267,6 +271,7 @@ object UfmDialogHelper {
             dialog.dismiss()
         }
 
+        IconTooltipHelper.attachTooltips(dialogView)
         dialog.safeShow()
         return dialog
     }

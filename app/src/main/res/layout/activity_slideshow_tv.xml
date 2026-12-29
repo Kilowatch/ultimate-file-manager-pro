@@ -205,6 +205,7 @@
 
             <ImageButton
                 android:id="@+id/btnShuffle"
+                android:contentDescription="@string/cd_shuffle"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:background="@drawable/tv_button_selector"
@@ -214,6 +215,7 @@
 
             <ImageButton
                 android:id="@+id/btnPrev"
+                android:contentDescription="@string/cd_previous"
                 android:layout_width="80dp"
                 android:layout_height="80dp"
                 android:layout_marginStart="24dp"
@@ -225,6 +227,7 @@
 
             <ImageButton
                 android:id="@+id/btnPlayPause"
+                android:contentDescription="@string/cd_play_pause"
                 android:layout_width="96dp"
                 android:layout_height="96dp"
                 android:layout_marginHorizontal="32dp"
@@ -236,6 +239,7 @@
 
             <ImageButton
                 android:id="@+id/btnNext"
+                android:contentDescription="@string/cd_next"
                 android:layout_width="80dp"
                 android:layout_height="80dp"
                 android:background="@drawable/tv_button_selector"
@@ -246,6 +250,7 @@
 
             <ImageButton
                 android:id="@+id/btnRepeat"
+                android:contentDescription="@string/cd_repeat"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:layout_marginStart="24dp"

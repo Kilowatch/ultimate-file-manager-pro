@@ -38,7 +38,7 @@ object TileOrderManager {
         else                     -> TileCategory.STORAGE_VOLUME  // physical drive
     }
 
-    private fun isFeatureTile(item: StorageItem) =
+    internal fun isFeatureTile(item: StorageItem) =
         item.isAppsTile || item.isRemoteTile || item.isTvRemoteTile || item.isSearchTile ||
         item.isAnalyzerTile || item.isVaultTile ||
         item.isLegalTile || item.isRateUsTile || item.isSafTile ||
@@ -46,7 +46,7 @@ object TileOrderManager {
         item.isTipJarTile || item.isSyncTile || item.isAdvancedSyncTile || item.isTwinWindowTile || item.isShizukuTile || item.isTerminalTile || item.isFileServerTile || item.isSupportTile || item.isAboutTile ||
         item.isNotepadTile || item.isRecycleBinTile || item.isScannerTile ||
         item.isDownloadsTile || item.isSmartSortTile || item.isBookmarkHubTile || item.isOnlineStoragesTile || item.isFavoriteTile ||
-        item.isRecentFilesTile || item.isMediaGalleryTile || item.isToolsTile ||
+        item.isRecentFilesTile || item.isMediaGalleryTile || item.isToolsTile || item.isToolShortcutTile ||
         item.isSettingsTile || item.isCustomTile || item.isAddStorageLocationTile || item.isOtherStorageTile || item.isDocumentProviderTile
 
     // ------------------------------------------------------------------ //

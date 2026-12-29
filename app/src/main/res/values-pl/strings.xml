@@ -439,7 +439,9 @@ Menu
 </string>
     <string name="cd_file_icon">Ikona pliku</string>
     <string name="cd_back">Wstecz</string>
-    <string name="cd_new_folder">Utwórz nowy folder</string>
+    <string name="cd_new_folder">
+Nowy folder
+</string>
     <string name="cd_view_toggle">Przełącz tryb widoku</string>
     <string name="cd_clear_search">Wyczyść zapytanie wyszukiwania</string>
 
@@ -11652,6 +11654,204 @@ Po przesunięciu w lewo nic nie zostanie usunięte. Stuknij czerwoną plakietkę
 Rozumiem
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+Indeksuj teraz
+</string>
+    <string name="storage_indexer_refresh_index">
+Odśwież indeks
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+Przeskanuj teraz ponownie tę pamięć i usuń usunięte wpisy
+</string>
+    <string name="storage_indexer_pick_storage_title">
+Indeksuj teraz
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+Wybierz wolumin pamięci do indeksowania lub odświeżenia
+</string>
+    <string name="storage_indexer_all_storages">
+Wszystkie magazyny
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+Indeksuj lub odśwież wszystkie %1$d dostępne woluminy pamięci
+</string>
+    <string name="storage_indexer_already_running">
+Indeksowanie tego magazynu jest już uruchomione
+</string>
+    <string name="storage_indexer_no_storages_available">
+Brak dostępnych woluminów pamięci lokalnej do indeksowania
+</string>
+    <string name="storage_indexer_refresh_complete">
+Indeks odświeżony (pliki %1$d)
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+Odświeżono wszystkie indeksy magazynu
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+Narzędzia
+</string>
+    <string name="tool_pin_to_main_menu">
+Przypnij do menu głównego
+</string>
+    <string name="tool_unpin_from_main_menu">
+Odepnij od menu głównego
+</string>
+    <string name="tool_pinned_toast">
+Przypięto %1$s do menu głównego
+</string>
+    <string name="tool_unpinned_toast">
+Odpięto %1$s z menu głównego
+</string>
+    <string name="tool_open">
+Otwórz narzędzie
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+Oceń na F-Droid
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+Lista F-Droidów już wkrótce! W międzyczasie możesz podzielić się swoją opinią lub oznaczyć UFM na GitHubie.
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+Informacje i wsparcie
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+Widok siatki
+</string>
+    <string name="cd_list_view">
+Widok listy
+</string>
+    <string name="cd_reset_filter">
+Zresetuj filtr
+</string>
+    <string name="cd_shuffle">
+Człapać
+</string>
+    <string name="cd_previous">
+Poprzedni
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+Odtwórz lub wstrzymaj
+</string>
+    <string name="cd_repeat">
+Powtarzać
+</string>
+    <string name="cd_fullscreen">
+Pełny ekran
+</string>
+    <string name="cd_mute">
+Niemy
+</string>
+    <string name="cd_search_previous">
+Poprzedni mecz
+</string>
+    <string name="cd_search_next">
+Następny mecz
+</string>
+    <string name="cd_search_close">
+Zamknij wyszukiwanie
+</string>
+    <string name="cd_volume_down">
+Zmniejsz głośność
+</string>
+    <string name="cd_volume_up">
+Zwiększ głośność
+</string>
+    <string name="cd_rewind">
+Przewijać
+</string>
+    <string name="cd_fast_forward">
+Szybkie przewijanie do przodu
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+Przełącz klawiaturę
+</string>
+    <string name="cd_skip_back">
+Przejdź z powrotem
+</string>
+    <string name="cd_skip_forward">
+Przejdź do przodu
+</string>
+    <string name="cd_copy_md5">
+Skopiuj MD5
+</string>
+    <string name="cd_copy_sha1">
+Skopiuj SHA-1
+</string>
+    <string name="cd_copy_sha256">
+Skopiuj SHA-256
+</string>
+    <string name="cd_edit_tags">
+Edytuj tagi
+</string>
+    <string name="cd_remove_selected_file">
+Usuń wybrany plik
+</string>
+    <string name="cd_pause_resume_transfer">
+Wstrzymaj lub wznów transfer
+</string>
+    <string name="cd_cancel_transfer">
+Anuluj przelew
+</string>
+    <string name="cd_expand_collapse_folder">
+Rozwiń lub zwiń folder
+</string>
+    <string name="cd_backspace">
+Backspace
+</string>
+    <string name="cd_send_command">
+Wyślij polecenie
+</string>
+    <string name="cd_clear_all">
+Wyczyść wszystko
+</string>
+    <string name="cd_delete_selected">
+Usuń wybrane
+</string>
+    <string name="cd_clean_selected">
+Wyczyść wybrane
+</string>
+    <string name="cd_add_profile">
+Dodaj profil
+</string>
+    <string name="cd_rename_file">
+Zmień nazwę pliku
+</string>
+    <string name="cd_sort_apps">
+Sortuj aplikacje
+</string>
+    <string name="cd_proceed">
+Kontynuować
+</string>
+    <string name="cd_download_manager">
+Pobierać
+</string>
+    <string name="cd_open_manager">
+Otwarte
+</string>
+    <string name="cd_delete_favorite">
+Usuń ulubione
+</string>
+    <string name="cd_edit_drive_name">
+Edytuj nazwę dysku
+</string>
+    <string name="cd_confirm_delete">
+Potwierdź usunięcie
+</string>
+    <string name="cd_review_deletions">
+Przejrzyj zaznaczone elementy
+</string>
 </resources>
 
 

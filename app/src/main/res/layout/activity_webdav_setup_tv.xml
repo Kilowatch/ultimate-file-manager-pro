@@ -281,6 +281,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:layout_marginEnd="12dp"
                     android:orientation="vertical">
 
                     <TextView
@@ -300,11 +301,10 @@
                         android:layout_marginTop="2dp" />
                 </LinearLayout>
 
-                <CheckBox
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/cbAllowInsecureTls"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
                     android:focusable="false"
                     android:clickable="false" />
             </LinearLayout>

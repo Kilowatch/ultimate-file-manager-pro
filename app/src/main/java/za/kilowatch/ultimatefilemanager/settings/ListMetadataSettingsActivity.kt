@@ -8,7 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 
@@ -25,15 +25,15 @@ class ListMetadataSettingsActivity : AppCompatActivity() {
     private lateinit var txtPreviewFileInfo: TextView
     private lateinit var txtPreviewFileSize: TextView
 
-    private lateinit var switchFolderItemCount: SwitchMaterial
+    private lateinit var switchFolderItemCount: MaterialSwitch
     private lateinit var txtFolderItemCountSubtitle: TextView
-    private lateinit var switchFolderSize: SwitchMaterial
+    private lateinit var switchFolderSize: MaterialSwitch
     private lateinit var txtFolderSizeSubtitle: TextView
-    private lateinit var switchFolderDate: SwitchMaterial
+    private lateinit var switchFolderDate: MaterialSwitch
     private lateinit var txtFolderDateSubtitle: TextView
-    private lateinit var switchFileSize: SwitchMaterial
+    private lateinit var switchFileSize: MaterialSwitch
     private lateinit var txtFileSizeSubtitle: TextView
-    private lateinit var switchFileDate: SwitchMaterial
+    private lateinit var switchFileDate: MaterialSwitch
     private lateinit var txtFileDateSubtitle: TextView
 
     override fun attachBaseContext(newBase: Context) {
@@ -127,7 +127,7 @@ class ListMetadataSettingsActivity : AppCompatActivity() {
 
     private fun wireToggleRow(
         cardId: Int,
-        sw: SwitchMaterial,
+        sw: MaterialSwitch,
         get: () -> Boolean,
         set: (Boolean) -> Unit
     ) {
@@ -143,7 +143,7 @@ class ListMetadataSettingsActivity : AppCompatActivity() {
 
     private fun updateToggleState(
         cardId: Int,
-        sw: SwitchMaterial,
+        sw: MaterialSwitch,
         subtitleView: TextView,
         enabled: Boolean,
         onRes: Int,

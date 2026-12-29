@@ -21,6 +21,7 @@
 
         <ImageView
             android:id="@+id/btnBack"
+            android:contentDescription="@string/cd_back"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:padding="10dp"
@@ -57,6 +58,7 @@
 
         <ImageView
             android:id="@+id/btnNewFolder"
+            android:contentDescription="@string/cd_new_folder"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:padding="10dp"

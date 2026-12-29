@@ -347,6 +347,7 @@
 
             <ImageButton
                 android:id="@+id/btnPrev"
+                android:contentDescription="@string/cd_previous"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?selectableItemBackgroundBorderless"
@@ -387,6 +388,7 @@
 
             <ImageButton
                 android:id="@+id/btnNext"
+                android:contentDescription="@string/cd_next"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="?selectableItemBackgroundBorderless"

@@ -116,7 +116,7 @@ class NetworkShareEditActivity : AppCompatActivity() {
     private var chipFtpExplicit:          MaterialButton? = null
     private var chipFtpImplicit:          MaterialButton? = null
     private var rowFtpAllowInsecureTls:   View? = null
-    private var cbFtpAllowInsecureTls:    android.widget.CheckBox? = null
+    private var cbFtpAllowInsecureTls:    com.google.android.material.materialswitch.MaterialSwitch? = null
 
     private var chipReadOnly:             MaterialButton? = null
     private var chipReadWrite:            MaterialButton? = null
@@ -144,7 +144,7 @@ class NetworkShareEditActivity : AppCompatActivity() {
     private lateinit var btnToggleSshAuth: MaterialButton
     private lateinit var etPrivateKey:    TextInputEditText
     private lateinit var btnPickKey:      View
-    private lateinit var cbUseKeychain:   com.google.android.material.checkbox.MaterialCheckBox
+    private lateinit var cbUseKeychain:   com.google.android.material.materialswitch.MaterialSwitch
 
     // NFS-specific views
     private var layerNfsVersion:  View? = null
@@ -361,6 +361,9 @@ class NetworkShareEditActivity : AppCompatActivity() {
         etPrivateKey     = findViewById(R.id.etPrivateKey)
         btnPickKey       = findViewById(R.id.btnPickKey)
         cbUseKeychain    = findViewById(R.id.cbUseKeychain)
+        findViewById<View?>(R.id.rowUseKeychain)?.setOnClickListener {
+            cbUseKeychain.isChecked = !cbUseKeychain.isChecked
+        }
         btnToggleSshAuth = findViewById(R.id.btnToggleSshAuth)
         layerNfsVersion  = findViewById(R.id.layerNfsVersion)
         chipNfsAuto      = findViewById(R.id.chipNfsAuto)

@@ -91,6 +91,64 @@ class IndexingManager(
         FileIndexingService.getInstance(context).startFirstTimeIndex(storageId, storagePath, storageType)
     }
 
+    /**
+     * Start a user-initiated manual refresh for a specific storage volume.
+     * Bypasses [IndexingRepository.hasUserDeclinedIndexing] (and clears any prior decline flag)
+     * and delegates to [FileIndexingService.startManualRefresh].
+     *
+     * Returns the attached [FileIndexingService.IndexingProgressListener] so callers can
+     * detach it if the user cancels the operation.
+     */
+    fun startManualRefresh(
+        storageId: String,
+        storagePath: String,
+        storageType: String,
+        onProgress: (current: Int, total: Int) -> Unit,
+        onComplete: (totalIndexed: Int) -> Unit,
+        onError: ((Exception) -> Unit)? = null
+    ): FileIndexingService.IndexingProgressListener {
+        indexingRepository.clearUserDeclinedIndexing(storageId)
+
+        val listener = object : FileIndexingService.IndexingProgressListener {
+            override fun onIndexingStarted(id: String) {
+                if (id == storageId) {
+                    Log.d(TAG, "Manual refresh started for $id")
+                }
+            }
+
+            override fun onFileIndexed(fileIndex: FileIndex, count: Int) {
+                if (fileIndex.storageId == storageId) {
+                    onProgress(count, -1)
+                }
+            }
+
+            override fun onProgressUpdate(id: String, currentCount: Int, totalEstimated: Int) {
+                if (id == storageId) onProgress(currentCount, totalEstimated)
+            }
+
+            override fun onIndexingCompleted(id: String, totalIndexed: Int) {
+                if (id == storageId) {
+                    Log.d(TAG, "Manual refresh completed for $id: $totalIndexed files")
+                    isIndexingComplete[id] = true
+                    indexingRepository.removeProgressListener(this)
+                    onComplete(totalIndexed)
+                }
+            }
+
+            override fun onIndexingError(id: String, error: Exception) {
+                if (id == storageId) {
+                    Log.e(TAG, "Manual refresh error for $id: ${error.message}")
+                    indexingRepository.removeProgressListener(this)
+                    onError?.invoke(error)
+                }
+            }
+        }
+
+        indexingRepository.addProgressListener(listener)
+        FileIndexingService.getInstance(context).startManualRefresh(storageId, storagePath, storageType)
+        return listener
+    }
+
     // ============ STATUS ============
 
     fun isIndexingDone(storageId: String = "internal"): Boolean =

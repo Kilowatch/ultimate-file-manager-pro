@@ -23,6 +23,7 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import za.kilowatch.ultimatefilemanager.ui.setAccessibleTooltip
 import android.widget.TextView
 import android.widget.CheckBox
 import android.widget.Toast
@@ -3667,7 +3668,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
                 val isAll = fileAdapter.isAllSelected()
                 if (btnSelectAll is ImageView) {
                     (btnSelectAll as ImageView).setImageResource(if (isAll) R.drawable.ic_deselect_all else R.drawable.ic_select_all)
-                    (btnSelectAll as ImageView).contentDescription = getString(if (isAll) R.string.action_deselect_all else R.string.action_select_all)
+                    (btnSelectAll as ImageView).setAccessibleTooltip(getString(if (isAll) R.string.action_deselect_all else R.string.action_select_all))
                 } else if (btnSelectAll is MaterialButton) {
                     (btnSelectAll as MaterialButton).text = if (isAll) getString(R.string.action_deselect_all) else getString(R.string.action_select_all)
                 }
@@ -6726,18 +6727,56 @@ class NetworkBrowserActivity : AppCompatActivity() {
             android.view.ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { bottomMargin = dp(24) })
 
-        // ── Remember checkbox ──
-        val checkbox = android.widget.CheckBox(this).apply {
-            text = getString(R.string.remember_my_choice)
-            setTextColor(textSecondary)
-            textSize = 14f
-            buttonTintList = android.content.res.ColorStateList.valueOf(textSecondary)
+        // ── Remember toggle ──
+        val checkbox = com.google.android.material.materialswitch.MaterialSwitch(this).apply {
+            isClickable = false
+            isFocusable = false
         }
-        root.addView(checkbox, android.widget.LinearLayout.LayoutParams(
-            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+        val rememberLabel = android.widget.TextView(this).apply {
+            text = getString(R.string.remember_my_choice)
+            textSize = 14f
+            if (isTv) {
+                setTextColor(androidx.core.content.ContextCompat.getColorStateList(this@NetworkBrowserActivity, R.color.tv_button_text_selector))
+                isDuplicateParentStateEnabled = true
+            } else {
+                setTextColor(textSecondary)
+            }
+        }
+        val rememberRow = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            isClickable = true
+            isFocusable = true
+            if (isTv) {
+                setBackgroundResource(R.drawable.selector_tv_button)
+            } else {
+                val outValue = android.util.TypedValue()
+                if (this@NetworkBrowserActivity.theme.resolveAttribute(android.R.attr.selectableItemBackground, outValue, true)) {
+                    setBackgroundResource(outValue.resourceId)
+                }
+            }
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setOnClickListener { checkbox.isChecked = !checkbox.isChecked }
+            addView(
+                rememberLabel,
+                android.widget.LinearLayout.LayoutParams(
+                    0,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    1f
+                ).apply { marginEnd = dp(12) }
+            )
+            addView(
+                checkbox,
+                android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            )
+        }
+        root.addView(rememberRow, android.widget.LinearLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
             android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { 
-            gravity = android.view.Gravity.CENTER_HORIZONTAL
+        ).apply {
             bottomMargin = dp(16)
         })
 
@@ -8628,7 +8667,7 @@ class NetworkBrowserActivity : AppCompatActivity() {
         val cardMicToggle = sheetView.findViewById<View>(R.id.cardMicToggle)
         val imgMicIcon = sheetView.findViewById<ImageView>(R.id.imgMicIcon)
         val tvMicDesc = sheetView.findViewById<TextView>(R.id.tvMicDesc)
-        val switchMicAudio = sheetView.findViewById<com.google.android.material.switchmaterial.SwitchMaterial>(R.id.switchMicAudio)
+        val switchMicAudio = sheetView.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchMicAudio)
 
         val layoutConfigContainer = sheetView.findViewById<View>(R.id.layoutConfigContainer)
         val cardActiveRecording = sheetView.findViewById<View>(R.id.cardActiveRecording)

@@ -168,6 +168,7 @@
 
             <ImageView
                 android:id="@+id/btnCloseSelection"
+                android:contentDescription="@string/action_clear_selection"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:padding="8dp"

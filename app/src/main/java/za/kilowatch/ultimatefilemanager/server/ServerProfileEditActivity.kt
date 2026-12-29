@@ -250,6 +250,7 @@ class ServerProfileEditActivity : AppCompatActivity() {
             )
         }
         btnCancel?.setOnClickListener { dialog.dismiss() }
+        za.kilowatch.ultimatefilemanager.ui.IconTooltipHelper.attachTooltips(dialogView)
         dialog.show()
     }
 
@@ -287,6 +288,7 @@ class ServerProfileEditActivity : AppCompatActivity() {
             )
         }
         btnCancel?.setOnClickListener { dialog.dismiss() }
+        za.kilowatch.ultimatefilemanager.ui.IconTooltipHelper.attachTooltips(dialogView)
         dialog.show()
     }
 

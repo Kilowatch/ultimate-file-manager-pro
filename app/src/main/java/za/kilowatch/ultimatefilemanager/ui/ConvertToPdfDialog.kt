@@ -25,7 +25,7 @@ class ConvertToPdfDialog : DialogFragment() {
 
     // Class-level view references so onStart() can access them for validation
     private var edtFilename: TextInputEditText? = null
-    private var chkPassword: CheckBox? = null
+    private var chkPassword: android.widget.CompoundButton? = null
     private var tilPassword: TextInputLayout? = null
     private var tilConfirmPassword: TextInputLayout? = null
     private var edtPassword: TextInputEditText? = null
@@ -47,11 +47,14 @@ class ConvertToPdfDialog : DialogFragment() {
         // Pre-fill with the original filename (without extension)
         edtFilename?.setText(arguments?.getString("original_filename") ?: "")
 
-        // Show/hide password wrapper layouts when checkbox is toggled
+        // Show/hide password wrapper layouts when switch is toggled
         chkPassword?.setOnCheckedChangeListener { _, isChecked ->
             val visibility = if (isChecked) View.VISIBLE else View.GONE
             tilPassword?.visibility        = visibility
             tilConfirmPassword?.visibility = visibility
+        }
+        dialogView.findViewById<View>(R.id.rowChkPassword)?.setOnClickListener {
+            chkPassword?.let { it.isChecked = !it.isChecked }
         }
 
         dialogView.findViewById<View>(R.id.btnConvert)?.setOnClickListener {

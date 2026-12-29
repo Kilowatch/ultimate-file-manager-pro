@@ -196,40 +196,100 @@
                 android:background="@drawable/bg_dialog_glass"
                 android:layout_marginBottom="18dp">
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/switchWifiOnly"
+                <LinearLayout
+                    android:id="@+id/rowWifiOnly"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
                     android:focusable="true"
+                    android:clickable="true"
                     android:paddingHorizontal="12dp"
-                    android:background="@drawable/selector_tv_button"
-                    android:text="@string/download_settings_wifi_only"
-                    android:textColor="@color/tv_button_text_selector"
-                    android:textSize="15sp" />
+                    android:paddingVertical="6dp"
+                    android:background="@drawable/selector_tv_button">
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/switchPauseRoaming"
-                    android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:layout_marginTop="10dp"
-                    android:focusable="true"
-                    android:paddingHorizontal="12dp"
-                    android:background="@drawable/selector_tv_button"
-                    android:text="@string/download_settings_pause_roaming"
-                    android:textColor="@color/tv_button_text_selector"
-                    android:textSize="15sp" />
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="12dp"
+                        android:text="@string/download_settings_wifi_only"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
+                        android:textSize="15sp" />
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/switchRequireCharging"
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchWifiOnly"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="false"
+                        android:clickable="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowPauseRoaming"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
                     android:focusable="true"
+                    android:clickable="true"
                     android:paddingHorizontal="12dp"
-                    android:background="@drawable/selector_tv_button"
-                    android:text="@string/download_settings_require_charging"
-                    android:textColor="@color/tv_button_text_selector"
-                    android:textSize="15sp" />
+                    android:paddingVertical="6dp"
+                    android:background="@drawable/selector_tv_button">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="12dp"
+                        android:text="@string/download_settings_pause_roaming"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
+                        android:textSize="15sp" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchPauseRoaming"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="false"
+                        android:clickable="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowRequireCharging"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:focusable="true"
+                    android:clickable="true"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="6dp"
+                    android:background="@drawable/selector_tv_button">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="12dp"
+                        android:text="@string/download_settings_require_charging"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
+                        android:textSize="15sp" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchRequireCharging"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="false"
+                        android:clickable="false" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -269,16 +329,36 @@
                 android:background="@drawable/bg_dialog_glass"
                 android:layout_marginBottom="24dp">
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/switchAutoCategorize"
+                <LinearLayout
+                    android:id="@+id/rowAutoCategorize"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
                     android:focusable="true"
+                    android:clickable="true"
                     android:paddingHorizontal="12dp"
-                    android:background="@drawable/selector_tv_button"
-                    android:text="@string/download_settings_auto_categorize"
-                    android:textColor="@color/tv_button_text_selector"
-                    android:textSize="15sp" />
+                    android:paddingVertical="6dp"
+                    android:background="@drawable/selector_tv_button">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="12dp"
+                        android:text="@string/download_settings_auto_categorize"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
+                        android:textSize="15sp" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchAutoCategorize"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="false"
+                        android:clickable="false" />
+                </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnEditCategoryRules"
@@ -312,28 +392,68 @@
                     android:popupBackground="@color/tv_dialog_background"
                     android:spinnerMode="dropdown" />
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/switchClipboardCapture"
+                <LinearLayout
+                    android:id="@+id/rowClipboardCapture"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
                     android:focusable="true"
+                    android:clickable="true"
                     android:paddingHorizontal="12dp"
-                    android:background="@drawable/selector_tv_button"
-                    android:text="@string/download_settings_clipboard_capture"
-                    android:textColor="@color/tv_button_text_selector"
-                    android:textSize="15sp" />
+                    android:paddingVertical="6dp"
+                    android:background="@drawable/selector_tv_button">
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/switchAutoResumeOnOpen"
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="12dp"
+                        android:text="@string/download_settings_clipboard_capture"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
+                        android:textSize="15sp" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchClipboardCapture"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="false"
+                        android:clickable="false" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/rowAutoResumeOnOpen"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_marginTop="10dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
                     android:focusable="true"
+                    android:clickable="true"
                     android:paddingHorizontal="12dp"
-                    android:background="@drawable/selector_tv_button"
-                    android:text="@string/download_settings_auto_resume_open"
-                    android:textColor="@color/tv_button_text_selector"
-                    android:textSize="15sp" />
+                    android:paddingVertical="6dp"
+                    android:background="@drawable/selector_tv_button">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="12dp"
+                        android:text="@string/download_settings_auto_resume_open"
+                        android:textColor="@color/tv_button_text_selector"
+                        android:duplicateParentState="true"
+                        android:textSize="15sp" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchAutoResumeOnOpen"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:focusable="false"
+                        android:clickable="false" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

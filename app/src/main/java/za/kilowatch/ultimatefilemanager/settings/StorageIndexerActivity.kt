@@ -2,33 +2,44 @@ package za.kilowatch.ultimatefilemanager.settings
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.storage.StorageManager
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import android.widget.Toast
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 import za.kilowatch.ultimatefilemanager.R
-import za.kilowatch.ultimatefilemanager.indexing.recents.RecentsRepository
-import za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager
-import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
+import za.kilowatch.ultimatefilemanager.indexing.FileIndexingService
 import za.kilowatch.ultimatefilemanager.indexing.IndexingManager
 import za.kilowatch.ultimatefilemanager.indexing.IndexingRepository
+import za.kilowatch.ultimatefilemanager.indexing.recents.RecentsRepository
+import za.kilowatch.ultimatefilemanager.indexing.recents.RecentsSettingsManager
 import za.kilowatch.ultimatefilemanager.storage.FileBrowserActivity
 import za.kilowatch.ultimatefilemanager.storage.StorageItem
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
@@ -46,7 +57,11 @@ class StorageIndexerActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var txtSubtitle: TextView
     private lateinit var switchRecents: MaterialSwitch
-    private var homeRecentCountDialog: androidx.appcompat.app.AlertDialog? = null
+    private var homeRecentCountDialog: AlertDialog? = null
+    private var pickStorageDialog: AlertDialog? = null
+    private var activeRefreshDialog: AlertDialog? = null
+    private var activeRefreshListener: FileIndexingService.IndexingProgressListener? = null
+    private var detectedStorages: List<StorageItem> = emptyList()
 
     // Persisted through recreate() to prevent looping when restartPending is still true.
     private var handledFontChange = false
@@ -95,6 +110,10 @@ class StorageIndexerActivity : AppCompatActivity() {
         txtSubtitle = findViewById(R.id.txtSubtitle)
         progressBar = findViewById(R.id.progressBar)
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerView)
+
+        findViewById<View?>(R.id.btnRefreshIndex)?.setOnClickListener {
+            onIndexNowClicked()
+        }
 
         // Recent Files settings card
         switchRecents = findViewById(R.id.switchRecents)
@@ -159,8 +178,16 @@ class StorageIndexerActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        activeRefreshListener?.let {
+            IndexingRepository.getInstance(this).removeProgressListener(it)
+        }
+        activeRefreshListener = null
         homeRecentCountDialog.safeDismiss(this)
         homeRecentCountDialog = null
+        pickStorageDialog.safeDismiss(this)
+        pickStorageDialog = null
+        activeRefreshDialog.safeDismiss(this)
+        activeRefreshDialog = null
         super.onDestroy()
     }
 
@@ -313,10 +340,324 @@ class StorageIndexerActivity : AppCompatActivity() {
                 items
             }
 
+            detectedStorages = storageItems
             adapter.submitList(storageItems)
             progressBar.visibility = View.GONE
             txtSubtitle.text = getString(R.string.storage_indexer_subtitle)
         }
+    }
+
+    private fun onIndexNowClicked() {
+        val localVolumes = detectedStorages.filter {
+            !it.isNetworkRoot && !it.mountPath.startsWith("saf://") && it.mountPath.isNotBlank()
+        }
+        if (localVolumes.isEmpty()) {
+            Toast.makeText(this, R.string.storage_indexer_no_storages_available, Toast.LENGTH_SHORT).show()
+            return
+        }
+        showPickStorageToRefreshDialog(localVolumes)
+    }
+
+    private fun showPickStorageToRefreshDialog(volumes: List<StorageItem>) {
+        if (pickStorageDialog?.isShowing == true) return
+
+        val dialogView = layoutInflater.inflate(
+            if (isTv) R.layout.dialog_indexer_pick_storage_tv else R.layout.dialog_indexer_pick_storage,
+            null
+        )
+
+        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(dialogView)
+            .create()
+
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        val container = dialogView.findViewById<LinearLayout>(R.id.containerStorageOptions)
+        val btnCancel = dialogView.findViewById<View>(R.id.btnCancel)
+
+        var firstOptionView: View? = null
+
+        val allRow = createPickerOptionRow(
+            iconRes = R.drawable.ic_refresh,
+            title = getString(R.string.storage_indexer_all_storages),
+            subtitle = getString(R.string.storage_indexer_all_storages_subtitle, volumes.size)
+        ) {
+            dialog.safeDismiss(this)
+            if (pickStorageDialog === dialog) pickStorageDialog = null
+            runManualRefreshQueue(volumes, isAll = true)
+        }
+        container.addView(allRow)
+        firstOptionView = allRow
+
+        volumes.forEach { volume ->
+            val subtitle = if (volume.isIndexed) {
+                getString(R.string.storage_indexer_indexed_count, volume.indexedFileCount.toString())
+            } else {
+                getString(R.string.storage_indexer_status_never)
+            }
+            val row = createPickerOptionRow(
+                iconRes = volume.iconRes,
+                title = volume.label,
+                subtitle = subtitle
+            ) {
+                dialog.safeDismiss(this)
+                if (pickStorageDialog === dialog) pickStorageDialog = null
+                runManualRefreshQueue(listOf(volume), isAll = false)
+            }
+            container.addView(row)
+        }
+
+        btnCancel.setOnClickListener {
+            dialog.safeDismiss(this)
+            if (pickStorageDialog === dialog) pickStorageDialog = null
+        }
+
+        dialog.setOnDismissListener {
+            if (pickStorageDialog === dialog) pickStorageDialog = null
+        }
+
+        pickStorageDialog = dialog
+        dialog.show()
+        if (isTv) {
+            firstOptionView?.requestFocus()
+        }
+    }
+
+    private fun createPickerOptionRow(
+        iconRes: Int,
+        title: String,
+        subtitle: String,
+        onClick: () -> Unit
+    ): View {
+        val density = resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * density).toInt()
+
+        val card = MaterialCardView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = dp(8)
+            }
+            radius = dp(12).toFloat()
+            cardElevation = 0f
+            isClickable = true
+            isFocusable = true
+            isFocusableInTouchMode = false
+            if (isTv) {
+                setCardBackgroundColor(0x1AFFFFFF)
+                strokeWidth = dp(2)
+                strokeColor = getColor(R.color.tv_glass_border)
+                foreground = getDrawable(R.drawable.selector_tv_card)
+            } else {
+                setCardBackgroundColor(getColor(R.color.mobile_glass_card))
+                strokeWidth = dp(1)
+                strokeColor = getColor(R.color.mobile_glass_stroke)
+            }
+        }
+
+        val inner = LinearLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+
+        val accentColor = if (isTv) {
+            ColorblindPalette.focusFill(this)
+        } else {
+            val tv = TypedValue()
+            theme.resolveAttribute(androidx.appcompat.R.attr.colorPrimary, tv, true)
+            tv.data
+        }
+        val titleColor = getColor(if (isTv) R.color.tv_text_primary else R.color.mobile_card_text_primary)
+        val subColor = getColor(if (isTv) R.color.tv_text_secondary else R.color.mobile_text_secondary)
+
+        val iconView = ImageView(this).apply {
+            val size = dp(if (isTv) 28 else 22)
+            layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                marginEnd = dp(12)
+            }
+            setImageResource(iconRes)
+            imageTintList = ColorStateList.valueOf(accentColor)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+        val textCol = LinearLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            orientation = LinearLayout.VERTICAL
+        }
+
+        val txtTitle = TextView(this).apply {
+            text = title
+            setTextColor(titleColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isTv) 16f else 15f)
+            setTypeface(null, Typeface.BOLD)
+        }
+
+        val txtSub = TextView(this).apply {
+            text = subtitle
+            setTextColor(subColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, if (isTv) 13f else 12f)
+        }
+
+        val chevron = ImageView(this).apply {
+            val size = dp(18)
+            layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                marginStart = dp(8)
+            }
+            setImageResource(R.drawable.ic_chevron_right)
+            imageTintList = ColorStateList.valueOf(subColor)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+        textCol.addView(txtTitle)
+        textCol.addView(txtSub)
+        inner.addView(iconView)
+        inner.addView(textCol)
+        inner.addView(chevron)
+        card.addView(inner)
+
+        if (isTv) {
+            val yellow = ColorblindPalette.focusFill(this)
+            val black = ColorblindPalette.focusFillText(this)
+            card.setOnFocusChangeListener { _, hasFocus ->
+                card.backgroundTintList = ColorStateList.valueOf(if (hasFocus) yellow else 0x1AFFFFFF)
+                txtTitle.setTextColor(if (hasFocus) black else titleColor)
+                txtSub.setTextColor(if (hasFocus) black else subColor)
+                iconView.imageTintList = ColorStateList.valueOf(if (hasFocus) black else accentColor)
+                chevron.imageTintList = ColorStateList.valueOf(if (hasFocus) black else subColor)
+            }
+        }
+
+        card.setOnClickListener { onClick() }
+        return card
+    }
+
+    private fun runManualRefreshQueue(targets: List<StorageItem>, isAll: Boolean) {
+        val repo = IndexingRepository.getInstance(this)
+        val queue = targets.filterNot { repo.isIndexing(it.id) }
+        if (queue.isEmpty()) {
+            Toast.makeText(this, R.string.storage_indexer_already_running, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val dialogView = layoutInflater.inflate(
+            if (isTv) R.layout.dialog_indexing_progress_tv else R.layout.dialog_indexing_progress,
+            null
+        )
+
+        val dialog = MaterialAlertDialogBuilder(this, R.style.UFM_Dialog)
+            .setView(dialogView)
+            .setCancelable(false)
+            .create()
+
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        val txtDescription = dialogView.findViewById<TextView>(R.id.txtDescription)
+        val txtProgressStats = dialogView.findViewById<TextView>(R.id.txtProgressStats)
+        val btnRunBackground = dialogView.findViewById<MaterialButton>(R.id.btnRunBackground)
+        val btnCancel = dialogView.findViewById<MaterialButton>(R.id.btnCancel)
+
+        val indexingManager = IndexingManager.getInstance(this)
+        val cancelled = AtomicBoolean(false)
+        var runningInBackground = false
+        var currentStorageId: String? = null
+
+        activeRefreshListener?.let { repo.removeProgressListener(it) }
+        activeRefreshListener = null
+
+        btnCancel.setOnClickListener {
+            cancelled.set(true)
+            activeRefreshListener?.let { repo.removeProgressListener(it) }
+            activeRefreshListener = null
+            currentStorageId?.let { FileIndexingService.getInstance(this).cancelIndexing(it) }
+            dialog.safeDismiss(this)
+            if (activeRefreshDialog === dialog) activeRefreshDialog = null
+            loadStorages()
+        }
+
+        btnRunBackground.setOnClickListener {
+            runningInBackground = true
+            dialog.safeDismiss(this)
+            if (activeRefreshDialog === dialog) activeRefreshDialog = null
+        }
+
+        activeRefreshDialog = dialog
+        dialog.show()
+        if (isTv) btnCancel.requestFocus()
+
+        fun startNext(index: Int, lastTotal: Int) {
+            runOnUiThread {
+                if (cancelled.get() || isFinishing || isDestroyed) return@runOnUiThread
+                if (index >= queue.size) {
+                    activeRefreshListener = null
+                    dialog.safeDismiss(this)
+                    if (activeRefreshDialog === dialog) activeRefreshDialog = null
+                    loadStorages()
+                    if (!runningInBackground) {
+                        val msg = if (isAll || queue.size > 1) {
+                            getString(R.string.storage_indexer_refresh_all_complete)
+                        } else {
+                            getString(R.string.storage_indexer_refresh_complete, lastTotal)
+                        }
+                        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                    }
+                    return@runOnUiThread
+                }
+
+                val item = queue[index]
+                currentStorageId = item.id
+                val storageType = IndexingRepository.resolveStorageForPath(item.mountPath).second
+
+                if (dialog.isShowing) {
+                    txtDescription?.text = if (queue.size > 1) {
+                        "${item.label} (${index + 1}/${queue.size})"
+                    } else {
+                        item.label
+                    }
+                    txtProgressStats.text = getString(R.string.indexed_0_files)
+                }
+
+                activeRefreshListener = indexingManager.startManualRefresh(
+                    storageId = item.id,
+                    storagePath = item.mountPath,
+                    storageType = storageType,
+                    onProgress = { current, _ ->
+                        runOnUiThread {
+                            if (!cancelled.get() && !isFinishing && !isDestroyed && dialog.isShowing) {
+                                txtProgressStats.text = getString(R.string.indexed_current_files, current)
+                            }
+                        }
+                    },
+                    onComplete = { totalIndexed ->
+                        if (!cancelled.get()) {
+                            startNext(index + 1, totalIndexed)
+                        }
+                    },
+                    onError = { e ->
+                        runOnUiThread {
+                            activeRefreshListener = null
+                            if (!cancelled.get() && !isFinishing && !isDestroyed && dialog.isShowing) {
+                                txtProgressStats.text = getString(
+                                    R.string.error_emessage,
+                                    e.message ?: getString(R.string.error_generic)
+                                )
+                                val errColor = if (isTv) ColorblindPalette.tvErrorRed(this)
+                                               else ColorblindPalette.denied(this)
+                                txtProgressStats.setTextColor(errColor)
+                                btnRunBackground.setText(R.string.continue_anyway)
+                            }
+                        }
+                    }
+                )
+            }
+        }
+
+        startNext(0, 0)
     }
 
     private fun onStorageClick(storage: StorageItem) {

@@ -149,23 +149,23 @@
         android:focusable="true"
         android:layout_marginBottom="18dp">
 
-        <CheckBox
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:text="@string/ufm_crypto_delete_originals"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="14.5sp"
+            android:duplicateParentState="true" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/chkDeleteOriginals"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
             android:clickable="false"
-            android:focusable="false"
-            android:buttonTint="?attr/ufmFocusFill" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/ufm_crypto_delete_originals"
-            android:textColor="@color/tv_button_text_selector"
-            android:textSize="14.5sp"
-            android:duplicateParentState="true" />
+            android:focusable="false" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton

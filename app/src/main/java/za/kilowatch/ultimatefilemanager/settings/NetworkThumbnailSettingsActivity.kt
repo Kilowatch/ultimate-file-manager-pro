@@ -19,7 +19,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -48,9 +48,9 @@ class NetworkThumbnailSettingsActivity : AppCompatActivity() {
     /** Receives the selected folder from [za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity]. */
     private lateinit var folderPickerLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
 
-    private lateinit var switchEnable: SwitchMaterial
+    private lateinit var switchEnable: MaterialSwitch
     private lateinit var cardDocumentThumbnails: View
-    private lateinit var switchDocumentThumbnails: SwitchMaterial
+    private lateinit var switchDocumentThumbnails: MaterialSwitch
     private lateinit var txtCacheFolder: TextView
     private lateinit var txtCacheLimit: TextView
     private lateinit var txtStats: TextView
@@ -470,7 +470,7 @@ class NetworkThumbnailSettingsActivity : AppCompatActivity() {
     private fun setChildTextColors(view: View, color: Int) {
         if (view is TextView) {
             view.setTextColor(color)
-        } else if (view is ImageView && view !is SwitchMaterial) {
+        } else if (view is ImageView && view !is MaterialSwitch) {
             view.imageTintList = ColorStateList.valueOf(color)
         }
         if (view is ViewGroup) {
@@ -489,7 +489,7 @@ class NetworkThumbnailSettingsActivity : AppCompatActivity() {
             } else {
                 view.setTextColor(primary)
             }
-        } else if (view is ImageView && view !is SwitchMaterial) {
+        } else if (view is ImageView && view !is MaterialSwitch) {
             if (isErrorCard) {
                 view.imageTintList = ColorStateList.valueOf(error)
             } else if (view.id == R.id.imgFolderChevron || view.id == R.id.imgLimitChevron) {

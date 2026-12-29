@@ -507,10 +507,36 @@ private fun renderCustomRules(container: LinearLayout?, emptyText: TextView?) {
     val prefix = findViewById<TextInputEditText>(R.id.txtPrefix)?.text?.toString()?.trim() ?: "UFM"
     for ((idx, rule) in customRules.withIndex()) {
         val card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, 0, 0, 16) }; setPadding(16, 12, 16, 12) }
-        val chk = com.google.android.material.checkbox.MaterialCheckBox(this).apply {
-            text = getString(R.string.smart_sort_rule_description_label, rule.description); isChecked = rule.enabled
+        val density = resources.displayMetrics.density
+        val chk = com.google.android.material.materialswitch.MaterialSwitch(this).apply {
+            isChecked = rule.enabled
+            isClickable = false
+            isFocusable = false
             setOnCheckedChangeListener { _, ic -> customRules[idx] = rule.copy(enabled = ic) }
-        }; card.addView(chk)
+        }
+        val ruleHeaderRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            setBackgroundResource(R.drawable.selector_tv_button)
+            setPadding((12 * density).toInt(), (8 * density).toInt(), (12 * density).toInt(), (8 * density).toInt())
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { chk.isChecked = !chk.isChecked }
+            addView(
+                TextView(this@SmartSortTvActivity).apply {
+                    text = getString(R.string.smart_sort_rule_description_label, rule.description)
+                    textSize = 14f
+                    setTextColor(androidx.core.content.ContextCompat.getColorStateList(this@SmartSortTvActivity, R.color.tv_button_text_selector))
+                    isDuplicateParentStateEnabled = true
+                },
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = (12 * density).toInt()
+                }
+            )
+            addView(chk, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+        card.addView(ruleHeaderRow)
         val extT = if (rule.extensions.isEmpty()) getString(R.string.smart_sort_no_extensions_added) else getString(R.string.smart_sort_extensions, rule.extensions.joinToString(", "))
         card.addView(TextView(this).apply { text = extT; textSize = 12f; setPadding(48, 0, 0, 0) })
         val fn = customCategoryPaths[rule.id] ?: "$prefix ${rule.description}"

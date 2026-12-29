@@ -117,7 +117,7 @@ object DeleteFlowDialogHelper {
         onToggle: (forcePermanent: Boolean) -> Unit
     ): () -> Boolean {
         val row = dialogView.findViewById<View>(R.id.rowDeletePermanent)
-        val checkbox = dialogView.findViewById<CheckBox>(R.id.cbDeletePermanent)
+        val checkbox = dialogView.findViewById<android.widget.CompoundButton>(R.id.cbDeletePermanent)
         var forcePermanent = false
 
         row?.visibility = View.VISIBLE
@@ -129,7 +129,7 @@ object DeleteFlowDialogHelper {
             ViewCompat.setAccessibilityDelegate(row, object : AccessibilityDelegateCompat() {
                 override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                     super.onInitializeAccessibilityNodeInfo(host, info)
-                    info.className = CheckBox::class.java.name
+                    info.className = android.widget.Switch::class.java.name
                     info.isCheckable = true
                     info.isChecked = forcePermanent
                 }

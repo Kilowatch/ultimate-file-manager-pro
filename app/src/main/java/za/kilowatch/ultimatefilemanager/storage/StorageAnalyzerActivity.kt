@@ -1036,7 +1036,10 @@ class StorageAnalyzerActivity : AppCompatActivity(), DuplicateTabHost, LargeFile
         val checkKeepOldest = dialogView.findViewById<ImageView>(R.id.checkKeepOldest)
         val checkKeepNewest = dialogView.findViewById<ImageView>(R.id.checkKeepNewest)
         val checkKeepMostComplete = dialogView.findViewById<ImageView>(R.id.checkKeepMostComplete)
-        val checkRemember = dialogView.findViewById<CheckBox>(R.id.checkRememberStrategy)
+        val checkRemember = dialogView.findViewById<android.widget.CompoundButton>(R.id.checkRememberStrategy)
+        dialogView.findViewById<View>(R.id.rowRememberStrategy)?.setOnClickListener {
+            checkRemember?.let { it.isChecked = !it.isChecked }
+        }
         val btnConfirm = dialogView.findViewById<View>(R.id.btnConfirmStrategy)
         val btnCancel = dialogView.findViewById<View>(R.id.btnCancelStrategy)
 

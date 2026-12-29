@@ -222,7 +222,7 @@
             tools:text="4.2 MB" />
 
         <!-- Toggle switch (shown only for toggle items, right side) -->
-        <com.google.android.material.switchmaterial.SwitchMaterial
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switchToggle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

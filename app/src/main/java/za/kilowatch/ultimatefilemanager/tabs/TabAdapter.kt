@@ -30,6 +30,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.RecyclerView
 import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.ui.setAccessibleTooltip
 import kotlin.math.abs
 
 class TabAdapter(
@@ -255,6 +256,7 @@ class TabAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         if (holder is AddTabViewHolder) {
             holder.itemView.setOnClickListener { onAddTabClicked() }
+            holder.itemView.setAccessibleTooltip(holder.itemView.context.getString(R.string.new_tab))
         } else if (holder is TabViewHolder) {
             val tab = tabs[position]
             val isActive = tab.id == activeTabId
@@ -390,6 +392,7 @@ class TabAdapter(
                             onTabClose(tab, pos)
                         }
                     }
+                    setAccessibleTooltip(context.getString(R.string.cd_close_tab))
                 }
             } else {
                 btnClose?.apply {

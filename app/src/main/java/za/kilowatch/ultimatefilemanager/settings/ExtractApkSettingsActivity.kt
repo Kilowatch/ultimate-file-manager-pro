@@ -19,7 +19,6 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.switchmaterial.SwitchMaterial
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.ColorblindPalette
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
@@ -140,7 +139,7 @@ class ExtractApkSettingsActivity : AppCompatActivity() {
         rowMaster.findViewById<TextView>(R.id.txtTitle).setText(R.string.apk_extract_master_title)
         val txtMasterSub = rowMaster.findViewById<TextView>(R.id.txtSubtitle)
         txtMasterSub.setText(if (isMasterEnabled) R.string.apk_extract_master_subtitle_on else R.string.apk_extract_master_subtitle_off)
-        val swMaster = rowMaster.findViewById<SwitchMaterial>(R.id.switchToggle)
+        val swMaster = rowMaster.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchToggle)
         swMaster.isChecked = isMasterEnabled
 
         swMaster.setOnCheckedChangeListener { _, isChecked ->
@@ -159,7 +158,7 @@ class ExtractApkSettingsActivity : AppCompatActivity() {
             rowIcon.findViewById<ImageView>(R.id.imgIcon).setImageResource(R.drawable.ic_apps)
             rowIcon.findViewById<TextView>(R.id.txtTitle).setText(R.string.apk_extract_icon_title)
             rowIcon.findViewById<TextView>(R.id.txtSubtitle).setText(R.string.apk_extract_icon_summary)
-            val swIcon = rowIcon.findViewById<SwitchMaterial>(R.id.switchToggle)
+            val swIcon = rowIcon.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchToggle)
             swIcon.isChecked = isIconEnabled
 
             swIcon.setOnCheckedChangeListener { _, isChecked ->
@@ -216,7 +215,7 @@ class ExtractApkSettingsActivity : AppCompatActivity() {
         cardMaster.findViewById<TextView>(R.id.txtLabel).setText(R.string.apk_extract_master_title)
         val txtMasterSub = cardMaster.findViewById<TextView>(R.id.txtSubtitle)
         txtMasterSub.setText(if (isMasterEnabled) R.string.apk_extract_master_subtitle_on else R.string.apk_extract_master_subtitle_off)
-        val swMaster = cardMaster.findViewById<SwitchMaterial>(R.id.switchToggle)
+        val swMaster = cardMaster.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchToggle)
         swMaster.isChecked = isMasterEnabled
 
         swMaster.setOnCheckedChangeListener { _, isChecked ->
@@ -234,7 +233,7 @@ class ExtractApkSettingsActivity : AppCompatActivity() {
             cardIcon.findViewById<ImageView>(R.id.imgIcon).setImageResource(R.drawable.ic_apps)
             cardIcon.findViewById<TextView>(R.id.txtLabel).setText(R.string.apk_extract_icon_title)
             cardIcon.findViewById<TextView>(R.id.txtSubtitle).setText(R.string.apk_extract_icon_summary)
-            val swIcon = cardIcon.findViewById<SwitchMaterial>(R.id.switchToggle)
+            val swIcon = cardIcon.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchToggle)
             swIcon.isChecked = isIconEnabled
 
             swIcon.setOnCheckedChangeListener { _, isChecked ->

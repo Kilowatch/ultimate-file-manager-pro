@@ -181,6 +181,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnConfirmDelete"
+            android:contentDescription="@string/cd_confirm_delete"
             style="@style/Widget.Material3Expressive.Button"
             android:layout_width="match_parent"
             android:layout_height="50dp"

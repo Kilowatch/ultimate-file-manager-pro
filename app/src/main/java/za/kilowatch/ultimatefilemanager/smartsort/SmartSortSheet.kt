@@ -550,14 +550,47 @@ class SmartSortSheet : BottomSheetDialogFragment() {
                 ).apply { setMargins(0, 0, 0, 16) }
                 setPadding(16, 12, 16, 12)
             }
-            val chkEnabled = com.google.android.material.checkbox.MaterialCheckBox(requireContext()).apply {
-                text = getString(R.string.smart_sort_rule_description_label, rule.description)
+            val density = resources.displayMetrics.density
+            val chkEnabled = com.google.android.material.materialswitch.MaterialSwitch(requireContext()).apply {
                 isChecked = rule.enabled
+                isClickable = false
+                isFocusable = false
                 setOnCheckedChangeListener { _, isChecked ->
                     sheetCustomRules[index] = rule.copy(enabled = isChecked)
                 }
             }
-            card.addView(chkEnabled)
+            val ruleHeaderRow = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                isClickable = true
+                isFocusable = true
+                val outValue = android.util.TypedValue()
+                if (requireContext().theme.resolveAttribute(android.R.attr.selectableItemBackground, outValue, true)) {
+                    setBackgroundResource(outValue.resourceId)
+                }
+                setOnClickListener { chkEnabled.isChecked = !chkEnabled.isChecked }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                addView(
+                    android.widget.TextView(requireContext()).apply {
+                        text = getString(R.string.smart_sort_rule_description_label, rule.description)
+                        textSize = 14f
+                    },
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginEnd = (12 * density).toInt()
+                    }
+                )
+                addView(
+                    chkEnabled,
+                    LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                )
+            }
+            card.addView(ruleHeaderRow)
 
             val extText = if (rule.extensions.isEmpty()) getString(R.string.smart_sort_no_extensions_added)
             else getString(R.string.smart_sort_extensions, rule.extensions.joinToString(", "))

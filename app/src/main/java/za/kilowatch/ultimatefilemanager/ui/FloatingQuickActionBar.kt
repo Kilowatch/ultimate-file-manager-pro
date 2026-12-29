@@ -448,6 +448,7 @@ class FloatingQuickActionBar @JvmOverloads constructor(
             buttonView.setOnClickListener {
                 actionClickListener?.invoke(effectiveActionId)
             }
+            buttonView.setAccessibleTooltip(context.getString(resolvedNameRes))
 
             actionsContainer.addView(buttonView)
         }

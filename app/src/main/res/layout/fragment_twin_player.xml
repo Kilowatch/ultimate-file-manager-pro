@@ -87,6 +87,7 @@
 
         <ImageButton
             android:id="@+id/btnBack"
+            android:contentDescription="@string/cd_back"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?selectableItemBackgroundBorderless"
@@ -112,6 +113,7 @@
 
         <ImageButton
             android:id="@+id/btnRepeat"
+            android:contentDescription="@string/cd_repeat"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?selectableItemBackgroundBorderless"
@@ -120,6 +122,7 @@
 
         <ImageButton
             android:id="@+id/btnFullscreen"
+            android:contentDescription="@string/cd_fullscreen"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?selectableItemBackgroundBorderless"
@@ -186,6 +189,7 @@
 
             <ImageButton
                 android:id="@+id/btnPlayPause"
+                android:contentDescription="@string/cd_play_pause"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_marginHorizontal="16dp"
@@ -212,6 +216,7 @@
 
             <ImageButton
                 android:id="@+id/btnMute"
+                android:contentDescription="@string/cd_mute"
                 android:layout_width="32dp"
                 android:layout_height="32dp"
                 android:background="?selectableItemBackgroundBorderless"

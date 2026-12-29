@@ -1110,7 +1110,7 @@ Ultimate File Manager Pro आइकन
 वापस जाएँ
 </string>
     <string name="cd_new_folder">
-नया फ़ोल्डर बनाएँ
+नया फ़ोल्डर
 </string>
     <string name="cd_view_toggle">
 दृश्य मोड टॉगल करें
@@ -23816,6 +23816,204 @@ Xiaomi/MIUI/HyperOS और अन्य बैटरी-प्रतिबंध
 समझ गया
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+अब सूचकांक
+</string>
+    <string name="storage_indexer_refresh_index">
+ताज़ा सूचकांक
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+अब इस स्टोरेज को दोबारा स्कैन करें और हटाई गई प्रविष्टियों को हटा दें
+</string>
+    <string name="storage_indexer_pick_storage_title">
+अब सूचकांक
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+इंडेक्स या रीफ्रेश करने के लिए स्टोरेज वॉल्यूम चुनें
+</string>
+    <string name="storage_indexer_all_storages">
+सभी भंडारण
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+सभी %1$d उपलब्ध स्टोरेज वॉल्यूम को अनुक्रमित या ताज़ा करें
+</string>
+    <string name="storage_indexer_already_running">
+इस संग्रहण के लिए अनुक्रमण पहले से ही चल रहा है
+</string>
+    <string name="storage_indexer_no_storages_available">
+अनुक्रमणिका के लिए कोई स्थानीय भंडारण मात्रा उपलब्ध नहीं है
+</string>
+    <string name="storage_indexer_refresh_complete">
+अनुक्रमणिका ताज़ा की गई (%1$d फ़ाइलें)
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+सभी भंडारण सूचकांक ताज़ा हो गए
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+औजार
+</string>
+    <string name="tool_pin_to_main_menu">
+मुख्य मेनू पर पिन करें
+</string>
+    <string name="tool_unpin_from_main_menu">
+मुख्य मेनू से अनपिन करें
+</string>
+    <string name="tool_pinned_toast">
+%1$s को मुख्य मेनू पर पिन किया गया
+</string>
+    <string name="tool_unpinned_toast">
+मुख्य मेनू से %1$s अनपिन किया गया
+</string>
+    <string name="tool_open">
+टूल खोलें
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+F-Droid पर रेट करें
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+F-Droid लिस्टिंग जल्द ही आ रही है! इस बीच, आप GitHub पर फीडबैक साझा कर सकते हैं या UFM को स्टार कर सकते हैं।
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+के बारे में और समर्थन
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+जालक दृश्य
+</string>
+    <string name="cd_list_view">
+लिस्ट व्यू
+</string>
+    <string name="cd_reset_filter">
+फ़िल्टर रीसेट करें
+</string>
+    <string name="cd_shuffle">
+मिश्रण
+</string>
+    <string name="cd_previous">
+पहले का
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+चलायें या रोकें
+</string>
+    <string name="cd_repeat">
+दोहराना
+</string>
+    <string name="cd_fullscreen">
+पूर्ण स्क्रीन
+</string>
+    <string name="cd_mute">
+आवाज़ बंद करना
+</string>
+    <string name="cd_search_previous">
+पिछला मैच
+</string>
+    <string name="cd_search_next">
+अगला मैच
+</string>
+    <string name="cd_search_close">
+खोज बंद करें
+</string>
+    <string name="cd_volume_down">
+नीची मात्रा
+</string>
+    <string name="cd_volume_up">
+आवाज बढ़ाएं
+</string>
+    <string name="cd_rewind">
+रिवाइंड
+</string>
+    <string name="cd_fast_forward">
+तेजी से आगे बढ़ना
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+कीबोर्ड टॉगल करें
+</string>
+    <string name="cd_skip_back">
+वापस जाएं
+</string>
+    <string name="cd_skip_forward">
+छोड़कर आगे बढ़ो
+</string>
+    <string name="cd_copy_md5">
+एमडी5 कॉपी करें
+</string>
+    <string name="cd_copy_sha1">
+SHA-1 कॉपी करें
+</string>
+    <string name="cd_copy_sha256">
+SHA-256 की प्रतिलिपि बनाएँ
+</string>
+    <string name="cd_edit_tags">
+जोड़ संपादित करें
+</string>
+    <string name="cd_remove_selected_file">
+चयनित फ़ाइल हटाएँ
+</string>
+    <string name="cd_pause_resume_transfer">
+स्थानांतरण रोकें या फिर से शुरू करें
+</string>
+    <string name="cd_cancel_transfer">
+स्थानांतरण रद्द करें
+</string>
+    <string name="cd_expand_collapse_folder">
+फ़ोल्डर को विस्तृत या संक्षिप्त करें
+</string>
+    <string name="cd_backspace">
+बैकस्पेस
+</string>
+    <string name="cd_send_command">
+आदेश भेजें
+</string>
+    <string name="cd_clear_all">
+सभी साफ करें
+</string>
+    <string name="cd_delete_selected">
+चयनित को हटाओ
+</string>
+    <string name="cd_clean_selected">
+साफ़ चयनित
+</string>
+    <string name="cd_add_profile">
+प्रोफ़ाइल जोड़ें
+</string>
+    <string name="cd_rename_file">
+फ़ाइल का नाम बदलें
+</string>
+    <string name="cd_sort_apps">
+ऐप्स को क्रमबद्ध करें
+</string>
+    <string name="cd_proceed">
+जारी रखना
+</string>
+    <string name="cd_download_manager">
+डाउनलोड करना
+</string>
+    <string name="cd_open_manager">
+खुला
+</string>
+    <string name="cd_delete_favorite">
+पसंदीदा हटाएँ
+</string>
+    <string name="cd_edit_drive_name">
+ड्राइव का नाम संपादित करें
+</string>
+    <string name="cd_confirm_delete">
+हटाने की पुष्टि करें
+</string>
+    <string name="cd_review_deletions">
+चिह्नित वस्तुओं की समीक्षा करें
+</string>
 </resources>
 
 

@@ -27,7 +27,7 @@
             android:clickable="true"
             android:background="@drawable/bg_icon_circle_accent"
             app:tint="@color/tv_text_primary"
-            android:contentDescription="@null"
+            android:contentDescription="@string/cd_back"
             android:layout_marginEnd="16dp" />
 
         <TextView

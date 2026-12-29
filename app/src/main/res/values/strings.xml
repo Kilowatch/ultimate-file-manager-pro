@@ -8458,6 +8458,80 @@
     <string name="swipe_cleaner_guide_review_body">Nothing is deleted when you swipe left. Tap the red count badge on screen to review thumbnails in Grid or List view, remove any item back to the deck, and confirm deletion using your normal UFM Recycle Bin rules. Image Viewer and Slideshow remember Swipe Cleaner Mode independently.</string>
     <string name="swipe_cleaner_guide_got_it">Got It</string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">Index Now</string>
+    <string name="storage_indexer_refresh_index">Refresh Index</string>
+    <string name="storage_indexer_refresh_index_subtitle">Rescan this storage now and remove deleted entries</string>
+    <string name="storage_indexer_pick_storage_title">Index Now</string>
+    <string name="storage_indexer_pick_storage_subtitle">Choose a storage volume to index or refresh</string>
+    <string name="storage_indexer_all_storages">All Storages</string>
+    <string name="storage_indexer_all_storages_subtitle">Index or refresh all %1$d available storage volumes</string>
+    <string name="storage_indexer_already_running">Indexing is already running for this storage</string>
+    <string name="storage_indexer_no_storages_available">No local storage volumes available to index</string>
+    <string name="storage_indexer_refresh_complete">Index refreshed (%1$d files)</string>
+    <string name="storage_indexer_refresh_all_complete">All storage indexes refreshed</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">Tools</string>
+    <string name="tool_pin_to_main_menu">Pin to Main Menu</string>
+    <string name="tool_unpin_from_main_menu">Unpin from Main Menu</string>
+    <string name="tool_pinned_toast">Pinned %1$s to Main Menu</string>
+    <string name="tool_unpinned_toast">Unpinned %1$s from Main Menu</string>
+    <string name="tool_open">Open Tool</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">Rate on F-Droid</string>
+    <string name="rating_unavailable_fdroid_msg">F-Droid listing coming soon! In the meantime, you can share feedback or star UFM on GitHub.</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">About &amp; Support</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">Grid view</string>
+    <string name="cd_list_view">List view</string>
+    <string name="cd_reset_filter">Reset filter</string>
+    <string name="cd_shuffle">Shuffle</string>
+    <string name="cd_previous">Previous</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">Play or pause</string>
+    <string name="cd_repeat">Repeat</string>
+    <string name="cd_fullscreen">Fullscreen</string>
+    <string name="cd_mute">Mute</string>
+    <string name="cd_search_previous">Previous match</string>
+    <string name="cd_search_next">Next match</string>
+    <string name="cd_search_close">Close search</string>
+    <string name="cd_volume_down">Volume down</string>
+    <string name="cd_volume_up">Volume up</string>
+    <string name="cd_rewind">Rewind</string>
+    <string name="cd_fast_forward">Fast forward</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">Toggle keyboard</string>
+    <string name="cd_skip_back">Skip back</string>
+    <string name="cd_skip_forward">Skip forward</string>
+    <string name="cd_copy_md5">Copy MD5</string>
+    <string name="cd_copy_sha1">Copy SHA-1</string>
+    <string name="cd_copy_sha256">Copy SHA-256</string>
+    <string name="cd_edit_tags">Edit tags</string>
+    <string name="cd_remove_selected_file">Remove selected file</string>
+    <string name="cd_pause_resume_transfer">Pause or resume transfer</string>
+    <string name="cd_cancel_transfer">Cancel transfer</string>
+    <string name="cd_expand_collapse_folder">Expand or collapse folder</string>
+    <string name="cd_backspace">Backspace</string>
+    <string name="cd_send_command">Send command</string>
+    <string name="cd_clear_all">Clear all</string>
+    <string name="cd_delete_selected">Delete selected</string>
+    <string name="cd_clean_selected">Clean selected</string>
+    <string name="cd_add_profile">Add profile</string>
+    <string name="cd_rename_file">Rename file</string>
+    <string name="cd_sort_apps">Sort apps</string>
+    <string name="cd_proceed">Continue</string>
+    <string name="cd_download_manager">Download</string>
+    <string name="cd_open_manager">Open</string>
+    <string name="cd_delete_favorite">Delete favorite</string>
+    <string name="cd_edit_drive_name">Edit drive name</string>
+    <string name="cd_confirm_delete">Confirm delete</string>
+    <string name="cd_review_deletions">Review marked items</string>
 </resources>
 
 

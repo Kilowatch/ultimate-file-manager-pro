@@ -17,7 +17,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.storage.FileTagsManager
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
@@ -27,7 +27,7 @@ import za.kilowatch.ultimatefilemanager.util.DeviceUtils
  */
 class FileTagsSettingsActivity : AppCompatActivity() {
 
-    private lateinit var switchMultiTagging: SwitchMaterial
+    private lateinit var switchMultiTagging: MaterialSwitch
     private lateinit var recyclerTags: RecyclerView
     private lateinit var txtHeaderCreatedTags: View
     private lateinit var layoutEmpty: View

@@ -23,6 +23,7 @@ import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
+import za.kilowatch.ultimatefilemanager.ui.setAccessibleTooltip
 import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.Toast
@@ -2537,7 +2538,7 @@ class TabbedBrowserActivity : AppCompatActivity(),
             layoutHeaderSelection.visibility = View.VISIBLE
             txtSelectionCount.text = if (count == 0) getString(R.string.selection_prompt_select_item) else getString(R.string.selection_count, count)
             btnSelectAll.setImageResource(if (isAllSelected) R.drawable.ic_deselect_all else R.drawable.ic_select_all)
-            btnSelectAll.contentDescription = getString(if (isAllSelected) R.string.action_deselect_all else R.string.action_select_all)
+            btnSelectAll.setAccessibleTooltip(getString(if (isAllSelected) R.string.action_deselect_all else R.string.action_select_all))
         } else {
             layoutHeaderNormal.visibility = View.VISIBLE
             layoutHeaderSelection.visibility = View.GONE

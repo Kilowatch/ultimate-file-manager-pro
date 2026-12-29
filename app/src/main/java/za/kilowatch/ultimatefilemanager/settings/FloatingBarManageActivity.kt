@@ -21,7 +21,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.storage.FloatingBarManager
 import za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity
@@ -43,7 +43,7 @@ import java.util.Collections
  */
 class FloatingBarManageActivity : AppCompatActivity() {
 
-    private lateinit var switchFloatingBar: SwitchMaterial
+    private lateinit var switchFloatingBar: MaterialSwitch
     private lateinit var recyclerDocked: RecyclerView
     private lateinit var recyclerAvailable: RecyclerView
     private lateinit var cardEmptyDocked: MaterialCardView

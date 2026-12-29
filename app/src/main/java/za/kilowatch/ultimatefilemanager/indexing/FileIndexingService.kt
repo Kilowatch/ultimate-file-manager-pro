@@ -177,6 +177,52 @@ class FileIndexingService(
         activeIndexingJobs[storageId] = job
     }
 
+    /**
+     * User-initiated manual refresh for a storage volume.
+     * Runs a full filesystem rescan ([firstTimeFullIndex]) followed by deletion reconciliation
+     * ([reconcileDeletedEntries]) inside a single tracked job without calling async
+     * [clearIndexForStorage], so existing rows stay queryable during the scan and stale rows
+     * for deleted files are removed at the end.
+     */
+    fun startManualRefresh(
+        storageId: String,
+        storagePath: String,
+        storageType: String,
+        hashAlgorithm: MetadataExtractor.HashAlgorithm = MetadataExtractor.HashAlgorithm.MD5_QUICK
+    ) {
+        val prev = activeIndexingJobs[storageId]
+        prev?.cancel()
+
+        val job = serviceScope.launch {
+            try {
+                prev?.join()
+                val scannedCount = firstTimeFullIndex(storageId, storagePath, storageType, hashAlgorithm)
+                reconcileDeletedEntries(storageId, storagePath)
+
+                IndexingRepository.getInstance(context).markStorageAsFullyIndexed(storageId)
+                saveLastIndexedAt(storageId)
+
+                val actualCount = try {
+                    dao.getFileCountByStorage(storageId).toInt()
+                } catch (_: Exception) {
+                    scannedCount
+                }
+                notifyIndexingCompleted(storageId, actualCount)
+                GoRoLog.i(TAG, "Manual refresh completed for $storageId: $actualCount entries")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                GoRoLog.i(TAG, "Manual refresh cancelled for $storageId")
+                throw e
+            } catch (e: Exception) {
+                GoRoLog.e(TAG, "Error during manual refresh for $storageId: ${e.message}", e)
+                notifyIndexingError(storageId, e)
+            } finally {
+                activeIndexingJobs.remove(storageId, coroutineContext[Job])
+            }
+        }
+
+        activeIndexingJobs[storageId] = job
+    }
+
     // ============ INCREMENTAL INDEX (startup reconciliation + WorkManager) ============
 
     /**

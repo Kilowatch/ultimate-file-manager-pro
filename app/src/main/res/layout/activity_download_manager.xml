@@ -337,10 +337,10 @@
                     android:ellipsize="end" />
             </LinearLayout>
 
-            <com.google.android.material.switchmaterial.SwitchMaterial
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/switchHttpIntercept"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
+                android:layout_height="wrap_content"
                 android:checked="false"
                 android:clickable="false"
                 android:focusable="false" />

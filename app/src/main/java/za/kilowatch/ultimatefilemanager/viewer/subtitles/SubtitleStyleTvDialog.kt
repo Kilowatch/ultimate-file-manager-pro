@@ -59,7 +59,7 @@ class SubtitleStyleTvDialog : DialogFragment() {
     private lateinit var txtBottomMarginValue: TextView
     private lateinit var btnBottomMarginDec: Button
     private lateinit var btnBottomMarginInc: Button
-    private lateinit var switchApplyEmbedded: SwitchCompat
+    private lateinit var switchApplyEmbedded: com.google.android.material.materialswitch.MaterialSwitch
 
     override fun onStart() {
         super.onStart()
@@ -173,6 +173,9 @@ class SubtitleStyleTvDialog : DialogFragment() {
         switchApplyEmbedded.setOnCheckedChangeListener { _, isChecked ->
             currentConfig = currentConfig.copy(applyEmbeddedStyles = isChecked)
             updatePreview()
+        }
+        view.findViewById<View>(R.id.rowApplyEmbedded)?.setOnClickListener {
+            switchApplyEmbedded.isChecked = !switchApplyEmbedded.isChecked
         }
 
         btnDone.setOnClickListener {

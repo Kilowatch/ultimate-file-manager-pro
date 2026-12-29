@@ -6,11 +6,13 @@ import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
+import za.kilowatch.ultimatefilemanager.BuildConfig
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.billing.SupporterLoyaltyActivity
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
@@ -81,8 +83,12 @@ class RateUsActivity : AppCompatActivity() {
         btnRateUs.text = getString(R.string.rate_us_button_play_foss)
 
         btnRateUs.setOnClickListener {
-            ReviewPrefs.onRateUsTapped(this)
-            ReviewHelper.launchInAppReview(this) // Redirects to F-Droid
+            if (!BuildConfig.FDROID_RATING_ENABLED) {
+                Toast.makeText(this, R.string.rating_unavailable_fdroid_msg, Toast.LENGTH_LONG).show()
+            } else {
+                ReviewPrefs.onRateUsTapped(this)
+                ReviewHelper.launchInAppReview(this) // Redirects to F-Droid
+            }
         }
 
         // Tip Jar Card / Button Click Handling

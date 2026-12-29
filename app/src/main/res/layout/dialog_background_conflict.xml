@@ -66,22 +66,22 @@
                 android:paddingHorizontal="14dp"
                 android:paddingVertical="12dp">
 
-                <CheckBox
+                <TextView
+                    android:id="@+id/tvApplyAllLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/background_tasks_conflict_apply_all"
+                    android:textColor="@color/tv_button_text_selector"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/cbApplyAll"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:clickable="false"
                     android:focusable="false" />
-
-                <TextView
-                    android:id="@+id/tvApplyAllLabel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:text="@string/background_tasks_conflict_apply_all"
-                    android:textColor="@color/tv_button_text_selector"
-                    android:textSize="14sp" />
             </LinearLayout>
 
             <androidx.appcompat.widget.AppCompatButton

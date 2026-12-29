@@ -51,14 +51,28 @@
         android:lineSpacingMultiplier="1.25"
         android:layout_marginBottom="16dp" />
 
-    <!-- Checkbox Card -->
-    <com.google.android.material.checkbox.MaterialCheckBox
-        android:id="@+id/cbDontShowAgain"
+    <!-- Don't show again toggle -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/bt_remote_volume_guidance_dont_show"
-        android:textColor="@color/mobile_text_primary"
-        android:layout_marginBottom="20dp" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="20dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:text="@string/bt_remote_volume_guidance_dont_show"
+            android:textColor="@color/mobile_text_primary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/cbDontShowAgain"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
 
     <!-- OK Button -->
     <com.google.android.material.button.MaterialButton

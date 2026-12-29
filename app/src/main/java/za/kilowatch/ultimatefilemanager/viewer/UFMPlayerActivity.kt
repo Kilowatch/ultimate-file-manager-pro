@@ -22,6 +22,7 @@ import android.view.View
 import android.view.WindowManager
 import android.content.pm.ActivityInfo
 import androidx.activity.result.contract.ActivityResultContracts
+import za.kilowatch.ultimatefilemanager.ui.setAccessibleTooltip
 import za.kilowatch.ultimatefilemanager.viewer.dialogs.AudioTuningDialog
 import za.kilowatch.ultimatefilemanager.viewer.dialogs.ChapterPickerDialog
 import za.kilowatch.ultimatefilemanager.viewer.dialogs.DelaySyncDialog
@@ -5329,7 +5330,7 @@ class UFMPlayerActivity : AppCompatActivity() {
         val btn = ImageButton(this).apply {
             id = View.generateViewId()
             setImageResource(PlayerActionCatalog.iconFor(actionId))
-            contentDescription = PlayerActionCatalog.titleFor(this@UFMPlayerActivity, actionId)
+            setAccessibleTooltip(PlayerActionCatalog.titleFor(this@UFMPlayerActivity, actionId))
             setOnClickListener {
                 resetHideTimer()
                 dispatchExtraPlayerAction(actionId)

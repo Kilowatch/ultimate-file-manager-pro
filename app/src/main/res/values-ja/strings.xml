@@ -1111,7 +1111,7 @@ Ultimate File Manager Pro アイコン
 戻る
 </string>
     <string name="cd_new_folder">
-新しいフォルダを作成
+新しいフォルダー
 </string>
     <string name="cd_view_toggle">
 表示モードの切り替え
@@ -23840,6 +23840,204 @@ Xiaomi / MIUI / HyperOS およびその他のバッテリー制限のあるデ�
 わかった
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+今すぐインデックスを付ける
+</string>
+    <string name="storage_indexer_refresh_index">
+インデックスを更新する
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+今すぐこのストレージを再スキャンし、削除されたエントリを削除します
+</string>
+    <string name="storage_indexer_pick_storage_title">
+今すぐインデックスを付ける
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+インデックス付けまたは更新するストレージ ボリュームを選択します
+</string>
+    <string name="storage_indexer_all_storages">
+すべてのストレージ
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+すべての利用可能な %1$d ストレージ ボリュームのインデックス作成または更新
+</string>
+    <string name="storage_indexer_already_running">
+このストレージではインデックス作成がすでに実行されています
+</string>
+    <string name="storage_indexer_no_storages_available">
+インデックス作成に使用できるローカル ストレージ ボリュームがありません
+</string>
+    <string name="storage_indexer_refresh_complete">
+インデックスが更新されました (%1$d ファイル)
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+すべてのストレージインデックスが更新されました
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+ツール
+</string>
+    <string name="tool_pin_to_main_menu">
+メインメニューにピン留めする
+</string>
+    <string name="tool_unpin_from_main_menu">
+メインメニューからピン留めを解除する
+</string>
+    <string name="tool_pinned_toast">
+%1$s をメインメニューに固定しました
+</string>
+    <string name="tool_unpinned_toast">
+%1$s をメインメニューから固定解除
+</string>
+    <string name="tool_open">
+オープンツール
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+F-Droid のレート
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+F-Droid のリストは近日公開予定です!それまでの間、GitHub でフィードバックを共有したり、UFM にスターを付けたりすることができます。
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+概要とサポート
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+グリッドビュー
+</string>
+    <string name="cd_list_view">
+リストビュー
+</string>
+    <string name="cd_reset_filter">
+フィルターをリセットする
+</string>
+    <string name="cd_shuffle">
+シャッフル
+</string>
+    <string name="cd_previous">
+前の
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+再生または一時停止
+</string>
+    <string name="cd_repeat">
+繰り返す
+</string>
+    <string name="cd_fullscreen">
+全画面表示
+</string>
+    <string name="cd_mute">
+ミュート
+</string>
+    <string name="cd_search_previous">
+前回の試合
+</string>
+    <string name="cd_search_next">
+次の試合
+</string>
+    <string name="cd_search_close">
+検索を閉じる
+</string>
+    <string name="cd_volume_down">
+音量を下げる
+</string>
+    <string name="cd_volume_up">
+ボリュームアップ
+</string>
+    <string name="cd_rewind">
+巻き戻し
+</string>
+    <string name="cd_fast_forward">
+早送り
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+キーボードの切り替え
+</string>
+    <string name="cd_skip_back">
+前にスキップ
+</string>
+    <string name="cd_skip_forward">
+前にスキップ
+</string>
+    <string name="cd_copy_md5">
+MD5をコピー
+</string>
+    <string name="cd_copy_sha1">
+SHA-1をコピー
+</string>
+    <string name="cd_copy_sha256">
+SHA-256をコピー
+</string>
+    <string name="cd_edit_tags">
+タグを編集する
+</string>
+    <string name="cd_remove_selected_file">
+選択したファイルを削除します
+</string>
+    <string name="cd_pause_resume_transfer">
+転送を一時停止または再開する
+</string>
+    <string name="cd_cancel_transfer">
+転送のキャンセル
+</string>
+    <string name="cd_expand_collapse_folder">
+フォルダーを展開または折りたたむ
+</string>
+    <string name="cd_backspace">
+バックスペース
+</string>
+    <string name="cd_send_command">
+コマンドを送信する
+</string>
+    <string name="cd_clear_all">
+すべてクリア
+</string>
+    <string name="cd_delete_selected">
+選択したものを削除
+</string>
+    <string name="cd_clean_selected">
+選択したものを消去
+</string>
+    <string name="cd_add_profile">
+プロフィールを追加
+</string>
+    <string name="cd_rename_file">
+ファイル名の変更
+</string>
+    <string name="cd_sort_apps">
+アプリを並べ替える
+</string>
+    <string name="cd_proceed">
+続く
+</string>
+    <string name="cd_download_manager">
+ダウンロード
+</string>
+    <string name="cd_open_manager">
+開ける
+</string>
+    <string name="cd_delete_favorite">
+お気に入りを削除
+</string>
+    <string name="cd_edit_drive_name">
+ドライブ名の編集
+</string>
+    <string name="cd_confirm_delete">
+削除の確認
+</string>
+    <string name="cd_review_deletions">
+マークされた項目を確認する
+</string>
 </resources>
 
 

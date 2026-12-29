@@ -162,6 +162,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSummaryReview"
+            android:contentDescription="@string/cd_review_deletions"
             style="@style/Widget.Material3Expressive.Button"
             android:layout_width="match_parent"
             android:layout_height="48dp"

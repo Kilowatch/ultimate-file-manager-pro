@@ -55,16 +55,28 @@
             android:layout_marginTop="4dp" />
     </LinearLayout>
 
-    <!-- Remember My Choice Checkbox -->
-    <CheckBox
-        android:id="@+id/chkRemember"
-        android:layout_width="wrap_content"
+    <!-- Remember My Choice Toggle -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/saf_file_action_remember"
-        android:textColor="@color/mobile_text_secondary"
-        android:textSize="14sp"
-        android:layout_marginBottom="20dp"
-        android:layout_gravity="center_horizontal" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="20dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:text="@string/saf_file_action_remember"
+            android:textColor="@color/mobile_text_secondary"
+            android:textSize="14sp" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/chkRemember"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
 
     <!-- Action Buttons (Vertical Layout Standard) -->
     <LinearLayout

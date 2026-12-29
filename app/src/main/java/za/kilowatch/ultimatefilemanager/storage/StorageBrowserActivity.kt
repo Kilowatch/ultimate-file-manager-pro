@@ -1,5 +1,6 @@
 package za.kilowatch.ultimatefilemanager.storage
 
+import za.kilowatch.ultimatefilemanager.ui.setAccessibleTooltip
 import za.kilowatch.ultimatefilemanager.util.safeDirectoryPath
 
 import android.app.Activity
@@ -523,6 +524,34 @@ class StorageBrowserActivity : AppCompatActivity() {
          * feature shortcut tiles.  Used by [CustomTileActivity] to resolve child
          * tile IDs to full [StorageItem]s.
          */
+        /**
+         * Builds [StorageItem] shortcut tiles for all tools pinned to the Main Menu
+         * via [za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager].
+         * Excludes [za.kilowatch.ultimatefilemanager.tools.model.ToolIds.UTIL_SCANNER] on TV.
+         */
+        fun buildPinnedToolTiles(context: Context, isTv: Boolean): List<StorageItem> {
+            val pinnedIds = za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager.getPinnedToolIds(context)
+            if (pinnedIds.isEmpty()) return emptyList()
+            return pinnedIds.mapNotNull { id ->
+                if (isTv && id == za.kilowatch.ultimatefilemanager.tools.model.ToolIds.UTIL_SCANNER) {
+                    return@mapNotNull null
+                }
+                val def = za.kilowatch.ultimatefilemanager.tools.model.ToolCatalog.findById(id)
+                    ?: return@mapNotNull null
+                StorageItem(
+                    id = za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager.tileIdForTool(def.id),
+                    label = context.getString(def.titleRes),
+                    iconRes = def.iconRes,
+                    totalBytes = 0,
+                    usedBytes = 0,
+                    mountPath = "",
+                    isToolShortcutTile = true,
+                    toolId = def.id,
+                    subtitle = context.getString(def.subtitleRes)
+                )
+            }
+        }
+
         fun buildAllKnownTiles(context: Context): List<StorageItem> {
             val items = getConnectedStorages(context, localOnly = true).toMutableList()
             val isTv = za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(context)
@@ -634,6 +663,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             items.add(StorageItem(id = "recent_files_tile", label = context.getString(R.string.recent_files_title), iconRes = R.drawable.ic_history, totalBytes = 0, usedBytes = 0, mountPath = "", isRecentFilesTile = true, subtitle = context.getString(R.string.recent_files_subtitle)))
             items.add(StorageItem(id = "media_gallery_tile", label = context.getString(R.string.media_gallery_title), iconRes = R.drawable.ic_photo_video, totalBytes = 0, usedBytes = 0, mountPath = "", isMediaGalleryTile = true, subtitle = context.getString(R.string.media_gallery_subtitle)))
             items.add(StorageItem(id = "tools_tile", label = context.getString(R.string.tile_tools_hub), iconRes = R.drawable.ic_tools_hub, totalBytes = 0, usedBytes = 0, mountPath = "", isToolsTile = true, subtitle = context.getString(R.string.tile_tools_hub_subtitle)))
+            items.addAll(buildPinnedToolTiles(context, isTv))
             items.add(StorageItem(id = "notepad_tile", label = context.getString(R.string.notepad), iconRes = R.drawable.ic_notepad, totalBytes = 0, usedBytes = 0, mountPath = "", isNotepadTile = true, subtitle = context.getString(R.string.notepad_tile_subtitle)))
             if (!isTv) {
                 items.add(StorageItem(id = "scanner_tile", label = context.getString(R.string.scanner_title), iconRes = R.drawable.ic_scanner, totalBytes = 0, usedBytes = 0, mountPath = "", isScannerTile = true, subtitle = context.getString(R.string.scanner_tile_subtitle)))
@@ -1108,7 +1138,10 @@ class StorageBrowserActivity : AppCompatActivity() {
 
         currentSafActionDialog = dialog
 
-        val chkRemember = dialogView.findViewById<android.widget.CheckBox>(R.id.chkRemember)
+        val chkRemember = dialogView.findViewById<android.widget.CompoundButton>(R.id.chkRemember)
+        dialogView.findViewById<View>(R.id.rowRemember)?.setOnClickListener {
+            chkRemember.isChecked = !chkRemember.isChecked
+        }
         val txtMessage = dialogView.findViewById<TextView>(R.id.txtMessage)
         val txtDestinationPath = dialogView.findViewById<TextView>(R.id.txtDestinationPath)
         val btnChangeDestination = dialogView.findViewById<View>(R.id.btnChangeDestination)
@@ -2403,7 +2436,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             val iconTint = getColor(R.color.mobile_icon_tint)
             btnAddCustomTile = ImageView(this).apply {
                 setImageResource(R.drawable.ic_add)
-                contentDescription = getString(R.string.custom_tile_add_button)
+                setAccessibleTooltip(getString(R.string.custom_tile_add_button))
                 setPadding(pad, pad, pad, pad)
                 setBackgroundResource(R.drawable.bg_fab_add_circle)
                 backgroundTintList = android.content.res.ColorStateList.valueOf(mobileIconColor)
@@ -2417,7 +2450,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             }
             btnSettingsGear = ImageView(this).apply {
                 setImageResource(R.drawable.ic_gear)
-                contentDescription = getString(R.string.settings)
+                setAccessibleTooltip(getString(R.string.settings))
                 val gearPad = (8 * density).toInt()
                 setPadding(gearPad, gearPad, gearPad, gearPad)
                 setBackgroundResource(R.drawable.bg_btn_icon_frosted)
@@ -3134,7 +3167,7 @@ class StorageBrowserActivity : AppCompatActivity() {
              !item.isExtractsTile && !item.isSyncTile && !item.isAdvancedSyncTile && !item.isSettingsTile &&
              !item.isTwinWindowTile && !item.isTerminalTile && !item.isShizukuTile &&
              !item.isFileServerTile && !item.isAboutTile && !item.isSupportTile && !item.isNotepadTile &&
-             !item.isScannerTile && !item.isSmartSortTile && !item.isRecycleBinTile && !item.isMediaGalleryTile && !item.isToolsTile &&
+             !item.isScannerTile && !item.isSmartSortTile && !item.isRecycleBinTile && !item.isMediaGalleryTile && !item.isToolsTile && !item.isToolShortcutTile &&
              !item.isTvRemoteTile && !item.isRemoteTile &&
              !item.isOnlineStoragesTile && !item.isLegalTile &&
              !item.isRateUsTile && !item.isTipJarTile)
@@ -3283,6 +3316,9 @@ class StorageBrowserActivity : AppCompatActivity() {
             }
             item.isToolsTile -> {
                 startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java))
+            }
+            item.isToolShortcutTile -> {
+                item.toolId?.let { za.kilowatch.ultimatefilemanager.tools.common.ToolLauncher.launch(this, it) }
             }
             item.isNotepadTile -> {
                 startActivity(Intent(this, za.kilowatch.ultimatefilemanager.notepad.NotepadActivity::class.java))
@@ -4482,6 +4518,53 @@ class StorageBrowserActivity : AppCompatActivity() {
             showRemoveDocumentProviderDialog(item)
             return
         }
+        if (item.isToolShortcutTile && item.toolId != null) {
+            val toolId = item.toolId
+            val currentPos = storageAdapter.getItems().indexOfFirst { it.id == item.id }
+            za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager.unpinTool(this, toolId)
+            CustomTileManager.setTileParent(this, item.id, null)
+            loadStorageVolumes()
+
+            if (isTv) {
+                if (!isFinishing && !isDestroyed) {
+                    android.widget.Toast.makeText(this, getString(R.string.tool_unpinned_toast, item.label), android.widget.Toast.LENGTH_SHORT).show()
+                }
+            } else {
+                val rootView = findViewById<View>(R.id.main) ?: findViewById<View>(android.R.id.content)
+                if (rootView != null && !isFinishing && !isDestroyed) {
+                    try {
+                        Snackbar.make(rootView, getString(R.string.tool_unpinned_toast, item.label), Snackbar.LENGTH_LONG)
+                            .setBackgroundTint(getColor(R.color.ufm_surface_variant))
+                            .setTextColor(getColor(R.color.ufm_text_primary))
+                            .setActionTextColor(getColor(R.color.ufm_primary))
+                            .setAction(R.string.action_undo) {
+                                if (isFinishing || isDestroyed) return@setAction
+                                za.kilowatch.ultimatefilemanager.tools.common.ToolPreferencesManager.pinTool(this, toolId)
+                                loadStorageVolumes()
+                            }
+                            .show()
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Failed to show unpin snackbar: ${e.message}")
+                    }
+                }
+            }
+
+            if (isTv && currentPos >= 0) {
+                recyclerStorage.postDelayed({
+                    if (isFinishing || isDestroyed) return@postDelayed
+                    val newCount = storageAdapter.itemCount
+                    if (newCount == 0) return@postDelayed
+                    val targetPos = currentPos.coerceAtMost(newCount - 1)
+                    recyclerStorage.scrollToPosition(targetPos)
+                    recyclerStorage.post {
+                        if (isFinishing || isDestroyed) return@post
+                        recyclerStorage.findViewHolderForAdapterPosition(targetPos)
+                            ?.itemView?.requestFocus()
+                    }
+                }, 120)
+            }
+            return
+        }
         // Remember the current focused position so we can restore focus after the list refreshes.
         val currentPos = storageAdapter.getItems().indexOfFirst { it.id == item.id }
 
@@ -4899,7 +4982,7 @@ class StorageBrowserActivity : AppCompatActivity() {
         val edtTitle = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.edtCustomTileTitle)
         val tilTitle = dialogView.findViewById<com.google.android.material.textfield.TextInputLayout>(R.id.tilCustomTileTitle)
         val edtSubtitle = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.edtCustomTileSubtitle)
-        val switchShowInPicker = dialogView.findViewById<androidx.appcompat.widget.SwitchCompat>(R.id.switchShowInPicker)
+        val switchShowInPicker = dialogView.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowInPicker)
         val btnCancel = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancelCustomTile)
         val btnSave = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSaveCustomTile)
 
@@ -5035,7 +5118,7 @@ class StorageBrowserActivity : AppCompatActivity() {
         val imgIcon = dialogView.findViewById<ImageView>(R.id.imgCustomTileIcon)
         val edtTitle = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.edtCustomTileTitle)
         val edtSubtitle = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.edtCustomTileSubtitle)
-        val switchShowInPicker = dialogView.findViewById<androidx.appcompat.widget.SwitchCompat>(R.id.switchShowInPicker)
+        val switchShowInPicker = dialogView.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchShowInPicker)
         val txtDialogTitle = dialogView.findViewById<TextView>(R.id.txtDialogTitle)
         val btnSave = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnSave)
         val btnCancel = dialogView.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCancel)
@@ -5164,6 +5247,9 @@ class StorageBrowserActivity : AppCompatActivity() {
         if (item.isDocumentProviderTile) {
             options.add(getString(R.string.doc_provider_remove_confirm))
         }
+        if (item.isToolShortcutTile) {
+            options.add(getString(R.string.tool_unpin_from_main_menu))
+        }
         if (UsbEjectManager.isRemovableStorage(item)) {
             if (item.isUnmounted) {
                 options.add(getString(R.string.safely_remove_unmount_action))
@@ -5200,6 +5286,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                     }
                     selected == getString(R.string.remove_storage_location_confirm) -> showRemoveStorageLocationDialog(item)
                     selected == getString(R.string.doc_provider_remove_confirm) -> showRemoveDocumentProviderDialog(item)
+                    selected == getString(R.string.tool_unpin_from_main_menu) -> hideTile(item)
                     selected == getString(R.string.safely_remove_unmount_action) -> {
                         UsbEjectManager.remount(this@StorageBrowserActivity, item) {
                             loadStorageVolumes()
@@ -5791,6 +5878,7 @@ class StorageBrowserActivity : AppCompatActivity() {
                     isToolsTile = true,
                     subtitle = getString(R.string.tile_tools_hub_subtitle)
                 ))
+                storageItems.addAll(buildPinnedToolTiles(this@StorageBrowserActivity, capturedIsTv))
             }
 
             // Add Notepad tile (after twin window)
@@ -7297,7 +7385,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             btnColorTile?.visibility = View.GONE
             btnImportColorCode?.visibility = View.GONE
             btnCanvasEdit?.setImageResource(R.drawable.ic_canvas_edit)
-            btnCanvasEdit?.contentDescription = getString(R.string.canvas_edit_title)
+            btnCanvasEdit?.setAccessibleTooltip(getString(R.string.canvas_edit_title))
             btnCanvasEdit?.visibility = View.VISIBLE
             btnCanvasShare?.visibility = View.VISIBLE
             return
@@ -7305,7 +7393,7 @@ class StorageBrowserActivity : AppCompatActivity() {
             findViewById<View?>(R.id.layoutToggleViewMode)?.visibility = View.VISIBLE
             if (!isTv && !isAnyPickerMode) {
                 btnCanvasEdit?.setImageResource(R.drawable.ic_canvas_wallpaper)
-                btnCanvasEdit?.contentDescription = getString(R.string.canvas_wallpaper_title)
+                btnCanvasEdit?.setAccessibleTooltip(getString(R.string.canvas_wallpaper_title))
                 btnCanvasEdit?.visibility = View.VISIBLE
             } else {
                 btnCanvasEdit?.visibility = View.GONE

@@ -17,7 +17,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
 
@@ -28,9 +28,9 @@ import za.kilowatch.ultimatefilemanager.util.DeviceUtils
  */
 class KeyboardShortcutsActivity : AppCompatActivity() {
 
-    private lateinit var switchMasterEnable: SwitchMaterial
-    private lateinit var switchVimMode: SwitchMaterial
-    private lateinit var switchDualPane: SwitchMaterial
+    private lateinit var switchMasterEnable: MaterialSwitch
+    private lateinit var switchVimMode: MaterialSwitch
+    private lateinit var switchDualPane: MaterialSwitch
     private lateinit var cardModeOptions: MaterialCardView
     private lateinit var layoutKeybindsContainer: LinearLayout
 

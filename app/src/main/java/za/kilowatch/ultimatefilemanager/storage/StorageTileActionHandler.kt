@@ -45,6 +45,9 @@ object StorageTileActionHandler {
             item.isToolsTile -> {
                 activity.startActivity(Intent(activity, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java))
             }
+            item.isToolShortcutTile -> {
+                item.toolId?.let { za.kilowatch.ultimatefilemanager.tools.common.ToolLauncher.launch(activity, it) }
+            }
             item.isAppsTile -> {
                 activity.startActivity(Intent(activity, AppManagerActivity::class.java))
             }

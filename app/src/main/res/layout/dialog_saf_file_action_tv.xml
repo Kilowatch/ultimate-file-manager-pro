@@ -49,16 +49,37 @@
             android:layout_marginTop="4dp" />
     </LinearLayout>
 
-    <!-- Remember Checkbox -->
-    <CheckBox
-        android:id="@+id/chkRemember"
-        android:layout_width="wrap_content"
+    <!-- Remember Toggle -->
+    <LinearLayout
+        android:id="@+id/rowRemember"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/saf_file_action_remember"
-        android:textColor="@color/tv_text_secondary"
-        android:textSize="14sp"
-        android:layout_marginBottom="20dp"
-        android:focusable="true" />
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/selector_tv_button"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:layout_marginBottom="20dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:text="@string/saf_file_action_remember"
+            android:textColor="@color/tv_button_text_selector"
+            android:textSize="14sp"
+            android:duplicateParentState="true" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/chkRemember"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false" />
+    </LinearLayout>
 
     <!-- Action Buttons (TV Standard) -->
     <LinearLayout

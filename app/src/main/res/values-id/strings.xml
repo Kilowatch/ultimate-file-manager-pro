@@ -1111,7 +1111,7 @@ Ikon file
 Kembali
 </string>
     <string name="cd_new_folder">
-Buat folder baru
+Folder baru
 </string>
     <string name="cd_view_toggle">
 Alihkan mode tampilan
@@ -23839,6 +23839,204 @@ Tidak ada yang terhapus saat Anda menggeser ke kiri. Ketuk lencana hitungan mera
 Mengerti
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+Indeks Sekarang
+</string>
+    <string name="storage_indexer_refresh_index">
+Segarkan Indeks
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+Pindai ulang penyimpanan ini sekarang dan hapus entri yang dihapus
+</string>
+    <string name="storage_indexer_pick_storage_title">
+Indeks Sekarang
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+Pilih volume penyimpanan untuk diindeks atau disegarkan
+</string>
+    <string name="storage_indexer_all_storages">
+Semua Penyimpanan
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+Indeks atau segarkan semua %1$d volume penyimpanan yang tersedia
+</string>
+    <string name="storage_indexer_already_running">
+Pengindeksan sudah berjalan untuk penyimpanan ini
+</string>
+    <string name="storage_indexer_no_storages_available">
+Tidak ada volume penyimpanan lokal yang tersedia untuk diindeks
+</string>
+    <string name="storage_indexer_refresh_complete">
+Indeks disegarkan (%1$d file)
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+Semua indeks penyimpanan disegarkan
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+Peralatan
+</string>
+    <string name="tool_pin_to_main_menu">
+Sematkan ke Menu Utama
+</string>
+    <string name="tool_unpin_from_main_menu">
+Lepas sematan dari Menu Utama
+</string>
+    <string name="tool_pinned_toast">
+Disematkan %1$s ke Menu Utama
+</string>
+    <string name="tool_unpinned_toast">
+Melepas pin %1$s dari Menu Utama
+</string>
+    <string name="tool_open">
+Buka Alat
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+Nilai di F-Droid
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+Daftar F-Droid segera hadir! Sementara itu, Anda dapat membagikan masukan atau memberi bintang pada UFM di GitHub.
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+Tentang &amp; Dukungan
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+Tampilan kisi
+</string>
+    <string name="cd_list_view">
+Tampilan daftar
+</string>
+    <string name="cd_reset_filter">
+Setel ulang penyaring
+</string>
+    <string name="cd_shuffle">
+Acak
+</string>
+    <string name="cd_previous">
+Sebelumnya
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+Putar atau jeda
+</string>
+    <string name="cd_repeat">
+Mengulang
+</string>
+    <string name="cd_fullscreen">
+Layar penuh
+</string>
+    <string name="cd_mute">
+Bisu
+</string>
+    <string name="cd_search_previous">
+Pertandingan sebelumnya
+</string>
+    <string name="cd_search_next">
+Pertandingan selanjutnya
+</string>
+    <string name="cd_search_close">
+Tutup pencarian
+</string>
+    <string name="cd_volume_down">
+Volume turun
+</string>
+    <string name="cd_volume_up">
+Naikkan volume
+</string>
+    <string name="cd_rewind">
+Memutar ulang
+</string>
+    <string name="cd_fast_forward">
+Maju cepat
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+Alihkan papan ketik
+</string>
+    <string name="cd_skip_back">
+Lewati kembali
+</string>
+    <string name="cd_skip_forward">
+Lewati ke depan
+</string>
+    <string name="cd_copy_md5">
+Salin MD5
+</string>
+    <string name="cd_copy_sha1">
+Salin SHA-1
+</string>
+    <string name="cd_copy_sha256">
+Salin SHA-256
+</string>
+    <string name="cd_edit_tags">
+Sunting tag
+</string>
+    <string name="cd_remove_selected_file">
+Hapus file yang dipilih
+</string>
+    <string name="cd_pause_resume_transfer">
+Jeda atau lanjutkan transfer
+</string>
+    <string name="cd_cancel_transfer">
+Batalkan transfer
+</string>
+    <string name="cd_expand_collapse_folder">
+Perluas atau ciutkan folder
+</string>
+    <string name="cd_backspace">
+Ruang belakang
+</string>
+    <string name="cd_send_command">
+Kirim perintah
+</string>
+    <string name="cd_clear_all">
+Hapus semuanya
+</string>
+    <string name="cd_delete_selected">
+Hapus yang dipilih
+</string>
+    <string name="cd_clean_selected">
+Bersih dipilih
+</string>
+    <string name="cd_add_profile">
+Tambahkan profil
+</string>
+    <string name="cd_rename_file">
+Ganti nama berkas
+</string>
+    <string name="cd_sort_apps">
+Urutkan aplikasi
+</string>
+    <string name="cd_proceed">
+Melanjutkan
+</string>
+    <string name="cd_download_manager">
+Unduh
+</string>
+    <string name="cd_open_manager">
+Membuka
+</string>
+    <string name="cd_delete_favorite">
+Hapus favorit
+</string>
+    <string name="cd_edit_drive_name">
+Edit nama drive
+</string>
+    <string name="cd_confirm_delete">
+Konfirmasi penghapusan
+</string>
+    <string name="cd_review_deletions">
+Tinjau item yang ditandai
+</string>
 </resources>
 
 

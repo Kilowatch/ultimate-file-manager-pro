@@ -49,7 +49,9 @@ object ReviewUiHelper {
         val btnRate = view.findViewById<MaterialButton>(R.id.btnRate)
         
         // Dynamically set button text based on store
-        if (DeviceUtils.isAmazonDevice(activity)) {
+        if (BuildConfig.IS_FOSS) {
+            btnRate.text = activity.getString(R.string.rate_us_button_fdroid)
+        } else if (DeviceUtils.isAmazonDevice(activity)) {
             btnRate.text = activity.getString(R.string.rate_us_button_amazon)
         } else {
             btnRate.text = activity.getString(R.string.rate_us_button_play)
@@ -63,7 +65,9 @@ object ReviewUiHelper {
 
         btnRate.setOnClickListener {
             Log.d(TAG, "Dialog: Tapped 'Rate the App'")
-            if (DeviceUtils.isAmazonDevice(activity) && !BuildConfig.AMAZON_RATING_ENABLED) {
+            if (BuildConfig.IS_FOSS && !BuildConfig.FDROID_RATING_ENABLED) {
+                android.widget.Toast.makeText(activity, R.string.rating_unavailable_fdroid_msg, android.widget.Toast.LENGTH_LONG).show()
+            } else if (DeviceUtils.isAmazonDevice(activity) && !BuildConfig.AMAZON_RATING_ENABLED) {
                 android.widget.Toast.makeText(activity, R.string.rating_unavailable_amazon_msg, android.widget.Toast.LENGTH_LONG).show()
             } else {
                 ReviewPrefs.onRateUsTapped(activity)

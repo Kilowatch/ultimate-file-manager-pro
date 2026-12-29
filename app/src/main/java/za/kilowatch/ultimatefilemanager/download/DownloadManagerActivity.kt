@@ -43,7 +43,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -73,7 +73,7 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     private var txtEmptyTransfers: TextView? = null
     private var adapter: DownloadTransferAdapter? = null
     private var activeDialogSaveLocationText: TextView? = null
-    private var switchHttpIntercept: SwitchMaterial? = null
+    private var switchHttpIntercept: MaterialSwitch? = null
     private var txtHttpInterceptStatus: TextView? = null
     private var activeDirectDownloadDialog: Dialog? = null
     private var activeInterceptExplainDialog: Dialog? = null
@@ -777,7 +777,10 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         val editAuthUser = dialogView.findViewById<EditText>(R.id.editAddAuthUser)
         val editAuthPass = dialogView.findViewById<EditText>(R.id.editAddAuthPass)
         val editExpectedChecksum = dialogView.findViewById<EditText>(R.id.editAddExpectedChecksum)
-        val switchScheduled = dialogView.findViewById<SwitchMaterial>(R.id.switchAddScheduled)
+        val switchScheduled = dialogView.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchAddScheduled)
+        dialogView.findViewById<View>(R.id.rowAddScheduled)?.setOnClickListener {
+            switchScheduled?.let { it.isChecked = !it.isChecked }
+        }
 
         val segmentOptions = listOf(1, 2, 4, 6, 8, 12, 16)
         if (spinnerSegments != null) {
@@ -1114,6 +1117,7 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
                 startMagnetResolutionFlow(magnetUri, dialog)
             }
         }
+        za.kilowatch.ultimatefilemanager.ui.IconTooltipHelper.attachTooltips(dialogView)
 
         dialog.setOnDismissListener {
             if (activeDialogSaveLocationText == txtLocation) {
@@ -1811,7 +1815,10 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
         val editUrls = view.findViewById<EditText>(R.id.editBatchUrls)
         val txtPreview = view.findViewById<TextView>(R.id.txtBatchPreview)
         val btnImportTxt = view.findViewById<MaterialButton>(R.id.btnBatchImportTxt)
-        val switchScheduled = view.findViewById<SwitchMaterial>(R.id.switchBatchScheduled)
+        val switchScheduled = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchBatchScheduled)
+        view.findViewById<View>(R.id.rowBatchScheduled)?.setOnClickListener {
+            switchScheduled?.let { it.isChecked = !it.isChecked }
+        }
         val btnStart = view.findViewById<MaterialButton>(R.id.btnBatchStart)
         val btnCancel = view.findViewById<MaterialButton>(R.id.btnCancel)
 
@@ -1884,7 +1891,10 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
     private fun showSpeedLimitDialog() {
         val layoutRes = if (isTv) R.layout.dialog_download_speed_limit_tv else R.layout.dialog_download_speed_limit
         val view = LayoutInflater.from(this).inflate(layoutRes, null, false)
-        val switchEnabled = view.findViewById<SwitchMaterial>(R.id.switchSpeedLimitEnabled)
+        val switchEnabled = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchSpeedLimitEnabled)
+        view.findViewById<View>(R.id.rowSpeedLimitEnabled)?.setOnClickListener {
+            switchEnabled?.let { it.isChecked = !it.isChecked }
+        }
         val editKb = view.findViewById<EditText>(R.id.editSpeedLimitKb)
 
         switchEnabled?.isChecked = DownloadPreferencesManager.isSpeedLimitEnabled(this)
@@ -1950,9 +1960,15 @@ class DownloadManagerActivity : AppCompatActivity(), DownloadTransferManager.Tra
             val layoutRes = if (isTv) R.layout.dialog_download_scheduler_tv else R.layout.dialog_download_scheduler
             val view = LayoutInflater.from(this@DownloadManagerActivity).inflate(layoutRes, null, false)
 
-            val switchEnabled = view.findViewById<SwitchMaterial>(R.id.switchScheduleEnabled)
+            val switchEnabled = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchScheduleEnabled)
+            view.findViewById<View>(R.id.rowScheduleEnabled)?.setOnClickListener {
+                switchEnabled?.let { it.isChecked = !it.isChecked }
+            }
             val btnStartTime = view.findViewById<MaterialButton>(R.id.btnPickStartTime)
-            val switchStop = view.findViewById<SwitchMaterial>(R.id.switchStopEnabled)
+            val switchStop = view.findViewById<com.google.android.material.materialswitch.MaterialSwitch>(R.id.switchStopEnabled)
+            view.findViewById<View>(R.id.rowStopEnabled)?.setOnClickListener {
+                switchStop?.let { it.isChecked = !it.isChecked }
+            }
             val rowStopTime = view.findViewById<View>(R.id.rowStopTime)
             val btnStopTime = view.findViewById<MaterialButton>(R.id.btnPickStopTime)
             val spinnerRecurrence = view.findViewById<Spinner>(R.id.spinnerScheduleRecurrence)

@@ -226,7 +226,7 @@
                 android:padding="6dp"
                 android:src="@drawable/ic_copy"
                 android:background="@drawable/bg_btn_icon_frosted"
-                android:contentDescription="Copy MD5"
+                android:contentDescription="@string/cd_copy_md5"
                 app:tint="?attr/colorPrimary" />
         </LinearLayout>
 
@@ -268,7 +268,7 @@
                 android:padding="6dp"
                 android:src="@drawable/ic_copy"
                 android:background="@drawable/bg_btn_icon_frosted"
-                android:contentDescription="Copy SHA-1"
+                android:contentDescription="@string/cd_copy_sha1"
                 app:tint="?attr/colorPrimary" />
         </LinearLayout>
 
@@ -310,7 +310,7 @@
                 android:padding="6dp"
                 android:src="@drawable/ic_copy"
                 android:background="@drawable/bg_btn_icon_frosted"
-                android:contentDescription="Copy SHA-256"
+                android:contentDescription="@string/cd_copy_sha256"
                 app:tint="?attr/colorPrimary" />
         </LinearLayout>
 

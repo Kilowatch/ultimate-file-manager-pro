@@ -153,6 +153,7 @@
 
         <ImageView
             android:id="@+id/btnSearchUp"
+            android:contentDescription="@string/cd_search_previous"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:padding="12dp"
@@ -165,6 +166,7 @@
 
         <ImageView
             android:id="@+id/btnSearchDown"
+            android:contentDescription="@string/cd_search_next"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:padding="12dp"
@@ -177,6 +179,7 @@
 
         <ImageView
             android:id="@+id/btnSearchClose"
+            android:contentDescription="@string/cd_search_close"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:padding="12dp"

@@ -219,14 +219,29 @@
                     app:checkedIconVisible="false" />
             </com.google.android.material.chip.ChipGroup>
 
-            <CheckBox
-                android:id="@+id/chkMuteAudio"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/rowMuteAudio"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:text="@string/media_mute_audio_opt"
-                android:textColor="@color/mobile_card_text_primary"
-                android:visibility="gone" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="12dp"
+                    android:text="@string/media_mute_audio_opt"
+                    android:textColor="@color/mobile_card_text_primary"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/chkMuteAudio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
 
             <ProgressBar
                 android:id="@+id/progressBar"

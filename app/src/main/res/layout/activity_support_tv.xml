@@ -652,13 +652,12 @@
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-medium" />
 
-                        <CheckBox
+                        <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/chkRememberEmail"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:clickable="false"
                             android:focusable="false"
-                            android:buttonTint="?attr/ufmFocusFill"
                             android:checked="false" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

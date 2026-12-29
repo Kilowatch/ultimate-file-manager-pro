@@ -311,6 +311,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnKeyBackspace"
+                    android:contentDescription="@string/cd_backspace"
                     style="@style/Widget.Material3Expressive.Button"
                     android:layout_width="72dp"
                     android:layout_height="72dp"

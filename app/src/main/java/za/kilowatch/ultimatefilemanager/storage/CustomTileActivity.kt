@@ -493,6 +493,9 @@ class CustomTileActivity : AppCompatActivity() {
             item.isToolsTile -> {
                 startActivity(Intent(this, za.kilowatch.ultimatefilemanager.tools.hub.ToolsHubActivity::class.java))
             }
+            item.isToolShortcutTile -> {
+                item.toolId?.let { za.kilowatch.ultimatefilemanager.tools.common.ToolLauncher.launch(this, it) }
+            }
             item.isExtractsTile -> {
                 // Navigate to file browser for extracts
                 val intent = Intent(this, FileBrowserActivity::class.java).apply {

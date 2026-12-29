@@ -19,6 +19,7 @@ object MainMenuViewModeManager {
     const val CATEGORY_SYNC         = "category_sync"
     const val CATEGORY_ORGANIZE     = "category_organize"
     const val CATEGORY_UTILITIES    = "category_utilities"
+    const val CATEGORY_TOOLS        = "category_tools"
     const val CATEGORY_SECURITY     = "category_security"
     const val CATEGORY_SETTINGS     = "category_settings"
 
@@ -105,7 +106,7 @@ object MainMenuViewModeManager {
     private const val KEY_CUSTOM_CATEGORIES = "main_menu_tile_categories"
 
     fun isCategoryExpanded(context: Context, categoryId: String): Boolean {
-        val defaultExpanded = (categoryId == CATEGORY_STORAGE || categoryId == CATEGORY_RECENT_FILES)
+        val defaultExpanded = (categoryId == CATEGORY_STORAGE || categoryId == CATEGORY_RECENT_FILES || categoryId == CATEGORY_TOOLS)
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(PREF_PREFIX_EXPANDED + categoryId, defaultExpanded)
     }
@@ -164,6 +165,7 @@ object MainMenuViewModeManager {
         CATEGORY_SYNC,
         CATEGORY_ORGANIZE,
         CATEGORY_UTILITIES,
+        CATEGORY_TOOLS,
         CATEGORY_SECURITY,
         CATEGORY_SETTINGS
     )
@@ -171,7 +173,8 @@ object MainMenuViewModeManager {
     /**
      * Pure helper that merges [saved] category IDs with [defaults], inserting a missing
      * [CATEGORY_RECENT_FILES] immediately below [CATEGORY_STORAGE] (or at index 0 if Storage
-     * is absent) and appending any other missing defaults at the end.
+     * is absent), inserting a missing [CATEGORY_TOOLS] immediately below [CATEGORY_UTILITIES]
+     * (or at the end if Utilities is absent), and appending any other missing defaults at the end.
      */
     fun mergeCategoryOrder(
         saved: List<String>,
@@ -179,18 +182,24 @@ object MainMenuViewModeManager {
     ): List<String> {
         val list = saved.filter { it.isNotBlank() }.distinct().toMutableList()
         var needsRecentFiles = false
+        var needsTools = false
         for (def in defaults) {
             if (def.isBlank() || def in list) continue
-            if (def == CATEGORY_RECENT_FILES) {
-                needsRecentFiles = true
-            } else {
-                list.add(def)
+            when (def) {
+                CATEGORY_RECENT_FILES -> needsRecentFiles = true
+                CATEGORY_TOOLS -> needsTools = true
+                else -> list.add(def)
             }
         }
         if (needsRecentFiles && CATEGORY_RECENT_FILES !in list) {
             val storageIdx = list.indexOf(CATEGORY_STORAGE)
             val insertIdx = if (storageIdx >= 0) storageIdx + 1 else 0
             list.add(insertIdx, CATEGORY_RECENT_FILES)
+        }
+        if (needsTools && CATEGORY_TOOLS !in list) {
+            val utilIdx = list.indexOf(CATEGORY_UTILITIES)
+            val insertIdx = if (utilIdx >= 0) utilIdx + 1 else list.size
+            list.add(insertIdx, CATEGORY_TOOLS)
         }
         return list
     }

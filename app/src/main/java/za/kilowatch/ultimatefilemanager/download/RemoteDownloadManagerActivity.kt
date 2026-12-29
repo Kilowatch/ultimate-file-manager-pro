@@ -452,6 +452,7 @@ class RemoteDownloadManagerActivity : AppCompatActivity() {
         }
 
         btnCancel?.setOnClickListener { dialog.dismiss() }
+        za.kilowatch.ultimatefilemanager.ui.IconTooltipHelper.attachTooltips(dialogView)
         dialog.show()
     }
 
@@ -868,6 +869,7 @@ class RemoteDownloadManagerActivity : AppCompatActivity() {
         btnCancel.setOnClickListener { dialog.dismiss() }
 
         loadPickerDirectory(activePath, dialogView, btnUp, txtCurrentPickerPath, pickerProgress, txtPickerEmpty, recyclerFolders)
+        za.kilowatch.ultimatefilemanager.ui.IconTooltipHelper.attachTooltips(dialogView)
         dialog.show()
     }
 

@@ -248,7 +248,10 @@ class OtherStorageActivity : AppCompatActivity() {
 
         currentActionDialog = dialog
 
-        val chkRemember = dialogView.findViewById<CheckBox>(R.id.chkRemember)
+        val chkRemember = dialogView.findViewById<android.widget.CompoundButton>(R.id.chkRemember)
+        dialogView.findViewById<View>(R.id.rowRemember)?.setOnClickListener {
+            chkRemember.isChecked = !chkRemember.isChecked
+        }
         val txtMessage = dialogView.findViewById<TextView>(R.id.txtMessage)
         val txtDestinationPath = dialogView.findViewById<TextView>(R.id.txtDestinationPath)
         val btnChangeDestination = dialogView.findViewById<View>(R.id.btnChangeDestination)

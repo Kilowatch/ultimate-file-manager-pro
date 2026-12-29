@@ -1111,7 +1111,7 @@ Ultimate File Manager Pro 아이콘
 뒤로 가기
 </string>
     <string name="cd_new_folder">
-새 폴더 만들기
+새 폴더
 </string>
     <string name="cd_view_toggle">
 보기 모드 전환
@@ -23839,6 +23839,204 @@ Xiaomi/MIUI/HyperOS 및 기타 배터리 제한 장치에서 다음 설정을 �
 알았어요
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+지금 색인 생성
+</string>
+    <string name="storage_indexer_refresh_index">
+인덱스 새로 고침
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+지금 이 저장소를 다시 검사하고 삭제된 항목을 제거하세요.
+</string>
+    <string name="storage_indexer_pick_storage_title">
+지금 색인 생성
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+색인을 생성하거나 새로 고칠 스토리지 볼륨을 선택하세요.
+</string>
+    <string name="storage_indexer_all_storages">
+모든 저장소
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+사용 가능한 모든 %1$d 스토리지 볼륨 색인화 또는 새로 고침
+</string>
+    <string name="storage_indexer_already_running">
+이 저장소에 대한 인덱싱이 이미 실행 중입니다.
+</string>
+    <string name="storage_indexer_no_storages_available">
+인덱싱할 수 있는 로컬 스토리지 볼륨이 없습니다.
+</string>
+    <string name="storage_indexer_refresh_complete">
+색인이 새로 고쳐졌습니다(%1$d개 파일)
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+모든 스토리지 인덱스가 새로 고쳐졌습니다.
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+도구
+</string>
+    <string name="tool_pin_to_main_menu">
+메인 메뉴에 고정
+</string>
+    <string name="tool_unpin_from_main_menu">
+메인 메뉴에서 고정 해제
+</string>
+    <string name="tool_pinned_toast">
+%1$s을(를) 기본 메뉴에 고정했습니다.
+</string>
+    <string name="tool_unpinned_toast">
+기본 메뉴에서 %1$s 고정 해제됨
+</string>
+    <string name="tool_open">
+도구 열기
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+F-Droid에 대한 평가
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+F-Droid 목록이 곧 공개됩니다! 그동안 GitHub에서 피드백을 공유하거나 UFM에 별표를 표시할 수 있습니다.
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+정보 및 지원
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+그리드 보기
+</string>
+    <string name="cd_list_view">
+목록 보기
+</string>
+    <string name="cd_reset_filter">
+필터 재설정
+</string>
+    <string name="cd_shuffle">
+혼합
+</string>
+    <string name="cd_previous">
+이전의
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+재생 또는 일시중지
+</string>
+    <string name="cd_repeat">
+반복하다
+</string>
+    <string name="cd_fullscreen">
+전체 화면
+</string>
+    <string name="cd_mute">
+무음
+</string>
+    <string name="cd_search_previous">
+이전 경기
+</string>
+    <string name="cd_search_next">
+다음 경기
+</string>
+    <string name="cd_search_close">
+검색 닫기
+</string>
+    <string name="cd_volume_down">
+볼륨 낮추기
+</string>
+    <string name="cd_volume_up">
+볼륨 업
+</string>
+    <string name="cd_rewind">
+되감기
+</string>
+    <string name="cd_fast_forward">
+빨리감기
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+키보드 전환
+</string>
+    <string name="cd_skip_back">
+뒤로 건너뛰기
+</string>
+    <string name="cd_skip_forward">
+앞으로 건너뛰기
+</string>
+    <string name="cd_copy_md5">
+MD5 복사
+</string>
+    <string name="cd_copy_sha1">
+SHA-1 복사
+</string>
+    <string name="cd_copy_sha256">
+SHA-256 복사
+</string>
+    <string name="cd_edit_tags">
+태그 편집
+</string>
+    <string name="cd_remove_selected_file">
+선택한 파일 제거
+</string>
+    <string name="cd_pause_resume_transfer">
+전송 일시중지 또는 재개
+</string>
+    <string name="cd_cancel_transfer">
+전송 취소
+</string>
+    <string name="cd_expand_collapse_folder">
+폴더 확장 또는 축소
+</string>
+    <string name="cd_backspace">
+역행 키이
+</string>
+    <string name="cd_send_command">
+명령 보내기
+</string>
+    <string name="cd_clear_all">
+모두 지우기
+</string>
+    <string name="cd_delete_selected">
+선택 항목 삭제
+</string>
+    <string name="cd_clean_selected">
+선택됨 정리
+</string>
+    <string name="cd_add_profile">
+프로필 추가
+</string>
+    <string name="cd_rename_file">
+파일 이름 바꾸기
+</string>
+    <string name="cd_sort_apps">
+앱 정렬
+</string>
+    <string name="cd_proceed">
+계속하다
+</string>
+    <string name="cd_download_manager">
+다운로드
+</string>
+    <string name="cd_open_manager">
+열려 있는
+</string>
+    <string name="cd_delete_favorite">
+즐겨찾기 삭제
+</string>
+    <string name="cd_edit_drive_name">
+드라이브 이름 편집
+</string>
+    <string name="cd_confirm_delete">
+삭제 확인
+</string>
+    <string name="cd_review_deletions">
+표시된 항목 검토
+</string>
 </resources>
 
 

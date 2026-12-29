@@ -44,6 +44,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginEnd="12dp"
             android:orientation="vertical">
 
             <TextView
@@ -65,12 +66,11 @@
                 tools:text="Duplicate selected items to clipboard" />
         </LinearLayout>
 
-        <com.google.android.material.switchmaterial.SwitchMaterial
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/switchToggle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:clickable="false"
-            android:focusable="false"
-            app:useMaterialThemeColors="true" />
+            android:focusable="false" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -437,6 +437,35 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                             }
                         }
                     }
+                    if (!isTv) {
+                        mainHandler.post {
+                            if (activity.isFinishing || activity.isDestroyed) return@post
+                            try {
+                                za.kilowatch.ultimatefilemanager.ui.IconTooltipHelper.attachTooltips(activity.window?.decorView)
+                            } catch (e: Throwable) {
+                                Log.w(TAG, "Failed to attach icon tooltips in onActivityCreated", e)
+                            }
+                        }
+                        if (activity is androidx.fragment.app.FragmentActivity) {
+                            activity.supportFragmentManager.registerFragmentLifecycleCallbacks(
+                                object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+                                    override fun onFragmentViewCreated(
+                                        fm: androidx.fragment.app.FragmentManager,
+                                        f: androidx.fragment.app.Fragment,
+                                        v: android.view.View,
+                                        savedInstanceState: android.os.Bundle?
+                                    ) {
+                                        try {
+                                            za.kilowatch.ultimatefilemanager.ui.IconTooltipHelper.attachTooltips(v)
+                                        } catch (e: Throwable) {
+                                            Log.w(TAG, "Failed to attach icon tooltips in onFragmentViewCreated", e)
+                                        }
+                                    }
+                                },
+                                true
+                            )
+                        }
+                    }
                 } catch (e: Throwable) {
                     Log.w(TAG, "Error in onActivityCreated lifecycle callback", e)
                 }

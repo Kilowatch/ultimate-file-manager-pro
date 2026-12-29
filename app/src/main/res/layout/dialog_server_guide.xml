@@ -97,6 +97,7 @@
     <!-- Proceed Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnProceedGuide"
+        android:contentDescription="@string/cd_proceed"
         style="@style/Widget.Material3Expressive.Button"
         android:layout_width="match_parent"
         android:layout_height="50dp"

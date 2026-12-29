@@ -34,7 +34,7 @@
         android:src="@drawable/ic_expand_more"
         android:background="?attr/selectableItemBackgroundBorderless"
         app:tint="?attr/colorPrimary"
-        android:contentDescription="Expand or collapse folder" />
+        android:contentDescription="@string/cd_expand_collapse_folder" />
 
     <!-- Checkbox -->
     <com.google.android.material.checkbox.MaterialCheckBox

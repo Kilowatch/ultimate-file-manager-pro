@@ -1111,7 +1111,7 @@ Ultimate File Manager Pro图标
 回去
 </string>
     <string name="cd_new_folder">
-创建新文件夹
+新建文件夹
 </string>
     <string name="cd_view_toggle">
 切换查看模式
@@ -23838,6 +23838,204 @@ UFM 免于 Android 电池优化（无限制）
 知道了
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+立即索引
+</string>
+    <string name="storage_indexer_refresh_index">
+刷新索引
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+立即重新扫描此存储并删除已删除的条目
+</string>
+    <string name="storage_indexer_pick_storage_title">
+立即索引
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+选择要索引或刷新的存储卷
+</string>
+    <string name="storage_indexer_all_storages">
+所有存储
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+索引或刷新所有 %1$d 可用存储卷
+</string>
+    <string name="storage_indexer_already_running">
+该存储的索引已在运行
+</string>
+    <string name="storage_indexer_no_storages_available">
+没有可用于索引的本地存储卷
+</string>
+    <string name="storage_indexer_refresh_complete">
+索引已刷新（%1$d 文件）
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+所有存储索引均已刷新
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+工具
+</string>
+    <string name="tool_pin_to_main_menu">
+固定到主菜单
+</string>
+    <string name="tool_unpin_from_main_menu">
+从主菜单取消固定
+</string>
+    <string name="tool_pinned_toast">
+固定 %1$s 到主菜单
+</string>
+    <string name="tool_unpinned_toast">
+从主菜单取消固定 %1$s
+</string>
+    <string name="tool_open">
+打开工具
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+F-Droid 评分
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+F-Droid 即将上市！同时，您可以在 GitHub 上分享反馈或为 UFM 加注星标。
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+关于与支持
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+网格视图
+</string>
+    <string name="cd_list_view">
+列表视图
+</string>
+    <string name="cd_reset_filter">
+重置过滤器
+</string>
+    <string name="cd_shuffle">
+随机播放
+</string>
+    <string name="cd_previous">
+以前的
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+播放或暂停
+</string>
+    <string name="cd_repeat">
+重复
+</string>
+    <string name="cd_fullscreen">
+全屏
+</string>
+    <string name="cd_mute">
+沉默的
+</string>
+    <string name="cd_search_previous">
+上一场比赛
+</string>
+    <string name="cd_search_next">
+下一场比赛
+</string>
+    <string name="cd_search_close">
+关闭搜索
+</string>
+    <string name="cd_volume_down">
+降低音量
+</string>
+    <string name="cd_volume_up">
+调高音量
+</string>
+    <string name="cd_rewind">
+倒带
+</string>
+    <string name="cd_fast_forward">
+快进
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+切换键盘
+</string>
+    <string name="cd_skip_back">
+跳回
+</string>
+    <string name="cd_skip_forward">
+向前跳
+</string>
+    <string name="cd_copy_md5">
+复制MD5
+</string>
+    <string name="cd_copy_sha1">
+复制 SHA-1
+</string>
+    <string name="cd_copy_sha256">
+复制 SHA-256
+</string>
+    <string name="cd_edit_tags">
+编辑标签
+</string>
+    <string name="cd_remove_selected_file">
+删除选定的文件
+</string>
+    <string name="cd_pause_resume_transfer">
+暂停或恢复传输
+</string>
+    <string name="cd_cancel_transfer">
+取消转账
+</string>
+    <string name="cd_expand_collapse_folder">
+展开或折叠文件夹
+</string>
+    <string name="cd_backspace">
+退格键
+</string>
+    <string name="cd_send_command">
+发送命令
+</string>
+    <string name="cd_clear_all">
+全部清除
+</string>
+    <string name="cd_delete_selected">
+删除所选内容
+</string>
+    <string name="cd_clean_selected">
+清洁选择
+</string>
+    <string name="cd_add_profile">
+添加个人资料
+</string>
+    <string name="cd_rename_file">
+重命名文件
+</string>
+    <string name="cd_sort_apps">
+对应用程序进行排序
+</string>
+    <string name="cd_proceed">
+继续
+</string>
+    <string name="cd_download_manager">
+下载
+</string>
+    <string name="cd_open_manager">
+打开
+</string>
+    <string name="cd_delete_favorite">
+删除收藏夹
+</string>
+    <string name="cd_edit_drive_name">
+编辑驱动器名称
+</string>
+    <string name="cd_confirm_delete">
+确认删除
+</string>
+    <string name="cd_review_deletions">
+查看标记的项目
+</string>
 </resources>
 
 

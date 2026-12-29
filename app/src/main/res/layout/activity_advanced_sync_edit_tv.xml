@@ -309,15 +309,36 @@
                             android:orientation="vertical"
                             android:visibility="visible">
 
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/switchDownloadSubfolders"
+                            <LinearLayout
+                                android:id="@+id/rowDownloadSubfolders"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:checked="true"
+                                android:minHeight="48dp"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="6dp"
+                                android:background="@drawable/selector_tv_list_item"
                                 android:focusable="true"
-                                android:text="@string/download_subfolders"
-                                android:textColor="@color/tv_text_primary"
-                                android:textSize="14sp" />
+                                android:clickable="true">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:layout_marginEnd="12dp"
+                                    android:text="@string/download_subfolders"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="14sp" />
+
+                                <com.google.android.material.materialswitch.MaterialSwitch
+                                    android:id="@+id/switchDownloadSubfolders"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checked="true"
+                                    android:focusable="false"
+                                    android:clickable="false" />
+                            </LinearLayout>
 
                             <TextView
                                 android:layout_width="match_parent"
@@ -895,25 +916,67 @@
                         </LinearLayout>
 
                         <!-- Triggers -->
-                        <com.google.android.material.materialswitch.MaterialSwitch
-                            android:id="@+id/switchInstantSync"
+                        <LinearLayout
+                            android:id="@+id/rowInstantSync"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:layout_marginTop="14dp"
-                            android:textColor="@color/tv_text_primary"
-                            android:textSize="14sp"
-                            android:text="@string/trigger_instant"
-                            android:focusable="true" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="6dp"
+                            android:background="@drawable/selector_tv_list_item"
+                            android:focusable="true"
+                            android:clickable="true">
 
-                        <com.google.android.material.materialswitch.MaterialSwitch
-                            android:id="@+id/switchWifiOnly"
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="12dp"
+                                android:text="@string/trigger_instant"
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="14sp" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/switchInstantSync"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:focusable="false"
+                                android:clickable="false" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/rowWifiOnly"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:layout_marginTop="10dp"
-                            android:textColor="@color/tv_text_primary"
-                            android:textSize="14sp"
-                            android:text="@string/network_wifi_only"
-                            android:focusable="true" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="6dp"
+                            android:background="@drawable/selector_tv_list_item"
+                            android:focusable="true"
+                            android:clickable="true">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="12dp"
+                                android:text="@string/network_wifi_only"
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="14sp" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/switchWifiOnly"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:focusable="false"
+                                android:clickable="false" />
+                        </LinearLayout>
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -1030,15 +1093,37 @@
                         </LinearLayout>
 
                         <!-- Move Files & Deletions -->
-                        <com.google.android.material.materialswitch.MaterialSwitch
-                            android:id="@+id/switchMoveFiles"
+                        <LinearLayout
+                            android:id="@+id/rowMoveFiles"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:layout_marginTop="14dp"
-                            android:textColor="@color/tv_text_primary"
-                            android:textSize="14sp"
-                            android:text="@string/move_files_upload"
-                            android:focusable="true" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="6dp"
+                            android:background="@drawable/selector_tv_list_item"
+                            android:focusable="true"
+                            android:clickable="true">
+
+                            <TextView
+                                android:id="@+id/txtMoveFilesLabel"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="12dp"
+                                android:text="@string/move_files_upload"
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="14sp" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/switchMoveFiles"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:focusable="false"
+                                android:clickable="false" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/txtMoveFilesSummary"
@@ -1056,27 +1141,69 @@
                             android:orientation="vertical"
                             android:layout_marginTop="10dp">
 
-                            <com.google.android.material.materialswitch.MaterialSwitch
-                                android:id="@+id/switchSyncDeletions"
+                            <LinearLayout
+                                android:id="@+id/rowSyncDeletions"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/tv_text_primary"
-                                android:textSize="14sp"
-                                android:text="@string/sync_deletions"
-                                android:focusable="true" />
+                                android:minHeight="48dp"
+                                android:orientation="horizontal"
+                                android:gravity="center_vertical"
+                                android:paddingHorizontal="12dp"
+                                android:paddingVertical="6dp"
+                                android:background="@drawable/selector_tv_list_item"
+                                android:focusable="true"
+                                android:clickable="true">
+
+                                <TextView
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:layout_marginEnd="12dp"
+                                    android:text="@string/sync_deletions"
+                                    android:textColor="@color/tv_text_primary"
+                                    android:textSize="14sp" />
+
+                                <com.google.android.material.materialswitch.MaterialSwitch
+                                    android:id="@+id/switchSyncDeletions"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:focusable="false"
+                                    android:clickable="false" />
+                            </LinearLayout>
                         </LinearLayout>
 
                         <!-- Notifications Switch -->
-                        <com.google.android.material.materialswitch.MaterialSwitch
-                            android:id="@+id/switchNotifications"
+                        <LinearLayout
+                            android:id="@+id/rowNotifications"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:minHeight="48dp"
                             android:layout_marginTop="12dp"
-                            android:checked="true"
-                            android:textColor="@color/tv_text_primary"
-                            android:textSize="14sp"
-                            android:text="@string/show_sync_notifications"
-                            android:focusable="true" />
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="6dp"
+                            android:background="@drawable/selector_tv_list_item"
+                            android:focusable="true"
+                            android:clickable="true">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginEnd="12dp"
+                                android:text="@string/show_sync_notifications"
+                                android:textColor="@color/tv_text_primary"
+                                android:textSize="14sp" />
+
+                            <com.google.android.material.materialswitch.MaterialSwitch
+                                android:id="@+id/switchNotifications"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:checked="true"
+                                android:focusable="false"
+                                android:clickable="false" />
+                        </LinearLayout>
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

@@ -263,7 +263,7 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchFolderItemCount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -312,7 +312,7 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchFolderSize"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -361,7 +361,7 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchFolderDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -423,7 +423,7 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchFileSize"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -471,7 +471,7 @@
                         android:textSize="12sp" />
                 </LinearLayout>
 
-                <com.google.android.material.switchmaterial.SwitchMaterial
+                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchFileDate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

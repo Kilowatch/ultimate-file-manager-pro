@@ -21,7 +21,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.android.material.materialswitch.MaterialSwitch
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.network.NetworkBrowserActivity
 import za.kilowatch.ultimatefilemanager.util.DeviceUtils
@@ -50,25 +50,25 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
     private var handledLocaleChange = false
 
     // Media Playback
-    private var switchSideBySideVideo: SwitchMaterial? = null
+    private var switchSideBySideVideo: MaterialSwitch? = null
     private var txtSideBySideVideoSubtitle: TextView? = null
-    private var switchSideBySideVideoShowControlsOnRepeat: SwitchMaterial? = null
+    private var switchSideBySideVideoShowControlsOnRepeat: MaterialSwitch? = null
     private var txtSideBySideVideoShowControlsOnRepeatSubtitle: TextView? = null
-    private var switchAutoplayNext: SwitchMaterial? = null
-    private var switchAutoSkipOnError: SwitchMaterial? = null
+    private var switchAutoplayNext: MaterialSwitch? = null
+    private var switchAutoSkipOnError: MaterialSwitch? = null
     private var txtAutoplayNextSubtitle: TextView? = null
-    private var switchBackgroundVideoMode: SwitchMaterial? = null
+    private var switchBackgroundVideoMode: MaterialSwitch? = null
     private var txtBackgroundVideoSubtitle: TextView? = null
-    private var switchResumeAfterInterruption: SwitchMaterial? = null
+    private var switchResumeAfterInterruption: MaterialSwitch? = null
     private var txtResumeAfterInterruptionSubtitle: TextView? = null
 
     // Player Controls & Gestures
-    private var switchMiniPlayer: SwitchMaterial? = null
+    private var switchMiniPlayer: MaterialSwitch? = null
     private var txtMiniPlayerSubtitle: TextView? = null
-    private var switchPlayerGestures: SwitchMaterial? = null
-    private var switchPlayerButtonToasts: SwitchMaterial? = null
+    private var switchPlayerGestures: MaterialSwitch? = null
+    private var switchPlayerButtonToasts: MaterialSwitch? = null
     private var txtPlayerButtonToastsSubtitle: TextView? = null
-    private var switchTvPlayerFocusHints: SwitchMaterial? = null
+    private var switchTvPlayerFocusHints: MaterialSwitch? = null
     private var txtTvPlayerFocusHintsSubtitle: TextView? = null
     private var txtSkipLengthSubtitle: TextView? = null
     private var txtControlsTimeoutSubtitle: TextView? = null
@@ -77,7 +77,7 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
     private var txtVideoDecoderSubtitle: TextView? = null
     private var txtVideoRendererSubtitle: TextView? = null
     private var txtMpvQualityProfileSubtitle: TextView? = null
-    private var switchMpvInterpolation: SwitchMaterial? = null
+    private var switchMpvInterpolation: MaterialSwitch? = null
     private var txtResumeBehaviorSubtitle: TextView? = null
 
     override fun attachBaseContext(newBase: Context) {

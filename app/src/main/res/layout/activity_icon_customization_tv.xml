@@ -22,6 +22,7 @@
 
         <ImageView
             android:id="@+id/btnBack"
+            android:contentDescription="@string/cd_back"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:padding="12dp"

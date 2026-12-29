@@ -1111,7 +1111,7 @@ Dosya simgesi
 Geri git
 </string>
     <string name="cd_new_folder">
-Yeni klasör oluştur
+Yeni klasör
 </string>
     <string name="cd_view_toggle">
 Görünüm modunu değiştir
@@ -23839,6 +23839,204 @@ Sola kaydırdığınızda hiçbir şey silinmez. Küçük resimleri Izgara veya 
 Anladım
 </string>
     <string name="swipe_cleaner_video_badge">VIDEO</string>
+
+    <!-- Storage Indexer Manual Refresh -->
+    <string name="storage_indexer_index_now">
+Şimdi İndeksleyin
+</string>
+    <string name="storage_indexer_refresh_index">
+Dizini Yenile
+</string>
+    <string name="storage_indexer_refresh_index_subtitle">
+Bu depolama alanını şimdi yeniden tarayın ve silinen girişleri kaldırın
+</string>
+    <string name="storage_indexer_pick_storage_title">
+Şimdi İndeksleyin
+</string>
+    <string name="storage_indexer_pick_storage_subtitle">
+Dizine eklenecek veya yenilenecek bir depolama birimi seçin
+</string>
+    <string name="storage_indexer_all_storages">
+Tüm Depolar
+</string>
+    <string name="storage_indexer_all_storages_subtitle">
+Mevcut tüm %1$d depolama birimlerini dizine ekleyin veya yenileyin
+</string>
+    <string name="storage_indexer_already_running">
+Bu depolama alanı için dizin oluşturma zaten çalışıyor
+</string>
+    <string name="storage_indexer_no_storages_available">
+Dizine eklenecek yerel depolama birimi yok
+</string>
+    <string name="storage_indexer_refresh_complete">
+Dizin yenilendi (%1$d dosya)
+</string>
+    <string name="storage_indexer_refresh_all_complete">
+Tüm depolama dizinleri yenilendi
+</string>
+
+    <!-- Tool Shortcuts on Main Menu -->
+    <string name="main_menu_category_tools">
+Aletler
+</string>
+    <string name="tool_pin_to_main_menu">
+Ana Menüye Sabitle
+</string>
+    <string name="tool_unpin_from_main_menu">
+Ana Menüden Sabitlemeyi Kaldır
+</string>
+    <string name="tool_pinned_toast">
+%1$s Ana Menüye sabitlendi
+</string>
+    <string name="tool_unpinned_toast">
+%1$s adlı kişinin Ana Menüdeki sabitlemesi kaldırıldı
+</string>
+    <string name="tool_open">
+Aracı Aç
+</string>
+
+    <!-- F-Droid Rating Placeholder -->
+    <string name="rate_us_button_fdroid">
+F-Droid\'e puan ver
+</string>
+    <string name="rating_unavailable_fdroid_msg">
+F-Droid listesi çok yakında! Bu arada GitHub\'da geri bildirimlerinizi paylaşabilir veya UFM\'ye yıldız ekleyebilirsiniz.
+</string>
+
+    <!-- Settings About & Support Section -->
+    <string name="settings_section_about_support">
+Hakkında ve Destek
+</string>
+
+    <!-- Icon Tooltip & Accessibility Content Descriptions -->
+    <string name="cd_grid_view">
+Izgara görünümü
+</string>
+    <string name="cd_list_view">
+Liste görünümü
+</string>
+    <string name="cd_reset_filter">
+Filtreyi sıfırla
+</string>
+    <string name="cd_shuffle">
+Karıştır
+</string>
+    <string name="cd_previous">
+Öncesi
+</string>
+    <string name="cd_next">Next</string>
+    <string name="cd_play_pause">
+Oynat veya duraklat
+</string>
+    <string name="cd_repeat">
+Tekrarlamak
+</string>
+    <string name="cd_fullscreen">
+Tam ekran
+</string>
+    <string name="cd_mute">
+Sesini kapatmak
+</string>
+    <string name="cd_search_previous">
+Önceki maç
+</string>
+    <string name="cd_search_next">
+Sonraki maç
+</string>
+    <string name="cd_search_close">
+Aramayı kapat
+</string>
+    <string name="cd_volume_down">
+Ses kısma
+</string>
+    <string name="cd_volume_up">
+Sesi aç
+</string>
+    <string name="cd_rewind">
+Geri sarma
+</string>
+    <string name="cd_fast_forward">
+Hızlı ileri sar
+</string>
+    <string name="cd_stop">Stop</string>
+    <string name="cd_toggle_keyboard">
+Klavyeyi değiştir
+</string>
+    <string name="cd_skip_back">
+Geri atla
+</string>
+    <string name="cd_skip_forward">
+İleri atla
+</string>
+    <string name="cd_copy_md5">
+MD5\'i kopyala
+</string>
+    <string name="cd_copy_sha1">
+SHA-1\'i kopyala
+</string>
+    <string name="cd_copy_sha256">
+SHA-256\'yı kopyala
+</string>
+    <string name="cd_edit_tags">
+Etiketleri düzenle
+</string>
+    <string name="cd_remove_selected_file">
+Seçilen dosyayı kaldır
+</string>
+    <string name="cd_pause_resume_transfer">
+Aktarımı duraklatın veya devam ettirin
+</string>
+    <string name="cd_cancel_transfer">
+Aktarımı iptal et
+</string>
+    <string name="cd_expand_collapse_folder">
+Klasörü genişletin veya daraltın
+</string>
+    <string name="cd_backspace">
+Geri tuşu
+</string>
+    <string name="cd_send_command">
+Komut gönder
+</string>
+    <string name="cd_clear_all">
+Tümünü temizle
+</string>
+    <string name="cd_delete_selected">
+Seçileni sil
+</string>
+    <string name="cd_clean_selected">
+Seçileni temizle
+</string>
+    <string name="cd_add_profile">
+Profil ekle
+</string>
+    <string name="cd_rename_file">
+Dosyayı yeniden adlandır
+</string>
+    <string name="cd_sort_apps">
+Uygulamaları sırala
+</string>
+    <string name="cd_proceed">
+Devam etmek
+</string>
+    <string name="cd_download_manager">
+İndirmek
+</string>
+    <string name="cd_open_manager">
+Açık
+</string>
+    <string name="cd_delete_favorite">
+Favoriyi sil
+</string>
+    <string name="cd_edit_drive_name">
+Sürücü adını düzenleyin
+</string>
+    <string name="cd_confirm_delete">
+Silmeyi onayla
+</string>
+    <string name="cd_review_deletions">
+İşaretli öğeleri inceleyin
+</string>
 </resources>
 
 

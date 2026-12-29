@@ -272,6 +272,7 @@
     <!-- Extended FAB for Single Tool Sheet Actions -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabTools"
+        android:contentDescription="@string/action_tools"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginEnd="16dp"
