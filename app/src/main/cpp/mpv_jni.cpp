@@ -203,15 +203,20 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
     }
     jclass localClass = env->FindClass("za/kilowatch/ultimatefilemanager/viewer/engine/MpvNativeBridge");
     if (!localClass || env->ExceptionCheck()) {
+        LOGE("JNI_OnLoad: FindClass MpvNativeBridge failed");
         if (env->ExceptionCheck()) env->ExceptionClear();
         return JNI_ERR;
     }
     g_bridge_class = static_cast<jclass>(env->NewGlobalRef(localClass));
     env->DeleteLocalRef(localClass);
-    if (!g_bridge_class) return JNI_ERR;
+    if (!g_bridge_class) {
+        LOGE("JNI_OnLoad: NewGlobalRef failed");
+        return JNI_ERR;
+    }
 
     g_mid_on_event = env->GetStaticMethodID(g_bridge_class, "onMpvEvent", "(I)V");
     if (!g_mid_on_event || env->ExceptionCheck()) {
+        LOGE("JNI_OnLoad: GetStaticMethodID onMpvEvent failed");
         if (env->ExceptionCheck()) env->ExceptionClear();
         env->DeleteGlobalRef(g_bridge_class);
         g_bridge_class = nullptr;
@@ -219,6 +224,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
     }
     g_mid_on_end_file = env->GetStaticMethodID(g_bridge_class, "onMpvEndFile", "(II)V");
     if (!g_mid_on_end_file || env->ExceptionCheck()) {
+        LOGE("JNI_OnLoad: GetStaticMethodID onMpvEndFile failed");
         if (env->ExceptionCheck()) env->ExceptionClear();
         env->DeleteGlobalRef(g_bridge_class);
         g_bridge_class = nullptr;
@@ -228,6 +234,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
         g_bridge_class, "onMpvPropertyString", "(Ljava/lang/String;Ljava/lang/String;)V"
     );
     if (!g_mid_on_prop_string || env->ExceptionCheck()) {
+        LOGE("JNI_OnLoad: GetStaticMethodID onMpvPropertyString failed");
         if (env->ExceptionCheck()) env->ExceptionClear();
         env->DeleteGlobalRef(g_bridge_class);
         g_bridge_class = nullptr;
@@ -237,6 +244,7 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
         g_bridge_class, "onMpvLog", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V"
     );
     if (!g_mid_on_log || env->ExceptionCheck()) {
+        LOGE("JNI_OnLoad: GetStaticMethodID onMpvLog failed");
         if (env->ExceptionCheck()) env->ExceptionClear();
         env->DeleteGlobalRef(g_bridge_class);
         g_bridge_class = nullptr;
@@ -257,20 +265,25 @@ extern "C" JNIEXPORT void JNICALL JNI_OnUnload(JavaVM *vm, void *) {
     pthread_rwlock_unlock(&g_rwlock);
 }
 
-extern "C" JNIEXPORT jboolean JNICALL
+extern "C" JNIEXPORT jint JNICALL
 Java_za_kilowatch_ultimatefilemanager_viewer_engine_MpvNativeBridge_nativeProbeInit(
     JNIEnv *, jobject
 ) {
     mpv_handle *probe = mpv_create();
     if (!probe) {
-        return JNI_FALSE;
+        LOGE("nativeProbeInit: mpv_create() returned null");
+        return -999;
     }
     mpv_set_option_string(probe, "vo", "null");
     mpv_set_option_string(probe, "ao", "null");
     mpv_set_option_string(probe, "config", "no");
     const int rc = mpv_initialize(probe);
+    if (rc < 0) {
+        const char *err = mpv_error_string(rc);
+        LOGE("nativeProbeInit: mpv_initialize failed rc=%d (%s)", rc, err ? err : "unknown");
+    }
     mpv_terminate_destroy(probe);
-    return rc >= 0 ? JNI_TRUE : JNI_FALSE;
+    return static_cast<jint>(rc);
 }
 
 extern "C" JNIEXPORT jboolean JNICALL

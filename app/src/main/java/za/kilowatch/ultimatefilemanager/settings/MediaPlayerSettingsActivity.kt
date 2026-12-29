@@ -264,35 +264,68 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.cardVideoEngine)?.let { card ->
             txtVideoEngineSubtitle = findViewById(R.id.txtVideoEngineSubtitle)
             card.setOnClickListener {
-                if (isMpvBlockedOnDevice()) return@setOnClickListener
+                if (isMpvBlockedOnDevice()) {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.player_engine_mpv_unsupported),
+                        Toast.LENGTH_LONG
+                    ).show()
+                    return@setOnClickListener
+                }
                 val cur = PlayerPreferencesManager.getEffectiveVideoEngineType(this)
                 if (cur == VideoEngineType.MPV_PRO) {
                     PlayerPreferencesManager.setVideoEngineType(this, VideoEngineType.STANDARD)
                     updateVideoEngineSubtitle()
                 } else {
                     // User explicitly selected MPV Pro — probe device support on demand (never auto-probed)
-                    if (PlayerPreferencesManager.isMpvVerifiedSupported(this)) {
+                    if (PlayerPreferencesManager.isMpvVerifiedSupported(this) &&
+                        !PlayerPreferencesManager.isMpvSessionFallbackActive()
+                    ) {
                         PlayerPreferencesManager.setVideoEngineType(this, VideoEngineType.MPV_PRO)
                         updateVideoEngineSubtitle()
                     } else {
+                        val retestCard = findViewById<View>(R.id.cardMpvRetest)
                         card.isEnabled = false
+                        retestCard?.isEnabled = false
                         lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                            val supported = za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge.probeDeviceSupport()
+                            val result = MpvNativeBridge.probeDeviceSupportDetailed()
                             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
                                 if (isFinishing || isDestroyed) return@withContext
                                 card.isEnabled = true
-                                if (supported) {
-                                    PlayerPreferencesManager.setVideoEngineType(this@MediaPlayerSettingsActivity, VideoEngineType.MPV_PRO)
-                                } else {
-                                    PlayerPreferencesManager.setMpvDeviceSupport(
-                                        this@MediaPlayerSettingsActivity,
-                                        PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
-                                    )
-                                    Toast.makeText(
-                                        this@MediaPlayerSettingsActivity,
-                                        getString(R.string.player_mpv_unavailable_fallback),
-                                        Toast.LENGTH_LONG
-                                    ).show()
+                                retestCard?.isEnabled = true
+                                when (result.status) {
+                                    MpvNativeBridge.ProbeStatus.SUPPORTED -> {
+                                        PlayerPreferencesManager.setMpvDeviceSupport(
+                                            this@MediaPlayerSettingsActivity,
+                                            PlayerPreferencesManager.MPV_SUPPORT_SUPPORTED
+                                        )
+                                        PlayerPreferencesManager.setVideoEngineType(
+                                            this@MediaPlayerSettingsActivity,
+                                            VideoEngineType.MPV_PRO
+                                        )
+                                    }
+                                    MpvNativeBridge.ProbeStatus.UNSUPPORTED_LINK_ERROR -> {
+                                        PlayerPreferencesManager.setMpvDeviceSupport(
+                                            this@MediaPlayerSettingsActivity,
+                                            PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+                                        )
+                                        Toast.makeText(
+                                            this@MediaPlayerSettingsActivity,
+                                            getString(R.string.player_mpv_unavailable_fallback),
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                                    MpvNativeBridge.ProbeStatus.TRANSIENT_FAILURE -> {
+                                        PlayerPreferencesManager.setMpvSessionFallback(true, result.reason)
+                                        Toast.makeText(
+                                            this@MediaPlayerSettingsActivity,
+                                            getString(
+                                                R.string.player_mpv_transient_fallback,
+                                                MpvNativeBridge.sanitizeReasonForUi(result.reason)
+                                            ),
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
                                 }
                                 updateVideoEngineSubtitle()
                             }
@@ -301,6 +334,71 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
                 }
             }
             updateVideoEngineSubtitle()
+        }
+
+        findViewById<View>(R.id.cardMpvRetest)?.let { card ->
+            card.setOnClickListener {
+                val engineCard = findViewById<View>(R.id.cardVideoEngine)
+                card.isEnabled = false
+                engineCard?.isEnabled = false
+                PlayerPreferencesManager.resetMpvDeviceSupport(this)
+                MpvNativeBridge.resetTransientLoadFailure()
+                lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    val result = MpvNativeBridge.probeDeviceSupportDetailed()
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                        if (isFinishing || isDestroyed) return@withContext
+                        card.isEnabled = true
+                        engineCard?.isEnabled = true
+                        when (result.status) {
+                            MpvNativeBridge.ProbeStatus.SUPPORTED -> {
+                                PlayerPreferencesManager.setMpvDeviceSupport(
+                                    this@MediaPlayerSettingsActivity,
+                                    PlayerPreferencesManager.MPV_SUPPORT_SUPPORTED
+                                )
+                                PlayerPreferencesManager.setVideoEngineType(
+                                    this@MediaPlayerSettingsActivity,
+                                    VideoEngineType.MPV_PRO
+                                )
+                                Toast.makeText(
+                                    this@MediaPlayerSettingsActivity,
+                                    getString(R.string.player_mpv_retest_success),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            MpvNativeBridge.ProbeStatus.UNSUPPORTED_LINK_ERROR -> {
+                                PlayerPreferencesManager.setMpvDeviceSupport(
+                                    this@MediaPlayerSettingsActivity,
+                                    PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+                                )
+                                Toast.makeText(
+                                    this@MediaPlayerSettingsActivity,
+                                    getString(
+                                        R.string.player_mpv_retest_failed,
+                                        MpvNativeBridge.sanitizeReasonForUi(result.reason)
+                                    ),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            MpvNativeBridge.ProbeStatus.TRANSIENT_FAILURE -> {
+                                PlayerPreferencesManager.setMpvSessionFallback(true, result.reason)
+                                Toast.makeText(
+                                    this@MediaPlayerSettingsActivity,
+                                    getString(
+                                        R.string.player_mpv_retest_failed,
+                                        MpvNativeBridge.sanitizeReasonForUi(result.reason)
+                                    ),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        }
+                        val hadFocus = card.hasFocus()
+                        updateVideoEngineSubtitle()
+                        if (isTv && hadFocus && card.visibility != View.VISIBLE) {
+                            engineCard?.requestFocus()
+                        }
+                    }
+                }
+            }
         }
 
         findViewById<View>(R.id.cardVideoDecoder)?.let { card ->
@@ -603,13 +701,23 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
     }
 
     private fun isMpvBlockedOnDevice(): Boolean =
-        PlayerPreferencesManager.isMpvPermanentlyUnsupported(this) && !MpvNativeBridge.isAvailable()
+        PlayerPreferencesManager.isMpvPermanentlyUnsupported(this)
 
     private fun updateVideoEngineSubtitle() {
         val mpvUnsupported = isMpvBlockedOnDevice()
+        val sessionFallback = PlayerPreferencesManager.isMpvSessionFallbackActive()
         val effectiveEngine = PlayerPreferencesManager.getEffectiveVideoEngineType(this)
         val showMpvOptions = !mpvUnsupported && effectiveEngine == VideoEngineType.MPV_PRO
-        findViewById<View>(R.id.cardVideoEngine)?.visibility = if (mpvUnsupported) View.GONE else View.VISIBLE
+        val showRetest = mpvUnsupported || sessionFallback
+
+        findViewById<View>(R.id.cardVideoEngine)?.apply {
+            visibility = View.VISIBLE
+            alpha = if (mpvUnsupported && !hasFocus()) 0.5f else 1.0f
+            isFocusable = true
+            isClickable = true
+        }
+        findViewById<View>(R.id.dividerMpvRetest)?.visibility = if (showRetest) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.cardMpvRetest)?.visibility = if (showRetest) View.VISIBLE else View.GONE
         findViewById<View>(R.id.cardVideoDecoder)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
         findViewById<View>(R.id.dividerVideoRenderer)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
         findViewById<View>(R.id.cardVideoRenderer)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
@@ -619,11 +727,17 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.cardMpvInterpolation)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
         findViewById<View>(R.id.dividerMpvConfEditor)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
         findViewById<View>(R.id.cardMpvConfEditor)?.visibility = if (showMpvOptions) View.VISIBLE else View.GONE
-        if (mpvUnsupported) return
+
         val tv = txtVideoEngineSubtitle ?: return
-        tv.text = when (effectiveEngine) {
-            VideoEngineType.MPV_PRO, VideoEngineType.AUTO -> getString(R.string.player_engine_mpv_pro)
-            VideoEngineType.STANDARD -> getString(R.string.player_engine_standard)
+        tv.text = when {
+            mpvUnsupported -> getString(R.string.player_engine_mpv_unsupported)
+            sessionFallback -> getString(
+                R.string.player_mpv_transient_fallback,
+                MpvNativeBridge.sanitizeReasonForUi(PlayerPreferencesManager.lastMpvSessionFallbackReason)
+            )
+            effectiveEngine == VideoEngineType.MPV_PRO || effectiveEngine == VideoEngineType.AUTO ->
+                getString(R.string.player_engine_mpv_pro)
+            else -> getString(R.string.player_engine_standard)
         }
     }
 
@@ -772,6 +886,7 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
             CardIcon(R.id.cardControlsTimeout, "settings_controls_timeout", R.drawable.ic_controls_timeout),
             CardIcon(R.id.cardSubtitleStyle, "settings_subtitle_style", R.drawable.ic_subtitles),
             CardIcon(R.id.cardVideoEngine, "media_engine", R.drawable.ic_player_engine),
+            CardIcon(R.id.cardMpvRetest, "media_engine", R.drawable.ic_player_engine),
             CardIcon(R.id.cardVideoDecoder, "media_tuning", R.drawable.ic_player_tuning),
             CardIcon(R.id.cardVideoRenderer, "media_shaders", R.drawable.ic_player_shaders),
             CardIcon(R.id.cardMpvQualityProfile, "media_shaders", R.drawable.ic_player_shaders),
@@ -824,6 +939,9 @@ class MediaPlayerSettingsActivity : AppCompatActivity() {
         val iconTint = getColor(R.color.tv_icon_tint)
 
         card.setOnFocusChangeListener { _, hasFocus ->
+            if (card.id == R.id.cardVideoEngine && isMpvBlockedOnDevice()) {
+                card.alpha = if (hasFocus) 1.0f else 0.5f
+            }
             if (card is MaterialCardView) {
                 TvFocusHelper.applyCardFocus(card, colors, hasFocus)
             } else {

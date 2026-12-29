@@ -1108,7 +1108,7 @@ Dateisymbol
 Zurück
 </string>
     <string name="cd_new_folder">
-Neuer Ordner
+Neuen Ordner erstellen
 </string>
     <string name="cd_view_toggle">
 Ansichtsmodus umschalten
@@ -20621,6 +20621,24 @@ Standardmotor
 </string>
     <string name="player_mpv_unavailable_fallback">
 MPV Pro Engine ist auf diesem Gerät nicht verfügbar – mit Standard Engine
+</string>
+    <string name="player_engine_mpv_unsupported">
+Standard-Engine – MPV Pro ist auf diesem Gerät nicht verfügbar
+</string>
+    <string name="player_mpv_retest_title">
+Testen Sie die MPV Pro Engine erneut
+</string>
+    <string name="player_mpv_retest_desc">
+Leeren Sie den Kompatibilitätscache und überprüfen Sie die MPV-Unterstützung erneut
+</string>
+    <string name="player_mpv_retest_success">
+MPV Pro Engine ist verfügbar und bereit
+</string>
+    <string name="player_mpv_retest_failed">
+MPV Pro Engine-Prüfung fehlgeschlagen: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+MPV Pro Engine konnte nicht initialisiert werden (%1$s) – für diese Sitzung wurde die Standard Engine verwendet
 </string>
     <string name="player_mpv_only_badge">
 MPV Pro

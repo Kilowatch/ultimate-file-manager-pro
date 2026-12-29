@@ -405,6 +405,8 @@ object PlayerPreferencesManager {
     const val KEY_MPV_AUTO_DISABLED_ON_DEVICE = "mpv_auto_disabled_on_device"
     const val KEY_MPV_DEVICE_SUPPORT = "mpv_device_support_v2"
     const val KEY_MPV_SUPPORT_VERSION = "mpv_support_version"
+    const val KEY_MPV_SUPPORT_SDK_INT = "mpv_support_sdk_int"
+    const val KEY_MPV_SUPPORT_APP_VERSION = "mpv_support_app_version"
     const val KEY_MPV_RENDERER_MODE = "mpv_renderer_mode"
     private const val KEY_MPV_OPENGL_FALLBACK_REQUIRED = "mpv_opengl_fallback_required"
     const val KEY_MPV_INTERPOLATION_ENABLED = "mpv_interpolation_enabled"
@@ -418,7 +420,21 @@ object PlayerPreferencesManager {
     const val MPV_SUPPORT_UNSUPPORTED = -1
     const val MPV_SUPPORT_UNKNOWN = 0
     const val MPV_SUPPORT_SUPPORTED = 1
-    const val CURRENT_MPV_SUPPORT_VERSION = 2
+    const val CURRENT_MPV_SUPPORT_VERSION = 3
+
+    @Volatile
+    private var mpvSessionFallback: Boolean = false
+
+    @Volatile
+    var lastMpvSessionFallbackReason: String? = null
+        private set
+
+    fun isMpvSessionFallbackActive(): Boolean = mpvSessionFallback
+
+    fun setMpvSessionFallback(active: Boolean, reason: String? = null) {
+        mpvSessionFallback = active
+        lastMpvSessionFallbackReason = if (active) reason else null
+    }
 
     const val LYRICS_SIZE_SMALL = 0
     const val LYRICS_SIZE_MEDIUM = 1
@@ -427,22 +443,60 @@ object PlayerPreferencesManager {
     val HOLD_SPEED_OPTIONS = floatArrayOf(1.5f, 2.0f, 2.5f, 3.0f)
 
     fun getMpvDeviceSupport(context: Context): Int {
+        return getMpvDeviceSupport(
+            context = context,
+            currentSdkInt = android.os.Build.VERSION.SDK_INT,
+            currentAppVersion = za.kilowatch.ultimatefilemanager.BuildConfig.VERSION_CODE
+        )
+    }
+
+    internal fun getMpvDeviceSupport(
+        context: Context,
+        currentSdkInt: Int,
+        currentAppVersion: Int
+    ): Int {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val raw = prefs.getInt(KEY_MPV_DEVICE_SUPPORT, MPV_SUPPORT_UNKNOWN)
         val version = prefs.getInt(KEY_MPV_SUPPORT_VERSION, 1)
-        // Auto-heal devices falsely locked out in v2.3.3 before FFmpeg MediaCodec JNI was enabled
-        if (raw == MPV_SUPPORT_UNSUPPORTED && version < CURRENT_MPV_SUPPORT_VERSION) {
-            prefs.edit()
+        val storedSdk = prefs.getInt(KEY_MPV_SUPPORT_SDK_INT, 0)
+        val storedAppVer = prefs.getInt(KEY_MPV_SUPPORT_APP_VERSION, 0)
+        val versionOutdated = version < CURRENT_MPV_SUPPORT_VERSION
+        val sdkChanged = storedSdk > 0 && currentSdkInt > 0 && storedSdk != currentSdkInt
+        val appUpdated = storedAppVer > 0 && currentAppVersion > 0 && storedAppVer != currentAppVersion
+        // Auto-heal devices falsely locked out in older versions or after an OS / app update
+        if (raw == MPV_SUPPORT_UNSUPPORTED && (versionOutdated || sdkChanged || appUpdated)) {
+            val wasAutoDisabled = prefs.getBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, false)
+            val editor = prefs.edit()
                 .putInt(KEY_MPV_DEVICE_SUPPORT, MPV_SUPPORT_UNKNOWN)
                 .putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, false)
                 .putInt(KEY_MPV_SUPPORT_VERSION, CURRENT_MPV_SUPPORT_VERSION)
-                .apply()
+                .putInt(KEY_MPV_SUPPORT_SDK_INT, currentSdkInt)
+                .putInt(KEY_MPV_SUPPORT_APP_VERSION, currentAppVersion)
+            if (wasAutoDisabled) {
+                // Restore default MPV Pro selection when Standard was forced by auto-disable
+                editor.remove(KEY_VIDEO_ENGINE_TYPE)
+            }
+            editor.apply()
             return MPV_SUPPORT_UNKNOWN
         }
         return raw
     }
 
     fun setMpvDeviceSupport(context: Context, supportState: Int) {
+        setMpvDeviceSupport(
+            context = context,
+            supportState = supportState,
+            currentSdkInt = android.os.Build.VERSION.SDK_INT,
+            currentAppVersion = za.kilowatch.ultimatefilemanager.BuildConfig.VERSION_CODE
+        )
+    }
+
+    internal fun setMpvDeviceSupport(
+        context: Context,
+        supportState: Int,
+        currentSdkInt: Int,
+        currentAppVersion: Int
+    ) {
         require(
             supportState == MPV_SUPPORT_UNSUPPORTED ||
                 supportState == MPV_SUPPORT_UNKNOWN ||
@@ -452,13 +506,34 @@ object PlayerPreferencesManager {
         val editor = prefs.edit()
             .putInt(KEY_MPV_DEVICE_SUPPORT, supportState)
             .putInt(KEY_MPV_SUPPORT_VERSION, CURRENT_MPV_SUPPORT_VERSION)
+            .putInt(KEY_MPV_SUPPORT_SDK_INT, currentSdkInt)
+            .putInt(KEY_MPV_SUPPORT_APP_VERSION, currentAppVersion)
         if (supportState == MPV_SUPPORT_UNSUPPORTED) {
             editor.putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, true)
             editor.putString(KEY_VIDEO_ENGINE_TYPE, VideoEngineType.STANDARD.value)
         } else if (supportState == MPV_SUPPORT_SUPPORTED || supportState == MPV_SUPPORT_UNKNOWN) {
             editor.putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, false)
+            mpvSessionFallback = false
+            lastMpvSessionFallbackReason = null
         }
         editor.apply()
+    }
+
+    /**
+     * Clears any persisted or session-only MPV lockout so the user can re-probe MPV support.
+     */
+    fun resetMpvDeviceSupport(context: Context) {
+        mpvSessionFallback = false
+        lastMpvSessionFallbackReason = null
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_MPV_DEVICE_SUPPORT, MPV_SUPPORT_UNKNOWN)
+            .putBoolean(KEY_MPV_AUTO_DISABLED_ON_DEVICE, false)
+            .putBoolean(KEY_MPV_OPENGL_FALLBACK_REQUIRED, false)
+            .putInt(KEY_MPV_SUPPORT_VERSION, CURRENT_MPV_SUPPORT_VERSION)
+            .putInt(KEY_MPV_SUPPORT_SDK_INT, android.os.Build.VERSION.SDK_INT)
+            .putInt(KEY_MPV_SUPPORT_APP_VERSION, za.kilowatch.ultimatefilemanager.BuildConfig.VERSION_CODE)
+            .apply()
     }
 
     fun isMpvPermanentlyUnsupported(context: Context): Boolean {
@@ -470,18 +545,38 @@ object PlayerPreferencesManager {
     }
 
     /**
+     * Returns the user's persisted engine preference, ignoring transient session-only fallback.
+     * Used by reconfiguration/onboarding UI so transient fallback does not overwrite saved MPV_PRO.
+     */
+    fun getPersistedVideoEngineType(context: Context): VideoEngineType {
+        if (isMpvPermanentlyUnsupported(context)) {
+            return VideoEngineType.STANDARD
+        }
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_VIDEO_ENGINE_TYPE, null)
+        return if (raw == VideoEngineType.STANDARD.value) {
+            VideoEngineType.STANDARD
+        } else {
+            VideoEngineType.MPV_PRO
+        }
+    }
+
+    /**
      * Returns the effective video engine for this device:
-     * - Permanently [VideoEngineType.STANDARD] when MPV has been marked unsupported.
+     * - [VideoEngineType.STANDARD] when MPV has been marked unsupported or session fallback is active.
      * - [VideoEngineType.STANDARD] when the user has explicitly selected Standard.
      * - [VideoEngineType.MPV_PRO] by default (unset or legacy `auto`) or when explicitly selected,
      *   provided MPV native libraries are available on this device.
      */
     fun getEffectiveVideoEngineType(context: Context): VideoEngineType {
+        if (isMpvPermanentlyUnsupported(context) || mpvSessionFallback) {
+            return VideoEngineType.STANDARD
+        }
         return getEffectiveVideoEngineType(context, MpvNativeBridge.isAvailable())
     }
 
     internal fun getEffectiveVideoEngineType(context: Context, mpvAvailable: Boolean): VideoEngineType {
-        if (isMpvPermanentlyUnsupported(context)) {
+        if (isMpvPermanentlyUnsupported(context) || mpvSessionFallback) {
             return VideoEngineType.STANDARD
         }
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

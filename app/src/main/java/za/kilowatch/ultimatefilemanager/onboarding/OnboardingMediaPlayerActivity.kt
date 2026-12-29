@@ -3,6 +3,7 @@ package za.kilowatch.ultimatefilemanager.onboarding
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import com.google.android.material.card.MaterialCardView
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.settings.PlayerPreferencesManager
@@ -47,7 +48,7 @@ class OnboardingMediaPlayerActivity : BaseOnboardingStepActivity() {
                 if (restored == VideoEngineType.MPV_PRO.value) VideoEngineType.MPV_PRO else VideoEngineType.STANDARD
             }
             isReconfigureMode -> {
-                if (PlayerPreferencesManager.getVideoEngineType(this) == VideoEngineType.MPV_PRO) {
+                if (PlayerPreferencesManager.getPersistedVideoEngineType(this) == VideoEngineType.MPV_PRO) {
                     VideoEngineType.MPV_PRO
                 } else {
                     VideoEngineType.STANDARD
@@ -56,12 +57,37 @@ class OnboardingMediaPlayerActivity : BaseOnboardingStepActivity() {
             else -> VideoEngineType.STANDARD
         }
 
+        val mpvUnsupported = PlayerPreferencesManager.isMpvPermanentlyUnsupported(this)
+        if (mpvUnsupported) {
+            selectedEngine = VideoEngineType.STANDARD
+            cardMpv.alpha = 0.5f
+            cardMpv.isFocusable = true
+            cardMpv.isClickable = true
+        }
+
         cardStandard.setOnClickListener { selectEngine(VideoEngineType.STANDARD) }
-        cardMpv.setOnClickListener { selectEngine(VideoEngineType.MPV_PRO) }
+        cardMpv.setOnClickListener {
+            if (mpvUnsupported) {
+                Toast.makeText(
+                    this,
+                    getString(R.string.player_engine_mpv_unsupported),
+                    Toast.LENGTH_LONG
+                ).show()
+            } else {
+                selectEngine(VideoEngineType.MPV_PRO)
+            }
+        }
 
         if (isTv) {
             setupTvCardFocus(cardStandard) { selectedEngine == VideoEngineType.STANDARD }
             setupTvCardFocus(cardMpv) { selectedEngine == VideoEngineType.MPV_PRO }
+            if (mpvUnsupported) {
+                val baseListener = cardMpv.onFocusChangeListener
+                cardMpv.setOnFocusChangeListener { v, hasFocus ->
+                    v.alpha = if (hasFocus) 1.0f else 0.5f
+                    baseListener?.onFocusChange(v, hasFocus)
+                }
+            }
         }
 
         updateUI()

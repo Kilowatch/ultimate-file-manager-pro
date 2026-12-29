@@ -7277,6 +7277,12 @@
     <string name="player_engine_mpv_pro">MPV Pro Engine (libmpv + libass)</string>
     <string name="player_engine_standard">Standard Engine</string>
     <string name="player_mpv_unavailable_fallback">MPV Pro Engine unavailable on this device — using Standard Engine</string>
+    <string name="player_engine_mpv_unsupported">Standard Engine — MPV Pro unavailable on this device</string>
+    <string name="player_mpv_retest_title">Re-test MPV Pro Engine</string>
+    <string name="player_mpv_retest_desc">Clear compatibility cache and re-check MPV support</string>
+    <string name="player_mpv_retest_success">MPV Pro Engine is available and ready</string>
+    <string name="player_mpv_retest_failed">MPV Pro Engine check failed: %1$s</string>
+    <string name="player_mpv_transient_fallback">MPV Pro Engine could not initialize (%1$s) — using Standard Engine for this session</string>
     <string name="player_mpv_only_badge">MPV Pro</string>
     <string name="player_decoder_mode_title">Video Decoder Mode</string>
     <string name="player_decoder_auto">Auto</string>

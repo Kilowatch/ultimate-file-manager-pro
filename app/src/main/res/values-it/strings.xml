@@ -1109,7 +1109,7 @@ Icona dell\'archivio
 Torna indietro
 </string>
     <string name="cd_new_folder">
-Nuova cartella
+Crea nuova cartella
 </string>
     <string name="cd_view_toggle">
 Attiva/disattiva la modalità di visualizzazione
@@ -20588,6 +20588,24 @@ Motore standard
 </string>
     <string name="player_mpv_unavailable_fallback">
 MPV Pro Engine non disponibile su questo dispositivo: utilizza Standard Engine
+</string>
+    <string name="player_engine_mpv_unsupported">
+Motore standard: MPV Pro non disponibile su questo dispositivo
+</string>
+    <string name="player_mpv_retest_title">
+Testare nuovamente il motore MPV Pro
+</string>
+    <string name="player_mpv_retest_desc">
+Svuota la cache di compatibilità e ricontrolla il supporto MPV
+</string>
+    <string name="player_mpv_retest_success">
+MPV Pro Engine è disponibile e pronto
+</string>
+    <string name="player_mpv_retest_failed">
+Controllo MPV Pro Engine non riuscito: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+Impossibile inizializzare MPV Pro Engine (%1$s) utilizzando Standard Engine per questa sessione
 </string>
     <string name="player_mpv_only_badge">
 Monovolume Pro

@@ -6,6 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge
 import za.kilowatch.ultimatefilemanager.viewer.engine.PlaybackControlMath
 import za.kilowatch.ultimatefilemanager.viewer.engine.ResumeBehavior
 import za.kilowatch.ultimatefilemanager.viewer.history.PlaybackResumePolicy
@@ -234,5 +235,43 @@ class MpvRxPlayerUnitTests {
         assertTrue(ShaderManifestCodec.isValidMpvConfText("scale=spline36\nhdr-compute-peak=no\n"))
         assertFalse(ShaderManifestCodec.isValidMpvConfText("a".repeat(65 * 1024)))
         assertFalse(ShaderManifestCodec.isValidMpvConfText("bad\u0000conf"))
+    }
+
+    @Test
+    fun hasRealVideoTrack_distinguishesVideoFromAudioAndAlbumArt() {
+        // Normal video + audio track list -> true
+        val videoAndAudio = """[
+            {"id":1,"type":"video","codec":"h264","selected":true},
+            {"id":1,"type":"audio","codec":"aac","lang":"eng","selected":true}
+        ]"""
+        assertTrue(MpvNativeBridge.hasRealVideoTrack(videoAndAudio))
+
+        // Audio-only track list -> false
+        val audioOnly = """[
+            {"id":1,"type":"audio","codec":"flac","selected":true}
+        ]"""
+        assertFalse(MpvNativeBridge.hasRealVideoTrack(audioOnly))
+
+        // MP3 with embedded cover art -> false
+        val mp3WithCoverArt = """[
+            {"id":1,"type":"video","codec":"mjpeg","albumart":true,"image":true},
+            {"id":1,"type":"audio","codec":"mp3","selected":true}
+        ]"""
+        assertFalse(MpvNativeBridge.hasRealVideoTrack(mp3WithCoverArt))
+
+        // Video track marked only with albumart=true -> false
+        val albumArtOnly = """[{"id":1,"type":"video","albumart":true}]"""
+        assertFalse(MpvNativeBridge.hasRealVideoTrack(albumArtOnly))
+
+        // Image-only video track -> false
+        val imageOnly = """[{"id":1,"type":"video","image":true}]"""
+        assertFalse(MpvNativeBridge.hasRealVideoTrack(imageOnly))
+
+        // Null, blank, and malformed JSON -> false
+        assertFalse(MpvNativeBridge.hasRealVideoTrack(null))
+        assertFalse(MpvNativeBridge.hasRealVideoTrack(""))
+        assertFalse(MpvNativeBridge.hasRealVideoTrack("   "))
+        assertFalse(MpvNativeBridge.hasRealVideoTrack("{not valid json"))
+        assertFalse(MpvNativeBridge.hasRealVideoTrack("[]"))
     }
 }

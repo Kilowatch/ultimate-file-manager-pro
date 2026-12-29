@@ -1111,7 +1111,7 @@ VeryLongFileName_ProjectReport_2026_Final_v2.docx
 العودة
 </string>
     <string name="cd_new_folder">
-مجلد جديد
+إنشاء مجلد جديد
 </string>
     <string name="cd_view_toggle">
 تبديل وضع العرض
@@ -20640,6 +20640,24 @@ https://example.com/archive.tar.gz
 </string>
     <string name="player_mpv_unavailable_fallback">
 محرك MPV Pro غير متوفر على هذا الجهاز — باستخدام المحرك القياسي
+</string>
+    <string name="player_engine_mpv_unsupported">
+المحرك القياسي — MPV Pro غير متوفر على هذا الجهاز
+</string>
+    <string name="player_mpv_retest_title">
+أعد اختبار محرك MPV Pro
+</string>
+    <string name="player_mpv_retest_desc">
+امسح ذاكرة التخزين المؤقت للتوافق وأعد التحقق من دعم MPV
+</string>
+    <string name="player_mpv_retest_success">
+محرك MPV Pro متوفر وجاهز
+</string>
+    <string name="player_mpv_retest_failed">
+فشل فحص محرك MPV Pro: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+تعذر تهيئة محرك MPV Pro (%1$s) — باستخدام المحرك القياسي لهذه الجلسة
 </string>
     <string name="player_mpv_only_badge">
 MPV برو

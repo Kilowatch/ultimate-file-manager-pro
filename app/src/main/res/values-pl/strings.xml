@@ -440,7 +440,7 @@ Menu
     <string name="cd_file_icon">Ikona pliku</string>
     <string name="cd_back">Wstecz</string>
     <string name="cd_new_folder">
-Nowy folder
+Utwórz nowy folder
 </string>
     <string name="cd_view_toggle">Przełącz tryb widoku</string>
     <string name="cd_clear_search">Wyczyść zapytanie wyszukiwania</string>
@@ -8453,6 +8453,24 @@ Silnik standardowy
 </string>
     <string name="player_mpv_unavailable_fallback">
 Silnik MPV Pro niedostępny na tym urządzeniu — przy użyciu standardowego silnika
+</string>
+    <string name="player_engine_mpv_unsupported">
+Silnik standardowy — MPV Pro niedostępny na tym urządzeniu
+</string>
+    <string name="player_mpv_retest_title">
+Przetestuj ponownie silnik MPV Pro
+</string>
+    <string name="player_mpv_retest_desc">
+Wyczyść pamięć podręczną zgodności i ponownie sprawdź obsługę MPV
+</string>
+    <string name="player_mpv_retest_success">
+Silnik MPV Pro jest dostępny i gotowy
+</string>
+    <string name="player_mpv_retest_failed">
+Kontrola silnika MPV Pro nie powiodła się: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+Nie można zainicjować mechanizmu MPV Pro Engine (%1$s) — w tej sesji używany jest silnik standardowy
 </string>
     <string name="player_mpv_only_badge">
 MPV Pro

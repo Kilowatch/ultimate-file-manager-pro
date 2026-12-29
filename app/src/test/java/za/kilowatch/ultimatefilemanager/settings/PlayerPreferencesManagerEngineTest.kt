@@ -3,6 +3,7 @@ package za.kilowatch.ultimatefilemanager.settings
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -17,10 +18,16 @@ class PlayerPreferencesManagerEngineTest {
 
     @Before
     fun setUp() {
+        PlayerPreferencesManager.setMpvSessionFallback(false)
         prefs = InMemorySharedPreferences()
         context = object : ContextWrapper(null) {
             override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences = prefs
         }
+    }
+
+    @After
+    fun tearDown() {
+        PlayerPreferencesManager.setMpvSessionFallback(false)
     }
 
     @Test
@@ -83,6 +90,167 @@ class PlayerPreferencesManagerEngineTest {
 
         PlayerPreferencesManager.setMpvOpenGlFallbackRequired(context, false)
         assertFalse(PlayerPreferencesManager.isMpvOpenGlFallbackRequired(context))
+    }
+
+    @Test
+    fun v2UnsupportedFlag_autoHealsOnV3Upgrade() {
+        prefs.edit()
+            .putInt(
+                PlayerPreferencesManager.KEY_MPV_DEVICE_SUPPORT,
+                PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+            )
+            .putBoolean(PlayerPreferencesManager.KEY_MPV_AUTO_DISABLED_ON_DEVICE, true)
+            .putInt(PlayerPreferencesManager.KEY_MPV_SUPPORT_VERSION, 2)
+            .apply()
+
+        assertEquals(
+            PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN,
+            PlayerPreferencesManager.getMpvDeviceSupport(
+                context,
+                currentSdkInt = 36,
+                currentAppVersion = 100
+            )
+        )
+        assertFalse(prefs.getBoolean(PlayerPreferencesManager.KEY_MPV_AUTO_DISABLED_ON_DEVICE, true))
+        assertEquals(
+            PlayerPreferencesManager.CURRENT_MPV_SUPPORT_VERSION,
+            prefs.getInt(PlayerPreferencesManager.KEY_MPV_SUPPORT_VERSION, 0)
+        )
+        assertFalse(PlayerPreferencesManager.isMpvPermanentlyUnsupported(context))
+    }
+
+    @Test
+    fun unsupportedFlag_autoHealsWhenSdkOrAppVersionChanges() {
+        PlayerPreferencesManager.setMpvDeviceSupport(
+            context,
+            PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED,
+            currentSdkInt = 36,
+            currentAppVersion = 100
+        )
+
+        // Unchanged SDK & app version -> stays UNSUPPORTED
+        assertEquals(
+            PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED,
+            PlayerPreferencesManager.getMpvDeviceSupport(
+                context,
+                currentSdkInt = 36,
+                currentAppVersion = 100
+            )
+        )
+
+        // SDK upgrade -> auto-heals to UNKNOWN
+        assertEquals(
+            PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN,
+            PlayerPreferencesManager.getMpvDeviceSupport(
+                context,
+                currentSdkInt = 37,
+                currentAppVersion = 100
+            )
+        )
+        assertFalse(prefs.getBoolean(PlayerPreferencesManager.KEY_MPV_AUTO_DISABLED_ON_DEVICE, true))
+
+        // Re-mark unsupported at SDK 36 / appVersion 100
+        PlayerPreferencesManager.setMpvDeviceSupport(
+            context,
+            PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED,
+            currentSdkInt = 36,
+            currentAppVersion = 100
+        )
+
+        // App update -> auto-heals to UNKNOWN
+        assertEquals(
+            PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN,
+            PlayerPreferencesManager.getMpvDeviceSupport(
+                context,
+                currentSdkInt = 36,
+                currentAppVersion = 101
+            )
+        )
+        assertFalse(prefs.getBoolean(PlayerPreferencesManager.KEY_MPV_AUTO_DISABLED_ON_DEVICE, true))
+    }
+
+    @Test
+    fun sessionFallback_usesStandardWithoutPersistingUnsupported() {
+        PlayerPreferencesManager.setVideoEngineType(context, VideoEngineType.MPV_PRO)
+
+        PlayerPreferencesManager.setMpvSessionFallback(true, "rc=-1")
+        assertTrue(PlayerPreferencesManager.isMpvSessionFallbackActive())
+        assertEquals("rc=-1", PlayerPreferencesManager.lastMpvSessionFallbackReason)
+        assertEquals(
+            VideoEngineType.STANDARD,
+            PlayerPreferencesManager.getEffectiveVideoEngineType(context, mpvAvailable = true)
+        )
+        assertFalse(PlayerPreferencesManager.isMpvPermanentlyUnsupported(context))
+        assertEquals(
+            VideoEngineType.MPV_PRO.value,
+            prefs.getString(PlayerPreferencesManager.KEY_VIDEO_ENGINE_TYPE, null)
+        )
+
+        PlayerPreferencesManager.setMpvSessionFallback(false)
+        assertFalse(PlayerPreferencesManager.isMpvSessionFallbackActive())
+        assertEquals(
+            VideoEngineType.MPV_PRO,
+            PlayerPreferencesManager.getEffectiveVideoEngineType(context, mpvAvailable = true)
+        )
+    }
+
+    @Test
+    fun resetMpvDeviceSupport_clearsPersistedAndSessionLockout() {
+        PlayerPreferencesManager.setMpvDeviceSupport(
+            context,
+            PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+        )
+        PlayerPreferencesManager.setMpvOpenGlFallbackRequired(context, true)
+        PlayerPreferencesManager.setMpvSessionFallback(true, "probe_failed")
+
+        assertTrue(PlayerPreferencesManager.isMpvPermanentlyUnsupported(context))
+        assertTrue(PlayerPreferencesManager.isMpvOpenGlFallbackRequired(context))
+        assertTrue(PlayerPreferencesManager.isMpvSessionFallbackActive())
+
+        PlayerPreferencesManager.resetMpvDeviceSupport(context)
+
+        assertEquals(
+            PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN,
+            PlayerPreferencesManager.getMpvDeviceSupport(context)
+        )
+        assertFalse(PlayerPreferencesManager.isMpvPermanentlyUnsupported(context))
+        assertFalse(prefs.getBoolean(PlayerPreferencesManager.KEY_MPV_AUTO_DISABLED_ON_DEVICE, true))
+        assertFalse(PlayerPreferencesManager.isMpvOpenGlFallbackRequired(context))
+        assertFalse(PlayerPreferencesManager.isMpvSessionFallbackActive())
+    }
+
+    @Test
+    fun autoHeal_restoresMpvProEffectiveEngineAndPersistedEngineIgnoresSessionFallback() {
+        val currentAppVer = za.kilowatch.ultimatefilemanager.BuildConfig.VERSION_CODE
+        // Simulate auto-disable on SDK 36 / current appVersion (which also wrote STANDARD)
+        PlayerPreferencesManager.setMpvDeviceSupport(
+            context,
+            PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED,
+            currentSdkInt = 36,
+            currentAppVersion = currentAppVer
+        )
+        assertEquals(
+            VideoEngineType.STANDARD,
+            PlayerPreferencesManager.getEffectiveVideoEngineType(context, mpvAvailable = true)
+        )
+
+        // Upgrade OS to SDK 37 -> auto-heal clears auto-disabled STANDARD so MPV Pro is restored
+        assertEquals(
+            PlayerPreferencesManager.MPV_SUPPORT_UNKNOWN,
+            PlayerPreferencesManager.getMpvDeviceSupport(context, currentSdkInt = 37, currentAppVersion = currentAppVer)
+        )
+        assertEquals(
+            VideoEngineType.MPV_PRO,
+            PlayerPreferencesManager.getEffectiveVideoEngineType(context, mpvAvailable = true)
+        )
+
+        // During transient session fallback, persisted preference still reports MPV_PRO
+        PlayerPreferencesManager.setMpvSessionFallback(true, "mpv_initialize rc=-1")
+        assertEquals(VideoEngineType.MPV_PRO, PlayerPreferencesManager.getPersistedVideoEngineType(context))
+        assertEquals(
+            VideoEngineType.STANDARD,
+            PlayerPreferencesManager.getEffectiveVideoEngineType(context, mpvAvailable = true)
+        )
     }
 
     private class InMemorySharedPreferences : SharedPreferences {

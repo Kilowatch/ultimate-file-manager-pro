@@ -1111,7 +1111,7 @@ Ultimate File Manager Pro图标
 回去
 </string>
     <string name="cd_new_folder">
-新建文件夹
+创建新文件夹
 </string>
     <string name="cd_view_toggle">
 切换查看模式
@@ -20637,6 +20637,24 @@ MPV Pro 引擎（libmpv + libass）
 </string>
     <string name="player_mpv_unavailable_fallback">
 MPV Pro 引擎在此设备上不可用 — 使用标准引擎
+</string>
+    <string name="player_engine_mpv_unsupported">
+标准引擎 — MPV Pro 在此设备上不可用
+</string>
+    <string name="player_mpv_retest_title">
+重新测试 MPV Pro 发动机
+</string>
+    <string name="player_mpv_retest_desc">
+清除兼容性缓存并重新检查 MPV 支持
+</string>
+    <string name="player_mpv_retest_success">
+MPV Pro 发动机已上市并准备就绪
+</string>
+    <string name="player_mpv_retest_failed">
+MPV Pro 发动机检查失败：%1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+MPV Pro 引擎无法初始化 (%1$s) — 此会话使用标准引擎
 </string>
     <string name="player_mpv_only_badge">
 多功能车专业版

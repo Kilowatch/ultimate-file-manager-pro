@@ -1111,7 +1111,7 @@ Dosya simgesi
 Geri git
 </string>
     <string name="cd_new_folder">
-Yeni klasör
+Yeni klasör oluştur
 </string>
     <string name="cd_view_toggle">
 Görünüm modunu değiştir
@@ -20638,6 +20638,24 @@ Standart Motor
 </string>
     <string name="player_mpv_unavailable_fallback">
 MPV Pro Engine bu cihazda kullanılamıyor — Standard Engine kullanılıyor
+</string>
+    <string name="player_engine_mpv_unsupported">
+Standart Motor — MPV Pro bu cihazda mevcut değil
+</string>
+    <string name="player_mpv_retest_title">
+MPV Pro Motorunu yeniden test edin
+</string>
+    <string name="player_mpv_retest_desc">
+Uyumluluk önbelleğini temizleyin ve MPV desteğini yeniden kontrol edin
+</string>
+    <string name="player_mpv_retest_success">
+MPV Pro Motoru mevcut ve hazır
+</string>
+    <string name="player_mpv_retest_failed">
+MPV Pro Motor kontrolü başarısız oldu: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+MPV Pro Engine, bu oturum için Standard Engine kullanılarak başlatılamadı (%1$s)
 </string>
     <string name="player_mpv_only_badge">
 MPV Pro

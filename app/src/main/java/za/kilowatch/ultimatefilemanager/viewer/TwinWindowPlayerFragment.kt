@@ -617,9 +617,7 @@ class TwinWindowPlayerFragment : Fragment() {
                 bufferingLayout.visibility = View.GONE
                 val resumePos = engine.getCurrentPositionMs().coerceAtLeast(0L)
                 context?.let { safeCtx ->
-                    if (engine.lastFallbackIndicatesDeviceUnsupported ||
-                        !za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge.isAvailable()
-                    ) {
+                    if (za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge.lastLoadFailureWasLinkError) {
                         PlayerPreferencesManager.setMpvDeviceSupport(
                             safeCtx,
                             PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
@@ -636,6 +634,12 @@ class TwinWindowPlayerFragment : Fragment() {
             }
         }
         if (!engine.initialize(callback)) {
+            if (za.kilowatch.ultimatefilemanager.viewer.engine.MpvNativeBridge.lastLoadFailureWasLinkError) {
+                PlayerPreferencesManager.setMpvDeviceSupport(
+                    ctx,
+                    PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+                )
+            }
             releaseMpvEngine()
             standardFallbackAttempted = true
             initPlayer(overrideStartMs = overrideStartMs, forceStandard = true)

@@ -1109,7 +1109,7 @@ Arkivikon
 Gå tillbaka
 </string>
     <string name="cd_new_folder">
-Ny mapp
+Skapa ny mapp
 </string>
     <string name="cd_view_toggle">
 Växla visningsläge
@@ -20609,6 +20609,24 @@ Standardmotor
 </string>
     <string name="player_mpv_unavailable_fallback">
 MPV Pro Engine är inte tillgänglig på den här enheten — med standardmotor
+</string>
+    <string name="player_engine_mpv_unsupported">
+Standardmotor — MPV Pro är inte tillgänglig på den här enheten
+</string>
+    <string name="player_mpv_retest_title">
+Testa MPV Pro Engine igen
+</string>
+    <string name="player_mpv_retest_desc">
+Rensa kompatibilitetscache och kontrollera MPV-stödet igen
+</string>
+    <string name="player_mpv_retest_success">
+MPV Pro Engine är tillgänglig och klar
+</string>
+    <string name="player_mpv_retest_failed">
+MPV Pro Engine-kontroll misslyckades: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+MPV Pro Engine kunde inte initieras (%1$s) — med standardmotor för denna session
 </string>
     <string name="player_mpv_only_badge">
 MPV Pro

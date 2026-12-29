@@ -1111,7 +1111,7 @@ VeryLongFileName_ProjectReport_2026_Final_v2.docx
 Назад
 </string>
     <string name="cd_new_folder">
-Нова папка
+Створити нову папку
 </string>
     <string name="cd_view_toggle">
 Перемкнути режим перегляду
@@ -20638,6 +20638,24 @@ MPV Pro Engine (libmpv + libass)
 </string>
     <string name="player_mpv_unavailable_fallback">
 MPV Pro Engine недоступний на цьому пристрої — використовується Standard Engine
+</string>
+    <string name="player_engine_mpv_unsupported">
+Standard Engine — MPV Pro недоступний на цьому пристрої
+</string>
+    <string name="player_mpv_retest_title">
+Перетестуйте MPV Pro Engine
+</string>
+    <string name="player_mpv_retest_desc">
+Очистіть кеш сумісності та ще раз перевірте підтримку MPV
+</string>
+    <string name="player_mpv_retest_success">
+MPV Pro Engine доступний і готовий
+</string>
+    <string name="player_mpv_retest_failed">
+Помилка перевірки MPV Pro Engine: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+MPV Pro Engine не вдалося ініціалізувати (%1$s) — використовується Standard Engine для цього сеансу
 </string>
     <string name="player_mpv_only_badge">
 MPV Pro

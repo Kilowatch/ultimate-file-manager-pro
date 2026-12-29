@@ -1,239 +1,197 @@
-# Implementation Plan: Usability, UI Consistency & Navigation Polish Pack (6 Enhancements)
+# Implementation Plan: MPV Engine Reliability (False "Unavailable", Hidden Engine Option, Audio-Only Playback)
 
 ## Goals
-Implement all six enhancements specified in `.plans/spec.md` across Mobile and Android TV (Google Play, Amazon Appstore, and FOSS / F-Droid flavours) with zero new third-party dependencies:
-1. **Storage Indexer Manual Refresh (`FR-01`–`FR-03`)**: Race-free **"Refresh Index"** on `StorageIndexDetailActivity` and **"Index Now / Refresh Index"** storage-picker dialog (**All Storages** or any individual available storage) on `StorageIndexerActivity` (Mobile & TV) with live progress and stale-record pruning.
-2. **Tool Shortcuts on Main Menu (`FR-04`–`FR-07`)**: Pin/unpin any of the 40 Tools Hub tools (39 on TV, excluding `util_scanner`) as first-class Main Menu tiles across all 5 Main Menu layouts, Custom Tiles, Edge Menu, and Settings Backup/Restore.
-3. **F-Droid Rating Placeholder (`FR-08`–`FR-09`)**: Replace the broken 404 F-Droid link on FOSS builds with a `BuildConfig.FDROID_RATING_ENABLED = false` placeholder across `ReviewHelper`, `RateUsActivity`, and `ReviewUiHelper`.
-4. **Settings Accessibility (`FR-10`–`FR-11`)**: Add an **About & Support** section in `SettingsActivity` (Mobile & TV) exposing About, Fuel the Developer, Report Bugs (direct form launch), Help & Support, Rate Us, and Legal & Policies.
-5. **UI Toggle Consistency (`FR-12`–`FR-15`)**: Standardize all **50** boolean option checkboxes, **134** `SwitchMaterial`, and **4** `SwitchCompat` instances onto Material 3 **`MaterialSwitch`** with verified Kotlin bindings and UFMStandard TV focusable rows, while preserving all **92** legitimate multi-select and legal consent checkboxes.
-6. **Icon Tooltips on Long-Press (`FR-16`–`FR-19`)**: Create a centralized `IconTooltipHelper` wired globally via `UfmApplication` (162 Activities + 40 DialogFragments/BottomSheets + RecyclerView inline icon buttons) with strict long-click/drag conflict protection and full XML `contentDescription` accessibility/localization cleanup.
+Resolve all issues defined in `.plans/spec.md` and `error.txt`:
+1. Eliminate false permanent MPV lockouts on Samsung S25 Ultra / Android 17 / One UI 9 by only persisting `MPV_SUPPORT_UNSUPPORTED` on true native library load errors (`UnsatisfiedLinkError` / missing ABI binary), never on transient `mpv_initialize` / probe failures.
+2. Auto-heal previously locked-out installs by bumping `CURRENT_MPV_SUPPORT_VERSION` from `2` to `3` and auto-clearing cached unsupported markers when the app version or Android SDK level changes.
+3. Always keep the Video Playback Engine option visible in Media & Player Settings (Mobile & Android TV) and in-player Quick Menu — displaying a dimmed/greyed state with a clear "MPV Pro unavailable on this device" subtitle and Toast feedback when genuinely unsupported, plus a "Re-test MPV Engine" recovery action.
+4. Eliminate audio-only / black-video playback by defaulting `AUTO` renderer to `gpu` + OpenGL ES, adding a multi-step no-video watchdog (ignoring audio-only/album-art files) with progressive fallback (`mediacodec-copy` → `vo=gpu + opengl` → `hwdec=no` → per-file Standard Engine), and fixing stale `SurfaceHolder` detach races.
 
 ---
 
 ## Architecture Overview
 
-### Parallel Execution & Coordination Strategy
-To prevent file-merge conflicts across the 6 tracks when executed via parallel subagents in `/implement`, work is organized into **3 waves**:
-- **Wave 0 (Setup & Foundation):** `app/build.gradle.kts` (`FDROID_RATING_ENABLED`), `strings.xml` (main + FOSS + Polish cleanup).
-- **Wave 1 (Independent Parallel Tracks):**
-  - **Track A** — Storage Indexer Refresh (indexing engine + `StorageIndexerActivity` + `StorageIndexDetailActivity`).
-  - **Track B** — Tool Shortcuts (`ToolLauncher`, `ToolPreferencesManager`, `ToolsHub*`, `MainMenuViewModeManager`, `StorageItem`, `StorageBrowserActivity`, `StorageAdapter`, `TileOrderManager`, `CustomTileActivity`, `StorageTileActionHandler`).
-  - **Track C** — F-Droid Placeholder & Settings Accessibility (`foss/ReviewHelper`, `foss/RateUsActivity`, `ReviewUiHelper`, `SupportActivity`, `SettingsActivity`, `activity_settings[_tv].xml`).
-  - **Track E** — UI Consistency Part B (non-activity XML dialogs/sheets/items + 6 programmatic Kotlin files).
-- **Wave 2 (Dependent / Coordinating Tracks):**
-  - **Track D** — UI Consistency Part A (activity XMLs + Kotlin bindings, running after Track C finishes `activity_settings[_tv].xml` and `SupportActivity.kt`).
-  - **Track F** — Icon Tooltips (`IconTooltipHelper`, `UfmApplication`, dynamic tooltip sites, and XML accessibility cleanup, running after Track B finishes `StorageBrowserActivity.kt` and Track C/D finish `activity_settings.xml`).
-- **Wave 3 (Final Verification):** Unit tests, `assembleMobileGoogleDebug`, `assembleMobileFossDebug`, and `python -u translate_strings.py verify`.
+```mermaid
+flowchart TD
+    A[Media Start / Engine Switch] --> B{MpvNativeBridge.ensureLoaded}
+    B -- UnsatisfiedLinkError / JNI_ERR --> C[Persist MPV_SUPPORT_UNSUPPORTED + sdk/appVersion]
+    B -- Transient Throwable --> D[Session-only fallback; allow retry; Log.e]
+    B -- Loaded OK --> E[MpvVideoEngine.initialize]
+    E -- rc < 0 --> D
+    E -- OK --> F[Attach Surface + Set Renderer: AUTO -> gpu/opengl]
+    F --> G[Load Media + Start No-Video Watchdog]
+    G --> H{Real video track present?}
+    H -- No / Audio-only / Album art --> I[Cancel No-Video Watchdog]
+    H -- Yes --> J{vo-configured & video-params > 0 within 3s?}
+    J -- Yes --> I
+    J -- No --> K[Step 1: hwdec=mediacodec-copy]
+    K -- Still no video --> L[Step 2: vo=gpu + gpu-api=opengl]
+    L -- Still no video --> M[Step 3: hwdec=no Software]
+    M -- Still no video --> N[Step 4: Per-file Standard Engine fallback - NEVER persists UNSUPPORTED]
+```
 
 ### Key Architectural Decisions
-1. **Race-Free Index Refresh (Track A):**
-   - `FileIndexingService.clearIndexForStorage()` runs an async delete on `serviceScope`, so calling it immediately before `startFirstTimeIndex()` races.
-   - Instead, add `FileIndexingService.startManualRefresh(storageId, storagePath, storageType)` which runs a single serialized coroutine job per `storageId`: `firstTimeFullIndex(...)` (upserts all current files with `OnConflictStrategy.REPLACE` while streaming progress) followed by `reconcileDeletedEntries(storageId, storagePath)` (prunes stale DB rows whose files no longer exist), then updates `markStorageAsFullyIndexed(storageId)` and `saveLastIndexedAt(storageId)`.
-   - Include `reconcilingStorages.contains(storageId)` inside `IndexingRepository.isIndexing(storageId)` so manual refresh never collides with startup or WorkManager reconciliation.
-2. **Single-Source Tool Launching & Zero-Schema-Bump Backup (Track B):**
-   - Extract `ToolsHubActivity.launchTool()` into `tools/common/ToolLauncher.kt` (`buildIntent` + `launch`), eliminating any duplicated 40-tool `when` dispatch.
-   - Store `pinned_tool_ids` as a JSON array inside existing `ToolPreferencesManager.PREFS_NAME` (`tools_hub_prefs`), which is **already registered** in `SettingsBackupManager.kt:346,786` — zero backup schema bump and automatic export/import support.
-   - Reuse existing `R.drawable.ic_canvas_pin` (zero new `ic_*.xml` drawables needed).
-3. **Flavor-Consistent Placeholder Flag (Track C):**
-   - Add `buildConfigField("Boolean", "FDROID_RATING_ENABLED", "false")` to all three `store` product flavors (`google`, `amazon`, `foss`) in `app/build.gradle.kts:215-252`, mirroring `AMAZON_RATING_ENABLED` so flipping one flag enables F-Droid rating once published.
-   - Reuse existing drawables (`ic_about`, `ic_coffee`, `ic_bug_report`, `ic_support`, `ic_star`, `ic_policy`) in Settings' new `layoutSectionAboutSupport` section.
-4. **Material 3 `MaterialSwitch` Standard + TV Focusable-Row Pattern (Tracks D & E):**
-   - Standardize all boolean option controls onto `com.google.android.material.materialswitch.MaterialSwitch` (matching `Theme.Material3Expressive.DayNight.NoActionBar` / `Theme.Material3.DayNight.NoActionBar`).
-   - Update Kotlin `findViewById` types to `MaterialSwitch` (or `CompoundButton` where shared across layouts) to guarantee zero `ClassCastException`s.
-   - On Android TV, wrap every switch in a focusable parent row (`selector_tv_button` / `attachTvSettingsRowFocus`) with `android:focusable="false"` and `android:clickable="false"` on the switch itself, toggled via the parent row's click listener.
-   - **Zero-Clipping Layout Rule:** Because `MaterialSwitch` (`~52dp` wide, `48dp` min touch height) is larger than `CheckBox`, every converted toggle row MUST use a clean horizontal `LinearLayout` (`MATCH_PARENT`, `WRAP_CONTENT`, `gravity="center_vertical"`) with the label `TextView` at `layout_width="0dp" layout_weight="1" layout_marginEnd="12dp"` (allowing multi-line wrap, no forced `singleLine="true"`) and `MaterialSwitch` at `layout_width="wrap_content" layout_height="wrap_content"` with no restrictive `maxWidth`/`maxHeight` or `clipChildren` clipping the thumb/track. Compact inline checkboxes like `chkTargetUnitMb` (next to `editTargetSize` in `activity_image_compress[_tv].xml`) and all 6 programmatic Kotlin toggles must be placed on their own clean unclipped row or given full unclipped width so neither text nor toggle is ever cut off.
-5. **Zero-Boilerplate Global Tooltip Attachment — Mobile Only (Track F):**
-   - Because `minSdk = 26`, native `View.setTooltipText` (via `TooltipCompat.setTooltipText`) is universally supported.
-   - Gate `IconTooltipHelper` to **Mobile devices only** (`if (DeviceUtils.isTvDevice(context)) return`) so holding OK slightly too long on an Android TV remote never suppresses a click.
-   - Hook `IconTooltipHelper.attachTooltips(decorView)` inside `UfmApplication.onActivityCreated`'s `mainHandler.post` (unconditionally on mobile, outside `if (shouldPaintRoot)`) and attach `FragmentLifecycleCallbacks.onFragmentViewCreated` on every `FragmentActivity`.
-   - Enforce strict safety invariants in `IconTooltipHelper`:
-     - Only attach when `view.isClickable && !view.isLongClickable && view.tooltipText == null` and `view.contentDescription` is non-blank.
-     - Only target icon-only views: `ImageButton`, `FloatingActionButton`, `Button`/`MaterialButton` with `text.isNullOrBlank()`, clickable `ImageView`, or clickable single-`ImageView` `FrameLayout` wrappers.
-     - Skip `0dp` `GONE` compat stubs and explicit `excludeIds` (`R.id.dividerHandle`).
-     - For `RecyclerView`s, attach a tagged-once `OnChildAttachStateChangeListener` that traverses **children inside** each attached item view (never the item root itself!) so inline icon buttons get tooltips without interfering with row long-press multi-select or tab drag.
+- **Separate permanent ABI/link incompatibility from transient runtime failures:**
+  - `MpvNativeBridge.ensureLoaded()` tracks `lastLoadFailureWasLinkError: Boolean`. Only when `UnsatisfiedLinkError` occurs (e.g. x86/x86_64 device without `libmpv.so`, or `JNI_OnLoad` returning `JNI_ERR`) is a device eligible to be marked `MPV_SUPPORT_UNSUPPORTED`.
+  - Any other failure (`probeDeviceSupport()` returning `false` while libraries loaded, `mpv_create()` / `mpv_initialize()` returning `< 0`, or runtime playback errors) sets an in-memory session flag (`PlayerPreferencesManager.setMpvSessionFallback(true)`) or falls back for the current file only — never locking out the user permanently.
+- **Auto-healing capability cache:**
+  - Bump `CURRENT_MPV_SUPPORT_VERSION` from `2` to `3`.
+  - Store `KEY_MPV_SUPPORT_SDK_INT` (`Build.VERSION.SDK_INT`) and `KEY_MPV_SUPPORT_APP_VERSION` (`BuildConfig.VERSION_CODE`) when writing `MPV_SUPPORT_UNSUPPORTED`. In `getMpvDeviceSupport()`, if either stored value differs from current runtime values (OS upgrade or app update), reset `MPV_SUPPORT_UNSUPPORTED` → `MPV_SUPPORT_UNKNOWN`.
+  - Do NOT register these device-local capability cache keys in `SettingsBackupManager.kt` so restoring a backup from an x86 emulator/tablet never disables MPV on an ARM64 phone.
+- **Audio-only / black-video protection:**
+  - Change `MpvRendererMode.AUTO` default in `MpvVideoEngine.setRendererMode()` to `vo=gpu` + `gpu-api=opengl` (OpenGL ES) instead of `gpu-next` + `vulkan`, avoiding One UI 9 / Android 17 Vulkan/libplacebo black-screen driver regressions while still letting power users manually pick `gpu-next (Vulkan)` or `gpu-next (OpenGL)`.
+  - Add a dedicated **No-Video Watchdog** (`scheduleNoVideoWatchdog`) triggered after `MPV_EVENT_FILE_LOADED` / `MPV_EVENT_PLAYBACK_RESTART` that inspects `track-list` JSON (excluding `albumart=true` / `image=true` tracks) and checks `vo-configured` + `video-params/w` + `video-params/h` after 3 seconds.
+  - Guard `SurfaceHolder.Callback.surfaceDestroyed(h)` against stale holders (`if (this@MpvVideoEngine.surfaceView?.holder != h) return`) so orientation/layout surface swaps never wipe the active surface's `wid`.
+- **Always-visible Engine UI (Mobile + Android TV):**
+  - `cardVideoEngine` is always `View.VISIBLE`. When MPV is genuinely unsupported (`isMpvBlockedOnDevice()`), dim the card (`alpha = 0.5f`), keep it `focusable = true` and `clickable = true` (so TV D-pad users can focus it and get Toast feedback), and set `txtVideoEngineSubtitle` to `R.string.player_engine_mpv_unsupported`.
+  - Add a "Re-test MPV Engine" row (`cardMpvRetest`) in both `activity_media_player_settings.xml` and `activity_media_player_settings_tv.xml` that appears when MPV is flagged unsupported or in session fallback, allowing one-tap re-probing with clear diagnostic Toast feedback.
 
 ---
 
 ## Files to Create
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolLauncher.kt`
-- **What:** Centralized launcher for all 40 Tools Hub tools (`ToolCatalog`).
-- **Key details:**
-  - `fun buildIntent(context: Context, toolId: String, preselectedPaths: ArrayList<String> = arrayListOf()): Intent?`
-  - `fun launch(context: Context, toolId: String, preselectedPaths: ArrayList<String> = arrayListOf()): Boolean` — calls `ToolPreferencesManager.recordToolUsed(context, toolId)`, displays the TV mobile-optimized toast for `ToolIds.IMG_REMOVE_LOCATION`, and starts the Activity.
-  - Pure `toolId -> Intent` routing extracted verbatim from `ToolsHubActivity.kt:336-429`.
-
-### `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/IconTooltipHelper.kt`
-- **What:** Centralized, non-destructive long-press tooltip utility for all icon-only buttons.
-- **Key details:**
-  - `fun attachTooltips(root: View?, excludeIds: Set<Int> = DEFAULT_EXCLUDED_IDS)` — single-pass traversal attaching `TooltipCompat.setTooltipText(view, label)` to qualifying icon-only clickable views, plus installing a tagged-once `RecyclerView.OnChildAttachStateChangeListener` for inline item icon buttons (skipping item root views).
-  - `fun View.setAccessibleTooltip(text: CharSequence?)` — extension function that sets `this.contentDescription = text` and, if `!this.isLongClickable`, calls `TooltipCompat.setTooltipText(this, text)` (used at all dynamic label sites).
-  - `DEFAULT_EXCLUDED_IDS = setOf(R.id.dividerHandle)` — protects touch-drag views whose `isLongClickable` is `false`.
-  - Pure helper predicate `internal fun isQualifyingIconControl(...)` testable in JVM unit tests.
-
-### Unit Test Files to Create
-- `app/src/test/java/za/kilowatch/ultimatefilemanager/tools/common/ToolPinningLogicTest.kt` — pure-Kotlin tests for pin/unpin ordering, deduplication, tile ID prefix/parsing (`tool_shortcut_*`), and `TileOrderManager.isFeatureTile` / `StorageItem.isHideable` / `isActualStorage`.
-- `app/src/test/java/za/kilowatch/ultimatefilemanager/ui/IconTooltipHelperTest.kt` — unit tests for icon-only qualification rules & exclusion logic.
+None — all changes modify existing files and unit tests (plus `Fix/fix_test_<N>.md` during `/implement`).
 
 ---
 
 ## Files to Modify
 
-### Setup & Foundation
-- `app/build.gradle.kts:215-252` — Add `buildConfigField("Boolean", "FDROID_RATING_ENABLED", "false")` to `google`, `amazon`, and `foss` flavors.
-- `app/src/main/res/values/strings.xml` — Add new string resources for Storage Indexer Refresh, Tool Shortcuts, Settings About & Support section, and missing/extracted `contentDescription` labels (all new keys; no existing English keys modified in `main`).
-- `app/src/foss/res/values/strings.xml:19-21` — Add `rating_unavailable_fdroid_msg`; if any existing FOSS rating key is updated, delete that key from `app/src/foss/res/values-pl/strings.xml:19-21`.
+### 1. `app/src/main/cpp/mpv_jni.cpp` — Diagnostic logging in `nativeProbeInit`
+- **What:** Log `mpv_create()` / `mpv_initialize()` failure return code and `mpv_error_string(rc)` via `__android_log_print(ANDROID_LOG_ERROR, "MpvJni", ...)` in `nativeProbeInit` (L260–L276), and log `JNI_OnLoad` lookup failures (L197–L246) so logcat always reveals the exact failure step.
+- **Key details:** No JNI signature changes; returns `jint` or keeps `jboolean`? Keep `nativeProbeInit(): Boolean` JNI signature unchanged (or add `nativeProbeInitRc(): Int` if needed — keeping `nativeProbeInit(): Boolean` avoids breaking any JNI method table while logging the exact `rc` and `mpv_error_string(rc)` to logcat, or returning `jint` from a new `nativeProbeInitCode()` so Kotlin can surface the rc in `lastProbeError`). Returning `jint` (`0` = ok, negative = mpv error code, `-999` = `mpv_create()` null) from `nativeProbeInit()` or `nativeProbeInitCode()` is super clean because `MpvNativeBridge` can store `lastProbeError` for the Re-test Toast. Let's update `nativeProbeInit()` to return `jint` (matching `nativeInit(): Int` right below it) and update `MpvNativeBridge.kt` in the same step.
 
-### Track A — Storage Indexer Manual Refresh
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/FileIndexingService.kt:146-180, 510`
-  - Add `startManualRefresh(storageId: String, storagePath: String, storageType: String)`: runs `firstTimeFullIndex(...)` followed by `reconcileDeletedEntries(storageId, storagePath)` inside a single `activeIndexingJobs[storageId]` coroutine, then marks indexed, saves `lastIndexedAt`, and calls `notifyIndexingCompleted(storageId, actualCount)`.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/IndexingRepository.kt:55, 364`
-  - Update `isIndexing(storageId: String)` to return `service.isIndexing(storageId) || reconcilingStorages.contains(storageId)`.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/indexing/IndexingManager.kt:38-95`
-  - Add `startManualRefresh(storageId, storagePath, storageType, onProgress, onComplete, onError)` (bypassing `hasUserDeclinedIndexing` since the user explicitly tapped Refresh) and wire listener to `FileIndexingService.startManualRefresh(...)`.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/StorageIndexDetailActivity.kt:38-175` + `activity_storage_index_detail.xml` + `activity_storage_index_detail_tv.xml`
-  - Add `cardRefreshIndex` ("Refresh Index" / `R.drawable.ic_refresh`) above `cardDeleteRecords` in the Maintenance card (Mobile & TV, with standard TV focus row).
-  - On click: check `IndexingRepository.isIndexing(storageId)` (toast `storage_indexer_already_running` if active), otherwise call `IndexingManager.startManualRefresh(...)` with `IndexingUiHelper.showIndexingProgressDialog(...)`; on completion reload indexed count & last-indexed timestamp on the current screen.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/StorageIndexerActivity.kt:1-464` + `activity_storage_indexer.xml` + `activity_storage_indexer_tv.xml`
-  - Add **"Index Now" / "Refresh Index"** button (`btnRefreshIndex`) in the top card/header (Mobile: `MaterialButton` with `ic_refresh`; TV: `selector_tv_button_yellow` with `tv_button_text_selector`).
-  - On click: open a UFMStandard glass dialog (`bg_dialog_glass`, `R.style.UFM_Dialog`, transparent window, embedded buttons, vertical fading scrollbars, full TV D-pad focus compliance) listing **All Storages** plus each available detected storage volume (indexed or un-indexed). Selecting one storage or **All Storages** guards against already-running jobs and runs `IndexingManager.startManualRefresh(...)` sequentially with live progress dialog, refreshing the RecyclerView counts on completion.
+### 2. `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvNativeBridge.kt` — Resilient loading, error capture, retry
+- **What:**
+  - Add `MPV_EVENT_VIDEO_RECONFIG = 18` constant (matching `<mpv/client.h>`).
+  - Track `@Volatile var lastLoadFailureWasLinkError: Boolean = false` and `@Volatile var lastProbeError: String? = null`.
+  - In `ensureLoaded()` (L53–L81):
+    - Catch `UnsatisfiedLinkError` (sets `lastLoadFailureWasLinkError = true`, `loadAttempted = true`), `SecurityException`, and general `Throwable` (sets `lastLoadFailureWasLinkError = false`, leaves `loadAttempted = false` so transient failures can retry).
+    - Log failures with `runCatching { android.util.Log.e("MpvNativeBridge", ...) }` (plain-JUnit safe).
+  - Add `resetTransientLoadFailure()` to allow "Re-test MPV" in Settings to retry loading cleanly.
+  - Update `probeDeviceSupport()` (L87–L99) to return a structured `ProbeResult` (or keep `probeDeviceSupport(): Boolean` and add `probeDeviceSupportDetailed(): ProbeResult` with `SUPPORTED`, `TRANSIENT_FAILURE`, `UNSUPPORTED_LINK_ERROR`, plus `reason: String?`) so callers know whether to persist `UNSUPPORTED` or only fall back for the session.
+  - Add a pure-Kotlin helper `hasRealVideoTrack(trackListJson: String?): Boolean` (plain-JUnit safe, no `android.util.Log`) that returns `true` iff `track-list` JSON has a `"type":"video"` entry with `"albumart" != true` and `"image" != true`.
 
-### Track B — Tool Shortcuts (Pin Individual Tools to Main Menu)
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/tools/common/ToolPreferencesManager.kt:1-53`
-  - Add `TILE_ID_PREFIX = "tool_shortcut_"`, `tileIdForTool(toolId)`, `toolIdFromTileId(tileId)`, `getPinnedToolIds(context)`, `isToolPinned(context, toolId)`, `pinTool(context, toolId)`, `unpinTool(context, toolId)`, `togglePinTool(context, toolId)` backed by `KEY_PINNED_TOOLS = "pinned_tool_ids"` in `tools_hub_prefs`.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/tools/hub/ToolsHubActivity.kt:93, 336-429` + `ToolsHubAdapter.kt` + `item_tool_card.xml` + `item_tool_card_tv.xml`
-  - Refactor `launchTool()` to delegate to `ToolLauncher.launch(...)`.
-  - Add `isPinned: Boolean` to `ToolsHubRow.ToolCard` (DiffUtil-aware).
-  - Mobile (`item_tool_card.xml`): add top-right pin toggle `ImageView` (`btnPinTool`, `R.drawable.ic_canvas_pin`, active `colorPrimary` tint when pinned, muted tint when unpinned, `contentDescription` dynamically synced via `setAccessibleTooltip`) + card long-press fallback.
-  - TV (`item_tool_card_tv.xml`): add non-focusable `imgPinBadge` (`visibility = VISIBLE` when pinned); wire `setOnLongClickListener` and `KEYCODE_MENU` to a UFMStandard TV glass dialog (`bg_dialog_glass`, `R.style.UFM_Dialog`, embedded buttons: *Open Tool*, *Pin to Main Menu* / *Unpin from Main Menu*, *Cancel*).
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageItem.kt:61, 105-133`
-  - Add `val isToolShortcutTile: Boolean = false` and `val toolId: String? = null`; include `isToolShortcutTile` in `isHideable`; add `!isToolShortcutTile` to `isActualStorage`.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageBrowserActivity.kt:526-690, 2530-2538, 3128-3320, 4476-4510, 5142-5215, 5795`
-  - Add `companion object` helper `buildPinnedToolTiles(context: Context, isTv: Boolean): List<StorageItem>` reading `ToolPreferencesManager.getPinnedToolIds(context)` → `ToolCatalog.findById(id)` (filtering out `ToolIds.UTIL_SCANNER` when `isTv == true`).
-  - Append `buildPinnedToolTiles(...)` inside `buildAllKnownTiles(context)` (after `tools_tile`) and `loadStorageVolumes()` (inside `if (showFeatureTiles)`).
-  - Exclude `!item.isToolShortcutTile` in `filterForTileIconPicker()`.
-  - Dispatch `item.isToolShortcutTile -> item.toolId?.let { ToolLauncher.launch(this, it) }` in `onStorageTileClicked(item)`.
-  - In `hideTile(item)`: if `item.isToolShortcutTile`, unpin via `ToolPreferencesManager.unpinTool(this, item.toolId!!)`, remove from `CustomTileManager` parent map if nested, show Snackbar with **Undo** (re-pins on undo), and reload volumes.
-  - In `showTvEditOptionsMenu(item)`: show **"Unpin from Main Menu"** option when `item.isToolShortcutTile` is true.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/MainMenuViewModeManager.kt:16-24, 108-115, 160-197`
-  - Add `const val CATEGORY_TOOLS = "category_tools"`, add it to `DEFAULT_CATEGORY_ORDER` (after `CATEGORY_UTILITIES`), insert it after `CATEGORY_UTILITIES` in `mergeCategoryOrder(...)` for users with existing saved category order, and default `isCategoryExpanded` to `true` for `CATEGORY_TOOLS` so newly pinned tools are immediately visible.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/StorageAdapter.kt:212-253, 375-420, 1949, 2206`
-  - Include `item.isToolShortcutTile` in `isFeatureTile()`, route `defaultCategoryForTile()` to `MainMenuViewModeManager.CATEGORY_TOOLS`, register `CATEGORY_TOOLS` in `allCategoriesInfo` (`R.string.main_menu_category_tools` + tools icon — line 415 `if (groupItems.isNotEmpty() || ...)` automatically hides the **Tools** category when zero tools are pinned and shows it as soon as ≥1 tool is pinned), and include `isToolShortcutTile` in both `isSpecialTile` checks.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/TileOrderManager.kt:41-50`
-  - Include `item.isToolShortcutTile` in `isFeatureTile()`.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/storage/CustomTileActivity.kt:480-520` & `StorageTileActionHandler.kt:26-50`
-  - Dispatch `item.isToolShortcutTile -> item.toolId?.let { ToolLauncher.launch(..., it) }`.
+### 3. `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/PlayerPreferencesManager.kt` — Auto-heal v3, SDK/appVersion stamp, session-only fallback
+- **What:**
+  - Bump `CURRENT_MPV_SUPPORT_VERSION = 3` (L421).
+  - Add `private const val KEY_MPV_SUPPORT_SDK_INT = "mpv_support_sdk_int"` and `private const val KEY_MPV_SUPPORT_APP_VERSION = "mpv_support_app_version"`.
+  - Add in-memory `@Volatile private var mpvSessionFallback: Boolean = false` with `isMpvSessionFallbackActive()` and `setMpvSessionFallback(Boolean)`.
+  - In `getMpvDeviceSupport(context)` (L429–L443):
+    - Overload `internal fun getMpvDeviceSupport(context: Context, currentSdkInt: Int, currentAppVersion: Int): Int` for plain-JUnit testing!
+    - Auto-reset `MPV_SUPPORT_UNSUPPORTED` → `MPV_SUPPORT_UNKNOWN` when `version < CURRENT_MPV_SUPPORT_VERSION` OR `(storedSdk > 0 && storedSdk != currentSdkInt)` OR `(storedAppVer > 0 && storedAppVer != currentAppVersion)`.
+  - In `setMpvDeviceSupport(context, supportState)` (L445–L462):
+    - When `supportState == MPV_SUPPORT_UNSUPPORTED`, also persist `KEY_MPV_SUPPORT_SDK_INT` and `KEY_MPV_SUPPORT_APP_VERSION`.
+    - When `supportState != MPV_SUPPORT_UNSUPPORTED`, clear `mpvSessionFallback = false`.
+  - Add `resetMpvDeviceSupport(context: Context)` which sets `MPV_SUPPORT_UNKNOWN`, clears `KEY_MPV_AUTO_DISABLED_ON_DEVICE`, clears `mpvSessionFallback = false`, and resets `KEY_MPV_OPENGL_FALLBACK_REQUIRED = false`.
+  - In `getEffectiveVideoEngineType(context, mpvAvailable)` (L482–L494):
+    - Also return `VideoEngineType.STANDARD` when `mpvSessionFallback` is `true` (without overwriting the user's persisted `KEY_VIDEO_ENGINE_TYPE`).
 
-### Track C — F-Droid Placeholder & Settings Accessibility
-- `app/src/foss/java/za/kilowatch/ultimatefilemanager/util/ReviewHelper.kt:14-36`
-  - Guard with `if (!BuildConfig.FDROID_RATING_ENABLED)` → show `Toast.makeText(activity, R.string.rating_unavailable_fdroid_msg, Toast.LENGTH_LONG).show()` and return early (never launch the 404 F-Droid URL).
-- `app/src/foss/java/za/kilowatch/ultimatefilemanager/settings/RateUsActivity.kt:79-86` & `app/src/foss/res/layout/activity_rate_us[_tv].xml`
-  - Respect `BuildConfig.FDROID_RATING_ENABLED` cleanly when tapping `btnRateUs` (delegate to `ReviewHelper.launchInAppReview(this)` which displays the placeholder message without 404).
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/util/ReviewUiHelper.kt:51-73`
-  - Add `BuildConfig.IS_FOSS` branch: set button text appropriately (`rate_us_button_play_foss` or placeholder text, never "Rate on Google Play") and respect `!BuildConfig.FDROID_RATING_ENABLED` placeholder guard matching the Amazon pattern.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/support/SupportActivity.kt:109`
-  - Add `companion object { const val EXTRA_INITIAL_FORM = "extra_initial_form" }` and in `onCreate()`, if `intent.getStringExtra(EXTRA_INITIAL_FORM)` is `"bug"`, `"feature"`, or `"general"`, call `showForm(it)` directly.
-- `app/src/main/res/layout/activity_settings.xml` (~L6575) & `activity_settings_tv.xml` (~L3948)
-  - Add `layoutSectionAboutSupport` (`headerAboutSupport` + `cardGroupAboutSupport`) after `layoutSectionPrivacyDiagnostics` with 6 standard rows separated by dividers: `cardAbout`, `cardFuelDev`, `cardReportBug`, `cardHelpSupport`, `cardRateUs`, `cardLegal`.
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/SettingsActivity.kt`
-  - Wire click listeners for all 6 rows:
-    - `cardAbout` → `AboutActivity`
-    - `cardFuelDev` → `SupporterLoyaltyActivity` (with `if (DeviceUtils.isAmazonDevice(this) && !BuildConfig.AMAZON_IAP_ENABLED)` toast guard)
-    - `cardReportBug` → `SupportActivity` with `putExtra(SupportActivity.EXTRA_INITIAL_FORM, "bug")`
-    - `cardHelpSupport` → `SupportActivity`
-    - `cardRateUs` → `RateUsActivity`
-    - `cardLegal` → `PolicySelectionActivity.start(this)`
-  - Register all 6 rows in `applySettingsCardIcons()` (`settings_about`, `settings_fuel_dev`, `settings_report_bug`, `settings_help_support`, `settings_rate_us`, `settings_legal`).
+### 4. `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvVideoEngine.kt` — No-video watchdog, OpenGL ES AUTO default, stale surface guard
+- **What:**
+  - Default `MpvRendererMode.AUTO` in `setRendererMode()` (L812–L841) to `"gpu" to "opengl"` (OpenGL ES) instead of `"gpu-next" to "vulkan"`. Explicit `GPU_NEXT_VULKAN` and `GPU_NEXT_OPENGL` modes continue to work when manually selected by the user.
+  - Guard `SurfaceHolder.Callback.surfaceDestroyed(h)` (L427–L432) with `if (this@MpvVideoEngine.surfaceView?.holder !== h) return` so a stale surface teardown during orientation/layout changes never clears a newer surface's `wid`.
+  - Observe `vo-configured` (`MPV_FORMAT_FLAG`) in `initialize()` (L341–L348) and handle `MPV_EVENT_VIDEO_RECONFIG` and `MPV_EVENT_PLAYBACK_RESTART` in `mpvListener.onEvent()` (L143–L170).
+  - Add No-Video Watchdog (`noVideoWatchdogRunnable`, `noVideoRecoveryStage: Int` reset on every `loadMedia()`):
+    - Scheduled (3,000 ms delay) on `MPV_EVENT_FILE_LOADED` and `MPV_EVENT_PLAYBACK_RESTART`.
+    - Cancelled immediately when `video-params/w > 0 && video-params/h > 0 && voConfigured`.
+    - When timer fires: query `track-list` JSON via `MpvNativeBridge.hasRealVideoTrack(json)`. If `false` (audio-only / album art), cancel and return.
+    - If `true` and still no video (`!voConfigured || videoW <= 0 || videoH <= 0`):
+      - Stage 0 → 1: If `hwdec` is zero-copy `mediacodec`, switch to `mediacodec-copy`, re-schedule watchdog (3s).
+      - Stage 1 → 2: If renderer is not `gpu` + `opengl`, downgrade to `vo=gpu`, `gpu-api=opengl`, `opengl-es=yes`, re-schedule watchdog (3s).
+      - Stage 2 → 3: Switch to software decode (`hwdec=no`) via `trySoftwareDecodeFallbackOrTrigger("MPV no video output detected")`.
+      - Stage 3 → 4: Fall back to Standard Engine for this file only via `triggerFallbackOnce("MPV no video output after recovery ladder")` (`lastFallbackIndicatesDeviceUnsupported` stays `false`).
+  - Broaden `onLog()` renderer error patterns (L234–L244) to also match `"no video output"`, `"could not initialize video"`, `"error opening/initializing the selected video_out"`.
+  - Cancel `noVideoWatchdogRunnable` in `cancelStartupWatchdog()`, `stopPlayback()`, and `release()`.
 
-### Track D — UI Consistency Part A (Activities & Settings → `MaterialSwitch`)
-- **Convert 27 boolean option CheckBoxes → `MaterialSwitch`** across 15 `activity_*.xml` files + update Kotlin `findViewById` bindings in:
-  - `AutoBackupActivity` (`activity_auto_backup[_tv].xml` + remove `app:thumbTint` outlier at `_tv:196`)
-  - `EmptyFolderCleanerActivity` (`activity_empty_folder_cleaner[_tv].xml`)
-  - `NetworkShareEditActivity` (`activity_network_share_edit[_tv].xml`)
-  - `WebDavSetupActivity` (`activity_webdav_setup[_tv].xml`)
-  - `SupportActivity` (`activity_support[_tv].xml`)
-  - `GifCreatorActivity` (`activity_gif_creator[_tv].xml`)
-  - `ImageCompressActivity` (`activity_image_compress[_tv].xml` — ensure `chkTargetUnitMb` fits cleanly beside `editTargetSize`)
-  - `VideoToolsActivity` (`activity_video_tools.xml:222` — align `chkMuteAudio` with TV layout)
-- **Upgrade 109 `SwitchMaterial` → `MaterialSwitch`** across 21 `activity_*.xml` files (`activity_settings[_tv]`, `activity_media_player_settings[_tv]`, `activity_download_settings[_tv]`, `activity_list_metadata_settings[_tv]`, `activity_file_server_tiles`, `activity_keyboard_shortcuts`, `activity_local_thumbnails[_tv]`, `activity_network_thumbnails[_tv]`, `activity_auto_backup[_tv]`, `activity_download_manager[_tv]`, `activity_file_tags_settings`, `activity_floating_bar_manage`) and update all strict `findViewById<SwitchMaterial>` casts in corresponding Kotlin classes.
-- **Fix TV focusable-row wrappers** on `activity_download_settings_tv.xml` (6 switches), `activity_advanced_sync_edit_tv.xml` (6 switches), and `activity_sync_edit_tv.xml` (1 switch).
+### 5. `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/UFMPlayerActivity.kt` & `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/TwinWindowPlayerFragment.kt` — Stop persisting UNSUPPORTED on transient failures
+- **What:**
+  - `UFMPlayerActivity.kt` L4485–L4505 (auto start): Use `MpvNativeBridge.probeDeviceSupportDetailed()`.
+    - `SUPPORTED` → set `MPV_SUPPORT_SUPPORTED` and activate MPV.
+    - `UNSUPPORTED_LINK_ERROR` → persist `MPV_SUPPORT_UNSUPPORTED` and activate Standard.
+    - `TRANSIENT_FAILURE` → set `PlayerPreferencesManager.setMpvSessionFallback(true)` (do NOT persist `MPV_SUPPORT_UNSUPPORTED`), log reason, and activate Standard for this session.
+  - `UFMPlayerActivity.kt` L4650–L4680 (`switchVideoEngineMidPlayback`): Same distinction; show diagnostic Toast reason on transient failure without permanently locking out MPV.
+  - `UFMPlayerActivity.kt` L4827–L4862 (`onEngineFallbackRequired`): Only persist `MPV_SUPPORT_UNSUPPORTED` if `MpvNativeBridge.lastLoadFailureWasLinkError` (or `!MpvNativeBridge.isAvailable() && MpvNativeBridge.lastLoadFailureWasLinkError`). Otherwise fall back for this file only.
+  - `UFMPlayerActivity.kt` where `PlayerQuickMenuDialog` is configured: pass `isMpvAvailable` accurately and allow showing the disabled state in the Quick Menu.
+  - `TwinWindowPlayerFragment.kt` L615–L640: Mirror the exact same `lastLoadFailureWasLinkError` check before persisting `MPV_SUPPORT_UNSUPPORTED`.
 
-### Track E — UI Consistency Part B (Dialogs, Sheets, Items & Programmatic Kotlin → `MaterialSwitch`)
-- **Convert 17 dialog option CheckBoxes → `MaterialSwitch`** across 14 `dialog_*.xml` files (`dialog_archive_options_tv`, `dialog_background_conflict`, `dialog_conflict_mobile`, `dialog_convert_pdf[_tv]`, `dialog_duplicate_strategy[_tv]`, `dialog_file_delete_confirm[_tv]`, `dialog_saf_file_action[_tv]`, `dialog_ufm_decrypt_prompt[_tv]`, `dialog_ufm_encrypt_options[_tv]`, `dialog_volume_guidance`) + update Kotlin bindings and wrap TV dialog switches in focusable `selector_tv_button` rows.
-- **Convert 6 programmatic Kotlin option CheckBoxes → `MaterialSwitch`**: `ChecksumDialogFragment.kt:254`, `NetworkBrowserActivity.kt:6730`, `NetworkFileOpener.kt:211`, `FileViewerRouter.kt:556`, `SmartSortSheet.kt:553`, `SmartSortTvActivity.kt:510`.
-- **Upgrade 4 `SwitchCompat` & 25 `SwitchMaterial` → `MaterialSwitch`** across non-activity layouts (`dialog_create_custom_tile[_tv]`, `dialog_subtitle_style[_tv]`, `bottom_sheet_record_screen`, `dialog_archive_options`, `dialog_batch_download[_tv]`, `dialog_direct_download[_tv]`, `dialog_download_scheduler[_tv]`, `dialog_download_speed_limit[_tv]`, `dialog_flat_view_settings[_tv]`, `item_extract_apk_toggle_*`, `item_file[_tv]`, `item_toolbar_icon*`) + update Kotlin casts and fix TV focus rows on `dialog_subtitle_style_tv.xml:367` and `dialog_bookmark_create_group_tv.xml:112`.
+### 6. `app/src/main/java/za/kilowatch/ultimatefilemanager/settings/MediaPlayerSettingsActivity.kt`, `res/layout/activity_media_player_settings.xml`, `res/layout/activity_media_player_settings_tv.xml` — Always-visible Engine card + Re-test MPV action
+- **What:**
+  - `MediaPlayerSettingsActivity.kt`:
+    - `updateVideoEngineSubtitle()` (L608–L633):
+      - **Always** keep `cardVideoEngine` `View.VISIBLE` (remove `if (mpvUnsupported) View.GONE else View.VISIBLE`).
+      - When `mpvUnsupported`: set `cardVideoEngine.alpha = 0.5f`, keep `cardVideoEngine.isFocusable = true` and `cardVideoEngine.isClickable = true`, set `txtVideoEngineSubtitle?.text = getString(R.string.player_engine_mpv_unsupported)`. Do NOT return early before setting text.
+      - When `!mpvUnsupported`: set `cardVideoEngine.alpha = 1.0f` and display the active engine name (or if `isMpvSessionFallbackActive()`, append/show Standard Engine with session fallback note).
+      - Keep MPV-only sub-cards (`cardVideoDecoder`, `cardVideoRenderer`, `cardMpvQualityProfile`, `cardMpvInterpolation`, `cardMpvConfEditor`) `View.GONE` when `!showMpvOptions`.
+      - Show `cardMpvRetest` (and `dividerMpvRetest`) whenever `mpvUnsupported || PlayerPreferencesManager.isMpvSessionFallbackActive()`.
+    - `cardVideoEngine` click listener (L263–L305):
+      - When `isMpvBlockedOnDevice()`: show Toast `getString(R.string.player_engine_mpv_unsupported)` instead of silent `return`.
+      - When probing on user tap: use `probeDeviceSupportDetailed()`. Persist `MPV_SUPPORT_UNSUPPORTED` ONLY on `UNSUPPORTED_LINK_ERROR`; on `TRANSIENT_FAILURE`, show Toast with reason and keep MPV re-tryable.
+    - Add `cardMpvRetest` click listener: calls `PlayerPreferencesManager.resetMpvDeviceSupport(this)` + `MpvNativeBridge.resetTransientLoadFailure()`, probes on `Dispatchers.IO`, and shows a Toast indicating whether MPV Pro is now available or the exact reason it failed.
+    - Register `cardMpvRetest` in `applySettingsCardIcons()` (reusing existing `ic_player_engine` / `ic_refresh` — no new icon resource needed).
+    - Verify `setupTvFocusForGroups()` automatically wires `setupTvCardFocus(row)` for `cardVideoEngine` and `cardMpvRetest` (both are direct focusable children of `cardGroupMediaPlayback`), preserving Colorblind Palette yellow focus + dark text on focus and frosted glass + readable white/secondary text when unfocused.
+  - `res/layout/activity_media_player_settings.xml` & `res/layout/activity_media_player_settings_tv.xml`:
+    - Add `dividerMpvRetest` and `cardMpvRetest` directly below `cardVideoEngine` matching exact Mobile (`bg_btn_icon_frosted`, `mobile_card_text_primary`, `mobile_text_secondary`) and TV (`tv_icon_tint`, `tv_text_primary`, `tv_text_secondary`, `focusable="true"`, transparent bg) conventions.
 
-### Track F — Icon Tooltips Infrastructure & XML Accessibility Cleanup
-- `app/src/main/java/za/kilowatch/ultimatefilemanager/UfmApplication.kt:405-445`
-  - Inside `onActivityCreated`: post `IconTooltipHelper.attachTooltips(activity.window?.decorView)` unconditionally on `mainHandler` (guarded by `!activity.isFinishing && !activity.isDestroyed`).
-  - Register `FragmentLifecycleCallbacks.onFragmentViewCreated` on `activity as? FragmentActivity` to run `IconTooltipHelper.attachTooltips(v)`.
-- Dynamic tooltip sync sites (using `setAccessibleTooltip`):
-  - `FloatingQuickActionBar.kt:445`, `TabAdapter.kt` (`btnTabClose`, `btnAddTab`), `UFMPlayerActivity.kt:5329`, `FileBrowserActivity.kt:4427`, `FileBrowserFragment.kt:3076`, `NetworkBrowserActivity.kt:3670`, `NetworkBrowserFragment.kt:2194`, `TabbedBrowserActivity.kt:2540`, `StorageBrowserActivity.kt:2404-2466, 7300-7308`.
-- Non-Fragment AlertDialogs: call `IconTooltipHelper.attachTooltips(dialogView)` in `UfmDialogHelper.kt` and standalone AlertDialogs with icon buttons (`dialog_remote_tv_folder_picker`, `dialog_remote_device_row`, `dialog_torrent_download`, `dialog_server_guide`, `dialog_create_custom_tile_tv`).
-- Primary & Secondary XML `contentDescription` cleanup:
-  - Fix wrapper `contentDescription` placement in `activity_storage_browser.xml:339-350` (`btnDismissTipJar`) and `activity_settings.xml:955-1366` (7 `btnEditPreset*` wrappers).
-  - Add missing `contentDescription` to `activity_storage_browser[_tv].xml` (`btnToggleGrid`, `btnToggleList`, `btnManageTiles`) and all 52 secondary layout files (132 missing/`@null` interactive icon buttons).
-  - Extract 33 hardcoded English `contentDescription` strings to `strings.xml`.
+### 7. `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/dialogs/PlayerQuickMenuDialog.kt` & `onboarding/OnboardingMediaPlayerActivity.kt` — Consistent disabled state
+- **What:**
+  - `PlayerQuickMenuDialog.kt` (L60–L74): Always render the Playback Engine section header. When `!isMpvAvailable`, show the MPV Pro chip visually dimmed and tapping it shows `player_engine_mpv_unsupported` Toast instead of hiding the section.
+  - `OnboardingMediaPlayerActivity.kt` (L45–L118): When `PlayerPreferencesManager.isMpvPermanentlyUnsupported(this) && !MpvNativeBridge.isAvailable()`, dim `cardMpv` (`alpha = 0.5f`) and on click show `player_engine_mpv_unsupported` Toast rather than selecting an unavailable engine.
+
+### 8. `app/src/main/res/values/strings.xml` — New strings (no existing keys modified)
+- **What:** Add new string keys only (so no translation deletions are required per the String Updates & Translation Cleanup Rule):
+  - `player_engine_mpv_unsupported`: `"Standard Engine — MPV Pro unavailable on this device"`
+  - `player_mpv_retest_title`: `"Re-test MPV Pro Engine"`
+  - `player_mpv_retest_desc`: `"Clear compatibility cache and re-check MPV support"`
+  - `player_mpv_retest_success`: `"MPV Pro Engine is available and ready"`
+  - `player_mpv_retest_failed`: `"MPV Pro Engine check failed: %1$s"`
+  - `player_mpv_transient_fallback`: `"MPV Pro Engine could not initialize (%1$s) — using Standard Engine for this session"`
+
+### 9. Unit Tests & Documentation
+- `app/src/test/java/za/kilowatch/ultimatefilemanager/settings/PlayerPreferencesManagerEngineTest.kt`:
+  - Test v2 → v3 auto-heal of `MPV_SUPPORT_UNSUPPORTED`.
+  - Test SDK_INT change and app versionCode change auto-heal `MPV_SUPPORT_UNSUPPORTED`.
+  - Test session-only fallback returns `STANDARD` without mutating persisted `KEY_VIDEO_ENGINE_TYPE` or `MPV_SUPPORT_UNSUPPORTED`.
+  - Test `resetMpvDeviceSupport()` clears both persisted unsupported and session fallback.
+- `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/MpvRxPlayerUnitTests.kt`:
+  - Test `MpvNativeBridge.hasRealVideoTrack()` on normal video, audio-only, MP3 with embedded albumart/image, malformed JSON, and null.
+- `CHANGELOG.md`: Single batched entry under current top version header (no version bump).
 
 ---
 
 ## Data Model
-- **`StorageItem` (extended):**
-  ```kotlin
-  val isToolShortcutTile: Boolean = false,
-  val toolId: String? = null
-  ```
-  - Deterministic tile ID: `"tool_shortcut_${toolDef.id}"`.
-- **`ToolPreferencesManager` (`tools_hub_prefs`, already backed up by `SettingsBackupManager`):**
-  - `KEY_PINNED_TOOLS = "pinned_tool_ids"` — JSON array of `ToolIds.*` strings preserving user pin order (e.g., `["pdf_merge","img_exact_size","vid_trim"]`).
-- **`SupportActivity` Intent Extra:**
-  - `EXTRA_INITIAL_FORM = "extra_initial_form"` (`"bug"` | `"feature"` | `"general"`).
-- **`BuildConfig` Flag:**
-  - `BuildConfig.FDROID_RATING_ENABLED: Boolean` (`false` across all store flavors until published on F-Droid).
+- New `MpvNativeBridge.ProbeStatus` enum: `SUPPORTED`, `TRANSIENT_FAILURE`, `UNSUPPORTED_LINK_ERROR`
+- New `MpvNativeBridge.ProbeResult(val status: ProbeStatus, val reason: String? = null)`
+- New SharedPreferences keys in `PlayerPreferencesManager` (device-local cache, excluded from `SettingsBackupManager`):
+  - `mpv_support_sdk_int` (`Int`)
+  - `mpv_support_app_version` (`Int`)
+- Constant bump: `CURRENT_MPV_SUPPORT_VERSION = 3` (was `2`).
 
 ---
 
 ## Dependencies
-- **Zero new third-party dependencies.**
-- Uses existing AndroidX / Material 3 / Android SDK (API 26+) components:
-  - `com.google.android.material.materialswitch.MaterialSwitch`
-  - `androidx.core.widget.TooltipCompat` / `android.view.View.setTooltipText`
-  - `androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks`
-  - `androidx.recyclerview.widget.RecyclerView.OnChildAttachStateChangeListener`
+No new third-party dependencies. No R8/ProGuard changes required (existing `proguard-rules.pro` L412–L422 already keeps all 4 JNI callbacks and `native <methods>`).
 
 ---
 
 ## Test Plan
-1. **Automated Unit Tests (`./gradlew testMobileGoogleDebugUnitTest testMobileFossDebugUnitTest`):**
-   - `SettingsManifestResolutionTest` — confirms all 6 new Settings activities resolve in both Google and FOSS manifests.
-   - `ToolPinningLogicTest` — verifies pin/unpin/toggle order, dedup, tile ID prefixing, `StorageItem.isHideable` / `isActualStorage`, `TileOrderManager.isFeatureTile`, and `MainMenuViewModeManager.mergeCategoryOrder` inserting `CATEGORY_TOOLS`.
-   - `IconTooltipHelperTest` — verifies icon-only qualification, `isLongClickable` skip, `excludeIds` skip, and non-clickable decorative `ImageView` rejection.
-2. **Build Verification:**
-   - `./gradlew assembleMobileGoogleDebug`
-   - `./gradlew assembleMobileFossDebug`
-   - Zero `SwitchMaterial` / `SwitchCompat` references remaining in `app/src/main/res/layout*` (verified via grep audit).
-3. **Localization Verification:**
-   - `python -u translate_strings.py verify` (as the final implementation step).
-4. **Manual Device Verification (Mobile + Android TV):**
-   - **Track A:** Trigger Refresh Index on `StorageIndexDetailActivity` and Index Now on `StorageIndexerActivity`; verify live progress, deleted-file pruning, and double-tap guard.
-   - **Track B:** Pin/unpin multiple tools from Tools Hub (Mobile & TV); verify tiles appear and launch across Modern Categorized, Classic List, Classic Grid, Custom Canvas, Custom Tiles, and Edge Menu; verify unpin + Undo; verify backup/restore preserves pinned tools.
-   - **Track C:** Verify FOSS build tapping Rate on F-Droid shows placeholder (no 404); verify all 6 new Settings rows launch correctly on Mobile & TV, appear in Settings Search, and highlight properly under TV D-pad focus.
-   - **Tracks D & E:** Spot-check converted switches across Auto Backup, Empty Folder Cleaner, Network Share Edit, WebDAV, Image Compress, Video Tools, and dialogs on Mobile & TV (no `ClassCastException`, crisp TV row focus, multi-select & legal checkboxes untouched).
-   - **Track F:** Long-press icon-only buttons across Main Menu, File/Network Browsers (Standalone/Tab/Twin), FloatingQuickActionBar, Settings, Media Player, Slideshow, and Dialogs; verify tooltips appear in the active language and verify `btnToggleGrid`/`btnToggleList` long-press menus, `dividerHandle` drag, and tab pill drag still work normally.
+1. **Unit tests (plain JUnit):**
+   - `.\gradlew.bat :app:testMobileGoogleDebugUnitTest --tests "za.kilowatch.ultimatefilemanager.settings.PlayerPreferencesManagerEngineTest" --tests "za.kilowatch.ultimatefilemanager.viewer.MpvRxPlayerUnitTests"`
+2. **Build verification:**
+   - `.\gradlew.bat :app:assembleMobileGoogleDebug :app:assembleTvGoogleDebug`
+3. **Manual verification checklist (recorded in `Fix/fix_test_<N>.md` during `/implement`):**
+   - Samsung S25 Ultra / Android 17: upgrade over locked-out install → MPV automatically healed and available; engine card always visible in Media & Player Settings.
+   - Unsupported ABI (e.g. x86 emulator): engine card remains visible, greyed out with `"Standard Engine — MPV Pro unavailable on this device"`, Toast on tap, and Re-test MPV row works.
+   - Android TV D-pad: focus lands on greyed engine card with yellow highlight + dark text, unfocused shows readable white/secondary text on frosted glass (including Colorblind Palette).
+   - Video clips that previously played audio-only: now render video immediately via `gpu` + OpenGL ES, or auto-recover within 3–6s via the no-video watchdog ladder.
+   - Audio-only / MP3 with album art: plays cleanly without false no-video watchdog triggers.
 
 ---
 
 ## Risks & Mitigations
-- **Risk 1: `ClassCastException` during `CheckBox`/`SwitchMaterial`/`SwitchCompat` → `MaterialSwitch` migration (Tracks D & E).**
-  - *Mitigation:* Every XML widget edit is paired in the same task with grepping all Kotlin references to that view ID and updating strict casts to `MaterialSwitch` (or `CompoundButton`), verified by full Google + FOSS debug compilation and runtime spot-checks.
-- **Risk 2: Tooltips stealing clicks from parent rows or overriding existing long-press gestures (Track F).**
-  - *Mitigation:* `IconTooltipHelper` strictly requires `view.isClickable && !view.isLongClickable`, runs after `onCreate` via `mainHandler.post` (after all `setOnLongClickListener` calls), explicitly excludes `R.id.dividerHandle`, and never attaches to RecyclerView item roots or non-clickable decorative `ImageView`s.
-- **Risk 3: File-merge collisions across parallel subagents.**
-  - *Mitigation:* 3-wave execution separates Track C (`activity_settings[_tv].xml`, `SupportActivity.kt`) from Track D, and Track B (`StorageBrowserActivity.kt`) from Track F.
-- **Risk 4: Manual index refresh racing with async deletion or background reconciliation (Track A).**
-  - *Mitigation:* Never call async `clearIndexForStorage()` before scanning; instead run `firstTimeFullIndex` + `reconcileDeletedEntries` sequentially in one `activeIndexingJobs[storageId]` coroutine and expose `reconcilingStorages` in `isIndexing()`.
-- **Risk 5: Stale non-English FOSS translations if existing F-Droid strings are edited (Track C).**
-  - *Mitigation:* Prefer adding a new `rating_unavailable_fdroid_msg` key; if any existing key in `app/src/foss/res/values/strings.xml` is modified, delete that key from `app/src/foss/res/values-pl/strings.xml` per `AGENTS.md`.
-- **Risk 6: Label truncation or switch thumb/track clipping when replacing compact `CheckBox` with wider/taller `MaterialSwitch` (Tracks D & E).**
-  - *Mitigation:* Enforce the Zero-Clipping Layout Rule on every converted XML and programmatic toggle (`0dp` + `layout_weight="1"` multi-line label + `wrap_content` `MaterialSwitch` with `12dp` spacing, no cramped fixed widths/heights), and visually verify narrow screens & verbose text during `/verify` and `/test`.
+- **Risk:** Plain-JUnit tests crash if `android.util.Log` is called directly in `MpvNativeBridge` or `PlayerPreferencesManager`.
+  - **Mitigation:** Wrap `android.util.Log` calls in `MpvNativeBridge` with `runCatching { ... }` and keep `hasRealVideoTrack()` / `PlayerPreferencesManager` pure logic free of `android.util.Log`.
+- **Risk:** No-video watchdog falsely triggers on audio-only files or MP3s with embedded cover art.
+  - **Mitigation:** Explicitly inspect `track-list` JSON and only arm recovery when a video track exists with `albumart != true` and `image != true`.
+- **Risk:** Switching `AUTO` renderer to `gpu` + OpenGL ES could reduce performance for users who explicitly want `gpu-next` + Vulkan.
+  - **Mitigation:** `gpu-next (Vulkan)` and `gpu-next (OpenGL)` remain selectable in Media & Player Settings and Quick Menu; only `AUTO` defaults to the safer `gpu` + OpenGL ES path.
+- **Risk:** Changing `nativeProbeInit` JNI return type from `jboolean` (`Z`) to `jint` (`I`) requires C++ rebuild.
+  - **Mitigation:** Update `mpv_jni.cpp` and `MpvNativeBridge.kt` together and verify with `:app:assembleMobileGoogleDebug` (which compiles CMake/NDK `mpv_jni`).

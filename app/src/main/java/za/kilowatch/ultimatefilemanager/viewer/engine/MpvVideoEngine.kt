@@ -66,11 +66,17 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     private var hasLoadedCurrentFile = false
     private var fallbackTriggeredForCurrentLoad = false
     private var startupWatchdogRunnable: Runnable? = null
+    private var noVideoWatchdogRunnable: Runnable? = null
+    private var noVideoRecoveryStage: Int = 0
+    @Volatile
+    private var voConfigured: Boolean = false
+    private var lastVideoWidth: Int = 0
+    private var lastVideoHeight: Int = 0
     private var currentDecoderMode: DecoderMode = DecoderMode.AUTO
     private var hasActiveShaders: Boolean = false
     private var configuredRendererMode: MpvRendererMode = MpvRendererMode.AUTO
     private var deviceHasVulkan: Boolean = false
-    private var activeVo: String = "gpu-next"
+    private var activeVo: String = "gpu"
     private var activeGpuApi: String = "opengl"
     @Volatile
     private var rendererDowngradedForSession: Boolean = false
@@ -160,6 +166,28 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                             seekTo(startMs)
                         }
                         callback?.onReady(cachedDurationMs)
+                        if (!(voConfigured && lastVideoWidth > 0 && lastVideoHeight > 0)) {
+                            scheduleNoVideoWatchdog(loadGeneration.get())
+                        }
+                    }
+                    MpvNativeBridge.MPV_EVENT_PLAYBACK_RESTART -> {
+                        if (!(voConfigured && lastVideoWidth > 0 && lastVideoHeight > 0)) {
+                            scheduleNoVideoWatchdog(loadGeneration.get())
+                        }
+                    }
+                    MpvNativeBridge.MPV_EVENT_VIDEO_RECONFIG -> {
+                        val w = MpvNativeBridge.getPropertyString("video-params/w")?.toIntOrNull() ?: 0
+                        val h = MpvNativeBridge.getPropertyString("video-params/h")?.toIntOrNull() ?: 0
+                        val configured = MpvNativeBridge.getPropertyString("vo-configured")
+                        voConfigured = configured == "true" || configured == "yes"
+                        lastVideoWidth = w
+                        lastVideoHeight = h
+                        if (w > 0 && h > 0) {
+                            callback?.onVideoSizeChanged(w, h)
+                            if (voConfigured) {
+                                cancelNoVideoWatchdog()
+                            }
+                        }
                     }
                     MpvNativeBridge.MPV_EVENT_END_FILE -> {
                         handleEndFile(MpvNativeBridge.MPV_END_FILE_REASON_EOF, 0)
@@ -198,19 +226,36 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                     "pause" -> {
                         val paused = value == "true" || value == "yes"
                         cachedPlaying = !paused
+                        if (!paused && hasLoadedCurrentFile && !(voConfigured && lastVideoWidth > 0 && lastVideoHeight > 0)) {
+                            scheduleNoVideoWatchdog(loadGeneration.get())
+                        }
                         callback?.onPlayingChanged(cachedPlaying)
                     }
                     "paused-for-cache" -> {
                         val buffering = value == "true" || value == "yes"
+                        if (!buffering && hasLoadedCurrentFile && !(voConfigured && lastVideoWidth > 0 && lastVideoHeight > 0)) {
+                            scheduleNoVideoWatchdog(loadGeneration.get())
+                        }
                         callback?.onBufferingChanged(buffering)
                     }
                     "track-list/count", "chapter-list/count" -> {
                         refreshTracksAndChapters()
                     }
+                    "vo-configured" -> {
+                        voConfigured = value == "true" || value == "yes"
+                        if (voConfigured && lastVideoWidth > 0 && lastVideoHeight > 0) {
+                            cancelNoVideoWatchdog()
+                        }
+                    }
                     "video-params/w", "video-params/h" -> {
                         val w = MpvNativeBridge.getPropertyString("video-params/w")?.toIntOrNull() ?: 0
                         val h = MpvNativeBridge.getPropertyString("video-params/h")?.toIntOrNull() ?: 0
+                        lastVideoWidth = w
+                        lastVideoHeight = h
                         if (w > 0 && h > 0) {
+                            if (voConfigured) {
+                                cancelNoVideoWatchdog()
+                            }
                             callback?.onVideoSizeChanged(w, h)
                         }
                     }
@@ -236,6 +281,9 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                     prefix.startsWith("libplacebo") ||
                     prefix.startsWith("vk") ||
                     lower.contains("video_out") ||
+                    lower.contains("no video output") ||
+                    lower.contains("could not initialize video") ||
+                    lower.contains("error opening/initializing the selected video_out") ||
                     lower.contains("egl failed") ||
                     lower.contains("anativewindow") ||
                     (lower.contains("vulkan") && (level == "fatal" || lower.contains("failed") || lower.contains("error")))
@@ -289,7 +337,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     override fun initialize(callback: VideoPlaybackEngine.Callback): Boolean {
         this.callback = callback
         if (!MpvNativeBridge.isAvailable()) {
-            lastFallbackIndicatesDeviceUnsupported = true
+            lastFallbackIndicatesDeviceUnsupported = MpvNativeBridge.lastLoadFailureWasLinkError
             callback.onEngineFallbackRequired("MPV native libraries are not available on this ABI")
             return false
         }
@@ -338,6 +386,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         MpvNativeBridge.observeProperty("paused-for-cache", MpvNativeBridge.MPV_FORMAT_FLAG)
         MpvNativeBridge.observeProperty("video-params/w", MpvNativeBridge.MPV_FORMAT_INT64)
         MpvNativeBridge.observeProperty("video-params/h", MpvNativeBridge.MPV_FORMAT_INT64)
+        MpvNativeBridge.observeProperty("vo-configured", MpvNativeBridge.MPV_FORMAT_FLAG)
         MpvNativeBridge.observeProperty("track-list/count", MpvNativeBridge.MPV_FORMAT_INT64)
         MpvNativeBridge.observeProperty("chapter-list/count", MpvNativeBridge.MPV_FORMAT_INT64)
 
@@ -398,6 +447,10 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                 pendingRequest?.let { req ->
                     pendingRequest = null
                     loadResolvedMedia(req)
+                } ?: run {
+                    if (hasLoadedCurrentFile && !(voConfigured && lastVideoWidth > 0 && lastVideoHeight > 0)) {
+                        scheduleNoVideoWatchdog(loadGeneration.get())
+                    }
                 }
             }
 
@@ -407,6 +460,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
             }
 
             override fun surfaceDestroyed(h: SurfaceHolder) {
+                if (this@MpvVideoEngine.surfaceView?.holder !== h) return
                 isSurfaceAttached = false
                 if (!initialized) return
                 MpvNativeBridge.setPropertyString("vo", "null")
@@ -459,6 +513,11 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         swRetryAttemptedForCurrentLoad = false
         watchdogExtendedForBuffering = false
         lastFallbackIndicatesDeviceUnsupported = false
+        voConfigured = false
+        lastVideoWidth = 0
+        lastVideoHeight = 0
+        noVideoRecoveryStage = 0
+        cancelNoVideoWatchdog()
         lastLoadedRequest = request
         pendingStartPositionMs = request.startPositionMs
         if (initialized && isSurfaceAttached) {
@@ -503,6 +562,82 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         startupWatchdogRunnable = null
     }
 
+    private fun scheduleNoVideoWatchdog(expectedGen: Long) {
+        cancelNoVideoWatchdog()
+        val runnable = Runnable {
+            noVideoWatchdogRunnable = null
+            if (!initialized || fallbackTriggeredForCurrentLoad || !isSurfaceAttached) return@Runnable
+            if (loadGeneration.get() != expectedGen) return@Runnable
+            val isPaused = MpvNativeBridge.getPropertyString("pause").let { it == "true" || it == "yes" }
+            val isBuffering = MpvNativeBridge.getPropertyString("paused-for-cache").let { it == "true" || it == "yes" }
+            if (isPaused || isBuffering) {
+                return@Runnable
+            }
+            val liveVoConfigured = MpvNativeBridge.getPropertyString("vo-configured").let { it == "true" || it == "yes" }
+            val liveW = MpvNativeBridge.getPropertyString("video-params/w")?.toIntOrNull() ?: 0
+            val liveH = MpvNativeBridge.getPropertyString("video-params/h")?.toIntOrNull() ?: 0
+            voConfigured = liveVoConfigured
+            if (liveW > 0) lastVideoWidth = liveW
+            if (liveH > 0) lastVideoHeight = liveH
+            if (liveVoConfigured && liveW > 0 && liveH > 0) {
+                return@Runnable
+            }
+            val trackListJson = MpvNativeBridge.getPropertyString("track-list")
+            if (!MpvNativeBridge.hasRealVideoTrack(trackListJson)) {
+                return@Runnable
+            }
+            val currentHwdec = MpvNativeBridge.getPropertyString("hwdec") ?: ""
+            when {
+                noVideoRecoveryStage == 0 &&
+                    (currentDecoderMode == DecoderMode.AUTO || currentDecoderMode == DecoderMode.HW) &&
+                    !hasActiveShaders &&
+                    currentHwdec != "mediacodec-copy" &&
+                    !swRetryAttemptedForCurrentLoad -> {
+                    noVideoRecoveryStage = 1
+                    android.util.Log.w("MpvEngine", "No video output after 3s — silently switching hwdec to mediacodec-copy")
+                    MpvNativeBridge.setPropertyString("hwdec", "mediacodec-copy")
+                    MpvNativeBridge.command("seek", "0", "relative+exact")
+                    scheduleNoVideoWatchdog(expectedGen)
+                }
+                noVideoRecoveryStage <= 1 && (activeVo != "gpu" || activeGpuApi != "opengl") -> {
+                    noVideoRecoveryStage = 2
+                    rendererDowngradedForSession = true
+                    if (configuredRendererMode == MpvRendererMode.AUTO) {
+                        PlayerPreferencesManager.setMpvOpenGlFallbackRequired(appContext, true)
+                    }
+                    android.util.Log.w("MpvEngine", "No video output after 3s — silently downgrading renderer to vo=gpu + opengl")
+                    activeVo = "gpu"
+                    activeGpuApi = "opengl"
+                    MpvNativeBridge.setPropertyString("vo", "null")
+                    MpvNativeBridge.setPropertyString("gpu-api", "opengl")
+                    MpvNativeBridge.setPropertyString("opengl-es", "yes")
+                    val rect = surfaceView?.holder?.surfaceFrame
+                    if (rect != null && rect.width() > 0 && rect.height() > 0) {
+                        MpvNativeBridge.setPropertyString("android-surface-size", "${rect.width()}x${rect.height()}")
+                    }
+                    if (isSurfaceAttached) {
+                        MpvNativeBridge.setPropertyString("vo", "gpu")
+                    }
+                    scheduleNoVideoWatchdog(expectedGen)
+                }
+                noVideoRecoveryStage <= 2 -> {
+                    noVideoRecoveryStage = 3
+                    trySoftwareDecodeFallbackOrTrigger("MPV no video output detected")
+                }
+                else -> {
+                    triggerFallbackOnce("MPV no video output after recovery ladder")
+                }
+            }
+        }
+        noVideoWatchdogRunnable = runnable
+        mainHandler.postDelayed(runnable, 3_000L)
+    }
+
+    private fun cancelNoVideoWatchdog() {
+        noVideoWatchdogRunnable?.let { mainHandler.removeCallbacks(it) }
+        noVideoWatchdogRunnable = null
+    }
+
     private fun trySoftwareDecodeFallbackOrTrigger(reason: String) {
         val req = lastLoadedRequest
         if (initialized &&
@@ -515,6 +650,10 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
             watchdogExtendedForBuffering = false
             pendingReplaceEndFile = hasLoadedCurrentFile
             hasLoadedCurrentFile = false
+            voConfigured = false
+            lastVideoWidth = 0
+            lastVideoHeight = 0
+            cancelNoVideoWatchdog()
             android.util.Log.w("MpvEngine", "MPV hardware/auto decode failed ($reason) — retrying with hwdec=no")
             MpvNativeBridge.setPropertyString("hwdec", "no")
             callback?.onSoftwareDecodeFallback(reason)
@@ -528,6 +667,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         if (fallbackTriggeredForCurrentLoad) return
         fallbackTriggeredForCurrentLoad = true
         cancelStartupWatchdog()
+        cancelNoVideoWatchdog()
         android.util.Log.w("MpvEngine", "Triggering Standard Engine fallback: $reason")
         callback?.onEngineFallbackRequired(reason)
     }
@@ -699,6 +839,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                     return
                 }
                 cancelStartupWatchdog()
+                cancelNoVideoWatchdog()
                 callback?.onPlaybackEnded()
             }
             else -> {
@@ -724,6 +865,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         loadGeneration.incrementAndGet()
         latestRequestedProxyUuid = null
         cancelStartupWatchdog()
+        cancelNoVideoWatchdog()
         pendingRequest = null
         pendingReplaceEndFile = hasLoadedCurrentFile
         hasLoadedCurrentFile = false
@@ -809,17 +951,13 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
     fun setRendererMode(mode: MpvRendererMode, hasVulkanHardware: Boolean) {
         configuredRendererMode = mode
         deviceHasVulkan = hasVulkanHardware
-        val forceOpenGl = mode == MpvRendererMode.AUTO &&
-            (rendererDowngradedForSession || PlayerPreferencesManager.isMpvOpenGlFallbackRequired(appContext))
         if (mode != MpvRendererMode.AUTO) {
             rendererDowngradedForSession = false
         }
-        val (vo, gpuApi) = when {
-            forceOpenGl -> "gpu" to "opengl"
-            mode == MpvRendererMode.AUTO -> if (hasVulkanHardware) "gpu-next" to "vulkan" else "gpu-next" to "opengl"
-            mode == MpvRendererMode.GPU_NEXT_VULKAN -> "gpu-next" to "vulkan"
-            mode == MpvRendererMode.GPU_NEXT_OPENGL -> "gpu-next" to "opengl"
-            else -> "gpu" to "opengl"
+        val (vo, gpuApi) = when (mode) {
+            MpvRendererMode.GPU_NEXT_VULKAN -> "gpu-next" to "vulkan"
+            MpvRendererMode.GPU_NEXT_OPENGL -> "gpu-next" to "opengl"
+            MpvRendererMode.AUTO, MpvRendererMode.GPU_OPENGL -> "gpu" to "opengl"
         }
         if (initialized && activeVo == vo && activeGpuApi == gpuApi) {
             return
@@ -1356,6 +1494,7 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
         abandonAudioFocus()
         detachSurface()
         cancelStartupWatchdog()
+        cancelNoVideoWatchdog()
         closeCurrentPfd()
         unregisterCurrentProxySession()
         synchronized(tempSubFiles) {

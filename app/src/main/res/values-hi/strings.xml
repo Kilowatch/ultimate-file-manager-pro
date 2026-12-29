@@ -1110,7 +1110,7 @@ Ultimate File Manager Pro आइकन
 वापस जाएँ
 </string>
     <string name="cd_new_folder">
-नया फ़ोल्डर
+नया फ़ोल्डर बनाएं
 </string>
     <string name="cd_view_toggle">
 दृश्य मोड टॉगल करें
@@ -20615,6 +20615,24 @@ KB/s में सीमा (0 = असीमित)
 </string>
     <string name="player_mpv_unavailable_fallback">
 इस डिवाइस पर एमपीवी प्रो इंजन अनुपलब्ध है - मानक इंजन का उपयोग करते हुए
+</string>
+    <string name="player_engine_mpv_unsupported">
+मानक इंजन - एमपीवी प्रो इस डिवाइस पर उपलब्ध नहीं है
+</string>
+    <string name="player_mpv_retest_title">
+एमपीवी प्रो इंजन का पुनः परीक्षण करें
+</string>
+    <string name="player_mpv_retest_desc">
+अनुकूलता कैश साफ़ करें और MPV समर्थन की पुनः जाँच करें
+</string>
+    <string name="player_mpv_retest_success">
+एमपीवी प्रो इंजन उपलब्ध और तैयार है
+</string>
+    <string name="player_mpv_retest_failed">
+एमपीवी प्रो इंजन जांच विफल: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+एमपीवी प्रो इंजन इस सत्र के लिए मानक इंजन का उपयोग करके (%1$s) प्रारंभ नहीं कर सका
 </string>
     <string name="player_mpv_only_badge">
 एमपीवी प्रो

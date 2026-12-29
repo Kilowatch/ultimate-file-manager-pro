@@ -1111,7 +1111,7 @@ Ikon file
 Kembali
 </string>
     <string name="cd_new_folder">
-Folder baru
+Buat folder baru
 </string>
     <string name="cd_view_toggle">
 Alihkan mode tampilan
@@ -20638,6 +20638,24 @@ Mesin Standar
 </string>
     <string name="player_mpv_unavailable_fallback">
 Mesin MPV Pro tidak tersedia di perangkat ini — menggunakan Mesin Standar
+</string>
+    <string name="player_engine_mpv_unsupported">
+Mesin Standar — MPV Pro tidak tersedia di perangkat ini
+</string>
+    <string name="player_mpv_retest_title">
+Uji ulang Mesin MPV Pro
+</string>
+    <string name="player_mpv_retest_desc">
+Hapus cache kompatibilitas dan periksa kembali dukungan MPV
+</string>
+    <string name="player_mpv_retest_success">
+Mesin MPV Pro telah tersedia dan siap
+</string>
+    <string name="player_mpv_retest_failed">
+Pemeriksaan Mesin MPV Pro gagal: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+MPV Pro Engine tidak dapat menginisialisasi (%1$s) — menggunakan Mesin Standar untuk sesi ini
 </string>
     <string name="player_mpv_only_badge">
 MPV Pro

@@ -1111,7 +1111,7 @@ Ultimate File Manager Pro アイコン
 戻る
 </string>
     <string name="cd_new_folder">
-新しいフォルダー
+新しいフォルダーを作成する
 </string>
     <string name="cd_view_toggle">
 表示モードの切り替え
@@ -20639,6 +20639,24 @@ MPV プロ エンジン (libmpv + libass)
 </string>
     <string name="player_mpv_unavailable_fallback">
 MPV Pro エンジンはこのデバイスでは利用できません — 標準エンジンを使用
+</string>
+    <string name="player_engine_mpv_unsupported">
+標準エンジン - このデバイスでは MPV Pro を利用できません
+</string>
+    <string name="player_mpv_retest_title">
+MPV Pro エンジンを再テストする
+</string>
+    <string name="player_mpv_retest_desc">
+互換性キャッシュをクリアし、MPV サポートを再確認します
+</string>
+    <string name="player_mpv_retest_success">
+MPV Pro Engine が利用可能になり、準備が整いました
+</string>
+    <string name="player_mpv_retest_failed">
+MPV Pro エンジンのチェックに失敗しました: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+MPV Pro エンジンを初期化できませんでした (%1$s) — このセッションでは標準エンジンを使用します
 </string>
     <string name="player_mpv_only_badge">
 MPV プロ

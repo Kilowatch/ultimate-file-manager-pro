@@ -1079,7 +1079,7 @@ Bestandspictogram
 Ga terug
 </string>
     <string name="cd_new_folder">
-Nieuwe map
+Maak een nieuwe map
 </string>
     <string name="cd_view_toggle">
 Schakel de weergavemodus in
@@ -20332,6 +20332,24 @@ Standaard motor
 </string>
     <string name="player_mpv_unavailable_fallback">
 MPV Pro Engine niet beschikbaar op dit apparaat — met behulp van Standard Engine
+</string>
+    <string name="player_engine_mpv_unsupported">
+Standaardengine: MPV Pro is niet beschikbaar op dit apparaat
+</string>
+    <string name="player_mpv_retest_title">
+Test de MPV Pro-motor opnieuw
+</string>
+    <string name="player_mpv_retest_desc">
+Wis de compatibiliteitscache en controleer de MPV-ondersteuning opnieuw
+</string>
+    <string name="player_mpv_retest_success">
+MPV Pro Engine is beschikbaar en klaar
+</string>
+    <string name="player_mpv_retest_failed">
+MPV Pro Engine-controle mislukt: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+MPV Pro Engine kon niet initialiseren (%1$s) — gebruik van Standard Engine voor deze sessie
 </string>
     <string name="player_mpv_only_badge">
 MPV Pro

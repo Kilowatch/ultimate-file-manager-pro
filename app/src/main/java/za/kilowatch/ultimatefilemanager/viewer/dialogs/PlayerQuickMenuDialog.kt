@@ -1,6 +1,7 @@
 package za.kilowatch.ultimatefilemanager.viewer.dialogs
 
 import android.widget.LinearLayout
+import android.widget.Toast
 import za.kilowatch.ultimatefilemanager.R
 import za.kilowatch.ultimatefilemanager.viewer.engine.AspectMode
 import za.kilowatch.ultimatefilemanager.viewer.engine.DecoderMode
@@ -58,18 +59,34 @@ class PlayerQuickMenuDialog : BasePlayerPanelDialog() {
     }
 
     override fun buildContent(container: LinearLayout, footer: LinearLayout) {
-        // 1. Engine Switcher (only shown on devices where MPV Pro is supported)
-        if (isMpvAvailable) {
-            addSectionHeader(container, getString(R.string.player_section_engine))
-            val engines = listOf(
-                getString(R.string.player_engine_mpv_pro) to (activeEngine == VideoEngineType.MPV_PRO),
-                getString(R.string.player_engine_standard) to (activeEngine == VideoEngineType.STANDARD)
-            )
-            addChipRow(container, engines) { idx ->
-                val target = if (idx == 0) VideoEngineType.MPV_PRO else VideoEngineType.STANDARD
-                if (target != activeEngine) {
-                    listener?.onSwitchEngine(target)
-                    dismiss()
+        // 1. Engine Switcher (always visible; MPV Pro chip dimmed with toast when unavailable)
+        addSectionHeader(container, getString(R.string.player_section_engine))
+        val engines = listOf(
+            getString(R.string.player_engine_mpv_pro) to (isMpvAvailable && activeEngine == VideoEngineType.MPV_PRO),
+            getString(R.string.player_engine_standard) to (!isMpvAvailable || activeEngine == VideoEngineType.STANDARD)
+        )
+        val engineChips = addChipRow(container, engines) { idx ->
+            if (idx == 0 && !isMpvAvailable) {
+                Toast.makeText(
+                    requireContext(),
+                    getString(R.string.player_engine_mpv_unsupported),
+                    Toast.LENGTH_LONG
+                ).show()
+                return@addChipRow
+            }
+            val target = if (idx == 0) VideoEngineType.MPV_PRO else VideoEngineType.STANDARD
+            if (target != activeEngine) {
+                listener?.onSwitchEngine(target)
+                dismiss()
+            }
+        }
+        if (!isMpvAvailable) {
+            engineChips.firstOrNull()?.let { mpvChip ->
+                mpvChip.alpha = if (mpvChip.hasFocus()) 1.0f else 0.45f
+                val baseListener = mpvChip.onFocusChangeListener
+                mpvChip.setOnFocusChangeListener { v, hasFocus ->
+                    v.alpha = if (hasFocus) 1.0f else 0.45f
+                    baseListener?.onFocusChange(v, hasFocus)
                 }
             }
         }

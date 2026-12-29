@@ -4482,22 +4482,34 @@ class UFMPlayerActivity : AppCompatActivity() {
                 activateMpvEngineForTrack(trackInfo, overrideStartMs = null)
             } else {
                 mpvProbeJob = lifecycleScope.launch(Dispatchers.IO) {
-                    val supported = MpvNativeBridge.probeDeviceSupport()
+                    val probe = MpvNativeBridge.probeDeviceSupportDetailed()
                     withContext(Dispatchers.Main) {
                         if (isFinishing || isDestroyed || currentTrackInfo?.path != trackInfo.path) return@withContext
-                        if (supported) {
-                            PlayerPreferencesManager.setMpvDeviceSupport(
-                                this@UFMPlayerActivity,
-                                PlayerPreferencesManager.MPV_SUPPORT_SUPPORTED
-                            )
-                            activateMpvEngineForTrack(trackInfo, overrideStartMs = null)
-                        } else {
-                            PlayerPreferencesManager.setMpvDeviceSupport(
-                                this@UFMPlayerActivity,
-                                PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
-                            )
-                            playbackService?.externalVideoEngineActive = false
-                            activateStandardEngineForTrack(trackInfo)
+                        when (probe.status) {
+                            MpvNativeBridge.ProbeStatus.SUPPORTED -> {
+                                PlayerPreferencesManager.setMpvDeviceSupport(
+                                    this@UFMPlayerActivity,
+                                    PlayerPreferencesManager.MPV_SUPPORT_SUPPORTED
+                                )
+                                activateMpvEngineForTrack(trackInfo, overrideStartMs = null)
+                            }
+                            MpvNativeBridge.ProbeStatus.UNSUPPORTED_LINK_ERROR -> {
+                                PlayerPreferencesManager.setMpvDeviceSupport(
+                                    this@UFMPlayerActivity,
+                                    PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+                                )
+                                playbackService?.externalVideoEngineActive = false
+                                activateStandardEngineForTrack(trackInfo)
+                            }
+                            MpvNativeBridge.ProbeStatus.TRANSIENT_FAILURE -> {
+                                android.util.Log.w(
+                                    "UFMPlayerActivity",
+                                    "MPV probe transient failure (${probe.reason}) — using Standard Engine for this session"
+                                )
+                                PlayerPreferencesManager.setMpvSessionFallback(true, probe.reason)
+                                playbackService?.externalVideoEngineActive = false
+                                activateStandardEngineForTrack(trackInfo)
+                            }
                         }
                     }
                 }
@@ -4652,27 +4664,51 @@ class UFMPlayerActivity : AppCompatActivity() {
                 Toast.makeText(this, getString(R.string.player_mpv_unavailable_fallback), Toast.LENGTH_LONG).show()
                 return
             }
-            if (!PlayerPreferencesManager.isMpvVerifiedSupported(this)) {
+            if (!PlayerPreferencesManager.isMpvVerifiedSupported(this) ||
+                PlayerPreferencesManager.isMpvSessionFallbackActive()
+            ) {
                 // User explicitly selected MPV Pro — probe device support on demand (zero extra streams).
                 // Current video keeps playing uninterrupted on Standard while probing.
                 mpvProbeJob = lifecycleScope.launch(Dispatchers.IO) {
-                    val supported = MpvNativeBridge.probeDeviceSupport()
+                    val probe = MpvNativeBridge.probeDeviceSupportDetailed()
                     withContext(Dispatchers.Main) {
                         if (isFinishing || isDestroyed || currentTrackInfo?.path != track.path) return@withContext
                         if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) return@withContext
-                        if (!supported) {
-                            PlayerPreferencesManager.setMpvDeviceSupport(
-                                this@UFMPlayerActivity,
-                                PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
-                            )
-                            Toast.makeText(
-                                this@UFMPlayerActivity,
-                                getString(R.string.player_mpv_unavailable_fallback),
-                                Toast.LENGTH_LONG
-                            ).show()
-                            return@withContext
+                        when (probe.status) {
+                            MpvNativeBridge.ProbeStatus.SUPPORTED -> {
+                                PlayerPreferencesManager.setMpvDeviceSupport(
+                                    this@UFMPlayerActivity,
+                                    PlayerPreferencesManager.MPV_SUPPORT_SUPPORTED
+                                )
+                                performEngineSwitch(track, VideoEngineType.MPV_PRO)
+                            }
+                            MpvNativeBridge.ProbeStatus.UNSUPPORTED_LINK_ERROR -> {
+                                PlayerPreferencesManager.setMpvDeviceSupport(
+                                    this@UFMPlayerActivity,
+                                    PlayerPreferencesManager.MPV_SUPPORT_UNSUPPORTED
+                                )
+                                Toast.makeText(
+                                    this@UFMPlayerActivity,
+                                    getString(R.string.player_mpv_unavailable_fallback),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            MpvNativeBridge.ProbeStatus.TRANSIENT_FAILURE -> {
+                                android.util.Log.w(
+                                    "UFMPlayerActivity",
+                                    "MPV mid-playback probe transient failure (${probe.reason})"
+                                )
+                                PlayerPreferencesManager.setMpvSessionFallback(true, probe.reason)
+                                Toast.makeText(
+                                    this@UFMPlayerActivity,
+                                    getString(
+                                        R.string.player_mpv_transient_fallback,
+                                        MpvNativeBridge.sanitizeReasonForUi(probe.reason)
+                                    ),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
                         }
-                        performEngineSwitch(track, VideoEngineType.MPV_PRO)
                     }
                 }
                 return
@@ -4829,8 +4865,7 @@ class UFMPlayerActivity : AppCompatActivity() {
             if (isFinishing || isDestroyed) return
             if (activeEngineType != VideoEngineType.MPV_PRO) return
             android.util.Log.e("UFMPlayerActivity", "MPV Pro Engine fallback triggered: $reason")
-            val isDeviceUnsupported = mpvEngine?.lastFallbackIndicatesDeviceUnsupported == true ||
-                !MpvNativeBridge.isAvailable()
+            val isDeviceUnsupported = MpvNativeBridge.lastLoadFailureWasLinkError
             if (isDeviceUnsupported) {
                 PlayerPreferencesManager.setMpvDeviceSupport(
                     this@UFMPlayerActivity,

@@ -1111,7 +1111,7 @@ Ultimate File Manager Pro 아이콘
 뒤로 가기
 </string>
     <string name="cd_new_folder">
-새 폴더
+새 폴더 만들기
 </string>
     <string name="cd_view_toggle">
 보기 모드 전환
@@ -20638,6 +20638,24 @@ MPV Pro 엔진(libmpv + libass)
 </string>
     <string name="player_mpv_unavailable_fallback">
 이 장치에서는 MPV Pro 엔진을 사용할 수 없습니다 — 표준 엔진 사용
+</string>
+    <string name="player_engine_mpv_unsupported">
+표준 엔진 — 이 장치에서는 MPV Pro를 사용할 수 없습니다.
+</string>
+    <string name="player_mpv_retest_title">
+MPV Pro 엔진 다시 테스트
+</string>
+    <string name="player_mpv_retest_desc">
+호환성 캐시를 지우고 MPV 지원을 다시 확인하세요.
+</string>
+    <string name="player_mpv_retest_success">
+MPV Pro 엔진을 사용할 수 있으며 준비됨
+</string>
+    <string name="player_mpv_retest_failed">
+MPV Pro 엔진 확인 실패: %1$s
+</string>
+    <string name="player_mpv_transient_fallback">
+MPV Pro 엔진을 초기화할 수 없습니다(%1$s) - 이 세션에 표준 엔진을 사용합니다.
 </string>
     <string name="player_mpv_only_badge">
 MPV 프로
