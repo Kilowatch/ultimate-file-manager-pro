@@ -557,6 +557,9 @@ libass 0.17.5 (libass/libass) — draagbare ASS/SSA ondertitel renderer. (ISC)
 FFmpeg 8.1.2 (ffmpeg.org) — bibliotheken voor het decoderen en thumbnailen van multimedia gebouwd met --disable-gpl --disable-nonfree. (LGPL-2.1-of hoger)
 </item>
         <item>
+dav1d 1.6.0 (code.videolan.org/videolan/dav1d) - AV1-softwarevideodecoder statisch gekoppeld aan FFmpeg libavcodec (AV1 gedekt door AOM Patent License 1.0). (BSD-2-clausule)
+</item>
+        <item>
 libplacebo 7.351.0 (videolan/libplacebo) — GPU-videorendering en shader-bibliotheek statisch gekoppeld aan libmpv. (LGPL-2.1-of hoger)
 </item>
         <item>
@@ -692,7 +695,7 @@ ExoPlayer / Media3 (androidx.media3) — geavanceerde mediaspeler voor robuuste 
 Microsoft Authentication Library (MSAL) — verwerkt de OneDrive API-authenticatie native. (MIT)
 </item>
         <item>
-OkHttp (com.squareup.okhttp3) – robuuste HTTP- en HTTP/2-client voor netwerkverzoeken voor cloudopslag. (Apache-2.0)
+OkHttp (com.squareup.okhttp3) — robuuste HTTP- en HTTP/2-client voor netwerkverzoeken voor cloudopslag. (Apache-2.0)
 </item>
         <item>
 Gson (com.google.code.gson) - JSON-verwerkingsbibliotheek gebruikt voor integratie van cloudopslag. (Apache-2.0)

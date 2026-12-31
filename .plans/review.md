@@ -1,27 +1,32 @@
-# Code Review: Comprehensive Documentation Overhaul (`README.md`, `FEATURES.md`, Companion READMEs)
+# Code Review: MPV Pro Software AV1 Decoding (`libdav1d` 1.6.0) & Instant Unplayable-Codec Fallback
 
 ## Summary
-Reviewed all 4 modified/created Markdown files (`README.md`, `FEATURES.md`, `UFM-Windows/README.md`, `UFM-Linux/README.md`) against `spec.md`, `plan.md`, `clarifications.md`, and exact source-code invariants (`FileViewerRouter.kt`, `ToolCatalog.kt`, `RCloneProviderData.kt`, `app/build.gradle.kts`). Overall quality is high: all 15 functional areas are thoroughly covered in `FEATURES.md`, all 6 `<details>` blocks are balanced, and 100% of TOC anchors and relative file links pass automated validation. Three small accuracy/consistency items were identified in `README.md` and fixed immediately (pre-approved per `tasks.md` `T011`).
+Reviewed all created and modified files across Track A (`scripts/build_ffmpeg.sh`, rebuilt `arm64-v8a` & `armeabi-v7a` FFmpeg `.so` binaries), Track B (`MpvCodecFailureDetector.kt`, `MpvVideoEngine.kt`, `MpvCodecFailureDetectorTest.kt`), and Track C (`THIRD_PARTY_NOTICES.md`, `licenses_manual.json`, `LicensesActivity.kt`, `strings_policy.xml`, `URL/UFMTerms.html`, `WEBSITE/UFM/UFMTerms.html`, `README.md`, `size.md`, `FEATURES_TECHNICAL.md`). Overall architecture, legal compliance, ELF verification gates, and plain-JUnit test isolation are strong; two Major lifecycle/race guards in `MpvVideoEngine.kt` and one Suggestion in `MpvCodecFailureDetector.kt` were identified and applied immediately.
 
 ## Findings
 
 ### 🔴 Critical
-None.
+- None.
 
 ### 🟠 Major
-None.
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvVideoEngine.kt:341-349`** — Stale `onLog` callback race across rapid track switches: `mpvListener.onLog` posts `triggerFallbackOnce(...)` onto `mainHandler` without capturing/verifying `loadGeneration`. If the user skips from an unplayable Video A to a valid Video B before the posted lambda executes, Video A's log error could falsely trigger Standard Engine fallback on Video B. — *Fix applied: capture `val gen = loadGeneration.get()` before `mainHandler.post` and guard `if (!initialized || fallbackTriggeredForCurrentLoad || gen != loadGeneration.get()) return@post`.*
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvVideoEngine.kt:163-171`** — False fallback when video track is intentionally disabled (`vid == "no"`): In background-audio mode or when the user disables the video track, `hasRealVideoTrack` is `true` while `video-codec` is legitimately blank. — *Fix applied: read `val vid = MpvNativeBridge.getPropertyString("vid")` and pass `videoTrackEnabled = !vid.equals("no", ignoreCase = true)` to `MpvCodecFailureDetector.isLoadedVideoTrackMissingDecoder(...)`.*
 
 ### 🟡 Minor
-- **[README.md:93]** The 40-Tool Offline Suite bullet lists the 4 Tools Hub Utilities as `(Smart Sort, Batch Rename, Checksums, Document Scanner / Notepad)`, whereas `ToolCatalog.kt` (`allTools`) actually surfaces **Document Scanner, GIF Creator (Photos), Storage Analyzer, and Private Vault** as the 4 Utilities (Smart Sort, Batch Rename, Checksums, and Notepad are standalone UFM features outside the 40-tool catalog). — *Fixed: Updated bullet to list the exact 4 Utilities from `ToolCatalog.kt`.*
-- **[README.md:94]** States `Plays 40 video and 41 audio formats`, whereas `FileViewerRouter.VIDEO_EXTENSIONS` contains **41 video formats** (matching `FEATURES.md`). — *Fixed: Updated to `41 video and 41 audio formats`.*
+- None.
 
 ### 🔵 Suggestions
-- **[README.md:214]** Linux Companion table's Zero-Conf Discovery row omits `(port 8086)` while the Windows Companion table right above it includes `(port 8086)`. — *Fixed: Harmonized both rows to include `(port 8086)`.*
+- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvCodecFailureDetector.kt:59-64`** — Add `videoTrackEnabled: Boolean = true` parameter to `isLoadedVideoTrackMissingDecoder(...)` and add unit test coverage in `MpvCodecFailureDetectorTest.kt` for `videoTrackEnabled = false` (`vid=no`). — *Applied.*
 
 ## Checklist Coverage
-- **Markdown Anchors & Relative Links:** Clean (`0` broken anchors, `0` broken file/image paths across all 4 files).
-- **Source-Code Truthfulness:** Clean after applying the 2 Minor fixes above (`41` video, `41` audio, `27` RAW, `40` tools, `7` RClone providers, `18` languages, accurate 3-flavour matrix).
-- **Scope & Hygiene:** Clean (documentation-only; zero edits to Kotlin/C++/Rust/XML/Gradle/`SECURITY.md`).
+- **Kotlin Correctness:** Clean (zero `!!`, null-safe, pure-Kotlin `object` with zero Android imports).
+- **Coroutines & Flow:** N/A (no coroutines touched).
+- **XML Views, Layouts & UFMStandard:** N/A (no UI layouts modified).
+- **Android Lifecycle & Architecture:** 2 Major race/state guards found in `MpvVideoEngine.kt` and fixed.
+- **Performance:** Clean (static `libdav1d.a` with full ARM NEON assembly; zero per-frame allocations).
+- **UFM Conventions, Flavours & R8:** Clean (no R8 keep rules added, `strings_policy.xml` synced across all 18 locales via `translate_strings.py verify`, zero `foss` resource overrides affected, zero `libdav1d.so` collision with `avif-coder`, `0x4000` 16 KB alignment + zero `TEXTREL` verified).
+- **Tests:** Clean (plain JUnit 4 without `android.util.Log`; `MpvCodecFailureDetectorTest` expanded with `vid=no` case).
+- **Security Check Gate:** Clean (no secrets/credentials, no network/WebView/Intent surface added, pinned upstream release archives, zero `TEXTREL`, strict LGPL-2.1-or-later + BSD-2-Clause compliance).
 
 ## Verdict
-**Approve** — all Minor and Suggestion findings have been applied and verified.
+**Approve** — all Major findings and Suggestions have been applied.

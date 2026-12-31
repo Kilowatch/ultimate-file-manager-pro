@@ -557,6 +557,9 @@ libass 0.17.5 (libass/libass) — penyaji subtitle ASS/SSA portabel. (ISC)
 FFmpeg 8.1.2 (ffmpeg.org) — pustaka decoding dan thumbnail multimedia yang dibuat dengan --disable-gpl --disable-nonfree. (LGPL-2.1-atau-lebih baru)
 </item>
         <item>
+dav1d 1.6.0 (code.videolan.org/videolan/dav1d) — Decoder video perangkat lunak AV1 terhubung secara statis ke FFmpeg libavcodec (AV1 dilindungi oleh AOM Patent License 1.0). (Klausul BSD-2)
+</item>
+        <item>
 libplacebo 7.351.0 (videolan/libplacebo) — Render video GPU dan pustaka shader terhubung secara statis ke libmpv. (LGPL-2.1-atau-lebih baru)
 </item>
         <item>
@@ -662,7 +665,7 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — pustaka animasi untuk merender ani
 Balloon (com.github.skydoves:balloon) v1.7.6 — tooltip Android ringan dan pustaka penunjuk arah yang digunakan untuk panduan UI interaktif. (Apache-2.0)
 </item>
         <item>
-BlurView (com.github.Dimezis:BlurView) v4.0.0 — pustaka blur latar belakang dengan akselerasi perangkat keras real-time yang digunakan untuk floating bar kaca buram. (Apache-2.0)
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — pustaka blur latar belakang yang dipercepat perangkat keras secara real-time yang digunakan untuk floating bar kaca buram. (Apache-2.0)
 </item>
         <item>
 Ktor (io.ktor) — kerangka web ringan yang digunakan untuk memberi daya pada Server File lokal. (Apache-2.0)
@@ -671,7 +674,7 @@ Ktor (io.ktor) — kerangka web ringan yang digunakan untuk memberi daya pada Se
 PDFBox-Android (com.tom-roush:pdfbox-android) — perpustakaan untuk merender dan melihat dokumen PDF secara asli. (Apache-2.0)
 </item>
         <item>
-Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) — mesin OCR pada perangkat offline untuk PDF yang dapat dicari dan ekstraksi teks gambar. (Apache-2.0)
+Tesseract4Android 4.9.0 (cz.adaptech.tesseract4android) — mesin OCR offline pada perangkat untuk PDF yang dapat dicari dan ekstraksi teks gambar. (Apache-2.0)
 </item>
         <item>
 ONNX Runtime Android 1.20.0 (com.microsoft.onnxruntime) &amp; U2-Net-P — inferensi saraf pada perangkat offline untuk penghapusan latar belakang gambar. (MIT/Apache-2.0)
@@ -707,7 +710,7 @@ ZXing (com.google.zxing:core) — perpustakaan pemrosesan gambar kode batang. (A
 gifencoder (com.squareup:gifencoder) — pustaka pengkodean Java GIF murni untuk membuat file GIF animasi dari gambar yang dipilih. (Apache-2.0)
 </item>
         <item>
-AndroidX ExifInterface (androidx.exifinterface:exifinterface) — perpustakaan untuk membaca, menulis, dan menghapus metadata EXIF ​​dan GPS dalam format gambar JPEG, PNG, WebP, HEIF, dan DNG. (Apache-2.0)
+AndroidX ExifInterface (androidx.exifinterface:exifinterface) — pustaka untuk membaca, menulis, dan menghapus metadata EXIF ​​dan GPS dalam format gambar JPEG, PNG, WebP, HEIF, dan DNG. (Apache-2.0)
 </item>
         <item>
 AndroidX HeifWriter (androidx.heifwriter:heifwriter) — pustaka untuk menyandikan gambar yang diedit ke format HEIF/HEIC pada perangkat Android 9+ yang didukung. (Apache-2.0)
@@ -716,7 +719,7 @@ AndroidX HeifWriter (androidx.heifwriter:heifwriter) — pustaka untuk menyandik
 Amazon Appstore SDK — memproses pembelian tip dalam aplikasi opsional di perangkat Amazon. (Hak milik)
 </item>
         <item>
-jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — perpustakaan penandaan audio untuk membaca dan mengedit metadata dan sampul dalam format MP3, FLAC, M4A, OGG, OPUS, WAV, dan WMA. (LGPL-3.0 / LGPL-2.1)
+jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — perpustakaan penandaan audio untuk membaca dan mengedit metadata dan sampul seni dalam format MP3, FLAC, M4A, OGG, OPUS, WAV, dan WMA. (LGPL-3.0 / LGPL-2.1)
 </item>
         <item>
 AndroidX WebKit (androidx.webkit) — pustaka yang menyediakan WebViewAssetLoader untuk rendering file SVG/SVGZ animasi SMIL yang aman dan hanya lokal di UFM Media Player tanpa akses jaringan eksternal atau kerentanan skema file. (Apache-2.0)

@@ -557,6 +557,9 @@ libass 0.17.5 (libass/libass) — taşınabilir ASS/SSA altyazı oluşturucu. (I
 FFmpeg 8.1.2 (ffmpeg.org) — --disable-gpl --disable-nonfree ile oluşturulmuş multimedya kod çözme ve küçük resim oluşturma kitaplıkları. (LGPL-2.1-veya üzeri)
 </item>
         <item>
+dav1d 1.6.0 (code.videolan.org/videolan/dav1d) — FFmpeg libavcodec\'e (AV1, AOM Patent Lisansı 1.0 kapsamındadır) statik olarak bağlanan AV1 yazılım video kod çözücüsü. (BSD-2-Madde)
+</item>
+        <item>
 libplacebo 7.351.0 (videolan/libplacebo) — libmpv\'ye statik olarak bağlanan GPU video oluşturma ve gölgelendirici kitaplığı. (LGPL-2.1-veya üzeri)
 </item>
         <item>
@@ -620,7 +623,7 @@ Concrypt Android (org.conscrypt:conscrypt-android) — Yerel Kablosuz Hata Ayık
 libsu (com.github.topjohnwu.libsu) — eksiksiz Android su kabuğu ve kök hizmet çözümü. (Apache-2.0)
 </item>
         <item>
-Apache MINA SSHD (org.apache.sshd) — güvenli ağ paylaşım erişimi için kapsamlı SSHD çekirdeği, SFTP ve SCP istemci kitaplığı. (Apache-2.0)
+Apache MINA SSHD (org.apache.sshd) — güvenli ağ paylaşımı erişimi için kapsamlı SSHD çekirdeği, SFTP ve SCP istemci kitaplığı. (Apache-2.0)
 </item>
         <item>
 Java için EdDSA (net.i2p.crypto:eddsa) — Ed25519 SSH anahtarları için EdDSA\'nın (Edwards eğrisi Dijital İmza Algoritması) uygulanması. (CC0-1.0)
@@ -662,7 +665,7 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — Adobe After Effects animasyonları
 Balon (com.github.skydoves:balloon) v1.7.6 — Etkileşimli kullanıcı arayüzü kılavuzları için kullanılan hafif Android araç ipucu ve yön işaretçisi kitaplığı. (Apache-2.0)
 </item>
         <item>
-BlurView (com.github.Dimezis:BlurView) v4.0.0 — real-time hardware-accelerated backdrop blur library used for frosted glass floating bars. (Apache-2.0)
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — buzlu cam kayan çubuklar için kullanılan gerçek zamanlı donanım hızlandırmalı arka plan bulanıklaştırma kitaplığı. (Apache-2.0)
 </item>
         <item>
 Ktor (io.ktor) — yerel Dosya Sunucusuna güç sağlamak için kullanılan hafif web çerçevesi. (Apache-2.0)

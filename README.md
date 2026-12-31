@@ -178,7 +178,7 @@ Instead of a barebones file explorer that offloads file operations to external c
 | ☁️ **Go Cloud & SMB2/3 Engine** (`libgojni.so`) | **98.40 MB** *(All 4 ABIs)* | **24.50 MB** | Go runtime, Rclone cloud backends & native SMB2/3 transfers |
 | 📥 **BitTorrent 2.0 Engine** (`libtorrent4j.so`) | **59.31 MB** *(All 4 ABIs)* | **15.11 MB** | Native C++ `libtorrent` engine with zero-seeding compliance |
 | 🖼️ **AVIF / AV1 Image Decoders** (`libaom`, `libdav1d`, `libcoder`, `libheif`) | **41.75 MB** *(All 4 ABIs)* | **8.60 MB** | Offline AVIF, AV1 & HEIF image decoding |
-| 🎬 **FFmpeg 8.1.2 Media Engine** (`libavcodec`, `libavfilter`, `libavformat`, `libswscale`, `libavutil`) | **38.93 MB** *(ARM64 + ARMv7)* | **20.46 MB** | Offline Video/Audio Tools (Trim, Join, Crop, Rotate, Speed, GIF, Convert) & thumbnails |
+| 🎬 **FFmpeg 8.1.2 + `dav1d` 1.6.0 Media Engine** (`libavcodec`, `libavfilter`, `libavformat`, `libswscale`, `libavutil`) | **40.43 MB** *(ARM64 + ARMv7)* | **21.11 MB** | Offline Video/Audio Tools, thumbnails & MPV Pro software AV1 decoding (`libdav1d`) |
 | 🌈 **JPEG XL & HEVC Image Decoders** (`libjxl`, `libjxlcoder`, `libx265`, `libde265`, `libbrotlienc`, `libjxl_cms`, `libjxl_threads`) | **33.00 MB** *(All 4 ABIs)* | **7.81 MB** | Offline JPEG XL (`.jxl`) & HEVC/HEIC image decoding |
 | 🔍 **Tesseract 5 & Leptonica OCR** (`libtesseract.so`, `libleptonica.so`) | **25.71 MB** *(All 4 ABIs)* | **6.71 MB** | Offline optical character recognition for Image OCR & Searchable PDFs |
 | ▶️ **Built-in `mpv` Video Player** (`libmpv.so`) | **16.25 MB** *(ARM64 + ARMv7)* | **9.41 MB** | Hardware/software video playback with HDR & Anime4K shader support |
@@ -414,4 +414,4 @@ Support project development, ask questions, or connect with the community:
 
 Ultimate File Manager Pro is licensed under the **GNU General Public License v3.0**. See the [LICENSE](LICENSE) file for complete details.
 
-For bundled native media, graphics, and network libraries (including `libmpv`, `libass`, `FFmpeg`, `libplacebo`, `FreeType`, `FriBidi`, `HarfBuzz`, `shaderc`, `fast_float`, `LibRaw`, and `libnfs`), exact build scripts, and local patches, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+For bundled native media, graphics, and network libraries (including `libmpv`, `libass`, `FFmpeg`, `dav1d`, `libplacebo`, `FreeType`, `FriBidi`, `HarfBuzz`, `shaderc`, `fast_float`, `LibRaw`, and `libnfs`), exact build scripts, and local patches, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

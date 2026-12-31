@@ -557,6 +557,9 @@ libass 0.17.5 (libass/libass) — عارض الترجمة ASS/SSA المحمول
 FFmpeg 8.1.2 (ffmpeg.org) — مكتبات فك تشفير الوسائط المتعددة والصور المصغرة المبنية باستخدام --disable-gpl --disable-nonfree. (LGPL-2.1 أو الأحدث)
 </item>
         <item>
+dav1d 1.6.0 (code.videolan.org/videolan/dav1d) — وحدة فك ترميز فيديو برنامج AV1 مرتبطة بشكل ثابت بـ FFmpeg libavcodec (AV1 مغطى بترخيص براءة اختراع AOM 1.0). (BSD-2-بند)
+</item>
+        <item>
 libplacebo 7.351.0 (videolan/libplacebo) — عرض فيديو GPU ومكتبة التظليل مرتبطة بشكل ثابت بـ libmpv. (LGPL-2.1 أو الأحدث)
 </item>
         <item>
@@ -602,13 +605,13 @@ zip4j (net.lingala.zip4j) — مكتبة ZIP متقدمة للأرشيفات ا�
 Apache Commons Compress — مكتبة لقراءة وكتابة تنسيقات الأرشيف المختلفة (7z، وzip، وtar، وما إلى ذلك). (أباتشي-2.0)
 </item>
         <item>
-XZ لـ Java (org.tukaani.xz) — تنفيذ ضغط XZ وLZMA. (المجال العام)
+XZ لـ Java (org.tukaani.xz) - تنفيذ ضغط XZ وLZMA. (المجال العام)
 </item>
         <item>
 zstd-jni (com.github.luben:zstd-jni) - روابط JNI لمكتبة الضغط والاستخراج Zstandard. (BSD-2-بند)
 </item>
         <item>
-rardecode (github.com/nwaples/rardecode/v2) — مكتبة إلغاء الضغط Pure-Go RAR4/RAR5. (BSD-2-بند)
+rardecode (github.com/nwaples/rardecode/v2) - مكتبة إلغاء الضغط Pure-Go RAR4/RAR5. (BSD-2-بند)
 </item>
         <item>
 libadb-android (com.github.MuntashirAkon) - مكتبة Android Debug Bridge التي تتيح اتصالات آمنة للأجهزة التي تدعم ADB للوصول إلى shell عن بعد والاقتران القائم على الشهادات. (أباتشي-2.0)
@@ -662,7 +665,7 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — مكتبة الرسوم المتح
 Balloon (com.github.skydoves:balloon) v1.7.6 - تلميح أدوات Android خفيف الوزن ومكتبة مؤشر الاتجاه المستخدمة لأدلة واجهة المستخدم التفاعلية. (أباتشي-2.0)
 </item>
         <item>
-BlurView (com.github.Dimezis:BlurView) v4.0.0 - مكتبة تمويه الخلفية المسرّعة بالأجهزة في الوقت الفعلي تُستخدم في الأشرطة العائمة المصنوعة من الزجاج المصنفر. (أباتشي-2.0)
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — مكتبة تمويه الخلفية المسرَّعة بالأجهزة في الوقت الفعلي تُستخدم في الأشرطة العائمة المصنوعة من الزجاج المصنفر. (أباتشي-2.0)
 </item>
         <item>
 Ktor (io.ktor) — إطار عمل ويب خفيف الوزن يُستخدم لتشغيل خادم الملفات المحلي. (أباتشي-2.0)
@@ -710,7 +713,7 @@ gifencoder (com.squareup:gifencoder) — مكتبة تشفير Java GIF خالص
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — مكتبة لقراءة البيانات الوصفية لـ EXIF ​​وGPS وكتابتها وتجريدها عبر تنسيقات الصور JPEG وPNG وWebP وHEIF وDNG. (أباتشي-2.0)
 </item>
         <item>
-AndroidX HeifWriter (androidx.heifwriter:heifwriter) — مكتبة لتشفير الصور المحررة إلى تنسيق HEIF/HEIC على الأجهزة المدعومة التي تعمل بنظام التشغيل Android 9+. (أباتشي-2.0)
+AndroidX HeifWriter (androidx.heifwriter:heifwriter) — مكتبة لتشفير الصور المحررة إلى تنسيق HEIF/HEIC على الأجهزة المدعومة التي تعمل بنظام Android 9+. (أباتشي-2.0)
 </item>
         <item>
 Amazon Appstore SDK - يعالج عمليات شراء النصائح الاختيارية داخل التطبيق على أجهزة Amazon. (الملكية)
@@ -731,7 +734,7 @@ libmpv 0.41.0 (mpv-player/mpv) — محرك تشغيل فيديو أصلي عا�
 libass 0.17.5 (libass/libass) — عارض ترجمة محمول بنمط ASS/SSA مع خط مدمج ودعم الترجمة المزدوجة. (مركز الدراسات الدولي)
 </item>
         <item>
-FFmpeg 8.1.2 (ffmpeg.org) — إطار عمل LGPL للوسائط المتعددة لدمج الصوت/الفيديو، وفك التشفير، وأدوات البث المساعدة. (LGPL-2.1 أو الأحدث)
+FFmpeg 8.1.2 (ffmpeg.org) — إطار عمل الوسائط المتعددة LGPL لدمج الصوت/الفيديو، وفك التشفير، وأدوات البث المساعدة. (LGPL-2.1 أو الأحدث)
 </item>
         <item>
 libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) - عرض الفيديو المسرع بواسطة وحدة معالجة الرسومات، ورسم خرائط نغمات HDR، وخط التظليل المخصص الذي يستخدمه libmpv. (LGPL-2.1 أو الأحدث)

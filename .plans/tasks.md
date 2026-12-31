@@ -1,43 +1,57 @@
-# Task List: Comprehensive Documentation Overhaul (`README.md` Update + In-Depth `FEATURES.md`)
+# Task List: MPV Pro Software AV1 Decoding (`libdav1d` 1.6.0) & Instant Unplayable-Codec Fallback
 
 **References:** `.plans/spec.md`, `.plans/plan.md`, `.plans/clarifications.md`  
-**Target Version Baseline:** `2.3.9` (documentation-only; no version bump, no code/resource edits)
+**Target Version Baseline:** `2.3.9` (no version bump during `/implement`)
 
 ---
 
 ## Setup
-- [x] [T001] [P] Inspect `UFM-Windows/README.md` and `UFM-Linux/README.md` exact line targets so Track A edits are surgical and preserve existing formatting
+- [x] [T001] [P] Update `app/src/main/res/values/strings_policy.xml` (lines 220–228 and 279–287) to add `dav1d 1.6.0 (BSD-2-Clause)` alongside FFmpeg/libmpv/libplacebo, and clean any modified array keys from `values-*/strings_policy.xml` per the String Updates & Translation Cleanup rule — priority so translation sync can launch immediately in parallel.
+- [x] [T002] [P] Run `python -u translate_strings.py verify` to sync translations across all 18 locales (launch immediately after `T001`, in parallel with remaining tracks; verify completion before final git commit).
+
+---
+
+## Foundation
+- [x] [T003] [P] Update `scripts/build_ffmpeg.sh` to pin `DAV1D_VERSION="1.6.0"`, auto-detect NDK prebuilt toolchain (`linux-x86_64` / `windows-x86_64`), self-bootstrap `meson 1.7.2` + `ninja 1.12.1`, cross-compile static `libdav1d.a` (`--default-library=static`, `-fPIC`, `-Denable_asm=true`, `-Dbitdepths="['8','16']"`, tools/tests/examples/docs disabled) per ABI (`arm64-v8a`, `armeabi-v7a`, API 26), strip `-lpthread` from `dav1d.pc`, enable `--enable-libdav1d --enable-decoder=libdav1d` with `--disable-gpl --disable-nonfree` and `-Wl,--exclude-libs,libdav1d.a`, and add automated post-build ELF checks (`0x4000` 16 KB alignment on `arm64-v8a`, zero `TEXTREL` on both ABIs, zero global `dav1d_*` exports in `libavcodec.so`, `av_jni_set_java_vm` intact).
 
 ---
 
 ## Feature Implementation
 
-### Track A — Root `README.md` & Companion READMEs
-> **Owned files:** `README.md`, `UFM-Windows/README.md`, `UFM-Linux/README.md`
+### Track A — Native FFmpeg 8.1.2 + Static `libdav1d` 1.6.0 Build
+> **Owned files:** `scripts/build_ffmpeg.sh`, `app/src/main/jniLibs/{arm64-v8a,armeabi-v7a}/lib{avcodec,avdevice,avfilter,avformat,avutil,swresample,swscale}.so`, `app/src/main/cpp/ffmpeg_include/**`
 
-- [x] [T002] [P] Update `README.md` TOC, Overview, and `## ✨ Features` section — replace the 6-bullet stub with a concise, scannable pillar summary (10–12 pillars covering Dual-Pane/Browsing, 40-Tool Offline Suite, Dual-Engine Media Player, Images/PDF/Office/Archives, Networking/Cloud/Sync/Servers, Download Manager, Security/Vault, Elevated Access/System Integration, Customization/Accessibility/18 Languages, Desktop Companions) with prominent links to `FEATURES.md`, and remove the stale screenshot HTML comment at line 102
-- [x] [T003] [P] Fix `README.md` factual discrepancies — upgrade `## ⚖️ FOSS Edition vs. Store Edition` to an accurate 3-column matrix (**FOSS** vs. **Google Play** vs. **Amazon Appstore**: no Crashlytics SDK in any flavour, Google Play opt-in Firebase Analytics only, Amazon zero Firebase/GMS, local opt-in `CrashReportManager`, accurate Google Drive/OneDrive/Dropbox/Box/Open Cloud/RClone/Billing/Rating/FOSS Updater rows); update Windows & Linux Companion tables with **Remote TV Download Manager**, **18 Languages**, Windows **Multi-NIC Subnet UDP Broadcast (port 8086)** discovery, Linux `--tag v2.3.9`, and experimental **FreeBSD** source-build note
-- [x] [T004] Sync minor outdated details in `UFM-Windows/README.md` (17 → 18 languages with Polish, add Remote TV Download Manager, verify UDP subnet broadcast discovery) and `UFM-Linux/README.md` (`--tag v2.1.8` → `--tag v2.3.9`, ensure Remote TV Download Manager and 18 languages are listed)
+- [x] [T004] [P] Run `scripts/build_ffmpeg.sh` in WSL 1 Ubuntu (with 180s heartbeat) to build and install the refreshed 7 FFmpeg 8.1.2 `.so` binaries for both `arm64-v8a` and `armeabi-v7a`, confirming all automated ELF verification gates pass (`0x4000` alignment on `arm64-v8a`, zero `TEXTREL` on both ABIs, zero global `dav1d_*` dynamic exports, `libdav1d` compiled in, `av_jni_set_java_vm` intact, and zero rebuild of `libmpv.so`/`libass.so`).
 
-### Track B — New Root-Level `FEATURES.md` (15 Functional Areas)
-> **Owned files:** `FEATURES.md`
+### Track B — MPV Defense-in-Depth Instant Fallback, Position Preservation & Unit Tests
+> **Owned files:** `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvCodecFailureDetector.kt`, `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvVideoEngine.kt`, `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvCodecFailureDetectorTest.kt`
 
-- [x] [T005] [P] Create `FEATURES.md` header, cross-links (`README.md`, `CHANGELOG.md`, `size.md`, `THIRD_PARTY_NOTICES.md`, companion READMEs), Platform & Store Flavour availability legend, OS API / ABI notes, and clickable GitHub-slugged Table of Contents for all 15 functional areas
-- [x] [T006] Author `FEATURES.md` Areas 1–3: (1) File Browsing, Navigation & Workspace Modes, (2) Core File Operations, Transfers, Integrity & Organization, and (3) Search, Storage Indexing & Storage Cleaners
-- [x] [T007] Author `FEATURES.md` Areas 4–6: (4) Video Playback (`libmpv` Pro + ExoPlayer, 40 formats in collapsible `<details>`, shaders, subtitles, PiP, Twin Window) & all 7 Offline Video Tools, (5) Audio Playback (41 formats in `<details>`, lyrics/CD+G, Music Tagger) & all 7 Offline Audio Tools, and (6) Images (universal formats + 27 Camera RAWs in `<details>`, non-destructive editor, Media Gallery, Slideshow, Mobile Swipe Cleaner) & all 8 Offline Image Tools + GIF Creator
-- [x] [T008] Author `FEATURES.md` Areas 7–9: (7) PDF Viewer & all 14 Offline PDF Tools, (8) Office Documents, E-Books, Text/Code Editor (30+ languages in `<details>`), Multi-Format Archive Manager (incl. RAR5 & ZSTD) & First-Page Document Thumbnails, and (9) Unified Tools Hub (master 40-tool catalog in `<details>`) & Productivity Suite (Smart Bookmark Hub, Notepad, Document Scanner)
-- [x] [T009] Author `FEATURES.md` Areas 10–12: (10) Local Networking (SMB2/3, SFTP/SCP, FTP/FTPS, WebDAV, NFSv2–4, DLNA), Cloud Storage (S3, WebDAV, exact 7 built-in RClone providers, Store OAuth clouds) & Basic/Advanced/Instant Sync, (11) Built-in File & Media Servers (FTP, SFTP, DLNA Server & DMR, HTTPS Web Remote Manage), Pairing, Premium Share, TV Remote (Bluetooth HID & ADB) & ADB Terminal, and (12) Download Manager (Multi-Segment HTTP/HTTPS, Zero-Seeding BitTorrent 2.0, Smart Link Router, Remote TV Download Manager, Force Recheck, Checksums)
-- [x] [T010] Author `FEATURES.md` Areas 13–15: (13) Security, Privacy, Encryption (Vault, `.ufmenc`, App Lock, Protected Files, Conscrypt TLS 1.3 / TOFU) & Exact 3-Flavour Matrix, (14) Elevated Access (Built-in Wireless ADB, Porter, Shizuku, Shevery, Root), SAF `UfmDocumentsProvider`, Pickers, Favorite Notification Badges, Widgets & Quick Settings Tiles, and (15) UI/UX (3 Mobile UI Styles, 15 Themes, Colorblind Mode, Icons/Tiles, Onboarding, Encrypted Backup/Auto-Backup, Native Android TV 488 layouts, 18 Languages in `<details>`) & Windows/Linux Desktop Companions
+- [x] [T005] Create `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvCodecFailureDetector.kt` (pure Kotlin, zero `android.util.Log` imports) implementing `isUnrecoverableVideoDecoderError(prefix, level, text)` and `isLoadedVideoTrackMissingDecoder(hasRealVideoTrack, videoCodec)`.
+- [x] [T006] Update `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvVideoEngine.kt`:
+  1. Hook `MpvCodecFailureDetector.isUnrecoverableVideoDecoderError` into `mpvListener.onLog` (guarded by `hasRealVideoTrack`) to call `triggerFallbackOnce(...)` immediately on definitive missing-video-decoder errors.
+  2. Hook `MpvCodecFailureDetector.isLoadedVideoTrackMissingDecoder` into `MPV_EVENT_FILE_LOADED` to fast-fallback if a real video track has no initialized `video-codec`.
+  3. Preserve `pendingStartPositionMs = cachedPositionMs` inside `trySoftwareDecodeFallbackOrTrigger` before reloading `lastLoadedRequest`.
+- [x] [T007] Create `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvCodecFailureDetectorTest.kt` covering real SM-A346E AV1 hwaccel-only stub logs, missing VVC decoder logs, recoverable `*_mediacodec` HW-only errors, non-video/audio/subtitle negative cases, and `isLoadedVideoTrackMissingDecoder` cases; verify tests fail on unguarded defect before confirming green pass.
+
+### Track C — Legal, Licensing & Documentation Compliance
+> **Owned files:** `THIRD_PARTY_NOTICES.md`, `app/src/main/res/raw/licenses_manual.json`, `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/policy/LicensesActivity.kt`, `URL/UFMTerms.html`, `WEBSITE/UFM/UFMTerms.html`, `README.md`, `size.md`, `FEATURES_TECHNICAL.md`
+
+- [x] [T008] Update `THIRD_PARTY_NOTICES.md` to add `dav1d` (`1.6.0`, `BSD-2-Clause` + AOM Patent License 1.0, `Static inside libavcodec.so`, VideoLAN tag URL) and update the FFmpeg 8.1.2 corresponding-source entry to list `+ static libdav1d 1.6.0` and `--enable-libdav1d`.
+- [x] [T009] Update `app/src/main/res/raw/licenses_manual.json` and `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/policy/LicensesActivity.kt` (`loadLibraries()` guard and `staticFallback()`) to include `dav1d (libdav1d)` `1.6.0` (`BSD-2-Clause`).
+- [x] [T010] Update `URL/UFMTerms.html` and `WEBSITE/UFM/UFMTerms.html` to include `dav1d` `1.6.0` (`BSD-2-Clause`) alongside FFmpeg/libmpv/libplacebo.
+- [x] [T011] Update `README.md`, `size.md`, and `FEATURES_TECHNICAL.md` with the post-rebuild `libavcodec.so` binary sizes, `dav1d` notice list entry, static-vs-`avif-coder` `libdav1d` clarification, and MPV Pro software AV1 decoding note.
 
 ---
 
 ## Code Review
-- [x] [T011] [P] Run `/review` (producing `.plans/review.md`) and apply all findings — Critical, Major, Minor, and Suggestions (all changes including suggestions are pre-approved; do not pause for approval)
+- [x] [T012] [P] Run `/review` (producing `.plans/review.md`) and apply all findings — Critical, Major, Minor, and Suggestions (all changes including suggestions are pre-approved; do not pause for approval).
 
 ---
 
 ## Polish & Testing
-- [x] [T012] [P] Run automated Python Markdown validation script to verify every `#anchor` TOC link (GitHub heading-slug match) and every relative file/image link across `README.md`, `FEATURES.md`, `UFM-Windows/README.md`, and `UFM-Linux/README.md`, plus verify all source-code counts (40 tools, 7 RClone providers, 40 video / 41 audio / 27 RAW extensions, 18 languages, 15 Mobile / 4 TV themes, 3-flavour flags)
-- [x] [T013] Update `CHANGELOG.md` with a single batched documentation entry under `## [2.3.9]` (no version bump) covering the `README.md` overhaul, new `FEATURES.md`, companion README sync, and `/tasks` skill update; verify `SECURITY.md` and `app/build.gradle.kts` are untouched via `git status`
-- [x] [T014] Stage all feature documentation and planning changes (excluding any unrelated dirty submodules or untracked scratch files) and make a git commit
-- [x] [T015] Run `/reddit` (producing `.plans/reddit-post.md`) — pre-approved; do not pause for approval
+- [x] [T013] Run unit tests (`./gradlew testMobileGoogleDebugUnitTest`) and verify all `MpvCodecFailureDetectorTest` and existing MPV/player tests pass.
+- [x] [T014] [P] Build mobile Google debug APK (`./gradlew assembleMobileGoogleDebug`) and verify zero `libdav1d.so` native library merge conflicts with `avif-coder`.
+- [x] [T015] Deploy `mobileGoogleDebug` to the attached phone (`SM-A346E`, `RZCW600MY9J`), clear `adb logcat -c`, and verify both VP9 (`c2.mtk.vp9.decoder`) and AV1 (`libdav1d` inside MPV Pro Engine, zero Standard Engine fallback) playback plus **Settings → Legal → Open Source Licenses** displaying `dav1d (libdav1d) 1.6.0 — BSD-2-Clause`.
+- [x] [T016] Update `CHANGELOG.md` with a single batched entry under `## [2.3.9]` (no version bump) and confirm `T002` translation verification has completed cleanly.
+- [x] [T017] Stage all feature changes (excluding any unrelated dirty submodules) and make a git commit.
+- [ ] [T018] Run `/reddit` (producing `.plans/reddit-post.md`) — pre-approved; do not pause for approval.

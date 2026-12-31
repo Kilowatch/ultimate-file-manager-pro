@@ -283,6 +283,9 @@ libass 0.17.5 (libass/libass) — przenośny renderer napisów ASS/SSA. (ISC)
 FFmpeg 8.1.2 (ffmpeg.org) — biblioteki dekodowania multimediów i miniatur zbudowane za pomocą --disable-gpl --disable-nonfree. (LGPL-2.1 lub nowszy)
 </item>
         <item>
+dav1d 1.6.0 (code.videolan.org/videolan/dav1d) — programowy dekoder wideo AV1 statycznie połączony z libavcodec FFmpeg (AV1 objęty licencją patentową AOM 1.0). (klauzula BSD-2)
+</item>
+        <item>
 libplacebo 7.351.0 (videolan/libplacebo) — biblioteka renderowania wideo na GPU i biblioteka shaderów statycznie połączona z libmpv. (LGPL-2.1 lub nowszy)
 </item>
         <item>
@@ -313,7 +316,7 @@ Apache POI — biblioteka przetwarzania dokumentów do przeglądania plików biu
 Firebase Analytics — platforma analityczna Google, która pomaga nam zrozumieć sposób korzystania z aplikacji. (Apache-2.0)
 </item>
         <item>
-Biblioteki AndroidX (w tym Leanback dla Android TV) — komponenty Google Jetpack do nowoczesnego programowania na Androidzie. (Apache-2.0)
+Biblioteki AndroidX (w tym Leanback dla Android TV) — komponenty Google Jetpack do tworzenia nowoczesnych systemów Android. (Apache-2.0)
 </item>
         <item>
 Material Design Components — biblioteka interfejsu użytkownika Google zapewniająca przejrzysty i spójny interfejs. (Apache-2.0)
@@ -454,7 +457,7 @@ libtorrent4j (org.libtorrent4j) — opakowanie Java i Kotlin JNI wokół libtorr
 libmpv 0.41.0 (mpv-player/mpv) — wysokowydajny natywny silnik odtwarzania wideo obsługujący dekodowanie sprzętowe/programowe, mapowanie tonów HDR, usuwanie pasm, rozdziały i niestandardowe shadery GLSL. (LGPL-2.1 lub nowszy)
 </item>
         <item>
-libass 0.17.5 (libass/libass) — przenośny renderer napisów w stylu ASS/SSA z osadzoną czcionką i obsługą podwójnych napisów. (ISC)
+libass 0.17.5 (libass/libass) — przenośny moduł renderowania napisów w stylu ASS/SSA z osadzoną czcionką i obsługą podwójnych napisów. (ISC)
 </item>
         <item>
 FFmpeg 8.1.2 (ffmpeg.org) — multimedialna platforma LGPL do demultipleksowania, dekodowania i przesyłania strumieniowego audio/wideo. (LGPL-2.1 lub nowszy)
@@ -463,7 +466,7 @@ FFmpeg 8.1.2 (ffmpeg.org) — multimedialna platforma LGPL do demultipleksowania
 libplacebo 7.351.0 (code.videolan.org/videolan/libplacebo) — renderowanie wideo przyspieszane przez GPU, mapowanie tonów HDR i niestandardowy potok shaderów używany przez libmpv. (LGPL-2.1 lub nowszy)
 </item>
         <item>
-FreeType 2.13.3 (freetype.org) — silnik renderujący czcionki używany przez libass do osadzonych czcionek napisów. (FTL/GPL-2.0)
+FreeType 2.13.3 (freetype.org) — silnik renderowania czcionek używany przez libass do osadzonych czcionek napisów. (FTL/GPL-2.0)
 </item>
         <item>
 FriBidi 1.0.16 (github.com/fribidi/fribidi) — implementacja algorytmu dwukierunkowego Unicode używana przez libass dla napisów RTL. (LGPL-2.1 lub nowszy)

@@ -557,6 +557,9 @@ libass 0.17.5 (libass/libass) — renderizador de subtítulos ASS/SSA portátil.
 FFmpeg 8.1.2 (ffmpeg.org): bibliotecas de miniaturas y decodificación multimedia creadas con --disable-gpl --disable-nonfree. (LGPL-2.1 o posterior)
 </item>
         <item>
+dav1d 1.6.0 (code.videolan.org/videolan/dav1d): decodificador de vídeo del software AV1 vinculado estáticamente a FFmpeg libavcodec (AV1 cubierto por la licencia de patente AOM 1.0). (BSD-2-Cláusula)
+</item>
+        <item>
 libplacebo 7.351.0 (videolan/libplacebo): renderización de vídeo GPU y biblioteca de sombreadores vinculados estáticamente a libmpv. (LGPL-2.1 o posterior)
 </item>
         <item>
@@ -590,7 +593,7 @@ Firebase Analytics: la plataforma de análisis de Google que nos ayuda a compren
 Bibliotecas AndroidX (incluido Leanback para Android TV): componentes Jetpack de Google para el desarrollo moderno de Android. (Apache-2.0)
 </item>
         <item>
-Componentes de Material Design: biblioteca de interfaz de usuario de Google para una interfaz limpia y consistente. (Apache-2.0)
+Componentes de Material Design: biblioteca de interfaz de usuario de Google para una interfaz limpia y coherente. (Apache-2.0)
 </item>
         <item>
 Biblioteca de persistencia de habitaciones: capa de abstracción SQLite para indexación de metadatos locales. (Apache-2.0)

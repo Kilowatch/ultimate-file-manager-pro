@@ -1,120 +1,177 @@
-# Implementation Plan: Comprehensive Documentation Overhaul (`README.md` Update + In-Depth `FEATURES.md`)
+# Implementation Plan: MPV Pro Software AV1 Decoding (`libdav1d` 1.6.0) & Instant Unplayable-Codec Fallback
 
 **Spec Reference:** `.plans/spec.md`  
-**Target Version Baseline:** `2.3.9` (`appVersionCode = 340` Mobile / `341` TV)
+**Target Version Baseline:** `2.3.9` (`appVersionCode = 340` Mobile / `341` TV — no version bump)
 
 ---
 
 ## Goals
 
-Deliver a 100% codebase-verified, two-tier documentation suite for **Ultimate File Manager Pro (UFM)**:
-1. Upgrade `README.md` from a 6-bullet feature stub into an accurate, high-impact, scannable repository landing page with all audited factual discrepancies fixed and direct links to `FEATURES.md`.
-2. Create a new root-level `FEATURES.md` exhaustively documenting **every functionality** across **15 functional areas** (Android Mobile, Android TV / Fire TV, Windows Companion, Linux Companion) with explicit Platform and Store Flavour (`FOSS` / `Google Play` / `Amazon`) availability.
-3. Verify every Markdown relative link and GitHub TOC anchor programmatically, and record a single batched documentation entry under `## [2.3.9]` in `CHANGELOG.md` (no version bump).
+1. **Native Software AV1 in MPV Pro Engine:** Cross-compile VideoLAN **`dav1d` 1.6.0** ("Concorde", BSD-2-Clause, AOM Patent License 1.0) statically (`libdav1d.a`) into UFM's dynamically-linked **FFmpeg 8.1.2** (`libavcodec.so`) for `arm64-v8a` and `armeabi-v7a`, with full ARM NEON assembly and 8-bit SDR + 10-bit HDR support, so AV1 videos play directly inside MPV on devices without hardware AV1 decoding (such as the Samsung Galaxy A34 5G / SM-A346E).
+2. **Zero Packaging/ABI Collisions & Zero `libmpv.so` Rebuild:** Isolate all `dav1d_*` symbols inside `libavcodec.so` (`-Wl,--exclude-libs,libdav1d.a`) to prevent any conflict with `avif-coder`'s bundled shared `libdav1d.so`, while keeping `SONAME=libavcodec.so` and `LIBAVCODEC_62` ABI intact so `libmpv.so` and `libass.so` require zero rebuild.
+3. **Defense-in-Depth Instant Unplayable-Codec Fallback & Position Preservation:** Add a pure-Kotlin `MpvCodecFailureDetector` hooked into `MpvVideoEngine.kt` (`onLog` and `MPV_EVENT_FILE_LOADED`) so any future unsupported video codec falls back to Standard Engine immediately (0s vs. 9–12s black screen), and fix `trySoftwareDecodeFallbackOrTrigger` to preserve `cachedPositionMs` across SW retry reloads.
+4. **100% Legal & Store-Flavour Compliance (FOSS / Google Play / Amazon):** Keep FFmpeg strictly LGPL-2.1-or-later (`--disable-gpl --disable-nonfree`), enforce 16 KB (`0x4000`) ELF alignment on `arm64-v8a` and zero `TEXTREL` on both ABIs, and update all legal/license notices (`THIRD_PARTY_NOTICES.md`, `licenses_manual.json`, `LicensesActivity.kt`, `strings_policy.xml`, `URL/UFMTerms.html`, `WEBSITE/UFM/UFMTerms.html`, `README.md`, `size.md`, `CHANGELOG.md`).
 
 ---
 
 ## Architecture Overview
 
-### Two-Tier Documentation Strategy
-- **`README.md` (Landing Page / Executive Overview):** Stays concise (~440–480 lines). Preserves all currently accurate sections (Download Releases, APK Architecture Guide, App Size & Storage Footprint, Build Commands, AI Usage & QA, Community, License), upgrades `## ✨ Features` into a clean pillar summary with a prominent callout to [`FEATURES.md`](FEATURES.md), and corrects all 4 audited discrepancies.
-- **`FEATURES.md` (Complete Technical & User Reference):** Root-level companion document structured into **15 logical functional areas** using consistent Markdown hierarchy, scannable tables (40-tool catalog, format lists, protocol matrices, 3-flavour matrix, 18 languages), and a standardized availability badge legend:
-  - Platforms: `Mobile`, `Android TV`, `Mobile-only`, `TV-only`, `Windows`, `Linux`
-  - Store Flavours: `All Flavours` (FOSS + Google Play + Amazon), `Google Play & Amazon`, `Google Play only`, `FOSS only`
+```
+Video Stream (AV1 / VP9 / H.264 / HEVC / Future Codec)
+        │
+        ▼
+┌──────────────────────────────────────────────────────────┐
+│ MpvVideoEngine (libmpv 0.41.0, dynamically linked)       │
+│  1. Tries HW MediaCodec (e.g. av1_mediacodec)            │
+│     ├─ HW decoder present ──► Plays in HW                │
+│     └─ No HW AV1 decoder  ──► Falls back to libavcodec   │
+│                               │                          │
+│                               ▼                          │
+│                     libavcodec.so (FFmpeg 8.1.2, LGPL)   │
+│                     ├─ Static libdav1d.a (1.6.0, BSD-2)  │
+│                     │  (symbols hidden via --exclude-libs│
+│                     │   no clash with avif-coder's .so)  │
+│                     └─ Decodes 8-bit & 10-bit AV1 on CPU │
+│                                                          │
+│  2. Defense-in-depth (unsupported future codec, e.g. VVC)│
+│     ├─ MpvCodecFailureDetector (onLog)                   │
+│     ├─ MPV_EVENT_FILE_LOADED (real video + blank codec)  │
+│     └─ Immediate triggerFallbackOnce() ─► Media3/Exo     │
+└──────────────────────────────────────────────────────────┘
+```
 
-### Non-Overlapping Parallel Execution Tracks
-For `/tasks` and `/implement`, work partitions cleanly with zero file conflicts:
-- **Track A (`README.md`, `UFM-Windows/README.md`, `UFM-Linux/README.md`)**: All edits to root `README.md` plus syncing minor stale details in both companion READMEs.
-- **Track B (`FEATURES.md`)**: Full creation of `FEATURES.md` covering Areas 1–15, using collapsible `<details>` blocks for long format/extension tables and lengthy catalogs.
-- **Track C (Verification & `CHANGELOG.md`)**: Automated TOC anchor & relative link validation across `README.md` and `FEATURES.md`, truthfulness verification against source counts, and batched `CHANGELOG.md` entry under `## [2.3.9]`.
+### Key Architectural Decisions
+- **Static `libdav1d.a` inside `libavcodec.so` (NOT shared `libdav1d.so`):** `app/build.gradle.kts:475` (`implementation(libs.avif.coder)`) already bundles a shared `libdav1d.so` across all 4 ABIs. Static linking with `-Wl,--exclude-libs,libdav1d.a` eliminates duplicate native library merge failures and symbol clashes, requires zero changes to `MpvNativeBridge.kt` / `CMakeLists.txt` / `build.gradle.kts`, and remains 100% compliant with LGPLv2.1 §6 (BSD-2-Clause inside dynamically-linked LGPL `libavcodec.so`).
+- **`dav1d` 1.6.0 over 1.5.1:** Verified latest stable VideoLAN release (`1.6.0`, "Concorde") brings lock-free task scheduling, 6–17% lower peak memory usage, and updated AArch64 NEON assembly.
+- **No `libmpv.so` / `libass.so` rebuild:** Verified via `llvm-readelf -d/-V` that `libmpv.so` links unversioned `libavcodec.so` (`LIBAVCODEC_62`) and queries FFmpeg decoders dynamically via `av_codec_iterate` / `avcodec_find_decoder`. All 7 FFmpeg `.so` libs from the same 8.1.2 build will be committed together to keep internal `avpriv_*` symbols synchronized.
+- **WSL 1 Ubuntu + Windows NDK 28.2.13676358:** Confirmed on this machine (`/mnt/c/Users/Nibiru/AppData/Local/Android/Sdk/ndk/28.2.13676358`). `build_ffmpeg.sh` will self-bootstrap `meson 1.7.2` + `ninja 1.12.1` (reusing `scripts/build_mpv_android.sh:75-97`), use Clang/GAS for ARM `.S` assembly (`-Denable_asm=true`, no `nasm` needed), and auto-detect either `linux-x86_64` or `windows-x86_64` NDK toolchains.
+- **Pure-Kotlin `MpvCodecFailureDetector`:** Free of `android.util.Log` so it runs cleanly under plain JUnit (`testMobileGoogleDebugUnitTest`) without Robolectric or `isReturnDefaultValues`.
 
 ---
 
 ## Files to Create
 
-### `FEATURES.md` — Exhaustive Area-by-Area Functionality Reference
-- **What:** Root-level Markdown reference covering every single feature in UFM v2.3.9 across Android Mobile, Android TV / Fire TV, Windows Companion, and Linux Companion.
-- **Key details (exact section architecture):**
-  - **Header, Cross-Links & Availability Legend:** Links to `README.md`, `CHANGELOG.md`, `size.md`, `THIRD_PARTY_NOTICES.md`, `UFM-Windows/README.md`, `UFM-Linux/README.md`; Platform & Flavour legend; OS API & ABI notes (`API 28+` for `libtorrent4j` & Bluetooth HID, `API 30+` for Built-in Wireless ADB, `API 31+` for Material You & Glassmorphism blur, `API 37` Local Network Permission; `arm64-v8a` + `armeabi-v7a` for native `libmpv`/`FFmpeg`/`libass`/`libmp3lame`/`RNNoise`).
-  - **Table of Contents:** Clickable GitHub-slugged links to all 15 sections.
-  - **Section 1 — File Browsing, Navigation & Workspace Modes:** Standalone, Tabbed Browser (`Mobile-only`), Dual-Pane Twin Window (10%–90% split, cross-pane Copy/Move/Compare, embedded video player), Flat View, 4 Main Menu View Modes (Modern Categorized with 9 sections, Classic List, Classic Grid, `Mobile-only` Custom Canvas Bento Dashboard with 6 card types / 3 frame styles / 5 wallpaper sources / undo-redo / privacy-redacted `.ufmcanvas` presets), Custom Tiles, Quick Access (Floating Bottom Dock & Edge Swipe Drawer), 7 Browser View Modes, Natural Sorting, Multi-Facet Filtering, AES-256-GCM Encrypted Per-Folder Overrides, Storage Usage Bars, Hardware Keyboard & Vim Mode (22 bindings).
-  - **Section 2 — Core File Operations, Transfers, Integrity & Organization:** 10-Slot Multi-Clipboard, Transfer Engine & Pre-flight Safeguards (FAT32 >4 GB block, conflict resolution, retries, foreground `TransferService`, sparse files), Unified Background Tasks Queue (12 task types, Attention/Active/Paused/History, Vault redaction), Single-Pass Checksums (`CRC32`, `MD5`, `SHA-1`, `SHA-256`, `SHA-512`) & Manifests + Cross-Pane File Compare, Batch Rename (pattern tokens, find/replace, live diff, conflict checks) & EXIF Photo Renamer, Rich File Properties (APK/XAPK AXML & signing cert viewer, POSIX/SELinux/symlinks, audio & FFmpeg stream details), File Tags (bi-directional EXIF `XPKeywords`), Safe USB/SD Eject (`Os.sync`, open-FD drain, `sm unmount`), Multi-Backend Recycle Bin & Per-Folder Delete Rules, Smart Sort (4 modes, local/SAF/network, presets, Undo, widget), App Manager & Debloater.
-  - **Section 3 — Search, Storage Indexing & Storage Cleaners:** SQLite + FTS4 Local Storage Indexer (incremental updates, live `FileObserver` + `MediaStore` watchers, manual "Index Now" / "Refresh Index"), Global Search Query DSL (`size>`, `size<`, `ext:`, `*.ext`, `type:`, `date:Nd`, `folder:`), Storage Analyzer (categories, top 50 folders, top 200 files, old >180d, junk, incomplete downloads, app usage, recommendations), Duplicate Finder (3 methods: Size+Name, Content Hash, offline 64-bit dHash Perceptual Image Similarity; retention policies), Empty Folder Cleaner (`EMPTY`, `NOMEDIA_ONLY`, `NESTED_EMPTY`, symlink-safe), Folder Large Files Finder.
-  - **Section 4 — Video Playback & Video Tools (7 Offline Tools):** Dual-Engine Architecture (`libmpv` 0.41.0 Pro + `libass` 0.17.5 + FFmpeg 8.1.2 vs. Media3 ExoPlayer Standard with progressive recovery ladder & auto-heal), all 40 video extensions, HW/SW decoding (`AUTO`/`HW`/`HW+`/`SW`), Renderers (`gpu-next` Vulkan/OpenGL, `vo=gpu` OpenGL ES), Quality Profiles (`FAST`/`BALANCED`/`HIGH`), Motion Interpolation, HDR-to-SDR Tone Mapping (5 modes), Debanding, Picture Tuning, Anime4K v4 (7 bundled shaders, 3 presets) & custom `.glsl`/`.hook` Shader Manager, `mpv.conf` editor, Subtitles (`libass`, dual subtitles, 11 formats, full style customizer), A/V Delay Sync (`±10,000 ms`), Aspect/Zoom/Pan (`1.0x–4.0x`), Speed (`0.25x–4.0x`) & Mobile Hold-for-Speed Ruler, Touch Gestures, A-B Loop, Frame Step, Lossless PNG Screenshots, Chapters, Sleep Timer, 21-Action Controls Customizer, PiP & Background Audio, Mobile Mini-Player, Playback History & Resume (100 entries, Vault privacy guard), Twin Window Side-by-Side Dual Player, Video Thumbnail Timestamp, + **Table of all 7 Offline Video Tools** (`Trim`, `Join`, `Crop`, `Rotate`, `Remove Sound`, `Change Speed`, `Video to GIF`).
-  - **Section 5 — Audio Playback, Lyrics, Music Tagger & Audio Tools (7 Offline Tools):** All 41 audio extensions (Standard, Cinema/Surround, Audiophile/Lossless, MIDI/Trackers), Foreground `UFMPlaybackService` (Media3 `MediaSession`, Queue, audio focus, headset disconnect), Audio Tuning (Volume Boost 100–200%, 5-band EQ with 6 presets, Pitch Correction), Synchronized Lyrics (`.lrc`, ID3/Vorbis) & CD+G Karaoke (`.cdg`), Mobile Music Tagger (JAudioTagger, 13 fields, batch edit, auto-number, filename↔tag, MusicBrainz diff lookup, Apple Music/Deezer/Cover Art Archive cover aggregator), + **Table of all 7 Offline Audio Tools** (`Video to MP3`, `Cut Audio`, `Convert Audio` [MP3 LAME/M4A AAC/WAV/FLAC/OGG], `Join Audio`, `Remove Silence`, `Speed & Pitch`, `Voice Cleaner` [RNNoise neural AI]).
-  - **Section 6 — Images, Media Gallery, Slideshow, Swipe Cleaner & Image Tools (8 Offline Tools + GIF Creator):** Universal Image Format table (Common/Animated, AVIF/AV1, HEIC/HEIF, JXL, HDR/EXR, SVG/SVGZ incl. SMIL animated, Design/3D, and all **27 Camera RAW formats** via 3-tier pipeline + LibRaw 0.22.3), Zero-Flash Image Viewer & Non-Destructive Editor (draw, crop, text, rotate, undo), Media Gallery (All Local Storages, Items/Albums, Edit Mode), Slideshow (mixed image+video, network streaming, auto-advance), Mobile **Swipe Cleaner Mode** (4-way Tinder triage, Protected Files guard, Grid/List Review screen), + **Table of all 8 Offline Image Tools + GIF Creator** (`Compress to Exact Size`, `Resize`, `Remove Background` [ONNX U²-Net-P], `Convert Format`, `Copy Text OCR` [Tesseract 5], `Scan QR/Barcodes` [ZXing + 90° fallback], `Photo Collage` [2–9 photos, 20+ templates], `Remove Location / EXIF Suite`, `GIF Creator`).
-  - **Section 7 — PDF Viewer & PDF Tools (14 Offline Tools):** Built-in `PdfRenderer` PDF Viewer (0.25×–8.0× zoom, password-protected PDF support) + **Table of all 14 Offline PDF Tools** (`Edit/Fill & Sign`, `Images to PDF`, `Merge`, `Split`, `Lock/Unlock` 256-bit AES, `PDF to Word`, `Word to PDF`, `PDF to Images`, `Searchable OCR PDF`, `Watermark`, `Crop Margins`, `Remove Blank Pages`, `Extract Images`, `Markdown to PDF`).
-  - **Section 8 — Office Documents, E-Books, Text/Code Editor, Archives & Document Thumbnails:** Presentation Viewer (`.pptx`/`.ppt`/`.odp`), Spreadsheet Viewer (`.xlsx`/`.xls`/`.csv`), Word/RTF/Visio viewing, EPUB 2/3 E-Book Reader (TOC, 4 sizes, 4 themes, 200-book sync, JS disabled), Text & Code Viewer/Editor (**30+ syntax-highlighted languages**, dot-configs, subtitles, M3U, edit & atomic save-back), Multi-Format Archive Manager & Built-in Browsers (`.zip` AES-256, `.7z`, `.rar` RAR1.5–RAR5 + encrypted + multi-volume split RARs via native Go `rardecode/v2`, `.tar.*`, `.gz`/`.bz2`/`.xz`/`.zst`; browse/preview/add/move/delete inside archives), First-Page Document & Media Thumbnail System (7 document categories + media/RAW/APK, 512px WebP + Room Local & Network caches, Vault privacy guard).
-  - **Section 9 — Unified Tools Hub (40-Tool Master Catalog) & Productivity Suite:** Tools Hub (instant ranked search, 6 category chips, Recently Used, Main Menu pinning, internal multi-storage file/folder pickers, inline Save Location + custom filename, WorkManager execution; 40 Mobile / 39 TV), Smart Bookmark Hub & Offline Reader (`Mobile-only`), Built-in Notepad, Document Scanner (`Mobile-only`).
-  - **Section 10 — Local Networking, Cloud Storage & Folder Sync:** Protocol Matrix (Native Go SMB2/3 with Server Mode & parallel transfers & LAN discovery, SFTP & SCP with PPK/keys & TOFU, FTP/FTPES/FTPS with Conscrypt TLS & TOFU, Native Go WebDAV, Native C `libnfs` NFSv2/v3/v4 with dual-phase discovery, DLNA/UPnP client), Cloud & Object Storage (AWS S3, IDrive e2, Custom S3, WebDAV Cloud, exact **7 built-in RClone providers** [Filen, Drime, Mega, Koofr, Premiumize, Proton Drive, + Box on Store], Store-only Google Drive / Dropbox / Google-Play-only OneDrive), Basic Folder Sync & Advanced Sync (Local↔Network/Cloud & Local↔Local, Upload/Download/Two-Way Bidirectional with SHA-256 tracking, 4 conflict strategies, recursive `FileObserver` Instant Sync with foreground service & boot restart, granular filters).
-  - **Section 11 — Built-in File & Media Servers, Remote Control, Pairing & Sharing:** FTP Server (port 2121), SFTP Server (port 2222), DLNA Media Server (port 8200) & DLNA Media Renderer/DMR (port 8201), Embedded HTTPS Web Remote Manage Server (port 8444), Wi-Fi Device/TV Pairing (port 8085 + biometric Mobile→TV settings transfer), Premium Share (QR+PIN LAN Web Share & ADB Push), Remote APK/XAPK/APKS Sideloading, Mobile TV Remote Control (Bluetooth HID + ADB over Wi-Fi), ADB Terminal & On-Device Wireless Debugging Pairing.
-  - **Section 12 — Download Manager:** Multi-Segment HTTP/HTTPS Engine (1–16 connections, work-stealing, `.ufmpart`, live speed limiter, priority queue, power/network/roaming constraints, schedules, batch URL & wildcard expander up to 500 URLs, auto-categorization, encrypted credentials), Privacy-Hardened BitTorrent 2.0 / Magnet Engine (`libtorrent4j`, Android 9+, `active_seeds = 0`, immediate swarm ejection, Legal gate, selective file tree), Smart Link Router / System-Wide HTTP Interceptor, Remote TV Download Manager, Force Recheck, Low-RAM/Crash Resume Recovery, Streaming MD5/SHA-256 Checksum Verification.
-  - **Section 13 — Security, Privacy, Encryption & Store Flavour Matrix:** Hardware-backed AES-256-GCM Encrypted Vault (AndroidKeyStore, PBKDF2 260k PIN + 16-char recovery code with 60s clipboard clear, encrypted metadata, `vault_mirror`, `FLAG_SECURE`, privacy guards), High-Throughput In-Place `.ufmenc` Encryption (1 MB chunks, single-pass zero-temp folder streaming, `UfmPasskeyManager`), Mobile App Lock (PIN/Password/Biometric, 4 timeouts, 5-attempt lockout), Protected Files Delete Guard & Protected Storage Staging, Transport & Privacy Hardening (Conscrypt TLS 1.3, BouncyCastle 1.84, Netty 4.1.136.Final, cleartext disabled except loopback, TOFU pinning, stripped ONNX `TelemetryInitializer`, opt-in local `CrashReportManager`, `allowBackup="false"`), and **Exact 3-Flavour Matrix** (FOSS vs. Google Play vs. Amazon Appstore).
-  - **Section 14 — Elevated Access, System Integration, Widgets, Shortcuts & Notification Badges:** 4 Non-Root Elevated Backends (UFM Built-in Wireless ADB, Porter SDK 0.7.0, Shizuku, Shevery) + Root Access, `UfmDocumentsProvider`, custom `SafPickerActivity` (incl. Ringtone Picker), `OpenWithActivity`, `ShareReceiverActivity`, `PackageInstallerActivity`, Favorites & Notification Badges (`1`–`99+`, 15m/30m/1h background monitoring, diagnostics), Mobile Pinned Shortcuts, Android TV Preview Channels, 3 Home Screen Widgets, 3 Mobile Quick Settings Tiles.
-  - **Section 15 — UI/UX, Customization, Accessibility, Onboarding, Backup, Android TV, 18 Languages & Desktop Companions:** 3 Mobile UI Styles (Default, Glassmorphism, Material Design), 15 Mobile / 4 TV Curated Themes, Material You, Encrypted `.UFMTheme` Theme & Icon Packs, Colorblind Mode (3 palettes × 3 contrast tiers), Font Size, 6 Filename Display Modes, Long-Press & Controls Timeout, Left-Handed FAB, Mobile Tooltips & TalkBack, App-Wide Icon Customization (10 categories, 150+ icons), Per-Folder Custom Icons (incl. `.ico`), Shareable `UFMP` Tile Color Codes, Toolbar (40+ toggles) & 5-slot Floating Quick Action Bar, Live View Style Customizer, 13-Step Onboarding Wizard & 12-Step Interactive Browser Guide, Selective Encrypted Settings Backup (`.UFMConfig`) & Scheduled Auto Backup, Native Android TV (488 `_tv.xml` layouts, 3-state D-pad focus), **18-Language Table**, Windows Companion (`UFM-Windows/`), and Linux Companion (`UFM-Linux/`, incl. experimental FreeBSD source build).
+### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvCodecFailureDetector.kt` — Pure-Kotlin MPV Video Decoder Failure Classifier
+- **What:** Classifies libmpv log lines (`prefix`, `level`, `text`) to distinguish definitive unrecoverable missing-video-decoder errors from recoverable HW-only failures and non-video warnings.
+- **Key details:**
+  - `object MpvCodecFailureDetector` (zero Android framework imports, plain-JUnit safe).
+  - `fun isUnrecoverableVideoDecoderError(prefix: String, level: String, text: String): Boolean`:
+    - Only matches `level` in `("error", "fatal")` and video-relevant `prefix` (`"vd"`, `"lavc"`, `"ffmpeg/video"`, `"ffmpeg"`, `"cplayer"` — explicitly rejects `"ad"`, `"ao"`, `"sub"`, `"sd"`, `"ffmpeg/audio"`).
+    - Explicitly returns `false` if message references `mediacodec` (recoverable HW-only failure where MPV's own SW fallback should proceed).
+    - Returns `true` for definitive no-SW-decoder signatures:
+      - `"doesn't support hardware accelerated"` and `"decoding"` (FFmpeg hwaccel-only stub, e.g. `av1`)
+      - `"failed to initialize a decoder for codec"` (MPV `vd` exhausted all decoders)
+      - `"no decoder for codec"`
+      - `"could not find decoder for"` / `"unsupported codec"`
+  - `fun isLoadedVideoTrackMissingDecoder(hasRealVideoTrack: Boolean, videoCodec: String?): Boolean`:
+    - Returns `true` when `hasRealVideoTrack && videoCodec.isNullOrBlank()`.
+
+### `app/src/test/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvCodecFailureDetectorTest.kt` — Plain-JUnit Unit Tests
+- **What:** Verifies `MpvCodecFailureDetector` against real SM-A346E logcat lines and edge cases.
+- **Key details:**
+  - Positive cases: `av1: Your platform doesn't support hardware accelerated AV1 decoding.`, `Failed to initialize a decoder for codec 'vvc'`, `No decoder for codec`, `isLoadedVideoTrackMissingDecoder(true, null / "")`.
+  - Negative cases: `av1_mediacodec: MediaCodec 0x0 failed to start`, `vp9_mediacodec: Unsupported or unknown profile`, `vd/warn` level messages, `ffmpeg/audio` / `ad` / `sub` errors, `isLoadedVideoTrackMissingDecoder(false, null)` (audio-only), `isLoadedVideoTrackMissingDecoder(true, "av1 (libdav1d)")`.
 
 ---
 
 ## Files to Modify
 
-### `README.md` — Landing Page Overhaul & Factual Corrections
-- **What:** Expand `## ✨ Features`, add `FEATURES.md` cross-links, fix 4 audited inaccuracies, and remove stale screenshot comment.
-- **Key details (exact line targets in current `README.md`):**
-  1. `README.md:19-33` (TOC) — Add `- [Complete Feature Reference (FEATURES.md)](FEATURES.md)`.
-  2. `README.md:36-44` (Overview) — Update overview paragraph to highlight UFM's all-in-one workstation capabilities (40-tool offline suite, dual-engine media player, download manager, encrypted vault, desktop companions) and link to `FEATURES.md`.
-  3. `README.md:90-98` (`## ✨ Features`) — Replace 6 bullets with a crisp, categorized pillar summary (~10–12 bullets) + a prominent `> [!TIP]` callout linking to [`FEATURES.md`](FEATURES.md) for the complete area-by-area catalog.
-  4. `README.md:102` — Remove stale `<!-- 📸 Screenshots — drop-in files ... -->` comment (verified all 4 `.jpeg` files exist in `docs/screenshots/`).
-  5. `README.md:124-135` (`## ⚖️ FOSS Edition vs. Store Edition`) — Upgrade to an accurate 3-column comparison table (**FOSS (GitHub / F-Droid)** vs. **Google Play** vs. **Amazon Appstore**) correcting Analytics/Crashlytics, Box, OneDrive (Google Play only), Open Cloud protocols, Billing, Rating, and FOSS GitHub Self-Updater.
-  6. `README.md:175-186` (`## 🖥️ Windows Companion App`) — Add rows for **Remote TV Download Manager** and **18 Languages**; fix discovery description to **Multi-NIC Subnet UDP Broadcast** (port 8086).
-  7. `README.md:199-221` (`## 🐧 Linux Companion App`) — Add rows for **Remote TV Download Manager** and **18 Languages**; update `--tag v2.1.8` → `--tag v2.3.9`; add concise note on experimental **FreeBSD** source-build support in `install.sh`.
+### Track A — Native FFmpeg 8.1.2 + Static `libdav1d` 1.6.0
 
-### `UFM-Windows/README.md` & `UFM-Linux/README.md` — Companion README Sync
-- **What:** Sync minor outdated details identified during the audit so all repository READMEs agree.
-- **Key details:**
-  - `UFM-Windows/README.md`: Update language count `17` → `18` (with Polish `pl`), add **Remote TV Download Manager**, and verify multi-NIC UDP subnet broadcast description.
-  - `UFM-Linux/README.md`: Update `--tag v2.1.8` → `--tag v2.3.9`, and ensure **Remote TV Download Manager** and **18 languages** are documented.
+#### `scripts/build_ffmpeg.sh` — Add static `dav1d` 1.6.0 build + FFmpeg `--enable-libdav1d` + ELF checks
+- **What:**
+  - Lines `23–49`: Pin `DAV1D_VERSION="1.6.0"`, auto-detect `linux-x86_64` vs. `windows-x86_64` NDK prebuilt toolchain (matching `build_mpv_android.sh:50-58`), and self-bootstrap `meson 1.7.2` + `ninja 1.12.1` into `${BUILD_ROOT}/tools` if missing.
+  - Download & extract `https://code.videolan.org/videolan/dav1d/-/archive/${DAV1D_VERSION}/dav1d-${DAV1D_VERSION}.tar.bz2`.
+  - Inside `build_abi()`:
+    1. Generate a per-ABI Meson cross-file (`aarch64`/`armv8-a` or `arm`/`armv7-a`, `system = 'android'`, `c_args = ['-O3', '-fPIC']`, wrapper `cc` targeting `${target}${api}`).
+    2. Build and install static `libdav1d.a` into `${BUILD_ROOT}/dav1d-stage-${abi}` with `--default-library=static --buildtype=release -Denable_asm=true -Dbitdepths="['8','16']" -Denable_tools=false -Denable_tests=false -Denable_examples=false -Denable_docs=false`.
+    3. Strip any `-lpthread` from `${dav1d_stage}/lib/pkgconfig/dav1d.pc`.
+    4. Export `PKG_CONFIG_LIBDIR` and `PKG_CONFIG_PATH` pointing to `${dav1d_stage}/lib/pkgconfig`.
+  - Lines `98–143`: Update FFmpeg `./configure`:
+    - Keep `--disable-gpl --disable-nonfree --enable-shared --disable-static --enable-jni --enable-mediacodec`.
+    - Add `--pkg-config="pkg-config"`, `--pkg-config-flags="--static"`, `--enable-libdav1d`, `--enable-decoder=libdav1d`.
+    - Add `-I${dav1d_stage}/include` to `--extra-cflags` and `-L${dav1d_stage}/lib -Wl,--exclude-libs,libdav1d.a` to `--extra-ldflags`.
+  - Lines `170–183`: Extend post-build verification:
+    - Verify `0x4000` (16 KB) `LOAD` alignment on `arm64-v8a`.
+    - Verify zero `TEXTREL` via `llvm-readelf -d` on **both** `arm64-v8a` and `armeabi-v7a`.
+    - Verify zero global `dav1d_*` dynamic exports in `libavcodec.so` via `llvm-readelf --dyn-syms`.
+    - Verify `av_jni_set_java_vm` is exported in `libavcodec.so` and `libdav1d` is present in `libavcodec.so` strings.
 
-### `CHANGELOG.md` — Batched Documentation Entry
-- **What:** Add a single batched entry under `## [2.3.9]` (no version bump) documenting the `README.md` overhaul, new `FEATURES.md` reference, and `/tasks` skill update.
+#### `app/src/main/jniLibs/{arm64-v8a,armeabi-v7a}/lib{avcodec,avdevice,avfilter,avformat,avutil,swresample,swscale}.so` & `app/src/main/cpp/ffmpeg_include/**`
+- **What:** Regenerated artifacts produced by running `scripts/build_ffmpeg.sh` from a single clean 8.1.2 build run.
+
+### Track B — MPV Defense-in-Depth Fast Fallback & Position Preservation
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvVideoEngine.kt`
+- **What:**
+  1. **`MPV_EVENT_FILE_LOADED` (lines `151–169`):** After `refreshTracksAndChapters()`, check `MpvNativeBridge.hasRealVideoTrack(trackListJson)` and `MpvNativeBridge.getPropertyString("video-codec")`. If `MpvCodecFailureDetector.isLoadedVideoTrackMissingDecoder(hasRealVideo, videoCodec)` is `true` and `!fallbackTriggeredForCurrentLoad`, immediately invoke `triggerFallbackOnce("MPV could not initialize a video decoder")` instead of arming the 9–12s watchdog ladder.
+  2. **`mpvListener.onLog` (lines `268–335`):** Add an `else if (MpvCodecFailureDetector.isUnrecoverableVideoDecoderError(prefix, level, trimmed))` branch that posts to `mainHandler` (guarding `initialized && !fallbackTriggeredForCurrentLoad`), verifies `hasRealVideoTrack` (when `track-list` is populated), and immediately calls `triggerFallbackOnce("MPV has no decoder for video codec: $trimmed")`.
+  3. **`trySoftwareDecodeFallbackOrTrigger` (lines `641–665`):** Before calling `loadResolvedMedia(req)`, save `if (cachedPositionMs > 0L) pendingStartPositionMs = cachedPositionMs` so legitimate SW fallback retries resume at the current position instead of restarting from `0:00`.
+
+### Track C — Legal, Licensing & Documentation Compliance
+
+#### `THIRD_PARTY_NOTICES.md` (lines `11–39`)
+- **What:** Add **`dav1d` (`libdav1d`)** (`1.6.0`, `BSD-2-Clause (AV1 covered by AOM Patent License 1.0)`, `Static inside libavcodec.so`, `https://code.videolan.org/videolan/dav1d/-/tags/1.6.0`) to the Bundled Native Libraries table, and update the FFmpeg 8.1.2 bullet under "Corresponding Source & Reproducible Build Scripts" to list `+ static libdav1d 1.6.0 (BSD-2-Clause)` and `--enable-libdav1d`.
+
+#### `app/src/main/res/raw/licenses_manual.json` (after line `55`)
+- **What:** Add the `org.videolan:dav1d` (`1.6.0`, `BSD-2-Clause`, `https://code.videolan.org/videolan/dav1d`) JSON object so the in-app **Settings → Legal → Open Source Licenses** screen displays `dav1d`.
+
+#### `app/src/main/java/za/kilowatch/ultimatefilemanager/ui/policy/LicensesActivity.kt` (lines `198–233` & `269–307`)
+- **What:** Add `dav1d (libdav1d)` (`1.6.0`, `BSD-2-Clause`, `https://code.videolan.org/videolan/dav1d`) to both `loadLibraries()` defensive guards and `staticFallback()`.
+
+#### `app/src/main/res/values/strings_policy.xml` (lines `220–228`, `279–287`), `URL/UFMTerms.html` (line `1754`), & `WEBSITE/UFM/UFMTerms.html` (lines `1786–1839`)
+- **What:** Add `dav1d 1.6.0 (code.videolan.org/videolan/dav1d) — AV1 software video decoder statically linked into FFmpeg libavcodec. (BSD-2-Clause)` alongside FFmpeg/libmpv/libplacebo. Per the **String Updates & Translation Cleanup** rule, sync `values-*/strings_policy.xml` and run `python -u translate_strings.py verify`.
+
+#### `README.md` (lines `181`, `417`), `size.md` (lines `72`, `87`, `129–131`), & `CHANGELOG.md` (lines `8–30`)
+- **What:**
+  - `README.md`: Add `` `dav1d` `` to the native library list referencing `THIRD_PARTY_NOTICES.md` and update FFmpeg binary size after rebuild.
+  - `size.md`: Update `libavcodec.so` size and clarify `libdav1d.so` is `avif-coder`'s copy while FFmpeg links `libdav1d.a` statically inside `libavcodec.so`.
+  - `CHANGELOG.md`: Add a single batched entry under `## [2.3.9]` (no version bump) during `/implement`.
 
 ---
 
 ## Data Model
 
-N/A (documentation-only change; no database, SharedPreferences, or Kotlin data model changes).
+No Room database, SharedPreferences, or backup schema changes. Only a new stateless pure-Kotlin helper object `MpvCodecFailureDetector`.
 
 ---
 
 ## Dependencies
 
-- **Zero new app or build dependencies.**
-- Uses existing local Python 3 solely for automated Markdown TOC anchor and relative-link validation during verification.
+- **VideoLAN `dav1d` 1.6.0** (`https://code.videolan.org/videolan/dav1d/-/archive/1.6.0/dav1d-1.6.0.tar.bz2`):
+  - License: **BSD-2-Clause** (permissive; already allowed in `app/build.gradle.kts:575` `licensee` allowlist).
+  - Patents: AV1 covered by royalty-free **AOM Patent License 1.0**.
+  - Build-time tools (already self-bootstrapped in WSL): `meson 1.7.2`, `ninja 1.12.1`, `pkg-config`, Android NDK `28.2.13676358`.
+  - R8 / ProGuard impact: **Zero** (pure native C/ASM statically linked into `libavcodec.so`; no new Java/Kotlin classes needing keep rules).
 
 ---
 
 ## Test Plan
 
-1. **Automated Link & Anchor Validation (Python script):**
-   - Parse every `[label](#anchor)` in `README.md` and `FEATURES.md` and verify `#anchor` matches an actual heading slug generated by GitHub's slug algorithm.
-   - Parse every relative file link (`[label](path)` / `src="path"`) in `README.md` and `FEATURES.md` and verify every target file exists on disk.
-2. **Source-Truthfulness Verification:**
-   - Cross-check all numeric counts in `README.md` and `FEATURES.md` against source:
-     - 40 Tools Hub tools (`ToolCatalog.kt`: 14 PDF, 8 Image, 7 Video, 7 Audio, 4 Utilities; 39 on TV).
-     - 7 registered RClone providers (`RCloneProviderData.kt`).
-     - 40 video extensions, 41 audio extensions, 27 Camera RAW extensions (`FileViewerRouter.kt`).
-     - 18 languages (`app/build.gradle.kts` `resourceConfigurations` / `res/values-*`).
-     - 15 Mobile / 4 TV curated themes (`ThemeHelper.kt`).
-     - 3-flavour `BuildConfig` flags (`app/build.gradle.kts`).
-3. **Git Diff Hygiene:**
-   - Run `git status` and `git diff --stat` to confirm **only** `README.md`, `FEATURES.md`, `CHANGELOG.md`, `.claude/skills/tasks/SKILL.md`, and `.plans/*` were touched (zero accidental code/resource edits, `SECURITY.md` untouched, no version bump).
+1. **Native Binary Verification (Track A):**
+   - Run `scripts/build_ffmpeg.sh` in WSL 1 and verify exit code 0 for both `arm64-v8a` and `armeabi-v7a`.
+   - Confirm `llvm-readelf -lW` shows `0x4000` alignment on all `arm64-v8a` `LOAD` segments.
+   - Confirm `llvm-readelf -d` shows zero `TEXTREL` on both ABIs.
+   - Confirm `llvm-readelf --dyn-syms libavcodec.so` exports zero global `dav1d_*` symbols and retains `av_jni_set_java_vm`.
+2. **Unit Tests (Track B):**
+   - Run `./gradlew testMobileGoogleDebugUnitTest` — verify all new `MpvCodecFailureDetectorTest` tests and existing `MpvRxPlayerUnitTests` / `PlaybackErrorClassifierTest` pass.
+3. **Gradle Multi-Flavour Build Verification (Tracks A+B+C):**
+   - Run `./gradlew assembleMobileGoogleDebug assembleMobileFossDebug` — verify clean native lib merge (zero `libdav1d.so` collision with `avif-coder`) and clean APK build.
+4. **On-Device Verification (`SM-A346E`, `RZCW600MY9J`):**
+   - Install updated debug build, clear `adb logcat -c`, play both the VP9 video and the AV1 video in UFM Media Player (MPV Pro Engine).
+   - Verify via `adb logcat -d`:
+     - VP9 video plays via `c2.mtk.vp9.decoder` (no regression).
+     - AV1 video plays video + audio immediately inside **MPV Pro Engine** via `libdav1d` with **zero** fallback to Standard Engine and smooth playback/seeking.
+   - Open **Settings → Legal → Open Source Licenses** and confirm `dav1d (libdav1d) 1.6.0 — BSD-2-Clause` is displayed.
 
 ---
 
 ## Risks & Mitigations
 
-- **Risk:** GitHub TOC anchor links break due to emoji/punctuation slugging differences (e.g., `&`, `/`, `—`, emojis).
-  - **Mitigation:** Run an automated Python GitHub-slug checker against every TOC link in both `README.md` and `FEATURES.md` before finishing.
-- **Risk:** `README.md` becomes too long and loses landing-page clarity.
-  - **Mitigation:** Keep `README.md`'s `## ✨ Features` section to ~10–12 concise, high-signal bullets and delegate all granular tables, format lists, and deep dives to `FEATURES.md`.
-- **Risk:** Minor companion READMEs (`UFM-Windows/README.md`, `UFM-Linux/README.md`) remain slightly behind `README.md` (17 vs 18 languages, missing Remote Download Manager).
-  - **Mitigation:** Kept explicitly out of scope per `spec.md`; will surface as a quick question in `/clarify` in case the user wants them synced too.
+| Risk | Mitigation |
+| :--- | :--- |
+| **Duplicate `libdav1d.so` APK merge error with `avif-coder`** | Build `dav1d` strictly as a static archive (`--default-library=static`) and link into `libavcodec.so` with `-Wl,--exclude-libs,libdav1d.a`; verify zero global `dav1d_*` dynamic exports. |
+| **WSL 1 + Windows NDK `.exe` path/quoting quirks in Meson** | Wrap NDK `clang` in small bash wrapper scripts (proven pattern from `scripts/build_mpv_android.sh:235-243`) and strip `-lpthread` from `dav1d.pc`. |
+| **`TEXTREL` emitted on `armeabi-v7a` with ARM ASM** | Always pass `-fPIC` in Meson `c_args` and add an automated `llvm-readelf -d` `TEXTREL` gate in `build_ffmpeg.sh`; if ARMv7 ASM ever emits `TEXTREL`, selectively disable ASM only for `armeabi-v7a` while keeping it enabled on `arm64-v8a`. |
+| **False-positive fast fallback in `MpvCodecFailureDetector`** | Restrict matching to video prefixes + `error`/`fatal` levels, explicitly ignore `mediacodec` HW-only failures, and require `hasRealVideoTrack == true` before triggering fallback. |
+| **Outdated translations in `values-*/strings_policy.xml`** | Follow the String Updates & Translation Cleanup rule and run `python -u translate_strings.py verify` at the end of `/implement`. |

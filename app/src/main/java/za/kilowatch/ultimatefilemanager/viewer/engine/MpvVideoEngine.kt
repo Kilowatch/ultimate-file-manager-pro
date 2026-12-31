@@ -160,6 +160,20 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                             callback?.onPositionChanged(cachedPositionMs, cachedDurationMs)
                         }
                         refreshTracksAndChapters()
+                        val trackListJson = MpvNativeBridge.getPropertyString("track-list")
+                        val hasRealVideo = MpvNativeBridge.hasRealVideoTrack(trackListJson)
+                        val videoCodec = MpvNativeBridge.getPropertyString("video-codec")
+                        val vid = MpvNativeBridge.getPropertyString("vid")
+                        val videoTrackEnabled = !vid.equals("no", ignoreCase = true)
+                        if (MpvCodecFailureDetector.isLoadedVideoTrackMissingDecoder(
+                                hasRealVideo,
+                                videoCodec,
+                                videoTrackEnabled
+                            ) && !fallbackTriggeredForCurrentLoad
+                        ) {
+                            triggerFallbackOnce("MPV could not initialize a video decoder")
+                            return@post
+                        }
                         val startMs = pendingStartPositionMs
                         if (startMs > 0L) {
                             pendingStartPositionMs = 0L
@@ -327,6 +341,15 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
                             mainHandler.post {
                                 triggerFallbackOnce("MPV GPU fatal error: $trimmed")
                             }
+                        }
+                    }
+                } else if (MpvCodecFailureDetector.isUnrecoverableVideoDecoderError(prefix, level, trimmed)) {
+                    val gen = loadGeneration.get()
+                    mainHandler.post {
+                        if (!initialized || fallbackTriggeredForCurrentLoad || gen != loadGeneration.get()) return@post
+                        val trackListJson = MpvNativeBridge.getPropertyString("track-list")
+                        if (trackListJson.isNullOrBlank() || MpvNativeBridge.hasRealVideoTrack(trackListJson)) {
+                            triggerFallbackOnce("MPV has no decoder for video codec: $trimmed")
                         }
                     }
                 }
@@ -657,6 +680,9 @@ class MpvVideoEngine(context: Context) : VideoPlaybackEngine {
             android.util.Log.w("MpvEngine", "MPV hardware/auto decode failed ($reason) — retrying with hwdec=no")
             MpvNativeBridge.setPropertyString("hwdec", "no")
             callback?.onSoftwareDecodeFallback(reason)
+            if (cachedPositionMs > 0L) {
+                pendingStartPositionMs = cachedPositionMs
+            }
             loadResolvedMedia(req)
             return
         }

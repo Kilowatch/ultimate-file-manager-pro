@@ -557,6 +557,9 @@ libass 0.17.5 (libass/libass) — renderizador portátil de legendas ASS/SSA. (I
 FFmpeg 8.1.2 (ffmpeg.org) — bibliotecas de decodificação e miniaturas de multimídia construídas com --disable-gpl --disable-nonfree. (LGPL-2.1 ou posterior)
 </item>
         <item>
+dav1d 1.6.0 (code.videolan.org/videolan/dav1d) — Decodificador de vídeo do software AV1 vinculado estaticamente ao FFmpeg libavcodec (AV1 coberto pela licença de patente AOM 1.0). (BSD-2-Cláusula)
+</item>
+        <item>
 libplacebo 7.351.0 (videolan/libplacebo) — Renderização de vídeo GPU e biblioteca de shaders vinculada estaticamente ao libmpv. (LGPL-2.1 ou posterior)
 </item>
         <item>
@@ -710,7 +713,7 @@ gifencoder (com.squareup:gifencoder) — biblioteca de codificação Java GIF pu
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — biblioteca para leitura, gravação e remoção de metadados EXIF ​​e GPS em formatos de imagem JPEG, PNG, WebP, HEIF e DNG. (Apache-2.0)
 </item>
         <item>
-AndroidX HeifWriter (androidx.heifwriter:heifwriter) — biblioteca para codificação de imagens editadas no formato HEIF/HEIC em dispositivos Android 9+ compatíveis. (Apache-2.0)
+AndroidX HeifWriter (androidx.heifwriter:heifwriter) — biblioteca para codificação de imagens editadas para o formato HEIF/HEIC em dispositivos Android 9+ compatíveis. (Apache-2.0)
 </item>
         <item>
 SDK da Amazon Appstore — processa compras opcionais de gorjetas no aplicativo em dispositivos Amazon. (Proprietário)

@@ -1,26 +1,25 @@
-# Clarifications: Comprehensive Documentation Overhaul (`README.md` Update + In-Depth `FEATURES.md`)
+# Clarifications: MPV Pro Software AV1 Decoding (`libdav1d` 1.6.0) & Instant Unplayable-Codec Fallback
 
 ## Status
 Answers received — ready for `/tasks`.
 
 ## Questions and Answers
 
-### File Structure & Naming
-**Q1.** Where should the new in-depth functionality Markdown file be placed and named?  
-**A:** Root-level `FEATURES.md` (alongside `README.md`, `CHANGELOG.md`, `size.md`).
+### Dependencies & Native Build
+**Q1.** Which pinned VideoLAN `dav1d` release should `scripts/build_ffmpeg.sh` compile into FFmpeg 8.1.2?
+**A:** `dav1d 1.6.0` (latest stable, lower memory + faster AArch64 NEON).
 
-### Scope — Desktop Companion READMEs
-**Q2.** Should we also sync the minor outdated details found in the Windows and Linux companion READMEs?  
-**A:** Yes — also sync the minor outdated details in `UFM-Windows/README.md` and `UFM-Linux/README.md` (18 languages, Remote TV Download Manager, `v2.3.9` tag).
+### Strings, Localisation & Legal Documentation
+**Q2.** Should we also add `dav1d` to `strings_policy.xml` and the HTML Terms files (`URL/UFMTerms.html` & `WEBSITE/UFM/UFMTerms.html`) so every legal list stays 100% aligned?
+**A:** Yes — update `strings_policy.xml` (+ sync 18 locales via `python -u translate_strings.py verify`) and `URL/UFMTerms.html` + `WEBSITE/UFM/UFMTerms.html`.
 
-### Formatting & Readability
-**Q3.** How should long format lists and tool catalogs be formatted inside `FEATURES.md`?  
-**A:** Use collapsible `<details>` blocks for long format/extension tables to keep the page shorter.
+### Testing and Acceptance
+**Q3.** Which connected device(s) should we target during on-device verification?
+**A:** Attached phone (`SM-A346E`, `RZCW600MY9J`) only.
 
 ## Spec / Plan Impact
-- **Q1** confirms `FEATURES.md` at the repository root (already matches `spec.md` and `plan.md`).
-- **Q2** expands scope slightly to include syncing minor stale details in `UFM-Windows/README.md` and `UFM-Linux/README.md` (added to Track A in `spec.md` and `plan.md`).
-- **Q3** specifies using `<details><summary>...</summary>...</details>` collapsible blocks for long format/extension tables (e.g., 40 video formats, 41 audio formats, 27 Camera RAW formats, 30+ syntax-highlighted languages, 18 languages, and full 40-tool tables where lengthy) so `FEATURES.md` remains scannable and compact.
+- **`.plans/spec.md`:** Updated `dav1d` pinned version references from `1.5.1` to `1.6.0` and added `strings_policy.xml`, `URL/UFMTerms.html`, and `WEBSITE/UFM/UFMTerms.html` to Track C so `spec.md`, `plan.md`, and `clarifications.md` are 100% synchronized.
+- **`.plans/plan.md`:** Already matches all three confirmed answers — no changes required.
 
 ## Confirmed — Ready for `/tasks`
-All questions have been answered, and `spec.md` / `plan.md` have been updated to reflect the confirmed decisions. Proceed to `/tasks`.
+All questions are answered and no spec or plan discrepancies remain. Ready to proceed to `/tasks`.

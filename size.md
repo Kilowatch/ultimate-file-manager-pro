@@ -69,7 +69,7 @@ Here is the exact size in megabytes of each native library (`.so`) packaged insi
 | **`libgojni.so`** | Go Runtime + Rclone Cloud Storage + Native Go SMB2/3 Engine | 24.50 MB | 23.65 MB | 26.25 MB | 24.00 MB | **98.40 MB** |
 | **`libtorrent4j.so`** | Native C++ BitTorrent 2.0 Engine (libtorrent rasterbar via libtorrent4j) | 15.11 MB | 13.07 MB | 15.56 MB | 15.57 MB | **59.31 MB** |
 | **`libaom.so`** | AV1 Software Decoder (`avif-coder`) | 4.48 MB | 6.12 MB | 6.99 MB | 7.59 MB | **25.17 MB** |
-| **`libavcodec.so`** | FFmpeg 8.1.2 Codec Engine (Video/Audio Tools & Thumbnails) | 12.35 MB | 11.70 MB | — | — | **24.05 MB** |
+| **`libavcodec.so`** | FFmpeg 8.1.2 Codec Engine + static `libdav1d` 1.6.0 (Software AV1, Video/Audio Tools & Thumbnails) | 13.04 MB | 12.29 MB | — | — | **25.33 MB** |
 | **`libmpv.so`** | Built-in `mpv` Media Player Engine (HDR, Anime4K, Hardware/Software Playback) | 9.41 MB | 6.84 MB | — | — | **16.25 MB** |
 | **`libtesseract.so`** | Offline Tesseract 5 LSTM OCR Engine (Image & Searchable PDF OCR) | 3.97 MB | 2.87 MB | 4.13 MB | 4.14 MB | **15.11 MB** |
 | **`libleptonica.so`** | Image Processing Backend for Tesseract OCR | 2.74 MB | 2.06 MB | 2.96 MB | 2.83 MB | **10.60 MB** |
@@ -84,7 +84,7 @@ Here is the exact size in megabytes of each native library (`.so`) packaged insi
 | **`libraw.so`** | Camera RAW Photo Decoder (DNG, CR2, CR3, NEF, ARW, ORF, RAF) | 1.38 MB | 1.07 MB | 1.46 MB | 1.42 MB | **5.32 MB** |
 | **`libavformat.so`** | FFmpeg Demuxer / Muxer Engine | 2.54 MB | 2.38 MB | — | — | **4.92 MB** |
 | **`libass.so`** | Styled ASS/SSA Subtitle Renderer (`mpv`) | 1.93 MB | 1.86 MB | — | — | **3.79 MB** |
-| **`libdav1d.so`** | Fast AV1 Decoder (`avif-coder`) | 0.68 MB | 0.64 MB | 1.54 MB | 0.90 MB | **3.77 MB** |
+| **`libdav1d.so`** | Fast AV1 Image Decoder (`avif-coder` copy; FFmpeg links `libdav1d` 1.6.0 statically inside `libavcodec.so`) | 0.68 MB | 0.64 MB | 1.54 MB | 0.90 MB | **3.77 MB** |
 | **`libbrotlienc.so`** | Brotli Compression Engine (for JXL) | 0.67 MB | 0.54 MB | 0.78 MB | 0.70 MB | **2.68 MB** |
 | **`libswscale.so`** | FFmpeg Video Frame Rescaler & Color Converter | 1.11 MB | 0.75 MB | — | — | **1.86 MB** |
 | **`libzstd-jni-*.so`** | Zstandard High-Speed Compression Engine | 0.45 MB | 0.35 MB | 0.52 MB | 0.53 MB | **1.85 MB** |
@@ -128,7 +128,7 @@ When you install `mobile-foss-release.apk` on a specific Android phone (e.g. an 
 
 ### 4. 🎬 FFmpeg 8.1.2 + LAME MP3 + RNNoise + `mpv` Media Engine (~60 MB across 2 ARM ABIs / ~33 MB per device)
 * **What it does:** Powers the built-in `mpv` video player (with ASS/SSA subtitles and Anime4K shaders), instant video thumbnails, and all 14 offline **Video & Audio Tools** (Trim, Join, Crop, Rotate, Speed, Video-to-GIF, Video-to-MP3, Audio Convert/Cut/Join, Remove Silence, Speed & Pitch, and neural RNNoise Voice Cleaner).
-* **Why it needs space:** Bundles native `libavcodec`, `libavfilter`, `libavformat`, `libswscale`, `libmp3lame`, `rnnoise`, `libmpv`, and `libass` shared libraries completely offline.
+* **Why it needs space:** Bundles native `libavcodec` (with statically-linked `libdav1d` 1.6.0 for 8-bit/10-bit software AV1 decoding), `libavfilter`, `libavformat`, `libswscale`, `libmp3lame`, `rnnoise`, `libmpv`, and `libass` shared libraries completely offline.
 
 ### 5. 🖼️ Modern Image & RAW Decoders (JPEG XL, AVIF, HEIF, LibRaw) (~82 MB across 4 ABIs / ~19 MB per device)
 * **What it does:** Allows instant, hardware-independent viewing and conversion of JPEG XL (`.jxl`), AVIF, HEIC/HEIF, and camera RAW (`.dng`, `.cr2`, `.cr3`, `.nef`, `.arw`, `.raf`) files without needing external viewer apps.

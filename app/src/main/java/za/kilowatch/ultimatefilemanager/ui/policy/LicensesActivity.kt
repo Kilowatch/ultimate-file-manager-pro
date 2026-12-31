@@ -212,6 +212,9 @@ class LicensesActivity : AppCompatActivity() {
             if (list.none { it.name.contains("ffmpeg", ignoreCase = true) }) {
                 list.add(LibInfo(getString(R.string.ffmpeg_lgpl_build), "8.1.2", "LGPL-2.1-or-later", "https://ffmpeg.org/"))
             }
+            if (list.none { it.name.contains("dav1d", ignoreCase = true) }) {
+                list.add(LibInfo("dav1d (libdav1d)", "1.6.0", "BSD-2-Clause", "https://code.videolan.org/videolan/dav1d"))
+            }
             if (list.none { it.name.contains("libmpv", ignoreCase = true) }) {
                 list.add(LibInfo("libmpv", "0.41.0", "LGPL-2.1-or-later", "https://github.com/mpv-player/mpv"))
             }
@@ -306,6 +309,7 @@ class LicensesActivity : AppCompatActivity() {
         LibInfo("jxl-coder (io.github.awxkee:jxl-coder)", "2.5.2", "Apache-2.0 / BSD-3-Clause", "https://github.com/awxkee/jxl-coder-android"),
         LibInfo(getString(R.string.add_online_storage_rclone), "1.75.0", "MIT", "https://github.com/rclone/rclone"),
         LibInfo(getString(R.string.ffmpeg_lgpl_build), "8.1.2", "LGPL-2.1-or-later", "https://ffmpeg.org/"),
+        LibInfo("dav1d (libdav1d)", "1.6.0", "BSD-2-Clause", "https://code.videolan.org/videolan/dav1d"),
         LibInfo("libmpv", "0.41.0", "LGPL-2.1-or-later", "https://github.com/mpv-player/mpv"),
         LibInfo("libass", "0.17.5", "ISC", "https://github.com/libass/libass"),
         LibInfo("libplacebo", "7.351.0", "LGPL-2.1-or-later", "https://code.videolan.org/videolan/libplacebo"),

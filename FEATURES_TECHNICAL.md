@@ -136,9 +136,9 @@ This document is the exhaustive, codebase-verified reference of every feature, f
 ## 4. Video Playback & Video Tools (7 Offline Tools)
 
 ### Dual-Engine Video Architecture
-- **Pro Engine (`libmpv` 0.41.0 + `libass` 0.17.5 + `FFmpeg` 8.1.2)** (`Mobile`, `Android TV`, `All Flavours`, `arm64-v8a` & `armeabi-v7a`): Full software/hardware codec coverage, ASS/SSA styled subtitles, Vulkan/OpenGL shaders, HDR tone mapping, and custom `mpv.conf` tuning.
+- **Pro Engine (`libmpv` 0.41.0 + `libass` 0.17.5 + `FFmpeg` 8.1.2 + `libdav1d` 1.6.0)** (`Mobile`, `Android TV`, `All Flavours`, `arm64-v8a` & `armeabi-v7a`): Full software/hardware codec coverage (including 8-bit SDR & 10-bit HDR software AV1 via `libdav1d`), ASS/SSA styled subtitles, Vulkan/OpenGL shaders, HDR tone mapping, and custom `mpv.conf` tuning.
 - **Standard Engine (Media3 ExoPlayer)** (`Mobile`, `Android TV`, `All Flavours`, all ABIs): Lightweight native Android playback engine with hardware MediaCodec integration.
-- **Progressive Recovery Ladder & Auto-Heal:** Automatically steps down renderer/decoder tiers on driver faults and recovers cleanly from corrupted `mpv.conf` configs via `.bak` backup restoration.
+- **Progressive Recovery Ladder, Instant Unplayable-Codec Fallback & Auto-Heal:** Automatically steps down renderer/decoder tiers on driver faults (preserving playback position on software-decode retries), immediately falls back to Standard Engine if a stream's video codec has no available decoder, and recovers cleanly from corrupted `mpv.conf` configs via `.bak` backup restoration.
 
 <details>
 <summary><strong>All 41 Supported Video Formats & 11 Subtitle Formats (Click to expand)</strong></summary>

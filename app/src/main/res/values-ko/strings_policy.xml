@@ -557,6 +557,9 @@ libass 0.17.5 (libass/libass) — 휴대용 ASS/SSA 자막 렌더러. (ISC)
 FFmpeg 8.1.2 (ffmpeg.org) — --disable-gpl --disable-nonfree로 구축된 멀티미디어 디코딩 및 썸네일 라이브러리입니다. (LGPL-2.1 이상)
 </item>
         <item>
+dav1d 1.6.0(code.videolan.org/videolan/dav1d) — FFmpeg libavcodec(AOM 특허 라이선스 1.0이 적용되는 AV1)에 정적으로 연결된 AV1 소프트웨어 비디오 디코더입니다. (BSD-2-절)
+</item>
+        <item>
 libplacebo 7.351.0(videolan/libplacebo) — libmpv에 정적으로 링크된 GPU 비디오 렌더링 및 셰이더 라이브러리. (LGPL-2.1 이상)
 </item>
         <item>
@@ -572,7 +575,7 @@ HarfBuzz 10.4.0 (harfbuzz/harfbuzz) — libass에 정적으로 링크된 텍스�
 Shaderrc / glslang / SPIRV-Tools 2024.1 (google/shaderc) — Vulkan 셰이더 컴파일러는 libmpv에 정적으로 연결됩니다. (Apache-2.0 / BSD-3-절)
 </item>
         <item>
-fast_float 8.0.0 (fastfloat/fast_float) — libplacebo에서 사용하는 헤더 전용 숫자 구문 분석 라이브러리. (아파치-2.0/MIT)
+fast_float 8.0.0 (fastfloat/fast_float) — libplacebo에서 사용하는 헤더 전용 숫자 구문 분석 라이브러리. (아파치-2.0 / MIT)
 </item>
         <item>
 Apache MINA SSHD(org.apache.sshd) — 보안 네트워크 공유 액세스 및 호스팅을 위한 포괄적인 SSHD 코어, SFTP 및 SCP 클라이언트 라이브러리입니다. (아파치-2.0)
@@ -587,7 +590,7 @@ Apache POI — 사무실 파일을 보기 위한 문서 처리 라이브러리. 
 Firebase Analytics — 앱 사용량을 이해하는 데 도움이 되는 Google의 분석 플랫폼입니다. (아파치-2.0)
 </item>
         <item>
-AndroidX 라이브러리(Android TV용 Leanback 포함) — 최신 Android 개발을 위한 Google의 Jetpack 구성 요소입니다. (아파치-2.0)
+AndroidX 라이브러리(Android TV용 Leanback 포함) — 최신 Android 개발을 위한 Google의 Jetpack 구성요소입니다. (아파치-2.0)
 </item>
         <item>
 머티리얼 디자인 구성요소 — 깔끔하고 일관된 인터페이스를 위한 Google의 UI 라이브러리입니다. (아파치-2.0)
@@ -674,7 +677,7 @@ PDFBox-Android(com.tom-roush:pdfbox-android) — PDF 문서를 기본적으로 �
 Tesseract4Android 4.9.0(cz.adaptech.tesseract4android) — 검색 가능한 PDF 및 이미지 텍스트 추출을 위한 오프라인 온디바이스 OCR 엔진입니다. (아파치-2.0)
 </item>
         <item>
-ONNX 런타임 Android 1.20.0(com.microsoft.onnxruntime) 및 U2-Net-P — 이미지 배경 제거를 위한 오프라인 온디바이스 신경 추론. (MIT / 아파치-2.0)
+ONNX Runtime Android 1.20.0(com.microsoft.onnxruntime) 및 U2-Net-P — 이미지 배경 제거를 위한 오프라인 온디바이스 신경 추론. (MIT / 아파치-2.0)
 </item>
         <item>
 CommonMark 0.24.0(org.commonmark) — 오프라인 Markdown을 PDF로 변환하기 위한 Markdown 파서입니다. (BSD-2-절)

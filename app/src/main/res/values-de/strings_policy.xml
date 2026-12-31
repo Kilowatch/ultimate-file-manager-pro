@@ -557,6 +557,9 @@ libass 0.17.5 (libass/libass) – tragbarer ASS/SSA-Untertitel-Renderer. (ISC)
 FFmpeg 8.1.2 (ffmpeg.org) – Multimedia-Dekodierungs- und Miniaturansichtsbibliotheken, erstellt mit --disable-gpl --disable-nonfree. (LGPL-2.1 oder höher)
 </item>
         <item>
+dav1d 1.6.0 (code.videolan.org/videolan/dav1d) – AV1-Software-Videodecoder, statisch verknüpft mit FFmpeg libavcodec (AV1 unterliegt der AOM-Patentlizenz 1.0). (BSD-2-Klausel)
+</item>
+        <item>
 libplacebo 7.351.0 (videolan/libplacebo) – GPU-Video-Rendering und Shader-Bibliothek, statisch mit libmpv verknüpft. (LGPL-2.1 oder höher)
 </item>
         <item>
@@ -641,10 +644,10 @@ Google Play Review Library – unterstützt die In-App-Bewertungs- und Bewertung
 Coil (io.coil-kt.coil3) – Bildladebibliothek, die das Rendern animierter Bilder (APNG, GIF, animiertes WebP, AVIF, JXL, SVG) im integrierten Bildbetrachter ermöglicht. (Apache-2.0)
 </item>
         <item>
-avif-coder (io.github.awxkee) – AVIF-Bilddekodierungsbibliothek mit nativer AVIF-Unterstützung für Android API 24–30; API 31+ verwendet den integrierten ImageDecoder. (Apache-2.0)
+avif-coder (io.github.awxkee) – AVIF-Bilddekodierungsbibliothek mit nativer AVIF-Unterstützung auf Android API 24–30; API 31+ verwendet den integrierten ImageDecoder. (Apache-2.0)
 </item>
         <item>
-jxl-coder (io.github.awxkee) – JPEG XL-Bilddecodierungs- und -codierungsbibliothek mit nativer JXL-Unterstützung auf Android API 21+. (Apache-2.0 / BSD-3-Klausel)
+jxl-coder (io.github.awxkee) – Bibliothek zur Dekodierung und Kodierung von JPEG XL-Bildern mit nativer JXL-Unterstützung auf Android API 21+. (Apache-2.0 / BSD-3-Klausel)
 </item>
         <item>
 APNG4Android (com.github.penfeizhou.android.animation) – Kernbibliothek zum Dekodieren und Rendern animierter PNG-Dateien auf Android. (Apache-2.0)

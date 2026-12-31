@@ -557,6 +557,9 @@ libass 0.17.5 (libass/libass) — ポータブル ASS/SSA 字幕レンダラー�
 FFmpeg 8.1.2 (ffmpeg.org) — --disable-gpl --disable-nonfree で構築されたマルチメディア デコードおよびサムネイル ライブラリ。 (LGPL-2.1以降)
 </item>
         <item>
+dav1d 1.6.0 (code.videolan.org/videolan/dav1d) — FFmpeg libavcodec に静的にリンクされた AV1 ソフトウェア ビデオ デコーダ (AV1 は AOM Patent License 1.0 の対象)。 (BSD-2 条項)
+</item>
+        <item>
 libplacebo 7.351.0 (videolan/libplacebo) — libmpv に静的にリンクされた GPU ビデオ レンダリングおよびシェーダー ライブラリ。 (LGPL-2.1以降)
 </item>
         <item>
@@ -641,7 +644,7 @@ Google Play レビュー ライブラリ — アプリのアプリ内評価と�
 コイル (io.coil-kt.coil3) — 内蔵画像ビューアでのアニメーション画像レンダリング (APNG、GIF、アニメーション WebP、AVIF、JXL、SVG) を強化する画像読み込みライブラリ。 (Apache-2.0)
 </item>
         <item>
-avif-coder (io.github.awxkee) — Android API 24 ～ 30 でネイティブ AVIF サポートを提供する AVIF 画像デコード ライブラリ。 API 31+ は、組み込みの ImageDecoder を使用します。 (Apache-2.0)
+avif-coder (io.github.awxkee) — Android API 24 ～ 30 でネイティブ AVIF サポートを提供する AVIF 画像デコード ライブラリ。 API 31+ は組み込みの ImageDecoder を使用します。 (Apache-2.0)
 </item>
         <item>
 jxl-coder (io.github.awxkee) — Android API 21 以降でネイティブ JXL サポートを提供する JPEG XL 画像のデコードおよびエンコード ライブラリ。 (Apache-2.0 / BSD-3-Clause)
@@ -665,7 +668,7 @@ Balloon (com.github.skydoves:balloon) v1.7.6 — インタラクティブ UI ガ
 BlurView (com.github.Dimezis:BlurView) v4.0.0 — 曇りガラスのフローティング バーに使用される、リアルタイムのハードウェア アクセラレーションによる背景ブラー ライブラリ。 (Apache-2.0)
 </item>
         <item>
-Ktor (io.ktor) — lightweight web framework used to power the local File Server. (Apache-2.0)
+Ktor (io.ktor) — ローカル ファイル サーバーを強化するために使用される軽量の Web フレームワーク。 (Apache-2.0)
 </item>
         <item>
 PDFBox-Android (com.tom-roush:pdfbox-android) — PDF ドキュメントをネイティブにレンダリングおよび表示するためのライブラリ。 (Apache-2.0)

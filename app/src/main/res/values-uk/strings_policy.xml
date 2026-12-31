@@ -557,6 +557,9 @@ libass 0.17.5 (libass/libass) — портативний засіб обробк
 FFmpeg 8.1.2 (ffmpeg.org) — бібліотеки мультимедійного декодування та мініатюр, створені за допомогою --disable-gpl --disable-nonfree. (LGPL-2.1 або новішої версії)
 </item>
         <item>
+dav1d 1.6.0 (code.videolan.org/videolan/dav1d) — програмний відеодекодер AV1, статично пов’язаний із libavcodec FFmpeg (AV1 охоплюється патентною ліцензією AOM 1.0). (BSD-2-Clause)
+</item>
+        <item>
 libplacebo 7.351.0 (videolan/libplacebo) — графічний рендеринг відео та бібліотека шейдерів, статично пов’язана з libmpv. (LGPL-2.1 або новішої версії)
 </item>
         <item>
@@ -650,7 +653,7 @@ jxl-coder (io.github.awxkee) — бібліотека декодування т�
 APNG4Android (com.github.penfeizhou.android.animation) — основна бібліотека для декодування та відтворення анімованих файлів PNG на Android. (Apache-2.0)
 </item>
         <item>
-Porter SDK (com.github.d4rken-org.porter-api) — Android SDK, що забезпечує доступ до файлової системи з підвищеними правами через програми Porter, Shizuku або Shevery Manager. У ньому вбудовано API Shizuku (rikka.shizuku), ліцензований MIT. (Apache-2.0)
+Porter SDK (com.github.d4rken-org.porter-api) — Android SDK, що забезпечує доступ до файлової системи з підвищеними правами через програми Porter, Shizuku або Shevery Manager. У ньому вбудований API Shizuku (rikka.shizuku), ліцензований MIT. (Apache-2.0)
 </item>
         <item>
 ViewPager2 — бібліотека Android для ковзання між фрагментами та макетами. (Apache-2.0)
@@ -662,7 +665,7 @@ Lottie (com.airbnb.android:lottie) v6.3.0 — бібліотека анімац�
 Повітряна куля (com.github.skydoves:balloon) v1.7.6 — легка бібліотека спливаючих підказок і покажчиків для Android, яка використовується для інтерактивних інтерфейсів. (Apache-2.0)
 </item>
         <item>
-BlurView (com.github.Dimezis:BlurView) v4.0.0 — апаратно-прискорена бібліотека розмиття заднього фону в реальному часі, яка використовується для плаваючих смуг із матового скла. (Apache-2.0)
+BlurView (com.github.Dimezis:BlurView) v4.0.0 — апаратно-прискорена бібліотека розмиття фону в реальному часі, яка використовується для плаваючих смужок із матового скла. (Apache-2.0)
 </item>
         <item>
 Ktor (io.ktor) — легкий веб-фреймворк, який використовується для роботи локального файлового сервера. (Apache-2.0)
@@ -704,7 +707,7 @@ Gson (com.google.code.gson) — бібліотека обробки JSON, яка
 ZXing (com.google.zxing:core) — бібліотека обробки зображень штрих-кодів. (Apache-2.0)
 </item>
         <item>
-gifencoder (com.squareup:gifencoder) — чиста бібліотека кодування GIF Java для створення анімованих файлів GIF із вибраних зображень. (Apache-2.0)
+gifencoder (com.squareup:gifencoder) — чиста бібліотека кодування GIF Java для створення анімованих GIF-файлів із вибраних зображень. (Apache-2.0)
 </item>
         <item>
 AndroidX ExifInterface (androidx.exifinterface:exifinterface) — бібліотека для читання, запису та видалення метаданих EXIF ​​і GPS у форматах зображень JPEG, PNG, WebP, HEIF і DNG. (Apache-2.0)
@@ -713,7 +716,7 @@ AndroidX ExifInterface (androidx.exifinterface:exifinterface) — бібліот
 AndroidX HeifWriter (androidx.heifwriter:heifwriter) — бібліотека для кодування відредагованих зображень у формат HEIF/HEIC на підтримуваних пристроях Android 9+. (Apache-2.0)
 </item>
         <item>
-Amazon Appstore SDK — обробляє додаткові покупки підказок у програмі на пристроях Amazon. (Власність)
+Amazon Appstore SDK — обробляє додаткові покупки підказок у програмі на пристроях Amazon. (Власний)
 </item>
         <item>
 jaudiotagger (com.github.AdrienPoupa:jaudiotagger) — бібліотека аудіотегів для читання та редагування метаданих і обкладинок у форматах MP3, FLAC, M4A, OGG, OPUS, WAV і WMA. (LGPL-3.0 / LGPL-2.1)

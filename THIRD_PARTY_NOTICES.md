@@ -13,6 +13,7 @@ For Java/Kotlin and Maven dependencies, see the in-app **Settings → Legal → 
 | **libmpv** | `0.41.0` | LGPL-2.1-or-later (`-Dgpl=false`) | Dynamic (`libmpv.so`) | https://github.com/mpv-player/mpv/tree/v0.41.0 |
 | **libass** | `0.17.5` | ISC | Dynamic (`libass.so`) | https://github.com/libass/libass/tree/0.17.5 |
 | **FFmpeg** (`libavutil`, `libavcodec`, `libavformat`, `libavfilter`, `libavdevice`, `libswresample`, `libswscale`) | `8.1.2` | LGPL-2.1-or-later (`--disable-gpl --disable-nonfree`) | Dynamic (`libav*.so`, `libsw*.so`) | https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz |
+| **dav1d** (`libdav1d`) | `1.6.0` | BSD-2-Clause (AV1 covered by AOM Patent License 1.0) | Static inside `libavcodec.so` | https://code.videolan.org/videolan/dav1d/-/tags/1.6.0 |
 | **libplacebo** | `7.351.0` | LGPL-2.1-or-later | Static inside `libmpv.so` | https://code.videolan.org/videolan/libplacebo/-/tree/v7.351.0 |
 | **FreeType** | `2.13.3` | Freetype Project License (FTL) | Static inside `libass.so` | https://download.savannah.gnu.org/releases/freetype/freetype-2.13.3.tar.xz |
 | **FriBidi** | `1.0.16` | LGPL-2.1-or-later | Static inside `libass.so` | https://github.com/fribidi/fribidi/releases/tag/v1.0.16 |
@@ -29,8 +30,8 @@ For Java/Kotlin and Maven dependencies, see the in-app **Settings → Legal → 
 
 All bundled native media binaries are compiled from unmodified upstream release archives (plus the two minimal inline patches listed below) using the scripts checked into this repository:
 
-- **FFmpeg 8.1.2 (LGPL-2.1-or-later, zero GPL, zero nonfree):** [`scripts/build_ffmpeg.sh`](scripts/build_ffmpeg.sh)
-  - Built with `--disable-gpl --disable-nonfree --enable-shared --disable-static --enable-jni --enable-mediacodec`.
+- **FFmpeg 8.1.2 (LGPL-2.1-or-later, zero GPL, zero nonfree) + static libdav1d 1.6.0 (BSD-2-Clause):** [`scripts/build_ffmpeg.sh`](scripts/build_ffmpeg.sh)
+  - Built with `--disable-gpl --disable-nonfree --enable-shared --disable-static --enable-jni --enable-mediacodec --enable-libdav1d --enable-decoder=libdav1d`.
   - Mandatory 16 KB ELF page-size alignment: `-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384`.
 - **libmpv 0.41.0 + libass 0.17.5 + static sub-libraries:** [`scripts/build_mpv_android.sh`](scripts/build_mpv_android.sh)
   - Built with `-Dgpl=false -Dlibmpv=true -Dcplayer=false -Dandroid-media-ndk=enabled -Degl-android=enabled`.
