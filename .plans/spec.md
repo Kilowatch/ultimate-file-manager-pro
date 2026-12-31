@@ -1,79 +1,158 @@
-# Specification: UI Theme Switcher (Default, Glassmorphism, Material Design)
+# Specification: Comprehensive Documentation Overhaul (`README.md` Update + In-Depth `FEATURES.md`)
 
-**Source:** GitHub Issue [#99](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/99)
+**Target Version Baseline:** `2.3.9` (`appVersionCode = 340` Mobile / `341` TV)  
+**Primary Sources:** `CHANGELOG.md` (`v1.5.3` → `v2.3.9`, 2,360 lines), `AndroidManifest.xml`, `app/build.gradle.kts`, full Kotlin/C++/Rust codebase audit across `app/`, `UFM-Windows/`, and `UFM-Linux/`.
+
+---
 
 ## Overview
-Add a top-level UI theme switcher on mobile that allows users to seamlessly switch between three distinct visual styles: **Default**, **Glassmorphism**, and **Material Design**. The selected UI style is persisted, applied consistently across all mobile screens, dialogs, and browser modes, and integrated into Onboarding, Settings Backup & Restore, and Theme Pack export/import.
+
+Update the repository's `README.md` to accurately reflect the full scope of **Ultimate File Manager Pro (UFM)** while fixing verified factual inaccuracies and outdated references, and create a new root-level Markdown file (`FEATURES.md`) that provides an exhaustive, area-by-area reference of **every single functionality** in the application across Android Mobile, Android TV / Fire TV, Windows Desktop Companion, and Linux Desktop Companion. Every documented feature, format, protocol, tool, and platform/flavour distinction must be 100% verified against the live codebase and `CHANGELOG.md`.
+
+---
 
 ## Platform & Flavour Scope
-- **Platforms:** Mobile only (phones and tablets). Android TV is out of scope and retains its existing TV interface.
-- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid).
-- **Browser Modes:** All mobile browser containers — Standalone, Tabbed, and Twin Window (local, SAF, network, and cloud).
+
+- **Platforms:** Android Mobile (Phones & Tablets), Android TV / Fire TV, Windows Desktop Companion (`UFM-Windows/`), Linux Desktop Companion (`UFM-Linux/`, plus experimental FreeBSD source build).
+- **Store Flavours:** FOSS (GitHub / F-Droid, `za.kilowatch.ultimatefilemanager.foss`), Google Play (`google`), Amazon Appstore (`amazon`).
+- **Browser Modes:** Standalone (`FileBrowserActivity` / `NetworkBrowserActivity`), Tabbed Mobile Browser (`TabbedBrowserActivity`), Dual-Pane Twin Window (`TwinWindowActivity`), and Flat View (`FlatViewActivity`).
+
+---
 
 ## User Stories
-- As a mobile power user, I want to switch between Default, Glassmorphism, and Material Design UI styles so that the app matches my visual preference.
-- As a new user going through Onboarding, I want to preview and pick my preferred UI style during initial setup so the app looks the way I want from first launch.
-- As a user switching devices or sharing themes, I want my selected UI style to be included in Settings Backup & Restore and Theme Pack export/import so my visual setup transfers seamlessly.
-- As an existing user who customized a color palette and theme mode, I want switching back to Default to restore my previously saved palette and mode without losing those preferences.
+
+- As a **first-time visitor on GitHub**, I want `README.md` to immediately showcase UFM's real breadth (dual-pane, 40-tool offline suite, dual-engine media player, download manager, network/cloud/sync, encrypted vault, desktop companions) in a clean, scannable layout with a direct link to the complete feature reference.
+- As a **power user or reviewer**, I want a dedicated `FEATURES.md` broken down cleanly by functional area (Video, Audio, Images, PDF, Office/E-Books/Code, Archives, File Management, Networking/Cloud/Sync, Servers/Remote, Download Manager, Security/Vault, Elevated Access, UI/Customization/Accessibility, Desktop Companions) so I can verify every supported format, protocol, tool, and setting without digging through source code.
+- As an **Android TV / Fire TV user**, I want clear indicators showing which features work on both Mobile and Android TV, which are Mobile-only (e.g., Tabbed Browser, Custom Canvas, Swipe Cleaner, Music Tagger, Document Scanner, Smart Bookmark Hub, App Lock), and which are TV-specific (e.g., TV Preview Channels, 488 dedicated TV layouts, 3-state D-pad focus).
+- As a **privacy-conscious FOSS user**, I want an exact, truthful comparison matrix between the FOSS, Google Play, and Amazon Appstore builds (including accurate analytics/crash reporting and cloud provider availability).
+
+---
 
 ## Functional Requirements
-- **FR-01 (Three UI Styles):** Provide a top-level UI style selector offering three mutually exclusive options:
-  - **Default:** Preserves the current Ultimate File Manager visual design, color palettes, Light/Dark/AMOLED/System theme modes, Material You dynamic colors, and custom Theme Packs unchanged.
-  - **Glassmorphism:** Applies an enhanced glassmorphic visual style featuring translucent frosted surfaces, backdrop blur where supported by the device/OS, luminous glass borders, and layered depth across cards, toolbars, navigation bars, bottom sheets, floating action bars, and dialogs.
-  - **Material Design:** Applies a clean, opaque Material 3 visual style featuring solid tonal-elevated surfaces, crisp cards, toolbars, navigation bars, bottom sheets, floating action bars, and dialogs with no glass translucency or blur effects.
-- **FR-02 (Top-Level Preset Override Behavior):**
-  - When **Glassmorphism** or **Material Design** is selected, it acts as a top-level visual preset that overrides the active color palette and theme mode with that style's curated palette and surface treatment.
-  - While Glassmorphism or Material Design is active, the Appearance screen clearly communicates that color palette and theme mode controls are overridden by the active UI style preset (so users are not confused about why palette/mode selections do not take effect).
-  - The user's previously saved Default color palette and theme mode settings must remain preserved in storage and be automatically restored if the user switches back to **Default**.
-- **FR-03 (Persistence & Default Value):**
-  - Persist the selected UI style preference across app restarts and updates.
-  - New installations and existing users upgrading from prior versions default to **Default** so there is no unexpected visual change on upgrade.
-- **FR-04 (App-Wide Application on Mobile):**
-  - Apply the active UI style consistently across all mobile screens, including the main storage dashboard, file and network browsers (Standalone, Tabbed, and Twin Window), toolbars, floating quick action bars, selection FABs, menus, bottom sheets, dialogs, dropdowns, option cards, media/preview tools, and Settings screens.
-  - Switching UI style updates the active screen and all subsequent screens seamlessly without requiring a manual app force-close or restart.
-- **FR-05 (Appearance Screen Integration):**
-  - Present the UI style selector prominently at the top of the existing Appearance / Theme screen on mobile with clear visual previews or descriptive cards for **Default**, **Glassmorphism**, and **Material Design**, plus an unambiguous active-selection indicator.
-  - Do not display the mobile UI style selector on Android TV.
-- **FR-06 (Onboarding Integration):**
-  - Include the UI style selector in the mobile Onboarding Appearance step so new users can choose between Default, Glassmorphism, and Material Design during setup and see the style applied immediately in the onboarding preview.
-- **FR-07 (Settings Backup & Restore Integration):**
-  - Include the UI style preference in Settings Backup export and Restore import so user selections transfer across devices.
-  - Maintain full backward compatibility: importing an older backup without a UI style key leaves the setting at **Default** (or its existing value) without errors.
-- **FR-08 (Theme Pack Export & Import Integration):**
-  - Include the active UI style in Theme Pack exports and apply it when importing a Theme Pack on mobile.
-  - Maintain full backward compatibility with existing Theme Packs that do not specify a UI style (defaulting to **Default**).
-- **FR-09 (Localization):**
-  - All new user-facing labels, descriptions, and status messages must be translatable string resources (no hardcoded English strings).
+
+### Deliverable 1: `README.md` Update
+
+- **FR-01 (Expanded, Scannable `## ✨ Features` Section):** Replace the current 6-bullet `## ✨ Features` section in `README.md` with a well-structured, high-impact overview grouped by major capability pillar (Core Browsing & Dual-Pane, 40-Tool Offline Suite, Dual-Engine Video & Audio Player, Universal Image/Document/Archive Viewers, Networking/Cloud/Sync/Servers, Multi-Segment HTTP & Zero-Seeding Torrent Download Manager, Security/Vault/Privacy, Elevated Access & System Integration, Customization/Accessibility/18 Languages, Native Desktop Companions), with a prominent callout link to [`FEATURES.md`](FEATURES.md) for the exhaustive breakdown.
+- **FR-02 (`README.md` Navigation & Cross-Links):** Add [`FEATURES.md`](FEATURES.md) to the Table of Contents, Overview, and Features section of `README.md` so readers can jump directly to the full feature reference.
+- **FR-03 (`README.md` Factual Corrections & Freshness):** Fix all verified inaccuracies discovered during the codebase audit:
+  1. **FOSS vs. Store Edition table:**
+     - Clarify that **no Firebase Crashlytics SDK exists in any flavour** — Google Play includes opt-in Firebase Analytics (with EU Consent API), Amazon Appstore has zero Firebase/GMS, FOSS has zero telemetry, and all flavours use UFM's local opt-in `CrashReportManager`.
+     - Accurately list proprietary cloud availability: **Google Drive** & **Dropbox** & **Box** (Google Play & Amazon; omitted in FOSS), **OneDrive** (Google Play only; omitted in Amazon due to MSAL/GMS policy and omitted in FOSS).
+     - Expand the Open Cloud row to include **SMB2/3, SFTP/SCP, FTP/FTPS/FTPES, WebDAV, Native NFS v2/v3/v4, DLNA, AWS S3 / IDrive e2 / Custom S3, and RClone (Filen, Drime, Mega, Koofr, Premiumize, Proton Drive)**.
+  2. **Windows Companion table:**
+     - Add **Remote TV Download Manager** (HTTP/HTTPS, Magnet, `.torrent` remote control) and **18-Language Localization**.
+     - Correct discovery description from `(mDNS / local broadcast)` to **Multi-NIC Subnet UDP Broadcast** (`get_if_addrs` on port `8086`).
+  3. **Linux Companion section & table:**
+     - Add **Remote TV Download Manager** and **18-Language Localization**.
+     - Update the pinned release example in the one-line installer from `--tag v2.1.8` to `--tag v2.3.9`.
+     - Add a concise note on **experimental FreeBSD source build support** in `install.sh`.
+  4. **Clean up stale HTML comment** on line 102 (`<!-- 📸 Screenshots — drop-in files ... -->`) if screenshots are already committed, or verify `docs/screenshots/` before removing.
+  5. **Preserve** all currently accurate sections (`Download Releases` table, `Which APK Should I Download?`, `App Size & Storage Footprint` table, `Building the Android App`, `AI Usage & Quality Assurance`, `Community & Support`, `License`).
+
+### Deliverable 2: New In-Depth `FEATURES.md` (Broken Down by Area)
+
+- **FR-04 (Document Structure, Legend & Navigation):** Create `FEATURES.md` at the repository root with:
+  - Header linking back to `README.md`, `CHANGELOG.md`, `size.md`, and `THIRD_PARTY_NOTICES.md`.
+  - Platform & Flavour availability legend (`Mobile`, `Android TV`, `FOSS`, `Google Play`, `Amazon`, `Windows`, `Linux`).
+  - Clickable Table of Contents linking to every functional area below.
+- **FR-05 (Area 1 — File Browsing, Navigation & Workspace Modes):** Document Standalone Browser, Tabbed Browser (Mobile), Dual-Pane Twin Window (10%–90% draggable split, cross-pane copy/move/compare, embedded side-by-side video player), Flat View (indexed root flattening), 4 Main Menu View Modes (Modern Categorized with 9 collapsible sections, Classic List, Classic Grid, Mobile Custom Canvas Bento Dashboard with 6 card types / 3 frame styles / 5 wallpaper sources / undo-redo / privacy-redacted `.ufmcanvas` presets), Custom Tiles, Quick Access (Mobile Floating Bottom Dock & Edge Swipe Drawer), 7 Browser View Modes, Natural Alphanumeric Sorting, Multi-Facet Filtering (Type, Date, Size, Tags, Hidden, Date Grouping, Extensions), AES-256-GCM Encrypted Per-Folder Overrides, Storage Usage Bars, and Mobile Hardware Keyboard / Vim Shortcuts (22 bindings).
+- **FR-06 (Area 2 — Core File Operations, Transfers, Integrity & Organization):** Document 10-Slot Multi-Clipboard (`COPY`/`MOVE`/`EXTRACT`, mixed local+remote), Transfer Engine & Pre-flight Safeguards (FAT32 >4 GB block, conflict resolution, retries, foreground `TransferService`, sparse-file detection), Unified Background Tasks Queue (12 task types, Attention/Active/Paused/History, pause/resume/cancel/retry, Vault redaction), Single-Pass Checksums & Manifests (`CRC32`, `MD5`, `SHA-1`, `SHA-256`, `SHA-512`, auto-detection, cross-pane File Compare), Batch Rename (pattern tokens `#`, `$N`, `$F`, `$E`, `$Y/$M/$D`, `$U/$L`, find/replace, live diff, conflict checks) & EXIF Photo Renamer, Rich File Properties (size-on-disk, sparse warning, POSIX/SELinux/symlinks, APK/XAPK AXML & signing certificate viewer, audio tags, FFmpeg stream details), File Tags (bi-directional EXIF `XPKeywords`), Safe USB/SD Eject (`Os.sync`, open-FD drain, `sm unmount`, hot-plug pruning), Multi-Backend Recycle Bin (Local/SAF/Elevated/Network, undo, auto-delete schedule) & Per-Folder Delete Rules (`INHERIT`/`RECYCLE_BIN`/`PERMANENT_DELETE`), Smart Sort (4 modes: Type, Size, Date, Custom Rules; Local/SAF/Network; saved presets; manifest Undo; widget), and App Manager & Debloater (User/System/Debloater tabs, APK/XAPK backup & extraction).
+- **FR-07 (Area 3 — Search, Indexing & Storage Analysis / Cleaning):** Document SQLite + FTS4 Local Storage Indexer (incremental updates, live `FileObserver` + `MediaStore` watchers, manual "Index Now" / "Refresh Index", per-volume opt-out), Global Search with Query DSL (`size>`, `size<`, `ext:`, `*.ext`, `type:`, `date:Nd`, `folder:`), Storage Analyzer (category breakdown, top 50 folders, top 200 files, old >180 days, junk, incomplete/truncated downloads, app usage, cleanup recommendations), Duplicate Finder (storage-wide & per-folder; 3 methods: Size+Name, Content Hash, offline 64-bit dHash Perceptual Image Similarity; retention policies), Empty Folder Cleaner (`EMPTY`, `NOMEDIA_ONLY`, `NESTED_EMPTY`, symlink-safe, protected Android dirs), and Folder Large Files Finder.
+- **FR-08 (Area 4 — Video Playback & Video Tools):** Document Dual-Engine Video Architecture (`libmpv` 0.41.0 Pro + `libass` 0.17.5 + FFmpeg 8.1.2 vs. Media3 ExoPlayer Standard with progressive recovery ladder & auto-heal), all 40 supported video extensions, HW/SW decoding (`AUTO`/`HW`/`HW+`/`SW`, `h264/hevc/mpeg4/mpeg2/vp8/vp9/av1`), Renderers (`AUTO`, `gpu-next` Vulkan/OpenGL, `vo=gpu` OpenGL ES), Quality Profiles (`FAST`/`BALANCED`/`HIGH`), Motion Interpolation, HDR-to-SDR Tone Mapping (`AUTO`/`CLIP`/`REINHARD`/`HABLE`/`BT.2390`), Debanding, Real-Time Picture Adjustments (Brightness/Contrast/Saturation/Gamma/Hue), Anime4K v4 (7 bundled `.glsl` shaders, 3 presets) & custom `.glsl`/`.hook` shader manager, built-in `mpv.conf` editor, Subtitles (`libass` ASS/SSA, dual subtitles, 11 formats + external loader, full style customizer), Audio/Subtitle Delay Sync (`±10,000 ms`), Aspect Ratios & Zoom/Pan (`1.0x–4.0x`), Speed Control (`0.25x–4.0x`) & Mobile Hold-for-Speed Ruler, Touch Gestures, A-B Loop, Frame Step, Lossless PNG Screenshots, Chapters, Sleep Timer, Technical Stream Inspector, Customizable 21-Action Controls Layout, PiP & Background Audio Mode, Mobile Mini-Player Bar, Playback History & Resume (100 entries, Vault privacy guard), Twin Window Embedded & Side-by-Side Dual Player, configurable Video Thumbnail Timestamp, AND all **7 Offline Video Tools** (`Trim Video`, `Join Videos`, `Crop Video`, `Rotate Video`, `Remove Sound from Video`, `Change Video Speed`, `Video to GIF`) with exact presets & codecs.
+- **FR-09 (Area 5 — Audio Playback, Lyrics, Music Tagger & Audio Tools):** Document all 41 supported audio extensions (Standard, Cinema/Surround AC-3/E-AC-3/DTS/TrueHD, Audiophile/Lossless, MIDI & Trackers), Foreground `UFMPlaybackService` (Media3 `MediaSession`, Queue Manager, WakeLock, audio focus/ducking, headset disconnect, notification controls), Audio Tuning (Volume Boost `100%–200%`, 5-band Equalizer with 6 presets across both engines, Pitch Correction), Synchronized Lyrics (`.lrc`, embedded ID3/Vorbis/FLAC tags, tap-to-seek, text size, timing offset) & CD+G Karaoke (`.cdg`), Mobile Music Tagger (JAudioTagger across MP3/FLAC/M4A/OGG/OPUS/WAV/WMA, 13 fields, batch edit, auto-number, filename↔tag sync, MusicBrainz lookup with field-by-field diff approval, Online Cover Art Aggregator across Apple Music/Deezer/Cover Art Archive), AND all **7 Offline Audio Tools** (`Video to MP3`, `Cut Audio`, `Convert Audio` [MP3 LAME / M4A AAC / WAV / FLAC / OGG], `Join Audio`, `Remove Silence`, `Speed & Pitch`, `Voice Cleaner & Noise Remover` [RNNoise neural AI]).
+- **FR-10 (Area 6 — Images, Media Gallery, Slideshow, Swipe Cleaner & Image Tools):** Document Universal Image Format Support (JPEG/PNG/APNG/GIF/WebP, AVIF/AV1, HEIC/HEIF, JPEG XL `.jxl`, HDR/EXR, SVG/SVGZ incl. SMIL animated playback, PSD/TGA/DDS/TIFF, and all 27 Camera RAW formats via 3-tier pipeline + native LibRaw 0.22.3), Built-in Image Viewer (zero-flash dark viewer, pinch/pan, EXIF inspector, TV D-pad pan/zoom) & Non-Destructive Editor (freehand draw, crop, styled text annotations, 90° rotate, undo stack), Media Gallery (All Local Storages + hot-plug, Images/Videos/Audio chips, day-grouped Items + Albums drill-down, search, full Edit Mode), Slideshow (mixed image+video deck, local/SAF/network streaming, auto-advance, shuffle/repeat), Mobile **Swipe Cleaner Mode** (4-directional Tinder triage: Keep/Delete/Skip/Undo, Protected Files guard, Grid/List Review screen honoring Recycle Bin & Per-Folder Rules), AND all **8 Offline Image Tools** (`Compress to Exact Size`, `Resize Image`, `Remove Background` [ONNX Runtime 1.32 + `u2netp.onnx`], `Convert Image Format`, `Copy Text from Image` [Tesseract 5 OCR], `Scan QR Codes in Photos` [ZXing + 90° fallback], `Photo Collage` [2–9 photos, 20+ templates], `Remove Location from Photos` [3-tab EXIF Inspect / Privacy Clean / Batch EXIF Rename]) plus **GIF Creator (Photos)**.
+- **FR-11 (Area 7 — PDF Viewer & All 14 Offline PDF Tools):** Document Built-in PDF Viewer (`PdfRenderer`, 0.25×–8.0× zoom, TV D-pad scroll, password-protected PDF decryption) AND all **14 Offline PDF Tools** (`Edit, Fill & Sign PDF`, `Images to PDF`, `Merge PDFs`, `Split PDF`, `Lock or Unlock PDF` [256-bit AES], `PDF to Word (.docx)`, `Word (.docx/.doc) to PDF`, `PDF to Images` [PNG/JPEG], `Searchable PDF (OCR)` [Tesseract 5 invisible text layer], `Watermark PDF` [Centered/Tiled/Corners, opacity, color], `Crop PDF Margins`, `Remove Blank Pages`, `Extract Images from PDF`, `Markdown to PDF` [CommonMark + GFM Tables]).
+- **FR-12 (Area 8 — Office Documents, E-Books, Text/Code Editor, Archives & Document Thumbnails):** Document Presentation Viewer (`.pptx`/`.ppt`/`.odp`, slide cards, images, speaker notes, TV slideshow), Spreadsheet Viewer (`.xlsx`/`.xls`/`.csv`, multi-sheet tabs, zoom, search), Word/RTF/Visio viewing, EPUB 2/3 E-Book Reader (TOC, 4 font sizes, 4 reading themes, 200-book position sync, JS disabled), Text & Code Viewer/Editor (**30+ syntax-highlighted languages**, dot-configs, M3U, 11 subtitle formats, line numbers, chunked pagination, edit & atomic save-back to protected/network files, find), Multi-Format Archive Manager & Built-in Browsers (compress `.zip` AES-256 / `.7z` / `.tar.*` / `.gz` / `.bz2` / `.xz` / `.zst`; extract & browse all above plus `.rar` RAR1.5–RAR5, encrypted & multi-volume split RARs via native Go `rardecode/v2`; preview/add/move/delete entries inside archives; conflict resolution), and First-Page Document & Media Thumbnail System (7 document categories + media/RAW/APK, persistent 512px WebP + Room Local & Network caches, Vault privacy guard).
+- **FR-13 (Area 9 — Unified Tools Hub & Productivity Suite):** Document Unified Tools Hub (complete 40-tool catalog on Mobile / 39 on TV excluding Document Scanner, ranked instant search, 6 category chips, Recently Used, Main Menu tool pinning, internal multi-storage file/folder pickers, inline Save Location + Custom Output Filename, WorkManager background execution, synchronized Tools FAB/Quick Bar across all 4 browsers), Smart Bookmark Hub & Offline Reader (Mobile: share receiver for links/media/docs/notes, metadata scraper, groups, starring, per-bookmark biometric lock), Built-in Notepad (word/char counts, zoom, TXT/PDF export), and Document Scanner (Mobile: camera & multi-image gallery → PDF saved to local/network/cloud).
+- **FR-14 (Area 10 — Local Networking, Cloud Storage & Folder Sync):** Document Local Network Protocols (Native Go SMB2/3 with Server Mode, 1–8 parallel threads & `/24` LAN discovery; SFTP & SCP with password/key/PPK auth & SHA-256 TOFU pinning; FTP/FTPES/FTPS with Conscrypt TLS & TOFU pinning; Native Go WebDAV with cert probing; Native C `libnfs` NFSv2/v3/v4 with dual-phase discovery; DLNA/UPnP read-only client), Cloud & Object Storage (AWS S3, IDrive e2, Custom S3-compatible; WebDAV Cloud; all **7 built-in RClone providers** — Filen, Drime, Mega, Koofr, Premiumize, Proton Drive, plus Box on Store builds; Store-only Google Drive, Dropbox, and Google-Play-only OneDrive), Basic Folder Sync (one-way scheduled local→network/cloud), and Advanced Sync (Local↔Network/Cloud & Local↔Local, Upload/Download/Two-Way Bidirectional with SHA-256 tracking, 4 conflict strategies, recursive `FileObserver` Instant Sync with foreground service & boot restart, granular extension/pattern/tag/size/age filters, Wi-Fi-only constraint).
+- **FR-15 (Area 11 — Built-in File & Media Servers, Remote Control, Pairing & Sharing):** Document Built-in FTP Server (port 2121, multi-backend virtual FS, encrypted profiles, brute-force lockout), Built-in SFTP Server (port 2222, password + `authorized_keys` RSA/ECDSA/Ed25519, chroot), Built-in DLNA Media Server (port 8200) & DLNA Media Renderer/DMR (port 8201, cast/push to UFM Player), Embedded HTTPS Web Remote Manage Server (port 8444, TLS 1.2/1.3, LAN-only, PIN auth, Web UI + Desktop Companion), Wi-Fi Device/TV Pairing (port 8085, 4-digit PIN, escalating lockout, TOFU cert pinning, biometric Mobile→TV settings transfer), Premium Share (QR + PIN LAN Web Share with multi-file ZIP & Wireless ADB Push), Remote APK/XAPK/APKS Sideloading, Mobile TV Remote Control (Bluetooth HID + ADB over Wi-Fi), and ADB Terminal & On-Device Wireless Debugging Pairing (Shizuku-style Direct Reply notification).
+- **FR-16 (Area 12 — Download Manager):** Document Multi-Segment HTTP/HTTPS Engine (1–16 parallel connections, dynamic work-stealing, live segment bar, `.ufmpart` atomic writes, live token-bucket speed limiter, priority queue, concurrency cap, power/network/roaming constraints, scheduled downloads, auto-categorization, batch URL & numeric wildcard expander up to 500 URLs, encrypted headers/cookies), Privacy-Hardened BitTorrent 2.0 / Magnet Engine (`libtorrent4j`, Android 9+, strict zero-seeding `active_seeds = 0` with immediate post-download swarm ejection, Legal/Non-Piracy gate, DHT/LSD/UPnP/NAT-PMP/PE, selective sub-file tree), Opt-in Smart Link Router / System-Wide HTTP Interceptor, Remote TV Download Manager (Mobile→TV), Force Recheck (HTTP & Torrent), Low-RAM/Crash Resume Recovery, and Streaming MD5/SHA-256 Checksum Verification.
+- **FR-17 (Area 13 — Security, Privacy, Encryption & Store Flavours):** Document Hardware-Backed Encrypted Vault (AndroidKeyStore AES-256-GCM, PBKDF2 260k PIN + 16-char recovery code with 60s clipboard auto-clear, encrypted metadata, incremental `vault_mirror`, `FLAG_SECURE`, privacy guards across thumbnails/playback/tasks/backups), High-Throughput In-Place `.ufmenc` Encryption (1 MB chunked streaming AES-256-GCM, per-chunk nonce & header AAD, PBKDF2 260k, zero-temp single-pass streaming folder zip+encrypt, `UfmPasskeyManager`), Mobile App Lock (PIN/Password/Biometric, 4 timeouts, 5-attempt lockout, `FLAG_SECURE`, back-press guard), Protected Files Delete Guard & Protected Storage Staging, Transport & Privacy Hardening (Conscrypt BoringSSL TLS 1.3, BouncyCastle 1.84, Netty 4.1.136.Final, cleartext disabled except loopback, TOFU cert pinning, stripped ONNX `TelemetryInitializer`, opt-in local `CrashReportManager`, `allowBackup="false"`, Prominent Disclosures), and the Exact 3-Flavour Matrix (FOSS vs. Google Play vs. Amazon Appstore, including FOSS GitHub self-updater and Store supporter/loyalty features).
+- **FR-18 (Area 14 — Elevated Access, System Integration, Widgets, Shortcuts & Notification Badges):** Document 4 Non-Root Elevated Backends (UFM Built-in Local Wireless ADB, Porter SDK 0.7.0, Shizuku, Shevery) + Root Access (passive detection for Magisk/KernelSU/APatch/etc., `/` browsing), `UfmDocumentsProvider` (SAF provider exposing local/network/cloud to system pickers & TV apps), custom `SafPickerActivity` (incl. `RINGTONE_PICKER`), universal `OpenWithActivity`, `ShareReceiverActivity` ("Save to UFM"), `PackageInstallerActivity`, Favorites & Notification Badges (`1`–`99+`, background periodic monitoring 15m/30m/1h, Check Now & Setup Diagnostics), Mobile Pinned Shortcuts, Android TV Preview Channels, 3 Home Screen Widgets (Smart Sort, Favorites/Bookmarks, FTP/SFTP Server), and 3 Mobile Quick Settings Tiles (FTP, SFTP, DLNA).
+- **FR-19 (Area 15 — UI/UX, Customization, Accessibility, Onboarding, Backup, Android TV, Localization & Desktop Companions):** Document 3 Mobile UI Styles (Default, Glassmorphism with API 31+ blur, Material Design), Curated Themes (15 Mobile / 4 TV), Material You, Encrypted `.UFMTheme` Theme & Icon Packs, Colorblind Accessibility Mode (3 deficiency palettes × 3 contrast tiers + non-color cues), Font Size Scaling (3 levels), 6 Filename Scrolling/Display Modes, Long-Press & Controls Timeout, Left-Handed FAB, Mobile Long-Press Icon Tooltips & TalkBack, App-Wide Icon Customization (10 categories, 150+ built-in icons + custom images), Per-Folder Custom Icons & Badges (PNG/JPG/WebP/GIF/SVG/Windows `.ico`), Default Icon Tints, Shareable HMAC-signed `UFMP` Tile Color Codes, Customizable Toolbar (40+ toggles) & 5-slot Floating Quick Action Bar, Live List/Grid View Style Customizer & Granular Metadata, Start Screen Preference, Custom Storage Renaming, 13-Step Onboarding Wizard & 12-Step Interactive Browser Guide, Selective Encrypted Settings Backup (`.UFMConfig`, 60+ prefs + structured repos with credentials stripped + base64 icons/shaders) & Scheduled Auto Backup, Native Android TV Experience (488 `_tv.xml` layouts, 3-state D-pad focus), all **18 Full Languages**, AND complete feature breakdowns for **Windows Companion** (`UFM-Windows/`) and **Linux Companion** (`UFM-Linux/`).
+
+---
 
 ## Non-Functional Requirements
-- **NFR-01 (Performance & Smooth Scrolling):** Glassmorphism blur and translucency effects must not cause noticeable frame drops or jank while scrolling large file lists, switching tabs, or using Twin Window mode.
-- **NFR-02 (Graceful OS/Hardware Fallback):** On older Android versions or devices where hardware/OS backdrop blur is unsupported or disabled by system power-saving/accessibility settings, Glassmorphism must gracefully fall back to a high-legibility translucent frosted surface without visual artifacts or crashes.
-- **NFR-03 (Readability & Contrast):** All three styles must maintain clear text, icon, and control legibility across all surfaces, dialogs, input fields, dropdowns, and selection states.
-- **NFR-04 (Accessibility):** Respect system accessibility preferences (such as reduced transparency / high contrast where applicable) and maintain content descriptions for all style selector options.
-- **NFR-05 (Clean Separation):** No Android TV regressions — TV layouts, D-pad focus rings, yellow focus highlights, selected states, and unfocused readability must remain completely unaffected.
+
+- **NFR-01 (100% Codebase Truthfulness):** Every feature, format count, protocol, provider name, tool name, port number, cryptographic parameter, and platform/flavour restriction must match the audited source code. Zero unimplemented or speculative claims (e.g., list the exact 7 registered RClone providers rather than "112+", accurately state no Crashlytics SDK is bundled).
+- **NFR-02 (Scannability & Readability):**
+  - `README.md` must stay concise, welcoming, and scannable (do not dump the entire 15-area encyclopedia into `README.md`; summarize cleanly and link to `FEATURES.md`).
+  - `FEATURES.md` must use consistent hierarchy, clear platform badges (`Mobile` / `Android TV` / `Mobile-only`), working GitHub Flavored Markdown anchor links, and **collapsible `<details>` blocks** for long format/extension tables and lengthy catalogs so the page stays compact and scannable.
+- **NFR-03 (Repository Documentation Hygiene):**
+  - Update `CHANGELOG.md` under the current `## [2.3.9]` header (no version bump) during `/implement`.
+  - Do **not** modify `SECURITY.md` or any Kotlin/C++/Rust/XML application source code.
+  - Keep all internal relative links (`FEATURES.md`, `README.md`, `CHANGELOG.md`, `size.md`, `THIRD_PARTY_NOTICES.md`, `UFM-Windows/README.md`, `UFM-Linux/README.md`) valid.
+
+---
 
 ## Edge Cases & Error States
-- **Upgrading from an earlier app version:** Missing preference defaults cleanly to **Default**, preserving the user's exact existing appearance.
-- **Corrupted or unknown stored style value (or imported from a future backup/Theme Pack):** Gracefully fall back to **Default** without crashing.
-- **Switching styles mid-session with multiple open activities or tabs:** Back-stack activities, open tabs, and Twin Window panes reflect the newly chosen style when resumed or navigated to without mixed-style glitches.
-- **Low-end devices or Android versions without native blur support:** Glassmorphism renders cleanly using frosted translucency and luminous borders without crashes, black backgrounds, or unreadable text.
-- **Device configuration changes (rotation, split-screen, foldable resize, system dark-mode toggle):** Active UI style persists and renders consistently across configuration changes.
-- **Importing a Theme Pack or Settings Backup on Android TV:** Any stored mobile UI style value is safely ignored on TV without affecting the TV theme.
+
+- **Platform-specific exclusions:** Clearly flag features unavailable on Android TV (`Tabbed Browser`, `Custom Canvas`, `Floating Bottom Dock` / `Edge Drawer`, `Swipe Cleaner Mode`, `Music Tagger`, `Document Scanner`, `Smart Bookmark Hub`, `App Lock`, `Mobile UI Styles`, `Hardware Keyboard Shortcuts`, `Left-Handed FAB`, `Mobile Long-Press Tooltips`, `Quick Settings Tiles`, `Pinned Shortcuts`, `TV Remote Control` controller) and features exclusive to Android TV (`TV Preview Channels`, `488 dedicated TV layouts`, `3-state D-pad focus`, `TV Tile Color/Copy/Import activities`, `TV Background Server`).
+- **OS API-level gates:** Note `Android 9+ (API 28+)` for `libtorrent4j` BitTorrent engine & Bluetooth HID TV Remote, `Android 11+ (API 30+)` for Built-in Local Wireless ADB, `Android 12+ (API 31+)` for Material You & Glassmorphism backdrop blur, and `Android 17 (API 37)` `ACCESS_LOCAL_NETWORK` readiness.
+- **ABI scope:** Note that `libmpv` + `FFmpeg` + `libass` + `libmp3lame` + `RNNoise` native libraries are bundled for `arm64-v8a` and `armeabi-v7a` (matching `size.md`), while x86/x86_64 builds retain the Standard Media3/ExoPlayer engine.
+- **Markdown anchor compatibility:** Ensure all TOC links in `README.md` and `FEATURES.md` match GitHub's heading-slug rules (lowercase, hyphens, stripped emoji/punctuation).
+
+---
 
 ## Out of Scope
-- Android TV UI style switching (TV remains on its existing theme and D-pad focus design).
-- Custom user-tunable blur radius, glass opacity sliders, or custom wallpaper pickers for Glassmorphism.
-- Mixing Glassmorphism or Material Design presets with custom color palettes / Light-Dark-AMOLED overrides (since they are top-level presets).
-- Adding new third-party icon packs or changing existing app icons.
+
+- Any changes to Android Kotlin/Java/C++/XML code, Gradle build scripts, or Windows/Linux companion source code.
+- Editing `SECURITY.md` or bumping `appVersionName` / `appVersionCode`.
+- Generating new screenshots or modifying `size.md`.
+
+---
 
 ## Success Criteria
-- [ ] Mobile users can select **Default**, **Glassmorphism**, or **Material Design** from the Appearance screen and see the UI update immediately across all screens.
-- [ ] **Default** preserves the current UFM appearance and all existing color palettes, theme modes, and Material You behavior unchanged.
-- [ ] **Glassmorphism** renders frosted translucent surfaces, backdrop blur (with clean fallback where unsupported), luminous borders, and layered depth across screens, dialogs, and browser modes.
-- [ ] **Material Design** renders clean, opaque Material 3 surfaces with tonal elevation and no glass or blur effects across screens, dialogs, and browser modes.
-- [ ] Selecting Glassmorphism or Material Design overrides color palette/mode and clearly indicates this in the Appearance screen; switching back to Default restores the user's prior color palette and mode.
-- [ ] The UI style selector is available and functional during mobile Onboarding.
-- [ ] The selected UI style persists across app restarts and is preserved through Settings Backup & Restore and Theme Pack export/import (with backward compatibility for older files).
-- [ ] Standalone, Tabbed, and Twin Window browser modes all reflect the active UI style on mobile across Google, Amazon, and FOSS flavours.
-- [ ] Android TV appearance, layouts, and D-pad focus behavior remain completely unaffected.
-- [ ] Scrolling performance and text/icon readability remain smooth and legible in all three styles.
+
+- [ ] `README.md` has a rich, scannable `## ✨ Features` section summarizing all major pillars of UFM and prominently linking to `FEATURES.md` in TOC, Overview, and Features.
+- [ ] All 4 factual discrepancies in `README.md` (Crashlytics/Analytics & Cloud flavour table, Windows Companion Remote Download Manager + 18 languages + UDP subnet discovery, Linux Companion Remote Download Manager + 18 languages + `--tag v2.3.9` + FreeBSD note, screenshot comment cleanup) are resolved.
+- [ ] `FEATURES.md` exists at the repository root and exhaustively documents all **15 functional areas** (FR-05 through FR-19), including all **40 Tools Hub tools**, all **40 video / 41 audio / 27 RAW / document / archive formats**, all **network/cloud/RClone/sync/server protocols**, **Download Manager**, **Security/Vault/Flavours**, **Elevated Access/Widgets/Badges**, **UI/Accessibility/18 Languages**, and both **Desktop Companions**.
+- [ ] Every feature clearly notes platform (`Mobile` / `Android TV` / `Desktop`) and flavour (`FOSS` / `Google Play` / `Amazon`) differences where applicable.
+- [ ] All internal Markdown links and TOC anchors in both `README.md` and `FEATURES.md` are verified valid.
+- [ ] `.claude/skills/tasks/SKILL.md` includes the conditional rule to always update `FEATURES.md` alongside `CHANGELOG.md` whenever a new feature is added (completed).
+- [ ] `CHANGELOG.md` is updated with a batched documentation entry under `## [2.3.9]` without bumping the version.
+
+---
+
+## Technical Audit Findings & Exact Fix Blueprint (Per Track)
+
+> Grouped into non-overlapping file-ownership tracks so `/plan`, `/tasks`, and `/implement` can execute tracks cleanly and concurrently without re-auditing.
+
+### Track A — `README.md` & Companion READMEs Overhaul & Factual Corrections
+- **Owned files:** `README.md`, `UFM-Windows/README.md`, `UFM-Linux/README.md`
+- **Audit findings & exact edits:**
+  - `UFM-Windows/README.md` — Update language count from 17 to **18** (with Polish `pl`), add **Remote TV Download Manager** (`DownloadManagerModal.tsx`), and ensure discovery description matches multi-NIC UDP subnet broadcast (port 8086).
+  - `UFM-Linux/README.md` — Update pinned release tag example from `--tag v2.1.8` to `--tag v2.3.9`, ensure **Remote TV Download Manager** and **18 languages** are listed.
+  - `README.md:19-33` (TOC) — Missing link to `FEATURES.md`. → Add `- [Complete Feature Reference](FEATURES.md)` (or link under Features).
+  - `README.md:36-44` (Overview) — Mentions core dual-pane/LAN/PC pairing only. → Add a concise sentence referencing the 40-tool offline suite, dual-engine media player, download manager, and encrypted vault, with a link to `FEATURES.md`.
+  - `README.md:90-98` (`## ✨ Features`) — Only 6 bullets; omits 90%+ of UFM's features. → Expand into a clean, grouped pillar overview (10–12 crisp bullets/groups covering Browsing, 40-Tool Offline Suite, Video & Audio Player, Images/PDF/Office/Archives, Networking/Cloud/Sync/Servers, Download Manager, Security/Vault, Elevated Access/System Integration, Customization/Accessibility/18 Languages, Desktop Companions) + callout CTA to [`FEATURES.md`](FEATURES.md).
+  - `README.md:102` (Screenshots comment) — Stale `<!-- 📸 Screenshots ... -->` placeholder comment. → Check `docs/screenshots/` existence; remove stale comment if all 4 images are present.
+  - `README.md:124-135` (`## ⚖️ FOSS Edition vs. Store Edition`) — Lists `Google Firebase / Crashlytics` (inaccurate: no Crashlytics SDK exists; Amazon has no Firebase), omits `Box` and `OneDrive` Amazon exclusion, and omits `FTPS`, `NFS`, `DLNA`, `RClone` under Open Cloud. → Replace with verified 3-column matrix (**FOSS** vs. **Google Play** vs. **Amazon Appstore**) grounded in `app/build.gradle.kts` and `src/{foss,google,amazon,nonfoss}/`.
+  - `README.md:175-186` (`## 🖥️ Windows Companion App`) — Omits **Remote TV Download Manager** (`UFM-Windows/src/components/DownloadManagerModal.tsx`) & **18 Languages** (`translations.ts`), and says `(mDNS / local broadcast)` instead of **multi-NIC subnet UDP broadcast** (`discovery.rs`, port 8086). → Update table rows accurately.
+  - `README.md:199-221` (`## 🐧 Linux Companion App`) — Omits **Remote TV Download Manager**, **18 Languages**, and experimental **FreeBSD** source build (`install.sh`); pinned tag example is `--tag v2.1.8` instead of `--tag v2.3.9`. → Update table rows, version tag, and add FreeBSD note.
+
+### Track B — New `FEATURES.md` (Exhaustive Area-by-Area Reference)
+- **Owned files:** `FEATURES.md`
+- **Source-verified section blueprint (15 areas + master tables):**
+  1. **Header, Legend & Table of Contents** — Links to `README.md`, `CHANGELOG.md`, `size.md`, `THIRD_PARTY_NOTICES.md`; Platform & Flavour badges.
+  2. **1. File Browsing, Navigation & Workspace Modes** — Verified from `storage/`, `tabs/`, `flatview/`, `canvas/`, `util/KeyboardShortcutHandler.kt`.
+  3. **2. Core File Operations, Transfers, Integrity & Organization** — Verified from `storage/FileClipboard.kt`, `util/Transfer*`, `tasks/`, `checksum/`, `storage/BatchRename*`, `storage/FilePropertiesBottomSheet.kt`, `storage/FileTagsManager.kt`, `storage/UsbEjectManager.kt`, `recycle/`, `smartsort/`, `storage/AppManagerActivity.kt`.
+  4. **3. Search, Storage Indexing & Storage Cleaners** — Verified from `indexing/`, `storage/SearchActivity.kt`, `storage/StorageAnalyzer*`, `storage/FolderDuplicateFinder*`, `storage/PerceptualImageHasher.kt`, `storage/EmptyFolderCleaner*`, `storage/FolderLargeFilesFinder*`.
+  5. **4. Video Playback & Video Tools (7 Offline Tools)** — Verified from `viewer/UFMPlayerActivity.kt`, `viewer/engine/{MpvVideoEngine,StandardVideoEngine}.kt`, `viewer/dialogs/*`, `viewer/tools/ShaderManager.kt`, `assets/shaders/anime4k/`, `viewer/TwinWindowPlayerFragment.kt`, `tools/video/VideoToolsActivity.kt`, `cpp/ffmpeg_jni.c`.
+  6. **5. Audio Playback, Synchronized Lyrics, Music Tagger & Audio Tools (7 Offline Tools)** — Verified from `viewer/UFMPlaybackService.kt`, `viewer/lyrics/*`, `viewer/MusicTaggerActivity.kt`, `audio/*`, `tools/audio/{AudioConvertActivity,AudioToolsActivity}.kt`.
+  7. **6. Images, Media Gallery, Slideshow, Swipe Cleaner & Image Tools (8 Offline Tools + GIF Creator)** — Verified from `viewer/ImageViewerActivity.kt`, `viewer/{Avif,Jxl,Dng,Svgz,AnimatedPng}Decoder.kt`, `storage/media/MediaGalleryActivity.kt`, `viewer/SlideShowActivity.kt`, `viewer/swipecleaner/*`, `tools/image/*`, `viewer/{ImageCompressActivity,ExifToolsActivity,GifCreatorActivity}.kt`.
+  8. **7. PDF Viewer & PDF Tools (14 Offline Tools)** — Verified from `viewer/PdfViewerActivity.kt`, `tools/pdf/*`, `util/PdfConverter.kt`, `tools/ocr/OfflineOcrEngine.kt`.
+  9. **8. Office Documents, E-Books, Text/Code Editor, Archives & Document Thumbnails** — Verified from `viewer/{Presentation,Spreadsheet,Epub,Text,Zip,SevenZip}ViewerActivity.kt`, `viewer/syntax/*`, `archive/*`, `viewer/DocumentThumbnail{Policy,Renderer}.kt`, `settings/{Local,Network}ThumbnailCacheManager.kt`.
+  10. **9. Unified Tools Hub (40-Tool Master Catalog) & Productivity Suite** — Verified from `tools/model/ToolCatalog.kt`, `tools/hub/ToolsHubActivity.kt`, `bookmarks/*`, `notepad/NotepadActivity.kt`, `scanner/DocumentScannerActivity.kt`.
+  11. **10. Local Networking, Cloud Storage & Folder Sync** — Verified from `network/*`, `network/RCloneProviderData.kt` (exact 7 providers), `sync/*`, `sync/advanced/*`.
+  12. **11. Built-in File & Media Servers, Remote Control, Pairing & Sharing** — Verified from `server/*`, `remote/*`, `network/{PairingServer,TvRemoteActivity,BluetoothHidService,WebShareServer,AdbPushManager,LocalAdbPairingService}.kt`, `ui/{DevicePairing,TvPairing,PremiumShare,Terminal,AdbPairing}*.kt`.
+  13. **12. Download Manager (HTTP/HTTPS, Zero-Seeding BitTorrent 2.0 & Smart Link Router)** — Verified from `download/*`.
+  14. **13. Security, Privacy, Encryption & Store Flavour Matrix** — Verified from `storage/Vault*`, `security/*`, `settings/ProtectedFilesManager.kt`, `app/build.gradle.kts`, `app/src/{foss,google,amazon,nonfoss}/`.
+  15. **14. Elevated Access, System Integration, Widgets, Shortcuts & Notification Badges** — Verified from `ui/elevated/*`, `storage/UfmDocumentsProvider.kt`, `ui/{SafPicker,OpenWith,ShareReceiver,PackageInstaller}Activity.kt`, `shortcuts/*`, `widget/*`.
+  16. **15. UI/UX, Customization, Accessibility, Onboarding, Backup, Android TV, 18 Languages & Desktop Companions** — Verified from `settings/*`, `onboarding/*`, `guide/*`, `res/values-*`, `UFM-Windows/`, `UFM-Linux/`.
+
+### Track C — Verification & Changelog
+- **Owned files:** `CHANGELOG.md`
+- Verify all TOC anchors and relative links across `README.md` and `FEATURES.md`.
+- Add a single batched `### Changed` / `### Added` documentation entry under `## [2.3.9]` in `CHANGELOG.md` (no version bump).

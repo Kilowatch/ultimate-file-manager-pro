@@ -1,43 +1,27 @@
-# Code Review: UI Theme Switcher (Default, Glassmorphism, Material Design)
+# Code Review: Comprehensive Documentation Overhaul (`README.md`, `FEATURES.md`, Companion READMEs)
 
 ## Summary
-Reviewed all created and modified Kotlin files, XML layouts, theme overlays, color tokens, and shared drawables for the mobile UI Theme Switcher feature across two parallel audit passes (Kotlin/Lifecycle/Security and Resources/Drawables/TV Isolation). TV isolation (`0` `*_tv.xml` or `drawable-television` edits), XML syntax (`431` files parsed with `0` errors), and `?attr/ufm*` attribute binding completeness all passed cleanly. Two Critical runtime issues (per-frame Binder IPC in `LiquidGlassBarView.draw()` and premature `recreateAllActivities()` cancelling `lifecycleScope` during dual auto-restore in `StorageBrowserActivity`), eight Major issues (lifecycle/recreation, blur/lens consistency, and WCAG AA contrast ratios), and several Minor/Suggestion items were identified and fixed immediately (pre-approved per `/implement` pipeline).
+Reviewed all 4 modified/created Markdown files (`README.md`, `FEATURES.md`, `UFM-Windows/README.md`, `UFM-Linux/README.md`) against `spec.md`, `plan.md`, `clarifications.md`, and exact source-code invariants (`FileViewerRouter.kt`, `ToolCatalog.kt`, `RCloneProviderData.kt`, `app/build.gradle.kts`). Overall quality is high: all 15 functional areas are thoroughly covered in `FEATURES.md`, all 6 `<details>` blocks are balanced, and 100% of TOC anchors and relative file links pass automated validation. Three small accuracy/consistency items were identified in `README.md` and fixed immediately (pre-approved per `tasks.md` `T011`).
 
 ## Findings
 
 ### 🔴 Critical
-- **[StorageBrowserActivity.kt:2086-2104]** Calling `recreateAllActivities()` inside `if (themeExists)` before `if (configExists)` destroys `StorageBrowserActivity` and cancels `lifecycleScope`, aborting `SettingsBackupManager.performRestore()`. — *Fixed: guard `recreateAllActivities()` on `!configExists`, check if style actually changed, and invalidate `DefaultIconColorManager`.*
-- **[LiquidGlassBarView.kt:318-329]** `draw()` / `dispatchDraw()` / `currentCornerRadius()` called `UiStylePrefs.isGlassBlurAllowed(context)` and `DeviceUtils.isTvDevice(context)` on every frame, causing two synchronous Binder IPCs (`PowerManager.isPowerSaveMode` and `Settings.Global.getFloat`) per frame on the UI thread. — *Fixed: cache `cachedUiStyle` and `cachedBlurPermitted` on the view, refreshed only in `applyModeVisuals()`, `onAttachedToWindow()`, and `onWindowFocusChanged()`.*
+None.
 
 ### 🟠 Major
-- **[UfmApplication.kt:429-443, 554-560]** Calling `applyThemeBackground()` on every `onActivityResumed` under `GLASSMORPHISM` overwrote Home-only Custom Canvas wallpapers and re-decoded gallery bitmaps on the main thread. — *Fixed: pass `forceHomeCanvasWallpaper = activity is StorageBrowserActivity` in `onActivityCreated` and avoid re-decoding bitmaps in `onActivityResumed`.*
-- **[LiquidGlassBarView.kt:155-184]** `configureFlatStyle()` and `configureGlassStyle()` checked raw `glassEnabled` instead of `effectiveGlassEnabled()`. — *Fixed.*
-- **[FileToolsBottomSheet.kt:119-136]** `LiquidGlassLensOverlay` (`lensTools`) was gated on `QuickAccessManager.isEffectsEnabled(ctx)` instead of `UiStylePreset`. — *Fixed: use the same `UiStylePreset` check (`MATERIAL_DESIGN -> false`, `GLASSMORPHISM -> true`, `DEFAULT -> isEffectsEnabled`).*
-- **[IconPackImportActivity.kt:346-358]** `applyEffectiveMode()` before `finish()` could recreate the finishing Activity and double-recreate back-stack activities. — *Fixed: call `finish()` first, then apply mode and conditionally recreate only when resolved night polarity did not flip.*
-- **[ThemeActivity.kt:212-214, OnboardingAppearanceActivity.kt:144-147]** Unconditional `recreateAllActivities()` / `recreate()` after `applyEffectiveMode()` caused double recreation when resolved night polarity flipped. — *Fixed: added `ThemeHelper.willNightPolarityChange(context, newNightMode)` and only recreate manually when resolved night polarity stays the same.*
-- **[themes_ui_style.xml:15-16]** Glassmorphism `colorOnSecondary` had 2.85:1 contrast on `ui_style_glass_secondary` (`#FF818CF8`). — *Fixed: bound to `@color/ui_style_glass_on_primary` (`#FF06202B`, 6.45:1).*
-- **[colors.xml:303-317, bg_ui_style_glassmorphism.xml:19]** White-wash glass surfaces (`#38FFFFFF` / `#26FFFFFF`) over the upper-left cyan aurora dropped secondary text contrast to 3.42:1–4.13:1. — *Fixed: switched to dark translucent frosted navy tints (`#8C0C1B33`, `#730E1E36`, `#660F223D`) and softened upper-left aurora bloom to `#2E22D3EE`.*
-- **[colors.xml:321]** Material Design (Light) `ui_style_material_primary` (`#FF1A73E8`) achieved 4.10:1–4.30:1 on light surfaces. — *Fixed: darkened to `#FF1565C0` (5.30:1–5.75:1).*
+None.
 
 ### 🟡 Minor
-- **[ThemeHelper.kt:842-844]** Unused `private fun applyMode(mode: Int)` dead code. — *Fixed: removed.*
-- **[ThemeColors.kt:7]** Unused `import com.google.android.material.R`. — *Fixed: removed.*
-- **[ThemePackManager.kt:381-383]** Double `JSONObject(jsonString)` parsing in `performImportWithMetadata()`. — *Fixed: parse once and share internal helpers.*
-- **[ThemePickerUi.kt:53-59]** Disabled rows remained focusable and radio buttons enabled. — *Fixed: toggle `row.isFocusable` and `radios` enabled state.*
-- **[OnboardingAppearanceActivity.kt:129-131]** Material You toggle omitted `DefaultIconColorManager.invalidateCache()`. — *Fixed.*
-- **[activity_theme.xml, activity_onboarding_appearance.xml]** Hardcoded `@color/mobile_text_primary`/`secondary` on header/card labels. — *Fixed: migrated to `?attr/ufmCardTextPrimary`/`Secondary`.*
-- **[themes_ui_style.xml:13,27,69]** Raw `#3367E8F9` hex and missing `tools:targetApi="27"` on `android:windowLightNavigationBar`. — *Fixed.*
-- **[bg_view_toggle_container.xml:3]** Retained `@color/ufm_surface` solid to preserve TV byte-identity on `activity_storage_browser_tv.xml`.
+- **[README.md:93]** The 40-Tool Offline Suite bullet lists the 4 Tools Hub Utilities as `(Smart Sort, Batch Rename, Checksums, Document Scanner / Notepad)`, whereas `ToolCatalog.kt` (`allTools`) actually surfaces **Document Scanner, GIF Creator (Photos), Storage Analyzer, and Private Vault** as the 4 Utilities (Smart Sort, Batch Rename, Checksums, and Notepad are standalone UFM features outside the 40-tool catalog). — *Fixed: Updated bullet to list the exact 4 Utilities from `ToolCatalog.kt`.*
+- **[README.md:94]** States `Plays 40 video and 41 audio formats`, whereas `FileViewerRouter.VIDEO_EXTENSIONS` contains **41 video formats** (matching `FEATURES.md`). — *Fixed: Updated to `41 video and 41 audio formats`.*
 
 ### 🔵 Suggestions
-- **[layout_ui_style_selector.xml:265]** Added `android:accessibilityLiveRegion="polite"` to `txtUiStyleOverrideNotice`.
-- **[UiStylePrefs.kt:30,52]** Used `(context.applicationContext ?: context)` defensively.
-- **[UiStylePresetTest.kt]** Added whitespace-trimming test for `fromImportedValue`.
-- **[values-night/colors.xml:225]** Removed duplicate `mobile_option_card_default_fill`.
-- **[themes.xml:416]** `TransparentBottomSheetDialog` parent migration deferred to a separate follow-up to avoid affecting unrelated sheets.
+- **[README.md:214]** Linux Companion table's Zero-Conf Discovery row omits `(port 8086)` while the Windows Companion table right above it includes `(port 8086)`. — *Fixed: Harmonized both rows to include `(port 8086)`.*
 
 ## Checklist Coverage
-- Kotlin Correctness, Coroutines, Lifecycle, Performance, Accessibility, UFMStandard, Flavour Overrides (`foss`), TV Isolation, and Plain-JUnit Rules: **All audited; all actionable findings resolved.**
+- **Markdown Anchors & Relative Links:** Clean (`0` broken anchors, `0` broken file/image paths across all 4 files).
+- **Source-Code Truthfulness:** Clean after applying the 2 Minor fixes above (`41` video, `41` audio, `27` RAW, `40` tools, `7` RClone providers, `18` languages, accurate 3-flavour matrix).
+- **Scope & Hygiene:** Clean (documentation-only; zero edits to Kotlin/C++/Rust/XML/Gradle/`SECURITY.md`).
 
 ## Verdict
-**Approve** — all Critical, Major, Minor, and actionable Suggestion findings have been resolved.
+**Approve** — all Minor and Suggestion findings have been applied and verified.

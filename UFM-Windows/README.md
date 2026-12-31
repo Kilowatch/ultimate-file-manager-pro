@@ -38,8 +38,12 @@ The Ultimate File Manager Pro Companion allows power users to establish a secure
 * Implements dynamic backdrop-filter blurs, smooth linear gradients, micro-animations, and interactive layouts.
 
 ### 🌐 Zero-Dependency Flag Dictionary & Localization
-* Supports 17 major international languages (English, Arabic, German, Spanish, French, Hindi, Indonesian, Italian, Japanese, Korean, Dutch, Portuguese, Russian, Swedish, Turkish, Ukrainian, and Chinese) with 100% localized application elements.
+* Supports 18 major international languages (English, Arabic, German, Spanish, French, Hindi, Indonesian, Italian, Japanese, Korean, Dutch, Polish, Portuguese, Russian, Swedish, Turkish, Ukrainian, and Chinese) with 100% localized application elements.
 * Bypasses the native Windows OS flag emoji rendering limitation (which renders flags as country code letters rather than graphic flags) by embedding high-quality offline Base64 PNG assets directly inside the CSP-compliant translation layer.
+
+### 📥 Remote TV / Device Download Manager
+* Dispatch HTTP/HTTPS URLs, Magnet links, and `.torrent` file uploads directly to paired Android TV or mobile devices via `DownloadManagerModal.tsx`.
+* Monitor and control active remote downloads with live speed, ETA, storage space bar, and Pause / Resume / Remove controls.
 
 ### 📡 Multi-NIC Subnet LAN Auto-Discovery
 * Incorporates interface-level LAN discovery using the Rust [`get_if_addrs`](https://crates.io/crates/get_if_addrs) library.
@@ -118,6 +122,7 @@ UFM-Windows/
 │   ├── App.tsx                   # Main Shell Layout & State coordinator
 │   ├── App.css                   # Theme styles, glassmorphic layout components
 │   ├── components/
+│   │   ├── DownloadManagerModal.tsx # Remote TV/device download manager modal
 │   │   ├── FilePane.tsx          # Directory structure explorer pane
 │   │   ├── DeviceSelector.tsx    # LAN discovery & PIN credentials entry
 │   │   ├── ProgressBar.tsx       # Byte-level progression panel

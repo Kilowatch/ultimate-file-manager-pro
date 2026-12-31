@@ -1,33 +1,26 @@
-# Clarifications: UI Theme Switcher (Default, Glassmorphism, Material Design)
+# Clarifications: Comprehensive Documentation Overhaul (`README.md` Update + In-Depth `FEATURES.md`)
 
 ## Status
-Answers received — ready for /tasks
+Answers received — ready for `/tasks`.
 
 ## Questions and Answers
 
-### UI and Layout
-**Q1.** How should Light/Dark mode behave when the Glassmorphism or Material Design preset is active?
-**A:** Glassmorphism = dark aurora glass (fixed dark, `MODE_NIGHT_YES`); Material Design = follows system Light/Dark mode (`MODE_NIGHT_FOLLOW_SYSTEM`, DayNight).
+### File Structure & Naming
+**Q1.** Where should the new in-depth functionality Markdown file be placed and named?  
+**A:** Root-level `FEATURES.md` (alongside `README.md`, `CHANGELOG.md`, `size.md`).
 
-### Business Logic and Edge Cases
-**Q2.** How should Glassmorphism and Material Design interact with UFM's existing Custom Canvas wallpaper (if a user has one set)?
-**A:** Glassmorphism lets Custom Canvas wallpaper show behind translucent glass (falling back to the built-in aurora backdrop when no Custom Canvas wallpaper is set); Material Design suppresses global wallpaper for clean opaque Material 3 surfaces.
+### Scope — Desktop Companion READMEs
+**Q2.** Should we also sync the minor outdated details found in the Windows and Linux companion READMEs?  
+**A:** Yes — also sync the minor outdated details in `UFM-Windows/README.md` and `UFM-Linux/README.md` (18 languages, Remote TV Download Manager, `v2.3.9` tag).
 
-**Q3.** If a user has Colorblind Mode enabled, should it remain active on top of Glassmorphism and Material Design?
-**A:** Yes — keep Colorblind Palette active on top of all three UI styles for accessibility.
-
-### Data and State
-**Q4.** When importing a `.UFMTheme` pack on mobile that contains a saved UI Style, how should it be applied?
-**A:** Apply automatically alongside icons on mobile (and show a note in the import summary); silently ignored on TV.
-
-**Q5.** In Settings Backup & Restore, how should the UI Style preference be grouped?
-**A:** Bundle inside existing `"General Theme, Font Size & Sort Preferences"` (`ufm_prefs`) — automatic backup/restore with zero extra UI clutter.
+### Formatting & Readability
+**Q3.** How should long format lists and tool catalogs be formatted inside `FEATURES.md`?  
+**A:** Use collapsible `<details>` blocks for long format/extension tables to keep the page shorter.
 
 ## Spec / Plan Impact
-- **`spec.md`:** No breaking changes required; all answers refine requirements already captured in `FR-01`–`FR-08` and `NFR-04`–`NFR-05`.
-- **`plan.md`:** Updated two concrete details to match confirmed answers:
-  1. `ThemeHelper.applyThemeBackground()` in **Glassmorphism** mode now checks Custom Canvas wallpaper first (falling back to `R.drawable.bg_ui_style_glassmorphism` when no Custom Canvas wallpaper is active), while **Material Design** suppresses global wallpaper for clean opaque surfaces (Q2).
-  2. `IconPackImportActivity.kt` displays a summary note when a `.UFMTheme` pack includes a UI style on mobile and applies it automatically alongside icons, while silently ignoring it on TV (Q4).
+- **Q1** confirms `FEATURES.md` at the repository root (already matches `spec.md` and `plan.md`).
+- **Q2** expands scope slightly to include syncing minor stale details in `UFM-Windows/README.md` and `UFM-Linux/README.md` (added to Track A in `spec.md` and `plan.md`).
+- **Q3** specifies using `<details><summary>...</summary>...</details>` collapsible blocks for long format/extension tables (e.g., 40 video formats, 41 audio formats, 27 Camera RAW formats, 30+ syntax-highlighted languages, 18 languages, and full 40-tool tables where lengthy) so `FEATURES.md` remains scannable and compact.
 
-## Confirmed — Ready for /tasks
-All 5 clarification questions are answered and `plan.md` has been aligned. Ready to proceed to `/tasks`.
+## Confirmed — Ready for `/tasks`
+All questions have been answered, and `spec.md` / `plan.md` have been updated to reflect the confirmed decisions. Proceed to `/tasks`.

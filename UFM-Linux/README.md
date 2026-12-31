@@ -48,6 +48,12 @@ The Ultimate File Manager Pro Linux Companion allows power users to establish a 
 ### ⚡ Native Rust Backend Engine
 - High-performance native Rust engine delivering multi-NIC UDP broadcast LAN discovery (`UFM_DISCOVER:`), Trust-On-First-Use (TOFU) SHA-256 certificate fingerprint pinning, and chunked streaming file transfers.
 
+### 📥 Remote TV Download Manager
+- Dispatch HTTP/HTTPS URLs, Magnet links, and `.torrent` files to paired Android TV or mobile devices and monitor/control downloads (Pause, Resume, Remove, live speed, ETA, and storage bar) directly from your Linux desktop.
+
+### 🌐 18-Language Localization
+- Full UI localization across 18 international languages with embedded offline Base64 country flags.
+
 ---
 
 ## Installation
@@ -56,7 +62,7 @@ The Ultimate File Manager Pro Linux Companion allows power users to establish a 
 > ```bash
 > curl -fsSL https://raw.githubusercontent.com/Kilowatch/ultimate-file-manager-pro/main/UFM-Linux/scripts/install.sh | sh
 > ```
-> Options: `sh -s -- --tag v2.1.8 --yes`, `--method deb|rpm|aur|appimage|source`,
+> Options: `sh -s -- --tag v2.3.9 --yes`, `--method deb|rpm|aur|appimage|source`,
 > `--system` (AppImage → `/opt`), `--uninstall`, `--dry-run`, `--help`.
 > No prebuilt FreeBSD binary exists — on FreeBSD the same script performs an
 > experimental native source build (see below).
