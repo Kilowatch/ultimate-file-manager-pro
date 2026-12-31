@@ -1,32 +1,31 @@
-# Code Review: MPV Pro Software AV1 Decoding (`libdav1d` 1.6.0) & Instant Unplayable-Codec Fallback
+# Code Review: Suppress Unactionable Android System-Server Death (`DeadSystemException`) Crash Reports
 
 ## Summary
-Reviewed all created and modified files across Track A (`scripts/build_ffmpeg.sh`, rebuilt `arm64-v8a` & `armeabi-v7a` FFmpeg `.so` binaries), Track B (`MpvCodecFailureDetector.kt`, `MpvVideoEngine.kt`, `MpvCodecFailureDetectorTest.kt`), and Track C (`THIRD_PARTY_NOTICES.md`, `licenses_manual.json`, `LicensesActivity.kt`, `strings_policy.xml`, `URL/UFMTerms.html`, `WEBSITE/UFM/UFMTerms.html`, `README.md`, `size.md`, `FEATURES_TECHNICAL.md`). Overall architecture, legal compliance, ELF verification gates, and plain-JUnit test isolation are strong; two Major lifecycle/race guards in `MpvVideoEngine.kt` and one Suggestion in `MpvCodecFailureDetector.kt` were identified and applied immediately.
+Audited all created and modified files (`DeadSystemCrashClassifier.kt`, `CrashReportManager.kt`, `CrashReportDialogHelper.kt`, and `DeadSystemCrashClassifierTest.kt`) against Kotlin correctness, coroutine/lifecycle safety, Android API-level compatibility, UFM conventions, security hygiene, and unit test standards. The implementation is minimal, well-isolated, API-safe across SDK 26–37, and strictly preserves genuine crash reporting and clean process termination. One minor consistency improvement was identified and applied immediately.
 
 ## Findings
 
 ### 🔴 Critical
-- None.
+None.
 
 ### 🟠 Major
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvVideoEngine.kt:341-349`** — Stale `onLog` callback race across rapid track switches: `mpvListener.onLog` posts `triggerFallbackOnce(...)` onto `mainHandler` without capturing/verifying `loadGeneration`. If the user skips from an unplayable Video A to a valid Video B before the posted lambda executes, Video A's log error could falsely trigger Standard Engine fallback on Video B. — *Fix applied: capture `val gen = loadGeneration.get()` before `mainHandler.post` and guard `if (!initialized || fallbackTriggeredForCurrentLoad || gen != loadGeneration.get()) return@post`.*
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvVideoEngine.kt:163-171`** — False fallback when video track is intentionally disabled (`vid == "no"`): In background-audio mode or when the user disables the video track, `hasRealVideoTrack` is `true` while `video-codec` is legitimately blank. — *Fix applied: read `val vid = MpvNativeBridge.getPropertyString("vid")` and pass `videoTrackEnabled = !vid.equals("no", ignoreCase = true)` to `MpvCodecFailureDetector.isLoadedVideoTrackMissingDecoder(...)`.*
+None.
 
 ### 🟡 Minor
-- None.
+- **[CrashReportDialogHelper.kt:61]** `val reportType = fields["type"] ?: "crash"` did not normalize blank strings (`""`) to `"crash"`, unlike `DeadSystemCrashClassifier.isDeadSystemReportFields` (`fields["type"].orEmpty().ifBlank { "crash" }`). — *Applied fix:* Normalized to `fields["type"].orEmpty().ifBlank { "crash" }` for consistent handling of blank `type` fields.
 
 ### 🔵 Suggestions
-- **`app/src/main/java/za/kilowatch/ultimatefilemanager/viewer/engine/MpvCodecFailureDetector.kt:59-64`** — Add `videoTrackEnabled: Boolean = true` parameter to `isLoadedVideoTrackMissingDecoder(...)` and add unit test coverage in `MpvCodecFailureDetectorTest.kt` for `videoTrackEnabled = false` (`vid=no`). — *Applied.*
+None.
 
 ## Checklist Coverage
-- **Kotlin Correctness:** Clean (zero `!!`, null-safe, pure-Kotlin `object` with zero Android imports).
-- **Coroutines & Flow:** N/A (no coroutines touched).
-- **XML Views, Layouts & UFMStandard:** N/A (no UI layouts modified).
-- **Android Lifecycle & Architecture:** 2 Major race/state guards found in `MpvVideoEngine.kt` and fixed.
-- **Performance:** Clean (static `libdav1d.a` with full ARM NEON assembly; zero per-frame allocations).
-- **UFM Conventions, Flavours & R8:** Clean (no R8 keep rules added, `strings_policy.xml` synced across all 18 locales via `translate_strings.py verify`, zero `foss` resource overrides affected, zero `libdav1d.so` collision with `avif-coder`, `0x4000` 16 KB alignment + zero `TEXTREL` verified).
-- **Tests:** Clean (plain JUnit 4 without `android.util.Log`; `MpvCodecFailureDetectorTest` expanded with `vid=no` case).
-- **Security Check Gate:** Clean (no secrets/credentials, no network/WebView/Intent surface added, pinned upstream release archives, zero `TEXTREL`, strict LGPL-2.1-or-later + BSD-2-Clause compliance).
+- **Kotlin Correctness:** Clean — zero `!!`, explicit nullable handling, cycle-safe `IdentityHashMap` + depth-32 bounded loop, pure-Kotlin classifier with zero `android.util.Log`.
+- **Coroutines & Flow:** Clean — `CrashReportDialogHelper.maybeShowCrashReportDialog` continues executing file I/O on `Dispatchers.IO` and UI presentation on `Dispatchers.Main`; drain loop is bounded by `seenPaths: HashSet<String>` to prevent infinite loops on undeletable files.
+- **XML Views, Layouts & UFMStandard:** N/A — no layouts, dialogs, strings, or Android TV focus code modified.
+- **Android Lifecycle & Architecture:** Clean — `CrashReportManager.install(app)` delegates directly to `defaultHandler?.uncaughtException(thread, throwable)` for clean process teardown when `system_server` is dead rather than attempting to resume `Looper.loop()`.
+- **Performance:** Clean — zero overhead on normal execution paths; classifier runs only on uncaught exceptions or pending report check at launch.
+- **UFM Conventions, Flavours & R8:** Clean — `app/src/main` covers Mobile & Android TV across Google Play, Amazon, and FOSS; matches only unobfuscated Android framework class names (`android.os.DeadSystemException`, `android.os.DeadSystemRuntimeException`), requiring zero R8 keep rules.
+- **Security Check Gate:** Clean — no hardcoded credentials, no new permissions/network/Intent surfaces, no sensitive user data logged, and file deletion is restricted to app-private `crash_reports/` files.
+- **Tests:** Clean — 17 plain-JUnit-4 tests in `DeadSystemCrashClassifierTest` covering real Android SDK class hierarchies (`DeadSystemException` vs `DeadObjectException` vs `RemoteException`), direct/wrapped/nested/subclass causes, cyclic/deep chains, and pending report fields; red-to-green verification confirmed 7 tests fail when the classifier match is bypassed.
 
 ## Verdict
-**Approve** — all Major findings and Suggestions have been applied.
+Approve (minor consistency fix applied).

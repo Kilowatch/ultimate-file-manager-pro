@@ -52,21 +52,32 @@ object CrashReportDialogHelper {
                 }
                 return@launch
             }
-            if (!CrashReportManager.hasPendingReport(app)) return@launch
+            val seenPaths = HashSet<String>()
+            while (CrashReportManager.hasPendingReport(app)) {
+                val reportFile = CrashReportManager.getPendingReportFile(app) ?: return@launch
+                if (!seenPaths.add(reportFile.absolutePath)) return@launch
 
-            val reportFile = CrashReportManager.getPendingReportFile(app) ?: return@launch
-            val fields = CrashReportManager.parseReport(reportFile)
-            val reportType = fields["type"] ?: "crash"
-            val fingerprint = fields["fingerprint"] ?: ""
+                val fields = CrashReportManager.parseReport(reportFile)
+                val reportType = fields["type"].orEmpty().ifBlank { "crash" }
+                val fingerprint = fields["fingerprint"] ?: ""
 
-            // Fingerprint deduplication applies ONLY to ANRs (freezes). Crashes ALWAYS display.
-            if (reportType == "anr" && fingerprint.isNotEmpty() && CrashReportManager.isFingerprintReported(activity, fingerprint)) {
-                CrashReportManager.deleteReport(reportFile)
+                // Silently discard stale OS system_server death reports saved by older versions.
+                if (DeadSystemCrashClassifier.isDeadSystemReportFields(fields)) {
+                    android.util.Log.w("CrashReport", "Discarding stale DeadSystem crash report: ${reportFile.name}")
+                    CrashReportManager.deleteReport(reportFile)
+                    continue
+                }
+
+                // Fingerprint deduplication applies ONLY to ANRs (freezes). Crashes ALWAYS display.
+                if (reportType == "anr" && fingerprint.isNotEmpty() && CrashReportManager.isFingerprintReported(activity, fingerprint)) {
+                    CrashReportManager.deleteReport(reportFile)
+                    continue
+                }
+
+                withContext(Dispatchers.Main) {
+                    showReportDialog(activity, reportFile, reportType, fingerprint, fields, lifecycleScope)
+                }
                 return@launch
-            }
-
-            withContext(Dispatchers.Main) {
-                showReportDialog(activity, reportFile, reportType, fingerprint, fields, lifecycleScope)
             }
         }
     }

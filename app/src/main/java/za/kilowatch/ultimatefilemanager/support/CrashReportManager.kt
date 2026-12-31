@@ -256,6 +256,16 @@ object CrashReportManager {
                 return@setDefaultUncaughtExceptionHandler
             }
 
+            // Suppress crash report recording when Android's system_server itself has died
+            // (DeadSystemException / DeadSystemRuntimeException). The OS is restarting/shutting
+            // down and the app process cannot recover; delegate to the default handler for clean
+            // process termination without writing an unactionable crash report.
+            if (DeadSystemCrashClassifier.isDeadSystemCrash(throwable)) {
+                Log.w(TAG, "Suppressed crash report for Android system_server death: ${throwable.javaClass.name}: ${throwable.message}")
+                defaultHandler?.uncaughtException(thread, throwable)
+                return@setDefaultUncaughtExceptionHandler
+            }
+
             if (isEnabled(app)) {
                 try {
                     writeCrashReport(app, thread, throwable)

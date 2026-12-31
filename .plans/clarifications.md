@@ -1,25 +1,21 @@
-# Clarifications: MPV Pro Software AV1 Decoding (`libdav1d` 1.6.0) & Instant Unplayable-Codec Fallback
+# Clarifications: Suppress Unactionable Android System-Server Death (`DeadSystemException`) Crash Reports
 
 ## Status
-Answers received — ready for `/tasks`.
+Answers received — ready for /tasks (no remaining gaps)
 
-## Questions and Answers
+## Review Summary
 
-### Dependencies & Native Build
-**Q1.** Which pinned VideoLAN `dav1d` release should `scripts/build_ffmpeg.sh` compile into FFmpeg 8.1.2?
-**A:** `dav1d 1.6.0` (latest stable, lower memory + faster AArch64 NEON).
+Reviewed [spec.md](spec.md) and [plan.md](plan.md) against all clarification categories (UI/Layout, Navigation, Data/State, Business Logic/Edge Cases, Error Handling, Strings/Localisation, UFM/Android Conventions, TV-Specific, and Testing):
 
-### Strings, Localisation & Legal Documentation
-**Q2.** Should we also add `dav1d` to `strings_policy.xml` and the HTML Terms files (`URL/UFMTerms.html` & `WEBSITE/UFM/UFMTerms.html`) so every legal list stays 100% aligned?
-**A:** Yes — update `strings_policy.xml` (+ sync 18 locales via `python -u translate_strings.py verify`) and `URL/UFMTerms.html` + `WEBSITE/UFM/UFMTerms.html`.
+- **Core scope & process behavior:** Explicitly confirmed during `/specify` — cover all `DeadSystemException` / `DeadSystemRuntimeException` crashes across any thread and any supported Android API level; suppress crash report recording and next-launch prompts while letting the dying process terminate cleanly via the default uncaught exception handler.
+- **API-level & inheritance safety:** Class-name hierarchy matching (`android.os.DeadSystemException` and `android.os.DeadSystemRuntimeException`) guarantees zero compile-time API-33 dependency on API 26–32 and never matches unrelated `DeadObjectException` or `RemoteException` crashes.
+- **Stale pending reports:** `CrashReportDialogHelper` silently discards pre-existing `DeadSystem` crash report JSON files using a `seenPaths`-guarded drain loop so genuine pending reports behind them are still shown.
+- **UI, TV, Strings, Flavours, Dependencies:** Zero UI/layout/string/dependency/R8 changes; `CrashReportManager` and `CrashReportDialogHelper` live in `app/src/main` and apply identically to Mobile and Android TV across Google Play, Amazon Appstore, and FOSS flavours.
 
-### Testing and Acceptance
-**Q3.** Which connected device(s) should we target during on-device verification?
-**A:** Attached phone (`SM-A346E`, `RZCW600MY9J`) only.
+No ambiguous requirements or unstated assumptions remain.
 
 ## Spec / Plan Impact
-- **`.plans/spec.md`:** Updated `dav1d` pinned version references from `1.5.1` to `1.6.0` and added `strings_policy.xml`, `URL/UFMTerms.html`, and `WEBSITE/UFM/UFMTerms.html` to Track C so `spec.md`, `plan.md`, and `clarifications.md` are 100% synchronized.
-- **`.plans/plan.md`:** Already matches all three confirmed answers — no changes required.
+None — both `spec.md` and `plan.md` are complete and aligned.
 
-## Confirmed — Ready for `/tasks`
-All questions are answered and no spec or plan discrepancies remain. Ready to proceed to `/tasks`.
+## Confirmed — Ready for /tasks
+All requirements and edge cases are confirmed with no open questions. Proceed directly to `/tasks`.
