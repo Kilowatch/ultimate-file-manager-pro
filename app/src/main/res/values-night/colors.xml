@@ -221,4 +221,29 @@
     <color name="sidebar_btn_primary">#FF2196F3</color>
     <color name="sidebar_btn_secondary">#FF1B304D</color>
 
+    <!-- UI Style Theme Switcher — Material Design Tokens (Dark) -->
+    <!-- Material Design Preset (Opaque Material 3 Tonal Surfaces — Dark) -->
+    <color name="ui_style_material_primary">#FFA8C7FA</color>
+    <color name="ui_style_material_on_primary">#FF062E6F</color>
+    <color name="ui_style_material_primary_container">#FF0842A0</color>
+    <color name="ui_style_material_on_primary_container">#FFD3E3FD</color>
+    <color name="ui_style_material_secondary">#FF4FD8EB</color>
+    <color name="ui_style_material_bg">#FF111318</color>
+    <color name="ui_style_material_surface">#FF111318</color>
+    <color name="ui_style_material_surface_variant">#FF282A2F</color>
+    <color name="ui_style_material_header">#FF191C22</color>
+    <color name="ui_style_material_card">#FF1D2026</color>
+    <color name="ui_style_material_card_thick">#FF272A31</color>
+    <color name="ui_style_material_stroke">#FF44474E</color>
+    <color name="ui_style_material_ripple">#26A8C7FA</color>
+    <color name="ui_style_material_frosted_fill">#FF272A31</color>
+    <color name="ui_style_material_dialog">#FF23262D</color>
+    <color name="ui_style_material_text_primary">#FFE2E2E9</color>
+    <color name="ui_style_material_text_secondary">#FFC4C6D0</color>
+    <color name="ui_style_material_quick_bar">#FF252830</color>
+    <color name="ui_style_material_floating_bar">#FF23262D</color>
+    <color name="ui_style_material_breadcrumb">#FF191C22</color>
+    <color name="ui_style_material_divider">#FF2E3138</color>
+    <color name="ui_style_material_option_fill">#FF23262D</color>
+
 </resources>

@@ -61,11 +61,11 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="20dp"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke">
+        app:strokeColor="?attr/ufmSurfaceStroke">
 
         <TextView
             android:id="@+id/txtVpnMessage"
@@ -73,7 +73,7 @@
             android:layout_height="wrap_content"
             android:padding="16dp"
             android:text="@string/vpn_warning_message"
-            android:textColor="@color/mobile_card_text_secondary"
+            android:textColor="?attr/ufmCardTextSecondary"
             android:textSize="13.5sp"
             android:lineSpacingExtra="3dp"
             android:gravity="center" />

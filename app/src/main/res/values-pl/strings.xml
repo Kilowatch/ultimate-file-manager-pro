@@ -913,6 +913,36 @@ Materialny Ty
 </string>
     <string name="material_you_summary">Użyj kolorów tapety, aby spersonalizować wygląd</string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+Styl interfejsu użytkownika
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+Klasyczny wygląd UFM z wybraną paletą kolorów i trybem
+</string>
+    <string name="ui_style_glassmorphism">
+Glassmorfizm
+</string>
+    <string name="ui_style_glassmorphism_desc">
+Matowe, półprzezroczyste powierzchnie, jasne krawędzie i warstwowa głębia
+</string>
+    <string name="ui_style_material_design">
+Projektowanie materiałów
+</string>
+    <string name="ui_style_material_design_desc">
+Czyste, nieprzezroczyste powierzchnie Material 3 z wypukłością tonalną
+</string>
+    <string name="ui_style_override_notice">
+Paletą kolorów i trybem motywu zarządza się poprzez aktywne ustawienie wstępne stylu interfejsu użytkownika. Wróć do ustawień domyślnych, aby je dostosować.
+</string>
+    <string name="ui_style_theme_pack_summary">
+Zawiera styl interfejsu użytkownika: %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s Styl interfejsu: %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">Ustawienia</string>
     <string name="font_size_tile_subtitle">Zoptymalizuj działanie aplikacji</string>
@@ -11869,6 +11899,20 @@ Potwierdź usunięcie
 </string>
     <string name="cd_review_deletions">
 Przejrzyj zaznaczone elementy
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+Ukończono (%1$d powiodło się, %2$d pominięto — nie znaleziono pliku)
+</string>
+    <string name="batch_all_files_missing">
+Operacja pominięta — wybrane pliki już nie istnieją
+</string>
+    <string name="archive_completed_skipped_missing">
+Utworzono archiwum (%1$d pominięto plik(i) — już nie istniał)
+</string>
+    <string name="sync_completed_skipped_missing">
+Synchronizacja zakończona (%1$d zsynchronizowana, %2$d pominięta — nie znaleziono pliku)
 </string>
 </resources>
 

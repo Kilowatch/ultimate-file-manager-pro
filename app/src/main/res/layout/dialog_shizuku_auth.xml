@@ -119,7 +119,7 @@
         android:layout_height="50dp"
         android:text="@string/cancel"
         android:textColor="@color/mobile_text_primary"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:cornerRadius="12dp"
         android:textSize="14sp"
         android:fontFamily="sans-serif-medium"

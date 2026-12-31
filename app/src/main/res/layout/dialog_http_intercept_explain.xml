@@ -63,11 +63,11 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         android:layout_marginBottom="10dp">
 
         <LinearLayout
@@ -120,7 +120,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/mobile_file_divider"
+                android:background="?attr/ufmFileDivider"
                 android:layout_marginVertical="8dp" />
 
             <!-- Point 2: Seamless Browser Passthrough -->
@@ -167,7 +167,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/mobile_file_divider"
+                android:background="?attr/ufmFileDivider"
                 android:layout_marginVertical="8dp" />
 
             <!-- Point 3: Always Confirm & Easy to Disable -->
@@ -218,11 +218,11 @@
         android:id="@+id/layoutFallbackBrowserSection"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         android:layout_marginBottom="12dp">
 
         <LinearLayout

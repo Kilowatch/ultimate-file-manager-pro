@@ -61,12 +61,12 @@
         android:layout_marginBottom="10dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
         app:strokeWidth="1.5dp"
         app:strokeColor="?attr/colorPrimary"
-        app:rippleColor="@color/mobile_glass_ripple">
+        app:rippleColor="?attr/ufmSurfaceRipple">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -130,12 +130,12 @@
         android:layout_marginBottom="16dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
-        app:rippleColor="@color/mobile_glass_ripple">
+        app:strokeColor="?attr/ufmSurfaceStroke"
+        app:rippleColor="?attr/ufmSurfaceRipple">
 
         <LinearLayout
             android:layout_width="match_parent"

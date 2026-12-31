@@ -6,8 +6,8 @@
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="16dp"
     android:layout_marginVertical="6dp"
-    app:cardBackgroundColor="@color/mobile_glass_card"
-    app:strokeColor="@color/mobile_glass_stroke"
+    app:cardBackgroundColor="?attr/ufmCardSurface"
+    app:strokeColor="?attr/ufmSurfaceStroke"
     app:strokeWidth="1dp"
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp">
@@ -55,7 +55,7 @@
             android:ellipsize="end"
             android:fontFamily="sans-serif-black"
             android:maxLines="1"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textSize="17sp"
             app:layout_constraintEnd_toStartOf="@+id/btnMenu"
             app:layout_constraintStart_toEndOf="@+id/layoutIcon"
@@ -122,7 +122,7 @@
                 android:layout_height="18dp"
                 android:layout_gravity="center"
                 android:src="@drawable/ic_more_vert"
-                app:tint="@color/mobile_card_text_secondary"
+                app:tint="?attr/ufmCardTextSecondary"
                 android:contentDescription="@string/options" />
         </FrameLayout>
 
@@ -144,7 +144,7 @@
                 android:drawablePadding="8dp"
                 android:ellipsize="middle"
                 android:maxLines="1"
-                android:textColor="@color/mobile_card_text_secondary"
+                android:textColor="?attr/ufmCardTextSecondary"
                 android:textSize="13.5sp"
                 app:drawableStartCompat="@drawable/ic_phone"
                 app:drawableTint="?attr/colorPrimary"
@@ -165,7 +165,7 @@
                 android:drawablePadding="8dp"
                 android:ellipsize="middle"
                 android:maxLines="1"
-                android:textColor="@color/mobile_card_text_secondary"
+                android:textColor="?attr/ufmCardTextSecondary"
                 android:textSize="13.5sp"
                 app:drawableStartCompat="@drawable/ic_network"
                 app:drawableTint="?attr/colorPrimary"
@@ -187,7 +187,7 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="14dp"
-            android:background="@color/mobile_glass_stroke"
+            android:background="?attr/ufmSurfaceStroke"
             app:layout_constraintTop_toBottomOf="@+id/layoutPaths" />
 
         <!-- Last Sync Info -->

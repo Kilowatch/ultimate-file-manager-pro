@@ -1289,7 +1289,7 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="12dp"
-        android:background="@color/mobile_glass_header">
+        android:background="?attr/ufmHeaderSurface">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnPreview"

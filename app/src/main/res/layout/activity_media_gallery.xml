@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:minHeight="56dp"
         android:orientation="vertical"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -159,7 +159,7 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/headerLayout"
         app:layout_constraintStart_toStartOf="parent"
@@ -210,7 +210,7 @@
         android:paddingHorizontal="16dp"
         android:paddingTop="8dp"
         android:paddingBottom="4dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toBottomOf="@id/layoutSearchRow"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -288,7 +288,7 @@
         android:layout_width="0dp"
         android:layout_height="44dp"
         android:orientation="horizontal"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toBottomOf="@id/layoutControls"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">

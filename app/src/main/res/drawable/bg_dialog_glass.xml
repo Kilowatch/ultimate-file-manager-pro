@@ -3,7 +3,7 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:bottom="1.5dp" android:left="1.5dp" android:right="1.5dp" android:top="1.5dp">
         <shape android:shape="rectangle">
-            <solid android:color="@color/dialog_glass_bg" />
+            <solid android:color="?attr/ufmDialogSurface" />
             <corners android:radius="28dp" />
         </shape>
     </item>
@@ -12,7 +12,7 @@
             <gradient
                 android:angle="270"
                 android:endColor="@android:color/transparent"
-                android:startColor="@color/tv_glass_highlight" />
+                android:startColor="?attr/ufmDialogHighlight" />
             <corners android:radius="28dp" />
         </shape>
     </item>

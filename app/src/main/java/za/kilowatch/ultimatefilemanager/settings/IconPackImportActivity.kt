@@ -142,10 +142,10 @@ class IconPackImportActivity : AppCompatActivity() {
                         ThemePackManager.ThemePackFormat.V1_LEGACY,
                         ThemePackManager.ThemePackFormat.V2_PLAIN -> {
                             lifecycleScope.launch(Dispatchers.IO) {
-                                val (success, overrides) = ThemePackManager.performImport(
+                                val result = ThemePackManager.performImportWithMetadata(
                                     this@IconPackImportActivity, file, null
                                 )
-                                showImportResult(success, overrides)
+                                showImportResult(result)
                             }
                         }
                         ThemePackManager.ThemePackFormat.UNKNOWN -> {
@@ -204,10 +204,10 @@ class IconPackImportActivity : AppCompatActivity() {
     private fun decryptWithPassword(file: File, password: String) {
         lifecycleScope.launch(Dispatchers.IO) {
             try {
-                val (success, overrides) = ThemePackManager.performImport(
+                val result = ThemePackManager.performImportWithMetadata(
                     this@IconPackImportActivity, file, password
                 )
-                showImportResult(success, overrides)
+                showImportResult(result)
             } catch (e: AEADBadTagException) {
                 importPasswordAttempts++
                 if (importPasswordAttempts >= MAX_IMPORT_ATTEMPTS) {
@@ -231,23 +231,42 @@ class IconPackImportActivity : AppCompatActivity() {
         }
     }
 
-    private suspend fun showImportResult(success: Boolean, overrides: Map<String, IconOverride>) {
+    private var importedUiStyle: UiStylePreset? = null
+
+    private suspend fun showImportResult(result: ThemePackManager.ThemePackImportResult) {
         withContext(Dispatchers.Main) {
             progressBar.visibility = View.GONE
 
-            if (!success || overrides.isEmpty()) {
+            val effectiveUiStyle = if (isTv) null else result.uiStyle
+            if (!result.success || (result.overrides.isEmpty() && effectiveUiStyle == null)) {
                 tvError.text = getString(R.string.icon_pack_invalid_error)
                 tvError.visibility = View.VISIBLE
                 return@withContext
             }
 
-            importedOverrides = overrides
+            importedOverrides = result.overrides
+            importedUiStyle = effectiveUiStyle
             layoutContent.visibility = View.VISIBLE
 
             if (isTv) {
-                populateTvPreview(overrides)
+                populateTvPreview(result.overrides)
             } else {
-                val iconList = overrides.keys.toList()
+                val previewEntries = mutableListOf<Pair<String, String>>()
+                if (effectiveUiStyle != null) {
+                    val styleName = UiStylePickerUi.getDisplayName(this@IconPackImportActivity, effectiveUiStyle)
+                    previewEntries.add(
+                        getString(R.string.ui_style_theme_pack_summary, styleName) to
+                            getString(R.string.ui_style_section_title)
+                    )
+                }
+                for ((iconId, override) in result.overrides) {
+                    val typeLabel = when {
+                        !override.customPath.isNullOrEmpty() -> "Custom image"
+                        override.builtinRes != 0 -> "Built-in icon"
+                        else -> "Unknown"
+                    }
+                    previewEntries.add(iconId to typeLabel)
+                }
                 rvImportPreview?.adapter = object : RecyclerView.Adapter<ImportPreviewViewHolder>() {
                     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ImportPreviewViewHolder {
                         val view = LayoutInflater.from(parent.context)
@@ -255,17 +274,11 @@ class IconPackImportActivity : AppCompatActivity() {
                         return ImportPreviewViewHolder(view)
                     }
                     override fun onBindViewHolder(holder: ImportPreviewViewHolder, position: Int) {
-                        val iconId = iconList[position]
-                        holder.text1.text = iconId
-                        val override = overrides[iconId]
-                        val typeLabel = when {
-                            !override?.customPath.isNullOrEmpty() -> "Custom image"
-                            override?.builtinRes != 0 -> "Built-in icon"
-                            else -> "Unknown"
-                        }
-                        holder.text2.text = typeLabel
+                        val (title, subtitle) = previewEntries[position]
+                        holder.text1.text = title
+                        holder.text2.text = subtitle
                     }
-                    override fun getItemCount(): Int = iconList.size
+                    override fun getItemCount(): Int = previewEntries.size
                 }
             }
         }
@@ -316,8 +329,16 @@ class IconPackImportActivity : AppCompatActivity() {
         layoutContent.visibility = View.GONE
 
         lifecycleScope.launch(Dispatchers.Main) {
+            var uiStyleChanged = false
             withContext(Dispatchers.IO) {
-                ThemePackManager.applyOverrides(this@IconPackImportActivity, importedOverrides)
+                if (importedOverrides.isNotEmpty()) {
+                    ThemePackManager.applyOverrides(this@IconPackImportActivity, importedOverrides)
+                }
+                val styleToApply = if (isTv) null else importedUiStyle
+                if (styleToApply != null && UiStylePrefs.getSavedStyle(this@IconPackImportActivity) != styleToApply) {
+                    UiStylePrefs.saveStyle(this@IconPackImportActivity, styleToApply)
+                    uiStyleChanged = true
+                }
                 // Trigger auto-backup after theme import
                 AutoBackupScheduler.runOnceNow(this@IconPackImportActivity)
             }
@@ -328,7 +349,24 @@ class IconPackImportActivity : AppCompatActivity() {
                 R.string.icon_pack_import_success,
                 Toast.LENGTH_LONG
             ).show()
+            val appCtx = applicationContext
+            val shouldApplyUiStyle = uiStyleChanged && !isTv
+            val polarityChanges = if (shouldApplyUiStyle) {
+                ThemeHelper.willNightPolarityChange(
+                    this@IconPackImportActivity,
+                    ThemeHelper.getEffectiveNightMode(appCtx)
+                )
+            } else {
+                false
+            }
             finish()
+            if (shouldApplyUiStyle) {
+                DefaultIconColorManager.invalidateCache()
+                ThemeHelper.applyEffectiveMode(appCtx)
+                if (!polarityChanges) {
+                    za.kilowatch.ultimatefilemanager.UfmApplication.instance.recreateAllActivities()
+                }
+            }
         }
     }
 

@@ -15,7 +15,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="@drawable/bg_circle_translucent"
-        android:backgroundTint="@color/mobile_glass_white_10"
+        android:backgroundTint="?attr/ufmFrostedFill"
         android:layout_gravity="center">
 
         <ImageView

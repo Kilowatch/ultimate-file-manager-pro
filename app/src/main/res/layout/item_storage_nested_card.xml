@@ -22,7 +22,7 @@
     app:cardElevation="0dp"
     app:strokeWidth="0dp"
     app:strokeColor="@android:color/transparent"
-    app:rippleColor="@color/mobile_glass_ripple">
+    app:rippleColor="?attr/ufmSurfaceRipple">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -34,7 +34,7 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginStart="72dp"
-            android:background="@color/mobile_glass_stroke"
+            android:background="?attr/ufmSurfaceStroke"
             android:visibility="gone" />
 
         <LinearLayout
@@ -75,7 +75,7 @@
                     android:id="@+id/txtStorageLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-bold"
                     android:maxLines="1"
@@ -87,7 +87,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="@color/mobile_card_text_secondary"
+                    android:textColor="?attr/ufmCardTextSecondary"
                     android:textSize="12sp"
                     android:fontFamily="sans-serif"
                     android:maxLines="2"
@@ -160,7 +160,7 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:src="@drawable/ic_chevron_right"
-                app:tint="@color/mobile_card_text_secondary"
+                app:tint="?attr/ufmCardTextSecondary"
                 android:contentDescription="@null"
                 android:layout_marginStart="4dp" />
 

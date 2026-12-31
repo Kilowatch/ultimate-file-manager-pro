@@ -14,6 +14,9 @@ import za.kilowatch.ultimatefilemanager.settings.DefaultIconColorManager
 import za.kilowatch.ultimatefilemanager.settings.MaterialYouPrefs
 import za.kilowatch.ultimatefilemanager.settings.ThemeHelper
 import za.kilowatch.ultimatefilemanager.settings.ThemePickerUi
+import za.kilowatch.ultimatefilemanager.settings.UiStylePickerUi
+import za.kilowatch.ultimatefilemanager.settings.UiStylePrefs
+import za.kilowatch.ultimatefilemanager.settings.UiStylePreset
 
 /**
  * Onboarding Step 1 (Mobile-only; skipped on Android TV): Appearance & Theme.
@@ -27,6 +30,7 @@ class OnboardingAppearanceActivity : BaseOnboardingStepActivity() {
     override val stepTitleRes: Int = R.string.onboarding_appearance_title
 
     private var selectedTheme: Int = ThemeHelper.THEME_SYSTEM
+    private var selectedUiStyle: UiStylePreset = UiStylePreset.DEFAULT
     private var materialYouEnabled: Boolean = false
 
     // TV-only hardcoded views (Android TV remains unchanged)
@@ -39,8 +43,9 @@ class OnboardingAppearanceActivity : BaseOnboardingStepActivity() {
     private lateinit var radioDark: RadioButton
     private lateinit var radioAmoled: RadioButton
 
-    // Mobile-only dynamic 15-theme picker + live preview
+    // Mobile-only dynamic 15-theme picker + UI style selector + live preview
     private var mobilePicker: ThemePickerUi.BoundPicker? = null
+    private var mobileStylePicker: UiStylePickerUi.BoundStylePicker? = null
     private var imgPreviewSwatch: ImageView? = null
     private var txtPreviewThemeName: TextView? = null
     private var txtPreviewThemeDesc: TextView? = null
@@ -54,6 +59,7 @@ class OnboardingAppearanceActivity : BaseOnboardingStepActivity() {
         setupCommonViews(findViewById(R.id.main))
 
         selectedTheme = ThemeHelper.getSavedTheme(this)
+        selectedUiStyle = UiStylePrefs.getEffectiveStyle(this)
         materialYouEnabled = MaterialYouPrefs.isEnabled(this)
 
         if (isTv) {
@@ -99,6 +105,11 @@ class OnboardingAppearanceActivity : BaseOnboardingStepActivity() {
                 initialSelectedThemeId = selectedTheme,
                 onThemeSelected = { selectTheme(it) }
             )
+            mobileStylePicker = UiStylePickerUi.bind(
+                root = findViewById(R.id.main),
+                initialStyle = selectedUiStyle,
+                onStyleSelected = { selectUiStyle(it) }
+            )
 
             cardMaterialYou = findViewById(R.id.cardMaterialYou)
             switchMaterialYou = findViewById(R.id.switchMaterialYou)
@@ -108,12 +119,16 @@ class OnboardingAppearanceActivity : BaseOnboardingStepActivity() {
             if (supportsMaterialYou) {
                 switchMaterialYou?.isChecked = materialYouEnabled
                 cardMaterialYou?.setOnClickListener {
-                    switchMaterialYou?.toggle()
+                    if (selectedUiStyle == UiStylePreset.DEFAULT) {
+                        switchMaterialYou?.toggle()
+                    }
                 }
                 switchMaterialYou?.setOnCheckedChangeListener { _, isChecked ->
+                    if (selectedUiStyle != UiStylePreset.DEFAULT) return@setOnCheckedChangeListener
                     if (materialYouEnabled != isChecked) {
                         materialYouEnabled = isChecked
                         MaterialYouPrefs.setEnabled(this, isChecked)
+                        DefaultIconColorManager.invalidateCache()
                         recreate()
                     }
                 }
@@ -123,7 +138,22 @@ class OnboardingAppearanceActivity : BaseOnboardingStepActivity() {
         }
     }
 
+    private fun selectUiStyle(style: UiStylePreset) {
+        if (isTv || selectedUiStyle == style) return
+        selectedUiStyle = style
+        UiStylePrefs.saveStyle(this, style)
+        val newNightMode = ThemeHelper.getEffectiveNightMode(this)
+        val polarityChanges = ThemeHelper.willNightPolarityChange(this, newNightMode)
+        ThemeHelper.applyEffectiveMode(this)
+        DefaultIconColorManager.invalidateCache()
+        updateUI()
+        if (!polarityChanges) {
+            recreate()
+        }
+    }
+
     private fun selectTheme(mode: Int) {
+        if (!isTv && selectedUiStyle != UiStylePreset.DEFAULT) return
         val oldTheme = selectedTheme
         if (oldTheme == mode) return
         selectedTheme = mode
@@ -138,11 +168,25 @@ class OnboardingAppearanceActivity : BaseOnboardingStepActivity() {
 
     private fun updateUI() {
         if (!isTv) {
+            mobileStylePicker?.updateSelection(selectedUiStyle)
             mobilePicker?.updateSelection(selectedTheme)
-            val def = ThemeHelper.getDefinition(selectedTheme)
-            imgPreviewSwatch?.setImageResource(def.swatchRes)
-            txtPreviewThemeName?.text = getString(def.nameRes)
-            txtPreviewThemeDesc?.text = getString(def.descRes)
+            val paletteEnabled = selectedUiStyle == UiStylePreset.DEFAULT
+            mobilePicker?.setEnabledState(paletteEnabled)
+            cardMaterialYou?.alpha = if (paletteEnabled) 1f else 0.45f
+            cardMaterialYou?.isEnabled = paletteEnabled
+            cardMaterialYou?.isClickable = paletteEnabled
+            switchMaterialYou?.isEnabled = paletteEnabled
+
+            if (selectedUiStyle != UiStylePreset.DEFAULT) {
+                imgPreviewSwatch?.setImageResource(UiStylePickerUi.getIconRes(selectedUiStyle))
+                txtPreviewThemeName?.text = getString(UiStylePickerUi.getNameRes(selectedUiStyle))
+                txtPreviewThemeDesc?.text = getString(UiStylePickerUi.getDescRes(selectedUiStyle))
+            } else {
+                val def = ThemeHelper.getDefinition(selectedTheme)
+                imgPreviewSwatch?.setImageResource(def.swatchRes)
+                txtPreviewThemeName?.text = getString(def.nameRes)
+                txtPreviewThemeDesc?.text = getString(def.descRes)
+            }
             return
         }
 
@@ -163,6 +207,10 @@ class OnboardingAppearanceActivity : BaseOnboardingStepActivity() {
     }
 
     override fun onSaveCurrentSelection() {
+        if (!isTv && UiStylePrefs.getSavedStyle(this) != selectedUiStyle) {
+            UiStylePrefs.saveStyle(this, selectedUiStyle)
+            ThemeHelper.applyEffectiveMode(this)
+        }
         if (ThemeHelper.getSavedTheme(this) != selectedTheme) {
             ThemeHelper.saveAndApply(this, selectedTheme)
         }

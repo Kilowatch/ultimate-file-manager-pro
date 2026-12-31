@@ -61,7 +61,7 @@
             android:layout_weight="1"
             android:inputType="numberDecimal"
             android:hint="@string/search_filter_size_min_hint"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textColorHint="@color/mobile_text_secondary"
             android:background="@android:color/transparent"
             android:textSize="14sp" />
@@ -102,7 +102,7 @@
             android:layout_weight="1"
             android:inputType="numberDecimal"
             android:hint="@string/search_filter_size_max_hint"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textColorHint="@color/mobile_text_secondary"
             android:background="@android:color/transparent"
             android:textSize="14sp" />
@@ -139,7 +139,7 @@
         android:layout_height="50dp"
         android:text="@string/cancel"
         android:textColor="@color/mobile_text_primary"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:cornerRadius="12dp"
         android:textSize="14sp"
         android:fontFamily="sans-serif-medium"

@@ -76,10 +76,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -135,10 +135,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -198,10 +198,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -261,10 +261,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -312,10 +312,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -363,10 +363,10 @@
                 android:id="@+id/cardDiagOemTips"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout

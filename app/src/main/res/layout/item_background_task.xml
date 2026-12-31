@@ -5,10 +5,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    app:cardBackgroundColor="@color/mobile_glass_card"
+    app:cardBackgroundColor="?attr/ufmCardSurface"
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/mobile_glass_stroke"
+    app:strokeColor="?attr/ufmSurfaceStroke"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -52,7 +52,7 @@
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-bold"
                     android:maxLines="1"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="15sp" />
 
                 <TextView
@@ -76,7 +76,7 @@
                 android:gravity="center_vertical"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 android:textSize="11sp" />
         </LinearLayout>
 

@@ -72,7 +72,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/mobile_glass_stroke" />
+        android:background="?attr/ufmSurfaceStroke" />
 
     <!-- Scrollable Content strictly below toolbar -->
     <androidx.core.widget.NestedScrollView

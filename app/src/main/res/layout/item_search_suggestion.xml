@@ -15,7 +15,7 @@
         android:layout_width="18dp"
         android:layout_height="18dp"
         android:src="@drawable/ic_time"
-        app:tint="@color/mobile_card_text_secondary"
+        app:tint="?attr/ufmCardTextSecondary"
         android:contentDescription="@null" />
 
     <TextView
@@ -24,7 +24,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_marginStart="12dp"
-        android:textColor="@color/mobile_card_text_primary"
+        android:textColor="?attr/ufmCardTextPrimary"
         android:textSize="14sp"
         android:maxLines="1"
         android:ellipsize="end" />

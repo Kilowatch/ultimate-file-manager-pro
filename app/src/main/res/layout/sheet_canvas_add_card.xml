@@ -39,10 +39,10 @@
         android:layout_marginTop="12dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -78,7 +78,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/canvas_card_pinned_folder"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="14sp" />
 
                 <TextView
@@ -98,10 +98,10 @@
         android:layout_marginTop="8dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -137,7 +137,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/canvas_card_pinned_file"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="14sp" />
 
                 <TextView
@@ -157,10 +157,10 @@
         android:layout_marginTop="8dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -196,7 +196,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/canvas_card_image_tile"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="14sp" />
 
                 <TextView
@@ -216,10 +216,10 @@
         android:layout_marginTop="8dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -255,7 +255,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/canvas_card_storage_bar"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="14sp" />
 
                 <TextView
@@ -275,10 +275,10 @@
         android:layout_marginTop="8dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -314,7 +314,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/canvas_add_recent_files_title"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="14sp" />
 
                 <TextView

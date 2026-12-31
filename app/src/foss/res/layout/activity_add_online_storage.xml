@@ -15,7 +15,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/margin_md"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -109,7 +109,7 @@
                     app:iconGravity="textStart"
                     android:gravity="center"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     android:insetTop="0dp"
                     android:insetBottom="0dp" />
 
@@ -130,7 +130,7 @@
                     app:iconGravity="textStart"
                     android:gravity="center"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     android:insetTop="0dp"
                     android:insetBottom="0dp" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -160,7 +160,7 @@
                     app:iconGravity="textStart"
                     android:gravity="center"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     android:insetTop="0dp"
                     android:insetBottom="0dp" />
 
@@ -181,7 +181,7 @@
                     app:iconGravity="textStart"
                     android:gravity="center"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     android:insetTop="0dp"
                     android:insetBottom="0dp" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -212,7 +212,7 @@
                     app:iconGravity="textStart"
                     android:gravity="center"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     android:insetTop="0dp"
                     android:insetBottom="0dp" />
 
@@ -233,7 +233,7 @@
                     app:iconGravity="textStart"
                     android:gravity="center"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     android:insetTop="0dp"
                     android:insetBottom="0dp" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -262,7 +262,7 @@
                     app:iconGravity="textStart"
                     android:gravity="center"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     android:insetTop="0dp"
                     android:insetBottom="0dp" />
             </com.google.android.material.button.MaterialButtonToggleGroup>

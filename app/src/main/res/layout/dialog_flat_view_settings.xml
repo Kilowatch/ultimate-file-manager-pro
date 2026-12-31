@@ -61,9 +61,9 @@
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
-        app:cardBackgroundColor="@color/mobile_glass_card"
-        app:rippleColor="@color/mobile_glass_ripple"
+        app:strokeColor="?attr/ufmSurfaceStroke"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
+        app:rippleColor="?attr/ufmSurfaceRipple"
         android:clickable="true"
         android:focusable="true">
 
@@ -85,7 +85,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/flat_view_include_system_folders"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-bold" />
 
@@ -94,7 +94,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="@string/flat_view_include_system_folders_desc"
-                    android:textColor="@color/mobile_card_text_secondary"
+                    android:textColor="?attr/ufmCardTextSecondary"
                     android:textSize="12sp"
                     android:fontFamily="sans-serif" />
             </LinearLayout>
@@ -117,9 +117,9 @@
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
-        app:cardBackgroundColor="@color/mobile_glass_card"
-        app:rippleColor="@color/mobile_glass_ripple"
+        app:strokeColor="?attr/ufmSurfaceStroke"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
+        app:rippleColor="?attr/ufmSurfaceRipple"
         android:clickable="true"
         android:focusable="true">
 
@@ -141,7 +141,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/flat_view_default_expanded"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-bold" />
 
@@ -150,7 +150,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="@string/flat_view_default_expanded_desc"
-                    android:textColor="@color/mobile_card_text_secondary"
+                    android:textColor="?attr/ufmCardTextSecondary"
                     android:textSize="12sp"
                     android:fontFamily="sans-serif" />
             </LinearLayout>

@@ -15,7 +15,7 @@
         android:id="@+id/layoutHeader"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/margin_md"

@@ -35,8 +35,12 @@ class ThemeActivity : AppCompatActivity() {
     private lateinit var rbAmoled:   RadioButton
     private lateinit var rbSystem:   RadioButton
 
-    // Mobile-only dynamic 15-theme picker
+    // Mobile-only dynamic 15-theme picker & UI style selector
     private var mobilePicker: ThemePickerUi.BoundPicker? = null
+    private var mobileStylePicker: UiStylePickerUi.BoundStylePicker? = null
+    private var cardMaterialYouRef: MaterialCardView? = null
+    private var switchMaterialYouRef: MaterialSwitch? = null
+    private var sectionMaterialYouRef: View? = null
 
     private var isTv = false
 
@@ -109,6 +113,11 @@ class ThemeActivity : AppCompatActivity() {
                 initialSelectedThemeId = ThemeHelper.getSavedTheme(this),
                 onThemeSelected = { selectTheme(it) }
             )
+            mobileStylePicker = UiStylePickerUi.bind(
+                root = findViewById(R.id.main),
+                initialStyle = UiStylePrefs.getEffectiveStyle(this),
+                onStyleSelected = { selectUiStyle(it) }
+            )
         }
 
         // Material You (dynamic color) toggle — mobile only and Android 12+ only.
@@ -116,18 +125,27 @@ class ThemeActivity : AppCompatActivity() {
             val sectionMy = findViewById<View?>(R.id.layoutMaterialYouSection)
             val cardMy = findViewById<MaterialCardView?>(R.id.cardMaterialYou)
             val switchMy = findViewById<MaterialSwitch?>(R.id.switchMaterialYou)
+            sectionMaterialYouRef = sectionMy
+            cardMaterialYouRef = cardMy
+            switchMaterialYouRef = switchMy
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
                 sectionMy?.visibility = View.GONE
             } else if (cardMy != null && switchMy != null) {
                 switchMy.isChecked = MaterialYouPrefs.isEnabled(this)
-                cardMy.setOnClickListener { switchMy.toggle() }
+                cardMy.setOnClickListener {
+                    if (!UiStylePrefs.isPresetOverridingPalette(this)) {
+                        switchMy.toggle()
+                    }
+                }
                 switchMy.setOnCheckedChangeListener { _, isChecked ->
+                    if (UiStylePrefs.isPresetOverridingPalette(this)) return@setOnCheckedChangeListener
                     if (MaterialYouPrefs.isEnabled(this) == isChecked) return@setOnCheckedChangeListener
                     MaterialYouPrefs.setEnabled(this, isChecked)
                     DefaultIconColorManager.invalidateCache()
                     za.kilowatch.ultimatefilemanager.UfmApplication.instance.recreateAllActivities()
                 }
             }
+            updatePaletteOverrideUi(UiStylePrefs.getEffectiveStyle(this))
         }
     }
 
@@ -183,7 +201,34 @@ class ThemeActivity : AppCompatActivity() {
         }
     }
 
+    private fun selectUiStyle(style: UiStylePreset) {
+        if (isTv) return
+        val oldStyle = UiStylePrefs.getEffectiveStyle(this)
+        if (oldStyle == style) return
+
+        UiStylePrefs.saveStyle(this, style)
+        mobileStylePicker?.updateSelection(style)
+        updatePaletteOverrideUi(style)
+        val newNightMode = ThemeHelper.getEffectiveNightMode(this)
+        val polarityChanges = ThemeHelper.willNightPolarityChange(this, newNightMode)
+        ThemeHelper.applyEffectiveMode(this)
+        DefaultIconColorManager.invalidateCache()
+        if (!polarityChanges) {
+            za.kilowatch.ultimatefilemanager.UfmApplication.instance.recreateAllActivities()
+        }
+    }
+
+    private fun updatePaletteOverrideUi(style: UiStylePreset) {
+        val paletteEnabled = style == UiStylePreset.DEFAULT
+        mobilePicker?.setEnabledState(paletteEnabled)
+        sectionMaterialYouRef?.alpha = if (paletteEnabled) 1f else 0.45f
+        cardMaterialYouRef?.isEnabled = paletteEnabled
+        cardMaterialYouRef?.isClickable = paletteEnabled
+        switchMaterialYouRef?.isEnabled = paletteEnabled
+    }
+
     private fun selectTheme(theme: Int) {
+        if (!isTv && UiStylePrefs.isPresetOverridingPalette(this)) return
         val oldTheme = ThemeHelper.getSavedTheme(this)
         if (oldTheme == theme) return
 

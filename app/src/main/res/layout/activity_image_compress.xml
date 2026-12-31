@@ -16,7 +16,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/margin_md"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -91,11 +91,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke">
+                app:strokeColor="?attr/ufmSurfaceStroke">
 
                 <LinearLayout
                     android:id="@+id/layoutImageList"
@@ -110,11 +110,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke">
+                app:strokeColor="?attr/ufmSurfaceStroke">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -126,7 +126,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/compress_image_quality"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="16sp"
                         android:fontFamily="sans-serif-medium" />
 
@@ -151,7 +151,7 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:text="85"
-                            android:textColor="@color/mobile_card_text_primary"
+                            android:textColor="?attr/ufmCardTextPrimary"
                             android:textSize="16sp"
                             android:fontFamily="sans-serif-medium" />
                     </LinearLayout>
@@ -170,7 +170,7 @@
                             android:layout_weight="1"
                             android:layout_marginEnd="12dp"
                             android:text="@string/compress_mode_exact_size"
-                            android:textColor="@color/mobile_card_text_primary"
+                            android:textColor="?attr/ufmCardTextPrimary"
                             android:textSize="15sp" />
 
                         <com.google.android.material.materialswitch.MaterialSwitch
@@ -192,7 +192,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="@string/compress_target_size_hint"
-                            app:hintTextColor="@color/mobile_card_text_secondary">
+                            app:hintTextColor="?attr/ufmCardTextSecondary">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/editTargetSize"
@@ -200,7 +200,7 @@
                                 android:layout_height="wrap_content"
                                 android:inputType="numberDecimal"
                                 android:text="100"
-                                android:textColor="@color/mobile_card_text_primary" />
+                                android:textColor="?attr/ufmCardTextPrimary" />
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <LinearLayout
@@ -217,7 +217,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginEnd="12dp"
                                 android:text="@string/compress_unit_mb"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:textSize="14sp" />
 
                             <com.google.android.material.materialswitch.MaterialSwitch
@@ -233,7 +233,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="@string/compress_exact_size_png_note"
-                        android:textColor="@color/mobile_card_text_secondary"
+                        android:textColor="?attr/ufmCardTextSecondary"
                         android:textSize="12sp"
                         android:visibility="gone" />
                 </LinearLayout>
@@ -244,11 +244,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke">
+                app:strokeColor="?attr/ufmSurfaceStroke">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -269,7 +269,7 @@
                             android:layout_weight="1"
                             android:layout_marginEnd="12dp"
                             android:text="@string/compress_image_resize"
-                            android:textColor="@color/mobile_card_text_primary"
+                            android:textColor="?attr/ufmCardTextPrimary"
                             android:textSize="16sp" />
 
                         <com.google.android.material.materialswitch.MaterialSwitch
@@ -292,7 +292,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="6dp"
-                            android:textColor="@color/mobile_card_text_secondary"
+                            android:textColor="?attr/ufmCardTextSecondary"
                             android:textSize="12sp"
                             android:visibility="gone" />
 
@@ -310,21 +310,21 @@
                                 android:layout_marginEnd="8dp"
                                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                                 android:hint="@string/compress_image_width"
-                                app:hintTextColor="@color/mobile_card_text_secondary">
+                                app:hintTextColor="?attr/ufmCardTextSecondary">
 
                                 <com.google.android.material.textfield.TextInputEditText
                                     android:id="@+id/editWidth"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:inputType="number"
-                                    android:textColor="@color/mobile_card_text_primary" />
+                                    android:textColor="?attr/ufmCardTextPrimary" />
                             </com.google.android.material.textfield.TextInputLayout>
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="×"
-                                android:textColor="@color/mobile_card_text_secondary"
+                                android:textColor="?attr/ufmCardTextSecondary"
                                 android:textSize="20sp"
                                 android:layout_marginEnd="8dp" />
 
@@ -335,14 +335,14 @@
                                 android:layout_weight="1"
                                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                                 android:hint="@string/compress_image_height"
-                                app:hintTextColor="@color/mobile_card_text_secondary">
+                                app:hintTextColor="?attr/ufmCardTextSecondary">
 
                                 <com.google.android.material.textfield.TextInputEditText
                                     android:id="@+id/editHeight"
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
                                     android:inputType="number"
-                                    android:textColor="@color/mobile_card_text_primary" />
+                                    android:textColor="?attr/ufmCardTextPrimary" />
                             </com.google.android.material.textfield.TextInputLayout>
                         </LinearLayout>
 
@@ -360,7 +360,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginEnd="12dp"
                                 android:text="@string/compress_lock_aspect"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:textSize="14sp" />
 
                             <com.google.android.material.materialswitch.MaterialSwitch
@@ -378,11 +378,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke">
+                app:strokeColor="?attr/ufmSurfaceStroke">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -394,7 +394,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/compress_image_format"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="16sp"
                         android:fontFamily="sans-serif-medium" />
 
@@ -417,7 +417,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1.2"
                                 android:text="@string/compress_image_format_original"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:checked="true"
                                 android:checkable="true"
                                 app:checkedIconVisible="false"
@@ -431,7 +431,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="0.8"
                                 android:text="JPEG"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:checkable="true"
                                 app:checkedIconVisible="false"
                                 android:textAlignment="center" />
@@ -449,7 +449,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="PNG"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:checkable="true"
                                 app:checkedIconVisible="false"
                                 android:textAlignment="center"
@@ -462,7 +462,7 @@
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:text="WebP"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:checkable="true"
                                 app:checkedIconVisible="false"
                                 android:textAlignment="center" />
@@ -476,11 +476,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke">
+                app:strokeColor="?attr/ufmSurfaceStroke">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -492,7 +492,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/compress_image_output"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="16sp"
                         android:fontFamily="sans-serif-medium" />
 
@@ -509,7 +509,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/compress_image_output_same"
-                            android:textColor="@color/mobile_card_text_secondary"
+                            android:textColor="?attr/ufmCardTextSecondary"
                             android:textSize="14sp"
                             android:singleLine="true"
                             android:ellipsize="middle" />

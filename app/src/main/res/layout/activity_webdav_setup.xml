@@ -15,7 +15,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -113,7 +113,7 @@
                     app:iconTint="@color/selector_protocol_text"
                     android:gravity="center"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:focusable="true" />
@@ -133,7 +133,7 @@
                     app:iconTint="@color/selector_protocol_text"
                     android:gravity="center"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:focusable="true" />
@@ -164,7 +164,7 @@
                     app:iconTint="@color/selector_protocol_text"
                     android:gravity="center"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:focusable="true" />
@@ -184,7 +184,7 @@
                     app:iconTint="@color/selector_protocol_text"
                     android:gravity="center"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:focusable="true" />

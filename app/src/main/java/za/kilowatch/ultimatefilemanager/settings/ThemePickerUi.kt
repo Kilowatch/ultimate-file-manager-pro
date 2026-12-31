@@ -29,7 +29,8 @@ internal object ThemePickerUi {
 
     data class BoundPicker(
         val rows: Map<Int, View>,
-        val radios: Map<Int, RadioButton>
+        val radios: Map<Int, RadioButton>,
+        val container: View
     ) {
         fun updateSelection(selectedThemeId: Int) {
             val normalized = ThemeHelper.normalizeTheme(selectedThemeId)
@@ -43,6 +44,18 @@ internal object ThemePickerUi {
                         if (isSelected) row.context.getString(R.string.cd_theme_selected) else null
                     )
                 }
+            }
+        }
+
+        fun setEnabledState(enabled: Boolean) {
+            container.alpha = if (enabled) 1f else 0.45f
+            for (row in rows.values) {
+                row.isEnabled = enabled
+                row.isClickable = enabled
+                row.isFocusable = enabled
+            }
+            for (radio in radios.values) {
+                radio.isEnabled = enabled
             }
         }
     }
@@ -67,8 +80,16 @@ internal object ThemePickerUi {
         val radios = linkedMapOf<Int, RadioButton>()
 
         val primaryColor = ThemeColors.primary(context)
-        val cardBg = ContextCompat.getColor(context, R.color.mobile_glass_card)
-        val cardStroke = ContextCompat.getColor(context, R.color.mobile_glass_stroke)
+        val cardBg = ThemeColors.resolveAttr(
+            context,
+            R.attr.ufmCardSurface,
+            ContextCompat.getColor(context, R.color.mobile_glass_card)
+        )
+        val cardStroke = ThemeColors.resolveAttr(
+            context,
+            R.attr.ufmSurfaceStroke,
+            ContextCompat.getColor(context, R.color.mobile_glass_stroke)
+        )
 
         for ((category, titleRes) in SECTION_ORDER) {
             val themes = ThemeHelper.ALL_THEMES.filter { it.category == category }
@@ -155,7 +176,7 @@ internal object ThemePickerUi {
             container.addView(groupCard)
         }
 
-        val bound = BoundPicker(rows = rows, radios = radios)
+        val bound = BoundPicker(rows = rows, radios = radios, container = container)
         bound.updateSelection(initialSelectedThemeId)
         return bound
     }

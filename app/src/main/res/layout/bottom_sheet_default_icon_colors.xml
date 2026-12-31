@@ -65,11 +65,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            app:cardBackgroundColor="@color/mobile_glass_card"
+            app:cardBackgroundColor="?attr/ufmCardSurface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/mobile_glass_stroke">
+            app:strokeColor="?attr/ufmSurfaceStroke">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -186,11 +186,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="@color/mobile_glass_card"
+            app:cardBackgroundColor="?attr/ufmCardSurface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/mobile_glass_stroke">
+            app:strokeColor="?attr/ufmSurfaceStroke">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -272,9 +272,9 @@
                     app:iconGravity="textStart"
                     app:iconPadding="6dp"
                     app:iconTint="?attr/colorPrimary"
-                    app:backgroundTint="@color/mobile_glass_card"
+                    app:backgroundTint="?attr/ufmCardSurface"
                     app:strokeWidth="1dp"
-                    app:strokeColor="@color/mobile_glass_stroke" />
+                    app:strokeColor="?attr/ufmSurfaceStroke" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -286,11 +286,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="@color/mobile_glass_card"
+            app:cardBackgroundColor="?attr/ufmCardSurface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/mobile_glass_stroke">
+            app:strokeColor="?attr/ufmSurfaceStroke">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -372,9 +372,9 @@
                     app:iconGravity="textStart"
                     app:iconPadding="6dp"
                     app:iconTint="?attr/colorPrimary"
-                    app:backgroundTint="@color/mobile_glass_card"
+                    app:backgroundTint="?attr/ufmCardSurface"
                     app:strokeWidth="1dp"
-                    app:strokeColor="@color/mobile_glass_stroke" />
+                    app:strokeColor="?attr/ufmSurfaceStroke" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -386,11 +386,11 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="18dp"
-            app:cardBackgroundColor="@color/mobile_glass_card"
+            app:cardBackgroundColor="?attr/ufmCardSurface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/mobile_glass_stroke">
+            app:strokeColor="?attr/ufmSurfaceStroke">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -472,9 +472,9 @@
                     app:iconGravity="textStart"
                     app:iconPadding="6dp"
                     app:iconTint="?attr/colorPrimary"
-                    app:backgroundTint="@color/mobile_glass_card"
+                    app:backgroundTint="?attr/ufmCardSurface"
                     app:strokeWidth="1dp"
-                    app:strokeColor="@color/mobile_glass_stroke" />
+                    app:strokeColor="?attr/ufmSurfaceStroke" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

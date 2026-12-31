@@ -14,7 +14,7 @@
         android:id="@+id/layoutToolbar"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -167,7 +167,7 @@
         app:tabIndicatorHeight="3dp"
         app:tabMode="scrollable"
         app:tabGravity="start"
-        app:tabRippleColor="@color/mobile_glass_ripple"
+        app:tabRippleColor="?attr/ufmSurfaceRipple"
         app:layout_constraintTop_toBottomOf="@id/layoutToolbar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />

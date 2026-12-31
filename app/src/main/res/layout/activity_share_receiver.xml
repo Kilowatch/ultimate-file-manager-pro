@@ -16,7 +16,7 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/margin_md"
         android:paddingVertical="14dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
@@ -62,7 +62,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:background="@color/mobile_glass_header"
+                android:background="?attr/ufmHeaderSurface"
                 android:padding="16dp"
                 android:visibility="gone"
                 tools:visibility="visible">
@@ -129,7 +129,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:orientation="vertical"
-                android:background="@color/mobile_glass_header"
+                android:background="?attr/ufmHeaderSurface"
                 android:padding="16dp">
 
                 <TextView

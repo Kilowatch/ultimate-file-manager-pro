@@ -2082,10 +2082,28 @@ class StorageBrowserActivity : AppCompatActivity() {
             if (themeExists) {
                 try {
                     val themeFile = AutoBackupPrefs.getThemeFile(this@StorageBrowserActivity)
-                    val (success, overrides) = ThemePackManager.performImport(ctx, themeFile, password)
-                    if (success && overrides.isNotEmpty()) {
-                        ThemePackManager.applyOverrides(ctx, overrides)
+                    val result = ThemePackManager.performImportWithMetadata(ctx, themeFile, password)
+                    val mobileUiStyle = if (DeviceUtils.isTvDevice(ctx)) null else result.uiStyle
+                    if (result.success && (result.overrides.isNotEmpty() || mobileUiStyle != null)) {
+                        if (result.overrides.isNotEmpty()) {
+                            ThemePackManager.applyOverrides(ctx, result.overrides)
+                        }
+                        val uiStyleChanged = mobileUiStyle != null &&
+                            za.kilowatch.ultimatefilemanager.settings.UiStylePrefs.getSavedStyle(ctx) != mobileUiStyle
+                        if (uiStyleChanged && mobileUiStyle != null) {
+                            za.kilowatch.ultimatefilemanager.settings.UiStylePrefs.saveStyle(ctx, mobileUiStyle)
+                            za.kilowatch.ultimatefilemanager.settings.DefaultIconColorManager.invalidateCache()
+                        }
                         withContext(Dispatchers.Main) {
+                            if (uiStyleChanged && !configExists) {
+                                val appCtx = ctx.applicationContext
+                                val newNight = za.kilowatch.ultimatefilemanager.settings.ThemeHelper.getEffectiveNightMode(appCtx)
+                                val polarityChanges = za.kilowatch.ultimatefilemanager.settings.ThemeHelper.willNightPolarityChange(ctx, newNight)
+                                za.kilowatch.ultimatefilemanager.settings.ThemeHelper.applyEffectiveMode(appCtx)
+                                if (!polarityChanges) {
+                                    za.kilowatch.ultimatefilemanager.UfmApplication.instance.recreateAllActivities()
+                                }
+                            }
                             android.widget.Toast.makeText(ctx, R.string.auto_restore_success_theme, android.widget.Toast.LENGTH_SHORT).show()
                         }
                     } else {

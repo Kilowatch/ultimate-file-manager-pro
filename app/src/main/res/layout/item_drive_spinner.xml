@@ -34,7 +34,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_marginStart="12dp"
-        android:textColor="@color/mobile_card_text_primary"
+        android:textColor="?attr/ufmCardTextPrimary"
         android:textSize="15sp"
         android:fontFamily="sans-serif-bold"
         android:ellipsize="end"

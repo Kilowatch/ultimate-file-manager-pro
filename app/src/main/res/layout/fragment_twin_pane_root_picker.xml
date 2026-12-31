@@ -13,7 +13,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
-        android:background="@color/mobile_glass_header">
+        android:background="?attr/ufmHeaderSurface">
 
         <TextView
             android:id="@+id/txtPickerTitle"

@@ -22,8 +22,8 @@
     app:cardCornerRadius="24dp"
     app:cardElevation="0dp"
     app:strokeWidth="1dp"
-    app:strokeColor="@color/mobile_glass_stroke"
-    app:cardBackgroundColor="@color/mobile_glass_card"
+    app:strokeColor="?attr/ufmSurfaceStroke"
+    app:cardBackgroundColor="?attr/ufmCardSurface"
     app:rippleColor="@android:color/transparent">
 
     <LinearLayout
@@ -80,7 +80,7 @@
                         android:id="@+id/txtCategoryTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="17sp"
                         android:fontFamily="sans-serif-black"
                         android:letterSpacing="0.01"
@@ -91,7 +91,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
-                        android:textColor="@color/mobile_card_text_secondary"
+                        android:textColor="?attr/ufmCardTextSecondary"
                         android:textSize="13sp"
                         android:fontFamily="sans-serif-medium"
                         android:maxLines="1"
@@ -104,7 +104,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:textColor="@color/mobile_card_text_secondary"
+                    android:textColor="?attr/ufmCardTextSecondary"
                     android:textSize="12sp"
                     android:fontFamily="sans-serif-medium"
                     android:visibility="gone"
@@ -143,7 +143,7 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:src="@drawable/ic_chevron_right"
-                app:tint="@color/mobile_card_text_secondary"
+                app:tint="?attr/ufmCardTextSecondary"
                 android:contentDescription="@null" />
 
         </LinearLayout>

@@ -126,6 +126,23 @@
         <item name="ufmShizukuOk">@color/shizuku_status_ok</item>
         <item name="ufmStopButton">@color/mobile_stop_btn</item>
         <item name="ufmProgressFill">@color/ufm_progress_fill</item>
+
+        <!-- UI Style Theme Switcher surface attribute defaults (appearance-neutral) -->
+        <item name="ufmHeaderSurface">@color/mobile_glass_header</item>
+        <item name="ufmCardSurface">@color/mobile_glass_card</item>
+        <item name="ufmCardSurfaceThick">@color/mobile_glass_card_thick</item>
+        <item name="ufmSurfaceStroke">@color/mobile_glass_stroke</item>
+        <item name="ufmSurfaceRipple">@color/mobile_glass_ripple</item>
+        <item name="ufmFrostedFill">@color/mobile_glass_white_10</item>
+        <item name="ufmDialogSurface">@color/dialog_glass_bg</item>
+        <item name="ufmDialogHighlight">@color/tv_glass_highlight</item>
+        <item name="ufmCardTextPrimary">@color/mobile_card_text_primary</item>
+        <item name="ufmCardTextSecondary">@color/mobile_card_text_secondary</item>
+        <item name="ufmQuickBarSurface">@color/quick_bar_bg</item>
+        <item name="ufmFloatingBarSurface">@color/floating_bar_bg</item>
+        <item name="ufmBreadcrumbSurface">@color/breadcrumb_bar_bg</item>
+        <item name="ufmFileDivider">@color/mobile_file_divider</item>
+        <item name="ufmOptionCardDefaultFill">@color/mobile_option_card_default_fill</item>
     </style>
 
     <!-- Base application theme (TV). Deliberately frozen at the pre-redesign
@@ -242,6 +259,23 @@
         <item name="ufmShizukuOk">@color/shizuku_status_ok</item>
         <item name="ufmStopButton">@color/mobile_stop_btn</item>
         <item name="ufmProgressFill">@color/ufm_progress_fill</item>
+
+        <!-- UI Style Theme Switcher surface attribute defaults (appearance-neutral) -->
+        <item name="ufmHeaderSurface">@color/mobile_glass_header</item>
+        <item name="ufmCardSurface">@color/mobile_glass_card</item>
+        <item name="ufmCardSurfaceThick">@color/mobile_glass_card_thick</item>
+        <item name="ufmSurfaceStroke">@color/mobile_glass_stroke</item>
+        <item name="ufmSurfaceRipple">@color/mobile_glass_ripple</item>
+        <item name="ufmFrostedFill">@color/mobile_glass_white_10</item>
+        <item name="ufmDialogSurface">@color/dialog_glass_bg</item>
+        <item name="ufmDialogHighlight">@color/tv_glass_highlight</item>
+        <item name="ufmCardTextPrimary">@color/mobile_card_text_primary</item>
+        <item name="ufmCardTextSecondary">@color/mobile_card_text_secondary</item>
+        <item name="ufmQuickBarSurface">@color/quick_bar_bg</item>
+        <item name="ufmFloatingBarSurface">@color/floating_bar_bg</item>
+        <item name="ufmBreadcrumbSurface">@color/breadcrumb_bar_bg</item>
+        <item name="ufmFileDivider">@color/mobile_file_divider</item>
+        <item name="ufmOptionCardDefaultFill">@color/mobile_option_card_default_fill</item>
     </style>
 
     <style name="UFM.WindowAnimation" parent="@android:style/Animation.Activity">

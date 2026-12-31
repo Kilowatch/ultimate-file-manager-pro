@@ -33,7 +33,7 @@
             android:id="@+id/txtChildName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textSize="14sp"
             android:fontFamily="sans-serif-medium"
             tools:text="Setting Name" />

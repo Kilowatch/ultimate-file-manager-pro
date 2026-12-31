@@ -45,7 +45,7 @@
             android:id="@+id/txtAppName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textSize="13sp"
             android:fontFamily="sans-serif-medium"
             android:maxLines="1"
@@ -57,7 +57,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="1dp"
-            android:textColor="@color/mobile_card_text_secondary"
+            android:textColor="?attr/ufmCardTextSecondary"
             android:textSize="11sp"
             tools:text="42.5 MB" />
 
@@ -79,7 +79,7 @@
     <View
         android:layout_width="0dp"
         android:layout_height="0.5dp"
-        android:background="@color/mobile_glass_stroke"
+        android:background="?attr/ufmSurfaceStroke"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toEndOf="@id/imgAppIcon"
         app:layout_constraintEnd_toEndOf="parent" />

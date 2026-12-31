@@ -2272,6 +2272,36 @@ Material You
 अपने वॉलपेपर के रंगों का उपयोग करके एक व्यक्तिगत लुक पाएं
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+यूआई शैली
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+आपके चुने हुए रंग पैलेट और मोड के साथ क्लासिक यूएफएम लुक
+</string>
+    <string name="ui_style_glassmorphism">
+ग्लासमॉर्फ़िज़्म
+</string>
+    <string name="ui_style_glassmorphism_desc">
+पाले सेओढ़ ली गई पारभासी सतहें, चमकदार सीमाएँ और स्तरित गहराई
+</string>
+    <string name="ui_style_material_design">
+सामग्री डिज़ाइन
+</string>
+    <string name="ui_style_material_design_desc">
+तानवाला उन्नयन के साथ साफ अपारदर्शी सामग्री 3 सतहों
+</string>
+    <string name="ui_style_override_notice">
+रंग पैलेट और थीम मोड को सक्रिय यूआई स्टाइल प्रीसेट द्वारा प्रबंधित किया जाता है। उन्हें अनुकूलित करने के लिए डिफ़ॉल्ट पर वापस जाएँ।
+</string>
+    <string name="ui_style_theme_pack_summary">
+यूआई शैली शामिल है: %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s यूआई शैली: %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 सेटिंग्स
@@ -24031,6 +24061,20 @@ SHA-256 की प्रतिलिपि बनाएँ
 </string>
     <string name="cd_review_deletions">
 चिह्नित वस्तुओं की समीक्षा करें
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+पूरा हुआ (%1$d सफल हुआ, %2$d छोड़ दिया गया - फ़ाइल नहीं मिली)
+</string>
+    <string name="batch_all_files_missing">
+कार्रवाई छोड़ दी गई - चयनित फ़ाइल(फ़ाइलें) अब मौजूद नहीं हैं
+</string>
+    <string name="archive_completed_skipped_missing">
+पुरालेख बनाया गया (%1$d फ़ाइल छोड़ दी गई - अब अस्तित्व में नहीं है)
+</string>
+    <string name="sync_completed_skipped_missing">
+सिंक पूरा हुआ (%1$d सिंक किया गया, %2$d छोड़ दिया गया - फ़ाइल नहीं मिली)
 </string>
 </resources>
 

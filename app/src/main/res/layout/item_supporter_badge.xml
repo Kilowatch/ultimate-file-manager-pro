@@ -13,7 +13,7 @@
     app:cardBackgroundColor="@android:color/transparent"
     app:strokeWidth="0dp"
     app:strokeColor="@android:color/transparent"
-    app:rippleColor="@color/mobile_glass_ripple">
+    app:rippleColor="?attr/ufmSurfaceRipple">
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -25,7 +25,7 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginStart="96dp"
-            android:background="@color/mobile_glass_stroke"
+            android:background="?attr/ufmSurfaceStroke"
             android:visibility="gone"
             tools:visibility="visible" />
 
@@ -88,7 +88,7 @@
                     android:id="@+id/txtBadgeTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-bold"
                     tools:text="10 Points Bronze Supporter" />
@@ -97,7 +97,7 @@
                     android:id="@+id/txtBadgeDesc"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/mobile_card_text_secondary"
+                    android:textColor="?attr/ufmCardTextSecondary"
                     android:textSize="12sp"
                     android:layout_marginTop="2dp"
                     tools:text="Earn the Bronze badge with 10 points!" />

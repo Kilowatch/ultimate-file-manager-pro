@@ -18,6 +18,10 @@ import android.view.ViewOutlineProvider
 import androidx.core.graphics.ColorUtils
 import eightbitlab.com.blurview.BlurTarget
 import eightbitlab.com.blurview.BlurView
+import za.kilowatch.ultimatefilemanager.R
+import za.kilowatch.ultimatefilemanager.settings.UiStylePrefs
+import za.kilowatch.ultimatefilemanager.settings.UiStylePreset
+import za.kilowatch.ultimatefilemanager.util.ThemeColors
 
 /**
  * Real-time frosted glass & backdrop blur container built on Dimezis [BlurView] (v4.0.0).
@@ -60,6 +64,8 @@ class LiquidGlassBarView @JvmOverloads constructor(
     private var isLightTheme: Boolean = false
 
     private var isBlurTargetBound = false
+    private var cachedUiStyle: UiStylePreset = UiStylePrefs.getEffectiveStyle(context)
+    private var cachedBlurPermitted: Boolean = computeBlurPermitted(cachedUiStyle)
 
     /** Optional touch observer (used by [LiquidGlassLensOverlay] for drag-to-glide lens). */
     var touchObserver: ((MotionEvent) -> Boolean)? = null
@@ -95,11 +101,54 @@ class LiquidGlassBarView @JvmOverloads constructor(
         set(value) {
             if (field != value) {
                 field = value
-                if (isBlurTargetBound && glassEnabled) {
+                if (isBlurTargetBound && effectiveGlassEnabled() && isBlurPermitted()) {
                     setBlurAutoUpdate(!value)
                 }
             }
         }
+
+    private fun computeBlurPermitted(style: UiStylePreset): Boolean = when (style) {
+        UiStylePreset.MATERIAL_DESIGN -> false
+        UiStylePreset.GLASSMORPHISM -> UiStylePrefs.isGlassBlurAllowed(context)
+        UiStylePreset.DEFAULT -> true
+    }
+
+    private fun refreshUiStyleCache() {
+        val style = UiStylePrefs.getEffectiveStyle(context)
+        cachedUiStyle = style
+        cachedBlurPermitted = computeBlurPermitted(style)
+    }
+
+    private fun effectiveGlassEnabled(): Boolean = when (cachedUiStyle) {
+        UiStylePreset.MATERIAL_DESIGN -> false
+        UiStylePreset.GLASSMORPHISM -> true
+        UiStylePreset.DEFAULT -> glassEnabled
+    }
+
+    private fun isBlurPermitted(): Boolean = cachedBlurPermitted
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        refreshUiStyleCache()
+        applyModeVisuals()
+        if (width > 0 && height > 0) {
+            rebuildGeometry(width, height)
+            rebuildGradients(width, height)
+        }
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (hasWindowFocus) {
+            val prevBlur = cachedBlurPermitted
+            val prevStyle = cachedUiStyle
+            refreshUiStyleCache()
+            if (prevBlur != cachedBlurPermitted || prevStyle != cachedUiStyle) {
+                applyModeVisuals()
+                invalidate()
+            }
+        }
+    }
 
     init {
         setWillNotDraw(false)
@@ -139,7 +188,7 @@ class LiquidGlassBarView @JvmOverloads constructor(
         flatStrokeColor = strokeColor
         flatCornerRadiusPx = cornerRadiusDp * density
         flatElevationPx = elevationDp * density
-        if (!glassEnabled) {
+        if (!effectiveGlassEnabled()) {
             applyModeVisuals()
             rebuildGeometry(width, height)
             invalidateOutline()
@@ -157,7 +206,7 @@ class LiquidGlassBarView @JvmOverloads constructor(
         glassStrokeColor = baseStrokeColor
         screenFallbackBgColor = screenBgColor
         isLightTheme = lightTheme
-        if (glassEnabled) {
+        if (effectiveGlassEnabled()) {
             applyModeVisuals()
             rebuildGradients(width, height)
             invalidate()
@@ -182,9 +231,10 @@ class LiquidGlassBarView @JvmOverloads constructor(
     }
 
     private fun currentCornerRadius(): Float {
-        return if (glassEnabled && pillMode && height > 0) {
+        val useGlass = effectiveGlassEnabled()
+        return if (useGlass && pillMode && height > 0) {
             height / 2f
-        } else if (glassEnabled && pillMode) {
+        } else if (useGlass && pillMode) {
             28f * density
         } else {
             flatCornerRadiusPx
@@ -192,16 +242,25 @@ class LiquidGlassBarView @JvmOverloads constructor(
     }
 
     private fun applyModeVisuals() {
-        if (glassEnabled) {
+        refreshUiStyleCache()
+        val uiStyle = cachedUiStyle
+        val useGlass = effectiveGlassEnabled()
+        if (useGlass) {
+            val allowBlur = isBlurTargetBound && isBlurPermitted()
             val tintAlpha = when {
-                isBlurTargetBound && isLightTheme -> 0x99
-                isBlurTargetBound -> 0x7A
+                allowBlur && isLightTheme -> 0x99
+                allowBlur -> 0x7A
                 isLightTheme -> 0xE2
                 else -> 0xD4
             }
-            val overlayColor = ColorUtils.setAlphaComponent(glassTintColor, tintAlpha)
+            val effectiveTint = if (uiStyle == UiStylePreset.GLASSMORPHISM) {
+                ThemeColors.resolveAttr(context, R.attr.ufmFloatingBarSurface, glassTintColor)
+            } else {
+                glassTintColor
+            }
+            val overlayColor = ColorUtils.setAlphaComponent(effectiveTint, tintAlpha)
             fallbackGlassPaint.color = overlayColor
-            if (isBlurTargetBound) {
+            if (allowBlur) {
                 setOverlayColor(overlayColor)
                 setBlurEnabled(true)
                 setBlurAutoUpdate(!touchBlocked)
@@ -215,9 +274,14 @@ class LiquidGlassBarView @JvmOverloads constructor(
         } else {
             setBlurEnabled(false)
             setBlurAutoUpdate(false)
-            flatBgPaint.color = flatBgColor
+            if (uiStyle == UiStylePreset.MATERIAL_DESIGN) {
+                flatBgPaint.color = ThemeColors.resolveAttr(context, R.attr.ufmFloatingBarSurface, flatBgColor)
+                strokePaint.color = ThemeColors.resolveAttr(context, R.attr.ufmSurfaceStroke, flatStrokeColor)
+            } else {
+                flatBgPaint.color = flatBgColor
+                strokePaint.color = flatStrokeColor
+            }
             strokePaint.shader = null
-            strokePaint.color = flatStrokeColor
             strokePaint.strokeWidth = 1f * density
             elevation = flatElevationPx
             applyShadowColors()
@@ -239,7 +303,7 @@ class LiquidGlassBarView @JvmOverloads constructor(
     }
 
     private fun rebuildGradients(w: Int, h: Int) {
-        if (w <= 0 || h <= 0 || !glassEnabled) return
+        if (w <= 0 || h <= 0 || !effectiveGlassEnabled()) return
         val topSheenStart = if (isLightTheme) 0x72FFFFFF else 0x36FFFFFF
         sheenPaint.shader = LinearGradient(
             0f, 0f, 0f, h * 0.52f,
@@ -280,14 +344,15 @@ class LiquidGlassBarView @JvmOverloads constructor(
     }
 
     override fun draw(canvas: Canvas) {
-        if (glassEnabled && isBlurTargetBound) {
+        val useGlass = effectiveGlassEnabled()
+        if (useGlass && isBlurTargetBound && isBlurPermitted()) {
             // Let Dimezis BlurView draw the live blurred backdrop + overlay tint + children
             super.draw(canvas)
         } else {
-            // Flat mode OR glass mode without a BlurTarget: draw background directly, then children
+            // Flat mode OR glass mode without active blur: draw background directly, then children
             val r = currentCornerRadius()
             if (width > 0 && height > 0) {
-                canvas.drawRoundRect(rectF, r, r, if (glassEnabled) fallbackGlassPaint else flatBgPaint)
+                canvas.drawRoundRect(rectF, r, r, if (useGlass) fallbackGlassPaint else flatBgPaint)
             }
             super.draw(canvas)
         }
@@ -295,7 +360,7 @@ class LiquidGlassBarView @JvmOverloads constructor(
 
     override fun dispatchDraw(canvas: Canvas) {
         val r = currentCornerRadius()
-        if (glassEnabled && width > 0 && height > 0) {
+        if (effectiveGlassEnabled() && width > 0 && height > 0) {
             // Specular top sheen & subtle bottom depth over the blurred backdrop, behind children
             canvas.drawRoundRect(rectF, r, r, sheenPaint)
             canvas.drawRoundRect(rectF, r, r, bottomShadePaint)

@@ -209,12 +209,21 @@ object ThemePackManager {
         return File(getExportDirectory(), "ufm_icons_theme.UFMTheme")
     }
 
+    data class ThemePackImportResult(
+        val success: Boolean,
+        val overrides: Map<String, IconOverride>,
+        val uiStyle: UiStylePreset? = null
+    )
+
     // ── Export ──────────────────────────────────────────────────────
 
     fun buildExportJson(context: Context, selectedIconIds: Set<String>): String {
         val root = JSONObject()
         root.put("version", 1)
         root.put("exportedAt", System.currentTimeMillis())
+        if (!za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(context)) {
+            root.put("uiStyle", UiStylePrefs.getSavedStyle(context).prefValue)
+        }
 
         val iconsObj = JSONObject()
 
@@ -309,7 +318,10 @@ object ThemePackManager {
     // ── Import ──────────────────────────────────────────────────────
 
     fun parseImportJson(context: Context, jsonString: String): Map<String, IconOverride> {
-        val root = JSONObject(jsonString)
+        return parseImportJsonObject(context, JSONObject(jsonString))
+    }
+
+    private fun parseImportJsonObject(context: Context, root: JSONObject): Map<String, IconOverride> {
         val iconsObj = root.optJSONObject("iconOverrides") ?: return emptyMap()
 
         val result = mutableMapOf<String, IconOverride>()
@@ -353,21 +365,45 @@ object ThemePackManager {
         return result
     }
 
-    fun performImport(context: Context, sourceFile: File, password: String? = null): Pair<Boolean, Map<String, IconOverride>> {
+    fun parseImportUiStyle(jsonString: String): UiStylePreset? {
+        return try {
+            parseImportUiStyleObject(JSONObject(jsonString))
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun parseImportUiStyleObject(root: JSONObject): UiStylePreset? {
+        if (!root.has("uiStyle") || root.isNull("uiStyle")) return null
+        return UiStylePreset.fromImportedValue(root.optString("uiStyle", ""))
+    }
+
+    fun performImportWithMetadata(
+        context: Context,
+        sourceFile: File,
+        password: String? = null
+    ): ThemePackImportResult {
         return try {
             if (!sourceFile.exists() || sourceFile.length() > MAX_FILE_SIZE) {
-                return Pair(false, emptyMap())
+                return ThemePackImportResult(false, emptyMap(), null)
             }
             val encryptedBytes = sourceFile.readBytes()
             val jsonString = decryptPack(encryptedBytes, password)
-            val overrides = parseImportJson(context, jsonString)
-            Pair(true, overrides)
+            val root = JSONObject(jsonString)
+            val overrides = parseImportJsonObject(context, root)
+            val uiStyle = parseImportUiStyleObject(root)
+            ThemePackImportResult(true, overrides, uiStyle)
         } catch (e: AEADBadTagException) {
             throw e // propagate so caller can do retry logic
         } catch (e: Exception) {
             Log.e(TAG, "Failed to import theme pack", e)
-            Pair(false, emptyMap())
+            ThemePackImportResult(false, emptyMap(), null)
         }
+    }
+
+    fun performImport(context: Context, sourceFile: File, password: String? = null): Pair<Boolean, Map<String, IconOverride>> {
+        val result = performImportWithMetadata(context, sourceFile, password)
+        return Pair(result.success, result.overrides)
     }
 
     fun applyOverrides(context: Context, overrides: Map<String, IconOverride>) {

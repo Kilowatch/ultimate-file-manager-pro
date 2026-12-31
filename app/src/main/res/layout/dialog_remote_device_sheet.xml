@@ -50,7 +50,7 @@
         android:id="@+id/listDevices"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:divider="@color/mobile_glass_header"
+        android:divider="?attr/ufmHeaderSurface"
         android:dividerHeight="1dp"
         android:maxHeight="360dp"
         android:layout_marginBottom="12dp" />

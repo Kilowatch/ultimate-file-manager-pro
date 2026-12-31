@@ -5,10 +5,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="@color/mobile_glass_card"
+    app:cardBackgroundColor="?attr/ufmCardSurface"
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/mobile_glass_stroke"
+    app:strokeColor="?attr/ufmSurfaceStroke"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -52,7 +52,7 @@
                     android:layout_marginTop="2dp"
                     android:ellipsize="middle"
                     android:maxLines="1"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="13.5sp" />
             </LinearLayout>
 
@@ -68,9 +68,9 @@
                 android:text="@string/tool_save_location_change"
                 android:textColor="@color/mobile_text_primary"
                 android:textSize="13sp"
-                app:backgroundTint="@color/mobile_glass_card"
+                app:backgroundTint="?attr/ufmCardSurface"
                 app:cornerRadius="12dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1.5dp" />
         </LinearLayout>
 
@@ -89,7 +89,7 @@
                 android:imeOptions="actionDone"
                 android:inputType="text"
                 android:maxLines="1"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 android:textSize="14sp" />
         </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>

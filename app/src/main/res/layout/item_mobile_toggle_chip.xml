@@ -17,7 +17,7 @@
     app:iconGravity="textStart"
     android:gravity="center"
     app:cornerRadius="12dp"
-    app:strokeColor="@color/mobile_glass_stroke"
+    app:strokeColor="?attr/ufmSurfaceStroke"
     android:insetTop="0dp"
     android:insetBottom="0dp"
     android:paddingStart="4dp"

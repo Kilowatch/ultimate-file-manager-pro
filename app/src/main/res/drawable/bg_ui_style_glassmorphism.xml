@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layered dark midnight/indigo/teal aurora backdrop for Glassmorphism UI style -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Base deep midnight gradient -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="135"
+                android:startColor="#FF050B18"
+                android:centerColor="#FF0C1E3A"
+                android:endColor="#FF081428"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Upper-left cyan aurora bloom -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.18"
+                android:centerY="0.14"
+                android:gradientRadius="420dp"
+                android:startColor="#2E22D3EE"
+                android:endColor="#0022D3EE"
+                android:type="radial" />
+        </shape>
+    </item>
+    <!-- Lower-right indigo/violet aurora bloom -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.86"
+                android:centerY="0.82"
+                android:gradientRadius="460dp"
+                android:startColor="#3D6366F1"
+                android:endColor="#006366F1"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

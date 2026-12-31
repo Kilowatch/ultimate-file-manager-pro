@@ -43,7 +43,7 @@
             android:id="@+id/txtName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textSize="15.5sp"
             android:fontFamily="sans-serif-bold"
             tools:text="Copy" />

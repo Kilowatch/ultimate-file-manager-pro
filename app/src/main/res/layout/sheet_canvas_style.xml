@@ -101,7 +101,7 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/canvas_choose_cover"
                 android:textColor="@color/ufm_text_primary"
-                app:strokeColor="@color/mobile_glass_stroke" />
+                app:strokeColor="?attr/ufmSurfaceStroke" />
 
             <TextView
                 android:id="@+id/txtPolaroidTiltLabel"

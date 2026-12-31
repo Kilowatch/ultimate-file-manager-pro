@@ -801,6 +801,18 @@
     <string name="material_you_title">Material You</string>
     <string name="material_you_summary">Use your wallpaper\'s colours for a personalised look</string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">UI Style</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">Classic UFM look with your chosen color palette &amp; mode</string>
+    <string name="ui_style_glassmorphism">Glassmorphism</string>
+    <string name="ui_style_glassmorphism_desc">Frosted translucent surfaces, luminous borders &amp; layered depth</string>
+    <string name="ui_style_material_design">Material Design</string>
+    <string name="ui_style_material_design_desc">Clean opaque Material 3 surfaces with tonal elevation</string>
+    <string name="ui_style_override_notice">Color palette and theme mode are managed by the active UI Style preset. Switch back to Default to customize them.</string>
+    <string name="ui_style_theme_pack_summary">Includes UI Style: %1$s</string>
+    <string name="cd_ui_style_option">%1$s UI style: %2$s</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">Settings</string>
     <string name="font_size_tile_subtitle">Optimise your experience</string>

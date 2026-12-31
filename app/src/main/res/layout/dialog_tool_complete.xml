@@ -72,7 +72,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:fontFamily="sans-serif-bold"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textSize="14sp" />
 
         <TextView
@@ -89,7 +89,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textSize="13.5sp" />
     </LinearLayout>
 
@@ -115,9 +115,9 @@
         android:fontFamily="sans-serif-bold"
         android:text="@string/tool_complete_open_folder"
         android:textColor="@color/mobile_text_primary"
-        app:backgroundTint="@color/mobile_glass_card"
+        app:backgroundTint="?attr/ufmCardSurface"
         app:cornerRadius="12dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:strokeWidth="1.5dp" />
 
     <com.google.android.material.button.MaterialButton
@@ -129,8 +129,8 @@
         android:fontFamily="sans-serif-bold"
         android:text="@string/tool_complete_done"
         android:textColor="@color/mobile_text_primary"
-        app:backgroundTint="@color/mobile_glass_card"
+        app:backgroundTint="?attr/ufmCardSurface"
         app:cornerRadius="12dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:strokeWidth="1.5dp" />
 </LinearLayout>

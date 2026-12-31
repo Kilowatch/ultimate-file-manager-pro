@@ -128,7 +128,7 @@
         android:layout_height="1dp"
         android:layout_marginHorizontal="6dp"
         android:layout_marginVertical="4dp"
-        android:background="@color/mobile_glass_stroke" />
+        android:background="?attr/ufmSurfaceStroke" />
 
     <!-- Delete Option -->
     <LinearLayout

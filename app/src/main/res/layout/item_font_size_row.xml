@@ -45,7 +45,7 @@
             android:id="@+id/txtTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textSize="15sp"
             android:fontFamily="sans-serif-bold"
             tools:text="Normal" />

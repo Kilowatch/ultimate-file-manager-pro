@@ -18,7 +18,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -97,11 +97,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke">
+                app:strokeColor="?attr/ufmSurfaceStroke">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -130,7 +130,7 @@
                         android:layout_weight="1"
                         android:layout_marginStart="12dp"
                         android:text="@string/file_server_info_notice"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="13sp"
                         android:lineSpacingMultiplier="1.2" />
                 </LinearLayout>
@@ -155,11 +155,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke">
+                app:strokeColor="?attr/ufmSurfaceStroke">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -203,7 +203,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/ftp_server_label"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:textSize="15.5sp"
                                 android:fontFamily="sans-serif-bold" />
 
@@ -211,7 +211,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/ftp_port_info"
-                                android:textColor="@color/mobile_card_text_secondary"
+                                android:textColor="?attr/ufmCardTextSecondary"
                                 android:textSize="12sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:layout_marginTop="2dp" />
@@ -220,7 +220,7 @@
                                 android:id="@+id/txtFtpUrl"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/mobile_card_text_secondary"
+                                android:textColor="?attr/ufmCardTextSecondary"
                                 android:textSize="12sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:layout_marginTop="2dp"
@@ -241,7 +241,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginHorizontal="14dp"
-                        android:background="@color/mobile_glass_stroke" />
+                        android:background="?attr/ufmSurfaceStroke" />
 
                     <!-- Row 2: SFTP Server -->
                     <LinearLayout
@@ -280,7 +280,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/sftp_server_label"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:textSize="15.5sp"
                                 android:fontFamily="sans-serif-bold" />
 
@@ -288,7 +288,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/sftp_port_info"
-                                android:textColor="@color/mobile_card_text_secondary"
+                                android:textColor="?attr/ufmCardTextSecondary"
                                 android:textSize="12sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:layout_marginTop="2dp" />
@@ -297,7 +297,7 @@
                                 android:id="@+id/txtSftpUrl"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:textColor="@color/mobile_card_text_secondary"
+                                android:textColor="?attr/ufmCardTextSecondary"
                                 android:textSize="12sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:layout_marginTop="2dp"
@@ -318,7 +318,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginHorizontal="14dp"
-                        android:background="@color/mobile_glass_stroke" />
+                        android:background="?attr/ufmSurfaceStroke" />
 
                     <!-- Row 3: DLNA Media Server -->
                     <LinearLayout
@@ -357,7 +357,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/dlna_host_title"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:textSize="15.5sp"
                                 android:fontFamily="sans-serif-bold" />
 
@@ -366,7 +366,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/dlna_host_subtitle"
-                                android:textColor="@color/mobile_card_text_secondary"
+                                android:textColor="?attr/ufmCardTextSecondary"
                                 android:textSize="12sp"
                                 android:fontFamily="sans-serif-medium"
                                 android:layout_marginTop="2dp" />
@@ -405,11 +405,11 @@
                 android:layout_marginBottom="16dp"
                 android:visibility="gone"
                 tools:visibility="visible"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke">
+                app:strokeColor="?attr/ufmSurfaceStroke">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -437,7 +437,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/no_profiles_yet"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="16sp"
                         android:fontFamily="sans-serif-bold"
                         android:textAlignment="center" />
@@ -446,7 +446,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/file_server_empty_profiles_desc"
-                        android:textColor="@color/mobile_card_text_secondary"
+                        android:textColor="?attr/ufmCardTextSecondary"
                         android:textSize="13sp"
                         android:fontFamily="sans-serif-medium"
                         android:textAlignment="center"

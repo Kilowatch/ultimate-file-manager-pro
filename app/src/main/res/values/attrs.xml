@@ -369,4 +369,26 @@
          able to MOVE rather than share. -->
     <attr name="ufmProgressFill" format="color" />
 
+    <!-- ════════════════════════════════════════════════════════════════════
+         UI Style Theme Switcher (Mobile: Default, Glassmorphism, Material Design)
+         Every attribute below defaults in BOTH Base.Theme.UltimateFileManager
+         and Base.Theme.UltimateFileManager.Tv to the exact @color/ resource it
+         replaces so Default mode and Android TV remain byte-for-byte identical.
+         ════════════════════════════════════════════════════════════════════ -->
+    <attr name="ufmHeaderSurface" format="color" />
+    <attr name="ufmCardSurface" format="color" />
+    <attr name="ufmCardSurfaceThick" format="color" />
+    <attr name="ufmSurfaceStroke" format="color" />
+    <attr name="ufmSurfaceRipple" format="color" />
+    <attr name="ufmFrostedFill" format="color" />
+    <attr name="ufmDialogSurface" format="color" />
+    <attr name="ufmDialogHighlight" format="color" />
+    <attr name="ufmCardTextPrimary" format="color" />
+    <attr name="ufmCardTextSecondary" format="color" />
+    <attr name="ufmQuickBarSurface" format="color" />
+    <attr name="ufmFloatingBarSurface" format="color" />
+    <attr name="ufmBreadcrumbSurface" format="color" />
+    <attr name="ufmFileDivider" format="color" />
+    <attr name="ufmOptionCardDefaultFill" format="color" />
+
 </resources>

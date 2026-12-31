@@ -24,7 +24,7 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="10dp"
         android:paddingVertical="6dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -258,7 +258,7 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="10dp"
         android:paddingBottom="8dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/layoutOptionsRow"
         app:layout_constraintStart_toStartOf="parent"

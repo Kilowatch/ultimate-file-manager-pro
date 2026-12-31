@@ -29,7 +29,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="@color/mobile_card_text_secondary"
+            android:textColor="?attr/ufmCardTextSecondary"
             android:textSize="13sp"
             android:fontFamily="sans-serif"
             tools:text="No recent files yet" />

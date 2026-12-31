@@ -61,7 +61,7 @@
         app:indicatorSize="42dp"
         app:trackThickness="4dp"
         app:indicatorColor="?attr/colorPrimary"
-        app:trackColor="@color/mobile_glass_stroke"
+        app:trackColor="?attr/ufmSurfaceStroke"
         android:layout_marginBottom="22dp" />
 
     <!-- Cancel Action Button -->

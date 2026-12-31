@@ -2273,6 +2273,36 @@ Matériel Vous
 Utilisez les couleurs de votre fond \'écran pour un look personnalisé
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+Style d\'interface utilisateur
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+Look UFM classique avec la palette de couleurs et le mode choisis
+</string>
+    <string name="ui_style_glassmorphism">
+Glassmorphisme
+</string>
+    <string name="ui_style_glassmorphism_desc">
+Surfaces translucides givrées, bordures lumineuses et profondeur en couches
+</string>
+    <string name="ui_style_material_design">
+Conception matérielle
+</string>
+    <string name="ui_style_material_design_desc">
+Matériau opaque propre 3 surfaces avec élévation tonale
+</string>
+    <string name="ui_style_override_notice">
+La palette de couleurs et le mode thème sont gérés par le préréglage de style d\'interface utilisateur actif. Revenez à la valeur par défaut pour les personnaliser.
+</string>
+    <string name="ui_style_theme_pack_summary">
+Inclut le style d\'interface utilisateur : %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s Style d\'interface utilisateur : %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 Paramètres
@@ -24030,6 +24060,20 @@ Confirmer la suppression
 </string>
     <string name="cd_review_deletions">
 Examiner les éléments marqués
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+Terminé (%1$d réussi, %2$d ignoré – fichier introuvable)
+</string>
+    <string name="batch_all_files_missing">
+Opération ignorée : le(s) fichier(s) sélectionné(s) n\'existent plus
+</string>
+    <string name="archive_completed_skipped_missing">
+Archive créée (%1$d fichier(s) ignoré(s) – n\'existait plus)
+</string>
+    <string name="sync_completed_skipped_missing">
+Synchronisation terminée (%1$d synchronisé, %2$d ignoré – fichier introuvable)
 </string>
 </resources>
 

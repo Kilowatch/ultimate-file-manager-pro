@@ -2270,6 +2270,36 @@ Material Sie
 Nutze die Farben deines Hintergrundbilds für einen persönlichen Look.
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+UI-Stil
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+Klassischer UFM-Look mit der von Ihnen gewählten Farbpalette und Ihrem gewählten Modus
+</string>
+    <string name="ui_style_glassmorphism">
+Glasmorphismus
+</string>
+    <string name="ui_style_glassmorphism_desc">
+Mattierte, durchscheinende Oberflächen, leuchtende Ränder und geschichtete Tiefe
+</string>
+    <string name="ui_style_material_design">
+Materialdesign
+</string>
+    <string name="ui_style_material_design_desc">
+Deckendes Material 3 Flächen mit toniger Erhebung reinigen
+</string>
+    <string name="ui_style_override_notice">
+Farbpalette und Designmodus werden von der aktiven UI-Stil-Voreinstellung verwaltet. Wechseln Sie zurück zu „Standard“, um sie anzupassen.
+</string>
+    <string name="ui_style_theme_pack_summary">
+Beinhaltet UI-Stil: %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s UI-Stil: %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 Einstellungen
@@ -24037,6 +24067,20 @@ Bestätigen Sie das Löschen
 </string>
     <string name="cd_review_deletions">
 Überprüfen Sie markierte Elemente
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+Abgeschlossen (%1$d erfolgreich, %2$d übersprungen – Datei nicht gefunden)
+</string>
+    <string name="batch_all_files_missing">
+Vorgang übersprungen – ausgewählte Datei(en) existieren nicht mehr
+</string>
+    <string name="archive_completed_skipped_missing">
+Archiv erstellt (%1$d Datei(en) übersprungen – nicht mehr vorhanden)
+</string>
+    <string name="sync_completed_skipped_missing">
+Synchronisierung abgeschlossen (%1$d synchronisiert, %2$d übersprungen – Datei nicht gefunden)
 </string>
 </resources>
 

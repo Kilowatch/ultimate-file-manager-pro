@@ -300,6 +300,7 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
             za.kilowatch.ultimatefilemanager.settings.LocaleHelper.getSavedLocale(this)
             za.kilowatch.ultimatefilemanager.settings.ColorblindPrefs.getType(this)
             za.kilowatch.ultimatefilemanager.settings.ColorblindPrefs.getStrength(this)
+            za.kilowatch.ultimatefilemanager.settings.UiStylePrefs.getSavedStyle(this)
             za.kilowatch.ultimatefilemanager.settings.LongPressDurationManager.init(this)
             za.kilowatch.ultimatefilemanager.onboarding.PolicyAcceptanceManager.init(this)
             za.kilowatch.ultimatefilemanager.billing.AutoBackupPrefs.init(this)
@@ -376,7 +377,8 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                 .setPrecondition { activity, _ ->
                     MaterialYouPrefs.isEnabled(activity) &&
                         !DeviceUtils.isTvDevice(activity) &&
-                        !ColorblindPrefs.isEnabled(activity)
+                        !ColorblindPrefs.isEnabled(activity) &&
+                        !za.kilowatch.ultimatefilemanager.settings.UiStylePrefs.isPresetOverridingPalette(activity)
                 }
                 .build()
         )
@@ -401,6 +403,7 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
             // Activity.onCreate() stack (including setContentView) has unwound, so
             // the view hierarchy is guaranteed to exist when it runs.
             private val appliedThemeByActivity = java.util.WeakHashMap<android.app.Activity, Int>()
+            private val appliedUiStyleByActivity = java.util.WeakHashMap<android.app.Activity, za.kilowatch.ultimatefilemanager.settings.UiStylePreset>()
             private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
             override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: android.os.Bundle?) {
@@ -410,6 +413,8 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                     val savedTheme = themeHelper.getSavedTheme(activity)
                     appliedThemeByActivity[activity] = savedTheme
                     val isTv = za.kilowatch.ultimatefilemanager.util.DeviceUtils.isTvDevice(activity)
+                    val currentUiStyle = za.kilowatch.ultimatefilemanager.settings.UiStylePrefs.getEffectiveStyle(activity)
+                    appliedUiStyleByActivity[activity] = currentUiStyle
                     val shouldPaintRoot = if (isTv) {
                         savedTheme == themeHelper.THEME_AMOLED
                     } else {
@@ -421,7 +426,8 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                         } catch (_: Throwable) {
                             false
                         }
-                        def.isOled || def.rootBgDrawableRes != 0 || hasGlobalWallpaper
+                        currentUiStyle != za.kilowatch.ultimatefilemanager.settings.UiStylePreset.DEFAULT ||
+                            def.isOled || def.rootBgDrawableRes != 0 || hasGlobalWallpaper
                     }
                     if (shouldPaintRoot) {
                         mainHandler.post {
@@ -431,7 +437,10 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                                     activity.findViewById(R.id.main)
                                         ?: (activity.findViewById<android.view.ViewGroup>(android.R.id.content))
                                             ?.getChildAt(0)
-                                root?.let { themeHelper.applyThemeBackground(activity, it) }
+                                root?.let {
+                                    val isHome = activity is za.kilowatch.ultimatefilemanager.storage.StorageBrowserActivity
+                                    themeHelper.applyThemeBackground(activity, it, forceHomeCanvasWallpaper = isHome)
+                                }
                             } catch (e: Throwable) {
                                 Log.w(TAG, "Failed to apply theme background in onActivityCreated", e)
                             }
@@ -536,11 +545,26 @@ class UfmApplication : Application(), SingletonImageLoader.Factory {
                         val themeHelper = za.kilowatch.ultimatefilemanager.settings.ThemeHelper
                         val currentTheme = themeHelper.getSavedTheme(activity)
                         val createdTheme = appliedThemeByActivity[activity]
+                        val currentUiStyle = za.kilowatch.ultimatefilemanager.settings.UiStylePrefs.getEffectiveStyle(activity)
+                        val createdUiStyle = appliedUiStyleByActivity[activity]
 
-                        if (createdTheme != null && createdTheme != currentTheme) {
+                        if ((createdTheme != null && createdTheme != currentTheme) ||
+                            (createdUiStyle != null && createdUiStyle != currentUiStyle)
+                        ) {
                             if (!activity.isFinishing && !activity.isDestroyed) {
                                 activity.recreate()
                             }
+                        } else if (currentUiStyle == za.kilowatch.ultimatefilemanager.settings.UiStylePreset.MATERIAL_DESIGN) {
+                            val themeRoot: android.view.View? =
+                                activity.findViewById(R.id.main)
+                                    ?: (activity.findViewById<android.view.ViewGroup>(android.R.id.content))
+                                        ?.getChildAt(0)
+                            themeRoot?.setBackgroundColor(
+                                androidx.core.content.ContextCompat.getColor(activity, R.color.ui_style_material_bg)
+                            )
+                        } else if (currentUiStyle == za.kilowatch.ultimatefilemanager.settings.UiStylePreset.GLASSMORPHISM) {
+                            // Root background (Custom Canvas wallpaper or aurora backdrop) is already painted
+                            // in onActivityCreated / StorageBrowserActivity; avoid re-decoding bitmaps on resume.
                         } else if (themeHelper.isAmoled(activity)) {
                             val themeRoot: android.view.View? =
                                 activity.findViewById(R.id.main)

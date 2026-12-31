@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/compress_image_complete"
-        android:textColor="@color/mobile_card_text_primary"
+        android:textColor="?attr/ufmCardTextPrimary"
         android:textSize="20sp"
         android:fontFamily="sans-serif-black"
         android:layout_marginBottom="16dp" />

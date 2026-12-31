@@ -162,6 +162,6 @@
         android:layout_height="wrap_content"
         android:text="@string/cancel"
         android:textColor="@color/mobile_text_primary"
-        app:strokeColor="@color/mobile_glass_stroke" />
+        app:strokeColor="?attr/ufmSurfaceStroke" />
 
 </LinearLayout>

@@ -11,7 +11,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp">
@@ -72,10 +72,10 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="12dp"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:strokeWidth="1dp">
 
         <LinearLayout
@@ -90,7 +90,7 @@
                 android:layout_height="22dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_search"
-                app:tint="@color/mobile_card_text_secondary" />
+                app:tint="?attr/ufmCardTextSecondary" />
 
             <EditText
                 android:id="@+id/edtSearch"
@@ -103,8 +103,8 @@
                 android:imeOptions="actionSearch"
                 android:inputType="text"
                 android:maxLines="1"
-                android:textColor="@color/mobile_card_text_primary"
-                android:textColorHint="@color/mobile_card_text_secondary"
+                android:textColor="?attr/ufmCardTextPrimary"
+                android:textColorHint="?attr/ufmCardTextSecondary"
                 android:textSize="14sp" />
 
             <ImageView
@@ -116,7 +116,7 @@
                 android:padding="7dp"
                 android:src="@drawable/ic_close"
                 android:visibility="gone"
-                app:tint="@color/mobile_card_text_secondary" />
+                app:tint="?attr/ufmCardTextSecondary" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
@@ -145,7 +145,7 @@
                 android:layout_height="wrap_content"
                 android:checked="true"
                 android:text="@string/tools_hub_cat_all"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 app:checkedIconVisible="false" />
 
             <com.google.android.material.chip.Chip
@@ -154,7 +154,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/tools_hub_cat_pdf"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 app:checkedIconVisible="false" />
 
             <com.google.android.material.chip.Chip
@@ -163,7 +163,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/tools_hub_cat_image"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 app:checkedIconVisible="false" />
 
             <com.google.android.material.chip.Chip
@@ -172,7 +172,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/tools_hub_cat_video"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 app:checkedIconVisible="false" />
 
             <com.google.android.material.chip.Chip
@@ -181,7 +181,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/tools_hub_cat_audio"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 app:checkedIconVisible="false" />
 
             <com.google.android.material.chip.Chip
@@ -190,7 +190,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/tools_hub_cat_utility"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 app:checkedIconVisible="false" />
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>

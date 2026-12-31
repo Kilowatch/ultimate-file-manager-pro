@@ -42,7 +42,7 @@
                 android:id="@+id/txtItemName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 android:textSize="16sp"
                 android:fontFamily="sans-serif-bold"
                 android:maxLines="2"
@@ -53,7 +53,7 @@
                 android:id="@+id/txtItemMeta"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/mobile_card_text_secondary"
+                android:textColor="?attr/ufmCardTextSecondary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-medium"
                 android:layout_marginTop="2dp"
@@ -81,7 +81,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/dup_details_path_label"
-                android:textColor="@color/mobile_card_text_secondary"
+                android:textColor="?attr/ufmCardTextSecondary"
                 android:textSize="11sp"
                 android:fontFamily="sans-serif-bold" />
 
@@ -125,7 +125,7 @@
                     android:id="@+id/txtFullPath"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="12sp"
                     android:fontFamily="monospace"
                     android:textIsSelectable="true"
@@ -138,7 +138,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:textColor="@color/mobile_card_text_secondary"
+            android:textColor="?attr/ufmCardTextSecondary"
             android:textSize="11sp"
             android:fontFamily="sans-serif-medium"
             tools:text="Matched by Size + Name" />
@@ -149,7 +149,7 @@
         android:layout_height="1dp"
         android:layout_marginTop="14dp"
         android:layout_marginBottom="8dp"
-        android:background="@color/mobile_glass_stroke" />
+        android:background="?attr/ufmSurfaceStroke" />
 
     <!-- Actions -->
     <LinearLayout
@@ -175,7 +175,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:text="@string/dup_action_open_file"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textSize="15sp"
             android:fontFamily="sans-serif-medium" />
     </LinearLayout>
@@ -203,7 +203,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:text="@string/dup_action_open_folder"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textSize="15sp"
             android:fontFamily="sans-serif-medium" />
     </LinearLayout>

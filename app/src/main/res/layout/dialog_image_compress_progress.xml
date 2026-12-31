@@ -33,7 +33,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/compress_progress_title"
-        android:textColor="@color/mobile_card_text_primary"
+        android:textColor="?attr/ufmCardTextPrimary"
         android:textSize="18sp"
         android:fontFamily="sans-serif-black"
         android:textAlignment="center" />
@@ -43,7 +43,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:textColor="@color/mobile_card_text_secondary"
+        android:textColor="?attr/ufmCardTextSecondary"
         android:textSize="14sp"
         android:textAlignment="center" />
 </LinearLayout>

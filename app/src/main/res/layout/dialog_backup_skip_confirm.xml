@@ -69,7 +69,7 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             app:cornerRadius="12dp"
-            app:strokeColor="@color/mobile_glass_stroke"
+            app:strokeColor="?attr/ufmSurfaceStroke"
             app:strokeWidth="1dp" />
 
         <com.google.android.material.button.MaterialButton

@@ -2273,6 +2273,36 @@ OLED 및 AMOLED
 배경화면의 색상을 사용하여 나만의 스타일을 만드세요.
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+UI 스타일
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+선택한 색상 팔레트 및 모드를 사용한 클래식 UFM 룩
+</string>
+    <string name="ui_style_glassmorphism">
+유리형태
+</string>
+    <string name="ui_style_glassmorphism_desc">
+반투명 표면, 빛나는 테두리 및 레이어드 깊이
+</string>
+    <string name="ui_style_material_design">
+머티리얼 디자인
+</string>
+    <string name="ui_style_material_design_desc">
+색조 상승을 사용하여 불투명 재질 3 표면을 청소합니다.
+</string>
+    <string name="ui_style_override_notice">
+색상 팔레트 및 테마 모드는 활성 UI 스타일 사전 설정으로 관리됩니다. 사용자 정의하려면 기본값으로 다시 전환하세요.
+</string>
+    <string name="ui_style_theme_pack_summary">
+UI 스타일 포함: %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s UI 스타일: %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 설정
@@ -24054,6 +24084,20 @@ SHA-256 복사
 </string>
     <string name="cd_review_deletions">
 표시된 항목 검토
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+완료됨(%1$d 성공, %2$d 건너뛰음 - 파일을 찾을 수 없음)
+</string>
+    <string name="batch_all_files_missing">
+작업을 건너뛰었습니다. 선택한 파일이 더 이상 존재하지 않습니다.
+</string>
+    <string name="archive_completed_skipped_missing">
+아카이브가 생성되었습니다(%1$d개 파일을 건너뛰었습니다. 더 이상 존재하지 않습니다).
+</string>
+    <string name="sync_completed_skipped_missing">
+동기화 완료됨(%1$d 동기화됨, %2$d 건너뛰음 - 파일을 찾을 수 없음)
 </string>
 </resources>
 

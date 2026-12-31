@@ -2273,6 +2273,36 @@ Material You
 壁紙の色を使って、自分好みの外観にします
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+UIスタイル
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+選択したカラーパレットとモードによるクラシックな UFM の外観
+</string>
+    <string name="ui_style_glassmorphism">
+ガラスモーフィズム
+</string>
+    <string name="ui_style_glassmorphism_desc">
+つや消しの半透明の表面、明るい境界線、層状の深さ
+</string>
+    <string name="ui_style_material_design">
+マテリアルデザイン
+</string>
+    <string name="ui_style_material_design_desc">
+色調を高めたクリーンな不透明マテリアル 3 つのサーフェス
+</string>
+    <string name="ui_style_override_notice">
+カラー パレットとテーマ モードは、アクティブな UI スタイル プリセットによって管理されます。カスタマイズするには、デフォルトに戻します。
+</string>
+    <string name="ui_style_theme_pack_summary">
+UI スタイルが含まれます: %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s UI スタイル: %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 設定
@@ -24055,6 +24085,20 @@ SHA-256をコピー
 </string>
     <string name="cd_review_deletions">
 マークされた項目を確認する
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+完了 (%1$d は成功しました、%2$d はスキップされました — ファイルが見つかりません)
+</string>
+    <string name="batch_all_files_missing">
+操作はスキップされました - 選択したファイルはもう存在しません
+</string>
+    <string name="archive_completed_skipped_missing">
+アーカイブが作成されました (%1$d ファイルがスキップされました — 存在しません)
+</string>
+    <string name="sync_completed_skipped_missing">
+同期が完了しました (%1$d は同期されました、%2$d はスキップされました — ファイルが見つかりません)
 </string>
 </resources>
 

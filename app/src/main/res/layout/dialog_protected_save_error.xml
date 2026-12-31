@@ -78,7 +78,7 @@
         android:textSize="14sp"
         android:textAllCaps="false"
         app:cornerRadius="12dp"
-        app:strokeColor="@color/mobile_glass_stroke" />
+        app:strokeColor="?attr/ufmSurfaceStroke" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSaveAs"
@@ -91,7 +91,7 @@
         android:textSize="14sp"
         android:textAllCaps="false"
         app:cornerRadius="12dp"
-        app:strokeColor="@color/mobile_glass_stroke" />
+        app:strokeColor="?attr/ufmSurfaceStroke" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnCancel"

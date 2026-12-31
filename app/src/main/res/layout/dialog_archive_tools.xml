@@ -16,7 +16,7 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="12dp"
         android:layout_marginBottom="14dp"
-        android:background="@color/mobile_glass_stroke"
+        android:background="?attr/ufmSurfaceStroke"
         android:clipToOutline="true" />
 
     <!-- Header containing Title and Subtitle -->
@@ -52,7 +52,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/mobile_glass_stroke"
+        android:background="?attr/ufmSurfaceStroke"
         android:layout_marginHorizontal="24dp" />
 
     <!-- Actions Grid -->

@@ -111,24 +111,24 @@
         android:layout_height="1dp"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="14dp"
-        android:background="@color/mobile_glass_stroke" />
+        android:background="?attr/ufmSurfaceStroke" />
 
     <!-- ── Body Card ── -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke">
+        app:strokeColor="?attr/ufmSurfaceStroke">
 
         <TextView
             android:id="@+id/txtMessage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/youve_been_using_the_app"
-            android:textColor="@color/mobile_card_text_secondary"
+            android:textColor="?attr/ufmCardTextSecondary"
             android:textSize="13sp"
             android:lineSpacingMultiplier="1.3"
             android:padding="16dp" />
@@ -176,10 +176,10 @@
             android:textSize="14sp"
             android:fontFamily="sans-serif-medium"
             android:textAllCaps="false"
-            app:backgroundTint="@color/mobile_glass_card"
+            app:backgroundTint="?attr/ufmCardSurface"
             app:cornerRadius="12dp"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/mobile_glass_stroke" />
+            app:strokeColor="?attr/ufmSurfaceStroke" />
 
         <!-- 3. No Thanks -->
         <com.google.android.material.button.MaterialButton
@@ -203,7 +203,7 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="12dp"
-        android:background="@color/mobile_glass_stroke" />
+        android:background="?attr/ufmSurfaceStroke" />
 
     <!-- ── Tip Jar Banner ── -->
     <LinearLayout

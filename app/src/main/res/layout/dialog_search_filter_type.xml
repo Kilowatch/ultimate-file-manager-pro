@@ -49,7 +49,7 @@
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:text="@string/search_chip_images"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:buttonTint="?attr/colorPrimary"
             android:gravity="center_vertical"
             android:textSize="14.5sp"
@@ -58,14 +58,14 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/mobile_glass_stroke" />
+            android:background="?attr/ufmSurfaceStroke" />
 
         <CheckBox
             android:id="@+id/checkVideos"
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:text="@string/search_chip_videos"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:buttonTint="?attr/colorPrimary"
             android:gravity="center_vertical"
             android:textSize="14.5sp"
@@ -74,14 +74,14 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/mobile_glass_stroke" />
+            android:background="?attr/ufmSurfaceStroke" />
 
         <CheckBox
             android:id="@+id/checkAudio"
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:text="@string/search_chip_audio"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:buttonTint="?attr/colorPrimary"
             android:gravity="center_vertical"
             android:textSize="14.5sp"
@@ -90,14 +90,14 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/mobile_glass_stroke" />
+            android:background="?attr/ufmSurfaceStroke" />
 
         <CheckBox
             android:id="@+id/checkDocs"
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:text="@string/search_chip_documents"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:buttonTint="?attr/colorPrimary"
             android:gravity="center_vertical"
             android:textSize="14.5sp"
@@ -106,14 +106,14 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/mobile_glass_stroke" />
+            android:background="?attr/ufmSurfaceStroke" />
 
         <CheckBox
             android:id="@+id/checkApk"
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:text="@string/search_chip_apk"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:buttonTint="?attr/colorPrimary"
             android:gravity="center_vertical"
             android:textSize="14.5sp"
@@ -122,14 +122,14 @@
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/mobile_glass_stroke" />
+            android:background="?attr/ufmSurfaceStroke" />
 
         <CheckBox
             android:id="@+id/checkArchives"
             android:layout_width="match_parent"
             android:layout_height="44dp"
             android:text="@string/search_chip_archives"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:buttonTint="?attr/colorPrimary"
             android:gravity="center_vertical"
             android:textSize="14.5sp"
@@ -159,7 +159,7 @@
         android:layout_height="50dp"
         android:text="@string/cancel"
         android:textColor="@color/mobile_text_primary"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:cornerRadius="12dp"
         android:textSize="14sp"
         android:fontFamily="sans-serif-medium"

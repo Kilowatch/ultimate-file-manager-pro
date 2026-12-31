@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp">
@@ -63,7 +63,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="180dp"
                 android:layout_marginBottom="10dp"
-                android:background="@color/mobile_glass_card"
+                android:background="?attr/ufmCardSurface"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter" />
 
@@ -76,9 +76,9 @@
                 android:fontFamily="sans-serif-bold"
                 android:text="@string/tool_add_file"
                 android:textColor="@color/mobile_text_primary"
-                app:backgroundTint="@color/mobile_glass_card"
+                app:backgroundTint="?attr/ufmCardSurface"
                 app:cornerRadius="12dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1.5dp" />
 
             <include layout="@layout/include_tool_save_location" />
@@ -105,7 +105,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="top|start"
                     android:minLines="6"
-                    android:textColor="@color/mobile_card_text_primary" />
+                    android:textColor="?attr/ufmCardTextPrimary" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <LinearLayout
@@ -136,9 +136,9 @@
                     android:fontFamily="sans-serif-bold"
                     android:text="@string/tool_save_btn"
                     android:textColor="@color/mobile_text_primary"
-                    app:backgroundTint="@color/mobile_glass_card"
+                    app:backgroundTint="?attr/ufmCardSurface"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1.5dp" />
             </LinearLayout>
         </LinearLayout>

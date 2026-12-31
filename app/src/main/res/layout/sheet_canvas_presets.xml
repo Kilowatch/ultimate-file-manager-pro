@@ -64,7 +64,7 @@
         android:textColor="@color/ufm_text_primary"
         app:icon="@drawable/ic_import"
         app:iconTint="@color/ufm_text_primary"
-        app:strokeColor="@color/mobile_glass_stroke" />
+        app:strokeColor="?attr/ufmSurfaceStroke" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnPresetResetDefault"

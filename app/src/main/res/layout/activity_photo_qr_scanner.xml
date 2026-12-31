@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp">
@@ -63,7 +63,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="200dp"
                 android:layout_marginBottom="10dp"
-                android:background="@color/mobile_glass_card"
+                android:background="?attr/ufmCardSurface"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter" />
 
@@ -75,9 +75,9 @@
                 android:fontFamily="sans-serif-bold"
                 android:text="@string/tool_add_file"
                 android:textColor="@color/mobile_text_primary"
-                app:backgroundTint="@color/mobile_glass_card"
+                app:backgroundTint="?attr/ufmCardSurface"
                 app:cornerRadius="12dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1.5dp" />
 
             <ProgressBar
@@ -94,9 +94,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:background="@color/mobile_glass_card"
+                android:background="?attr/ufmCardSurface"
                 android:padding="14dp"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 android:textIsSelectable="true"
                 android:textSize="15sp" />
 
@@ -129,9 +129,9 @@
                     android:text="@string/tool_open_url_btn"
                     android:textColor="@color/mobile_text_primary"
                     android:visibility="gone"
-                    app:backgroundTint="@color/mobile_glass_card"
+                    app:backgroundTint="?attr/ufmCardSurface"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1.5dp" />
             </LinearLayout>
         </LinearLayout>

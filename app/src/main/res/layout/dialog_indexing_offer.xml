@@ -63,11 +63,11 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke">
+        app:strokeColor="?attr/ufmSurfaceStroke">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -151,7 +151,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/this_only_needs_to_be_done_once_future_opens_are_always_incremental"
-                android:textColor="@color/mobile_card_text_secondary"
+                android:textColor="?attr/ufmCardTextSecondary"
                 android:textSize="12sp"
                 android:lineSpacingExtra="2dp" />
         </LinearLayout>

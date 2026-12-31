@@ -5,7 +5,7 @@
     - Root background: @drawable/bg_dialog_glass (frosted glass)
     - 56dp frosted squircle hero badge with network icon
     - sans-serif-black 20sp title, 13sp subtitle
-    - Frosted message card (@color/mobile_glass_card, @color/mobile_glass_stroke)
+    - Frosted message card (?attr/ufmCardSurface, ?attr/ufmSurfaceStroke)
     - Vertically stacked buttons: Primary filled button on top, Secondary text button below
 -->
 <LinearLayout
@@ -62,11 +62,11 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="20dp"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke">
+        app:strokeColor="?attr/ufmSurfaceStroke">
 
         <TextView
             android:id="@+id/txtLocalNetMessage"
@@ -74,7 +74,7 @@
             android:layout_height="wrap_content"
             android:padding="16dp"
             android:text="@string/local_network_rationale_message"
-            android:textColor="@color/mobile_card_text_secondary"
+            android:textColor="?attr/ufmCardTextSecondary"
             android:textSize="13.5sp"
             android:lineSpacingExtra="3dp"
             android:gravity="center" />

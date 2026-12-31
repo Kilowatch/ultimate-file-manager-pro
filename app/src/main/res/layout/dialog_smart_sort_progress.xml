@@ -51,7 +51,7 @@
         android:layout_height="6dp"
         android:indeterminate="false"
         android:progressTint="?attr/colorPrimary"
-        android:progressBackgroundTint="@color/mobile_glass_stroke"
+        android:progressBackgroundTint="?attr/ufmSurfaceStroke"
         android:layout_marginBottom="12dp"
         tools:progress="45" />
 

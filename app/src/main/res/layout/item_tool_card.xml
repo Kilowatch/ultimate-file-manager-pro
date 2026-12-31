@@ -6,10 +6,10 @@
     android:layout_margin="5dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="@color/mobile_glass_card"
+    app:cardBackgroundColor="?attr/ufmCardSurface"
     app:cardCornerRadius="16dp"
     app:cardElevation="0dp"
-    app:strokeColor="@color/mobile_glass_stroke"
+    app:strokeColor="?attr/ufmSurfaceStroke"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -54,7 +54,7 @@
                 android:focusable="true"
                 android:padding="8dp"
                 android:src="@drawable/ic_canvas_pin"
-                app:tint="@color/mobile_card_text_secondary" />
+                app:tint="?attr/ufmCardTextSecondary" />
         </LinearLayout>
 
         <TextView
@@ -65,7 +65,7 @@
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
             android:maxLines="2"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textSize="14sp" />
 
         <TextView
@@ -75,7 +75,7 @@
             android:layout_marginTop="3dp"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textColor="@color/mobile_card_text_secondary"
+            android:textColor="?attr/ufmCardTextSecondary"
             android:textSize="12sp" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

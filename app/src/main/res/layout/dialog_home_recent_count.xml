@@ -80,7 +80,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:text="3"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-bold" />
 
@@ -95,7 +95,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:text="5"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-bold" />
 
@@ -110,7 +110,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:text="10"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-bold" />
 
@@ -124,7 +124,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:text="20"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-bold" />
             </LinearLayout>

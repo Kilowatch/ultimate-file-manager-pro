@@ -46,7 +46,7 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginBottom="8dp"
-        android:background="@color/mobile_glass_stroke" />
+        android:background="?attr/ufmSurfaceStroke" />
 
     <LinearLayout
         android:id="@+id/containerStoragePickerList"
@@ -59,7 +59,7 @@
         android:layout_height="1dp"
         android:layout_marginTop="8dp"
         android:layout_marginBottom="12dp"
-        android:background="@color/mobile_glass_stroke" />
+        android:background="?attr/ufmSurfaceStroke" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnStoragePickerCancel"

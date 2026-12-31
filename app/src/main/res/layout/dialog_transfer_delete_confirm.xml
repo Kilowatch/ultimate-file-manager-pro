@@ -64,9 +64,9 @@
         android:insetTop="0dp"
         android:insetBottom="0dp"
         app:cornerRadius="12dp"
-        app:backgroundTint="@color/mobile_glass_card"
+        app:backgroundTint="?attr/ufmCardSurface"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         android:layout_marginBottom="8dp" />
 
     <!-- Option 2: Remove Transfer & Delete Files -->

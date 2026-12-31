@@ -73,9 +73,9 @@
             android:textColor="@color/mobile_text_primary"
             android:textSize="15sp"
             android:fontFamily="sans-serif-medium"
-            app:backgroundTint="@color/mobile_glass_card"
+            app:backgroundTint="?attr/ufmCardSurface"
             app:cornerRadius="12dp"
-            app:strokeColor="@color/mobile_glass_stroke"
+            app:strokeColor="?attr/ufmSurfaceStroke"
             app:strokeWidth="1dp"
             app:elevation="0dp" />
 

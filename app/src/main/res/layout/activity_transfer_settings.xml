@@ -17,7 +17,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
-        android:background="@color/mobile_glass_header">
+        android:background="?attr/ufmHeaderSurface">
 
         <FrameLayout
             android:layout_width="40dp"
@@ -130,7 +130,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="16dp"
-        android:background="@color/mobile_glass_header">
+        android:background="?attr/ufmHeaderSurface">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnTransfer"

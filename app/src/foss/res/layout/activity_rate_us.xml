@@ -70,7 +70,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/mobile_glass_stroke" />
+        android:background="?attr/ufmSurfaceStroke" />
 
     <!-- Scrollable Content with Grouped Sections -->
     <androidx.core.widget.NestedScrollView
@@ -108,11 +108,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke">
+                app:strokeColor="?attr/ufmSurfaceStroke">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -214,7 +214,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="@color/mobile_glass_stroke"
+                        android:background="?attr/ufmSurfaceStroke"
                         android:layout_marginBottom="16dp" />
 
                     <!-- Primary F-Droid Button -->
@@ -261,12 +261,12 @@
                 android:layout_marginBottom="12dp"
                 android:clickable="true"
                 android:focusable="true"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke"
-                app:rippleColor="@color/mobile_glass_ripple">
+                app:strokeColor="?attr/ufmSurfaceStroke"
+                app:rippleColor="?attr/ufmSurfaceRipple">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -302,7 +302,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/rate_us_support_title"
-                            android:textColor="@color/mobile_card_text_primary"
+                            android:textColor="?attr/ufmCardTextPrimary"
                             android:textSize="15sp"
                             android:fontFamily="sans-serif-bold" />
 
@@ -310,7 +310,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/rate_us_support_subtitle"
-                            android:textColor="@color/mobile_card_text_secondary"
+                            android:textColor="?attr/ufmCardTextSecondary"
                             android:textSize="12sp"
                             android:layout_marginTop="2dp" />
                     </LinearLayout>
@@ -319,7 +319,7 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/ic_arrow_forward"
-                        app:tint="@color/mobile_card_text_secondary"
+                        app:tint="?attr/ufmCardTextSecondary"
                         android:contentDescription="@null" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

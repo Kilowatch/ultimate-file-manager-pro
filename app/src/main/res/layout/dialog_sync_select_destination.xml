@@ -5,8 +5,8 @@
     android:layout_height="wrap_content"
     android:layout_gravity="center"
     android:layout_marginHorizontal="24dp"
-    app:cardBackgroundColor="@color/dialog_glass_bg"
-    app:strokeColor="@color/mobile_glass_stroke"
+    app:cardBackgroundColor="?attr/ufmDialogSurface"
+    app:strokeColor="?attr/ufmSurfaceStroke"
     app:strokeWidth="1dp"
     app:cardCornerRadius="24dp"
     app:cardElevation="16dp">
@@ -80,7 +80,7 @@
             android:layout_marginTop="8dp"
             android:text="@string/cancel"
             android:textColor="@color/mobile_text_primary"
-            app:strokeColor="@color/mobile_glass_stroke"
+            app:strokeColor="?attr/ufmSurfaceStroke"
             app:cornerRadius="14dp"
             android:insetTop="0dp"
             android:insetBottom="0dp" />

@@ -65,11 +65,11 @@
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke">
+        app:strokeColor="?attr/ufmSurfaceStroke">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -110,7 +110,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/mobile_glass_stroke"
+                android:background="?attr/ufmSurfaceStroke"
                 android:layout_marginHorizontal="10dp" />
 
             <!-- Toggle SAF Action -->
@@ -154,7 +154,7 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
-                android:background="@color/mobile_glass_stroke"
+                android:background="?attr/ufmSurfaceStroke"
                 android:layout_marginHorizontal="10dp" />
 
             <!-- Delete Action -->

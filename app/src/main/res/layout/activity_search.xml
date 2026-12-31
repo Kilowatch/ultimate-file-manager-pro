@@ -18,7 +18,7 @@
         android:id="@+id/layoutToolbar"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -162,11 +162,11 @@
         android:layout_height="50dp"
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="12dp"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:layout_constraintTop_toBottomOf="@id/layoutToolbar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -194,8 +194,8 @@
                 android:layout_marginStart="10dp"
                 android:background="@android:color/transparent"
                 android:hint="@string/search_hint"
-                android:textColor="@color/mobile_card_text_primary"
-                android:textColorHint="@color/mobile_card_text_secondary"
+                android:textColor="?attr/ufmCardTextPrimary"
+                android:textColorHint="?attr/ufmCardTextSecondary"
                 android:textSize="15sp"
                 android:inputType="text"
                 android:imeOptions="actionSearch"
@@ -212,7 +212,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:visibility="gone"
-                app:tint="@color/mobile_card_text_secondary" />
+                app:tint="?attr/ufmCardTextSecondary" />
 
         </LinearLayout>
 
@@ -228,11 +228,11 @@
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         app:layout_constraintTop_toBottomOf="@id/cardSearch"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -270,7 +270,7 @@
                     android:id="@+id/txtDriveName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="14sp"
                     android:fontFamily="sans-serif-bold"
                     android:maxLines="1"
@@ -281,7 +281,7 @@
                     android:id="@+id/txtDriveSubtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/mobile_card_text_secondary"
+                    android:textColor="?attr/ufmCardTextSecondary"
                     android:textSize="11sp"
                     android:maxLines="1"
                     android:ellipsize="end"
@@ -346,7 +346,7 @@
                 app:chipIconVisible="true"
                 app:closeIconSize="16dp"
                 app:chipBackgroundColor="@color/selector_mobile_chip_bg"
-                app:chipStrokeColor="@color/mobile_glass_stroke"
+                app:chipStrokeColor="?attr/ufmSurfaceStroke"
                 app:chipStrokeWidth="1dp"
                 app:chipCornerRadius="12dp" />
 
@@ -366,7 +366,7 @@
                 app:chipIconVisible="true"
                 app:closeIconSize="16dp"
                 app:chipBackgroundColor="@color/selector_mobile_chip_bg"
-                app:chipStrokeColor="@color/mobile_glass_stroke"
+                app:chipStrokeColor="?attr/ufmSurfaceStroke"
                 app:chipStrokeWidth="1dp"
                 app:chipCornerRadius="12dp" />
 
@@ -386,7 +386,7 @@
                 app:chipIconVisible="true"
                 app:closeIconSize="16dp"
                 app:chipBackgroundColor="@color/selector_mobile_chip_bg"
-                app:chipStrokeColor="@color/mobile_glass_stroke"
+                app:chipStrokeColor="?attr/ufmSurfaceStroke"
                 app:chipStrokeWidth="1dp"
                 app:chipCornerRadius="12dp" />
 
@@ -405,7 +405,7 @@
                 app:chipIconVisible="true"
                 app:closeIconSize="16dp"
                 app:chipBackgroundColor="@color/selector_mobile_chip_bg"
-                app:chipStrokeColor="@color/mobile_glass_stroke"
+                app:chipStrokeColor="?attr/ufmSurfaceStroke"
                 app:chipStrokeWidth="1dp"
                 app:chipCornerRadius="12dp" />
 

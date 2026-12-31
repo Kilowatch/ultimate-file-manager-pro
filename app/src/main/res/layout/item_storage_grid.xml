@@ -9,12 +9,12 @@
     android:layout_margin="6dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="@color/mobile_glass_card"
+    app:cardBackgroundColor="?attr/ufmCardSurface"
     app:cardCornerRadius="20dp"
     app:cardElevation="0dp"
     app:strokeWidth="1dp"
-    app:strokeColor="@color/mobile_glass_stroke"
-    app:rippleColor="@color/mobile_glass_ripple">
+    app:strokeColor="?attr/ufmSurfaceStroke"
+    app:rippleColor="?attr/ufmSurfaceRipple">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -46,7 +46,7 @@
             android:layout_marginTop="12dp"
             android:gravity="center"
             android:text="@string/internal_storage"
-            android:textColor="@color/mobile_card_text_primary"
+            android:textColor="?attr/ufmCardTextPrimary"
             android:textSize="14sp"
             android:fontFamily="sans-serif-medium"
             android:maxLines="2"
@@ -71,7 +71,7 @@
             android:layout_height="32dp"
             android:layout_marginTop="8dp"
             app:indicatorColor="@color/ufm_primary"
-            app:trackColor="@color/mobile_glass_stroke"
+            app:trackColor="?attr/ufmSurfaceStroke"
             app:trackThickness="3dp"
             app:indicatorSize="24dp"
             android:progress="40"

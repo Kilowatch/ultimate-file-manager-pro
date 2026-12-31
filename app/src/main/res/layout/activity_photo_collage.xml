@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp">
@@ -63,7 +63,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="280dp"
                 android:layout_marginBottom="8dp"
-                android:background="@color/mobile_glass_card"
+                android:background="?attr/ufmCardSurface"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter" />
 
@@ -72,7 +72,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:textColor="@color/mobile_card_text_secondary"
+                android:textColor="?attr/ufmCardTextSecondary"
                 android:textSize="13sp" />
 
             <LinearLayout
@@ -91,9 +91,9 @@
                     android:fontFamily="sans-serif-bold"
                     android:text="@string/tool_add_files"
                     android:textColor="@color/mobile_text_primary"
-                    app:backgroundTint="@color/mobile_glass_card"
+                    app:backgroundTint="?attr/ufmCardSurface"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1.5dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -106,9 +106,9 @@
                     android:fontFamily="sans-serif-bold"
                     android:text="@string/collage_cycle_layout"
                     android:textColor="@color/mobile_text_primary"
-                    app:backgroundTint="@color/mobile_glass_card"
+                    app:backgroundTint="?attr/ufmCardSurface"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1.5dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -119,9 +119,9 @@
                     android:fontFamily="sans-serif-bold"
                     android:text="@string/tool_clear_files"
                     android:textColor="@color/mobile_text_primary"
-                    app:backgroundTint="@color/mobile_glass_card"
+                    app:backgroundTint="?attr/ufmCardSurface"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1.5dp" />
             </LinearLayout>
 
@@ -131,7 +131,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/collage_spacing_label"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 android:textSize="14sp" />
 
             <SeekBar
@@ -146,7 +146,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/collage_radius_label"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 android:textSize="14sp" />
 
             <SeekBar

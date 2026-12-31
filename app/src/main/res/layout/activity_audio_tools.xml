@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp">
@@ -64,10 +64,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -81,7 +81,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/tool_error_no_files"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="14sp" />
 
                     <LinearLayout
@@ -98,9 +98,9 @@
                             android:fontFamily="sans-serif-bold"
                             android:text="@string/tool_add_files"
                             android:textColor="@color/mobile_text_primary"
-                            app:backgroundTint="@color/mobile_glass_card"
+                            app:backgroundTint="?attr/ufmCardSurface"
                             app:cornerRadius="12dp"
-                            app:strokeColor="@color/mobile_glass_stroke"
+                            app:strokeColor="?attr/ufmSurfaceStroke"
                             app:strokeWidth="1.5dp" />
 
                         <com.google.android.material.button.MaterialButton
@@ -113,9 +113,9 @@
                             android:text="@string/tool_clear_files"
                             android:textColor="@color/mobile_text_primary"
                             android:visibility="gone"
-                            app:backgroundTint="@color/mobile_glass_card"
+                            app:backgroundTint="?attr/ufmCardSurface"
                             app:cornerRadius="12dp"
-                            app:strokeColor="@color/mobile_glass_stroke"
+                            app:strokeColor="?attr/ufmSurfaceStroke"
                             app:strokeWidth="1.5dp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -145,7 +145,7 @@
                         android:layout_height="wrap_content"
                         android:inputType="numberDecimal"
                         android:text="0"
-                        android:textColor="@color/mobile_card_text_primary" />
+                        android:textColor="?attr/ufmCardTextPrimary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -161,7 +161,7 @@
                         android:layout_height="wrap_content"
                         android:inputType="numberDecimal"
                         android:text="30"
-                        android:textColor="@color/mobile_card_text_primary" />
+                        android:textColor="?attr/ufmCardTextPrimary" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
@@ -177,7 +177,7 @@
                     android:id="@+id/txtSlider1Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="14sp" />
 
                 <SeekBar
@@ -192,7 +192,7 @@
                     android:id="@+id/txtSlider2Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     android:textSize="14sp"
                     android:visibility="gone" />
 
@@ -235,9 +235,9 @@
                 android:text="@string/tool_cancel_btn"
                 android:textColor="@color/mobile_text_primary"
                 android:visibility="gone"
-                app:backgroundTint="@color/mobile_glass_card"
+                app:backgroundTint="?attr/ufmCardSurface"
                 app:cornerRadius="12dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1.5dp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

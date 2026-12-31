@@ -19,7 +19,7 @@
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="16dp"
-        android:background="@color/mobile_glass_stroke"
+        android:background="?attr/ufmSurfaceStroke"
         android:clipToOutline="true" />
 
     <!-- 56dp Frosted Folder Badge -->

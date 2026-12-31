@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Material Design Preset (Dark): clean opaque Material 3 dark tonal surfaces -->
+    <style name="ThemeOverlay.UFM.UiStyle.MaterialDesign" parent="">
+        <item name="colorPrimary">@color/ui_style_material_primary</item>
+        <item name="colorOnPrimary">@color/ui_style_material_on_primary</item>
+        <item name="colorPrimaryContainer">@color/ui_style_material_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/ui_style_material_on_primary_container</item>
+        <item name="colorSecondary">@color/ui_style_material_secondary</item>
+        <item name="colorOnSecondary">@color/ui_style_material_on_primary</item>
+
+        <item name="colorSurface">@color/ui_style_material_surface</item>
+        <item name="colorOnSurface">@color/ui_style_material_text_primary</item>
+        <item name="colorSurfaceVariant">@color/ui_style_material_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/ui_style_material_text_secondary</item>
+        <item name="android:colorBackground">@color/ui_style_material_bg</item>
+        <item name="android:windowBackground">@color/ui_style_material_bg</item>
+        <item name="android:textColorPrimary">@color/ui_style_material_text_primary</item>
+        <item name="android:textColorSecondary">@color/ui_style_material_text_secondary</item>
+        <item name="android:statusBarColor">@color/ui_style_material_bg</item>
+        <item name="android:navigationBarColor">@color/ui_style_material_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+
+        <!-- Runtime-swappable opaque Material 3 dark surface tokens -->
+        <item name="ufmHeaderSurface">@color/ui_style_material_header</item>
+        <item name="ufmCardSurface">@color/ui_style_material_card</item>
+        <item name="ufmCardSurfaceThick">@color/ui_style_material_card_thick</item>
+        <item name="ufmSurfaceStroke">@color/ui_style_material_stroke</item>
+        <item name="ufmSurfaceRipple">@color/ui_style_material_ripple</item>
+        <item name="ufmFrostedFill">@color/ui_style_material_frosted_fill</item>
+        <item name="ufmDialogSurface">@color/ui_style_material_dialog</item>
+        <item name="ufmDialogHighlight">@android:color/transparent</item>
+        <item name="ufmCardTextPrimary">@color/ui_style_material_text_primary</item>
+        <item name="ufmCardTextSecondary">@color/ui_style_material_text_secondary</item>
+        <item name="ufmQuickBarSurface">@color/ui_style_material_quick_bar</item>
+        <item name="ufmFloatingBarSurface">@color/ui_style_material_floating_bar</item>
+        <item name="ufmBreadcrumbSurface">@color/ui_style_material_breadcrumb</item>
+        <item name="ufmFileDivider">@color/ui_style_material_divider</item>
+        <item name="ufmOptionCardDefaultFill">@color/ui_style_material_option_fill</item>
+    </style>
+</resources>

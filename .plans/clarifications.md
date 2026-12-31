@@ -1,29 +1,33 @@
-# Clarifications: Resilient Missing-File Handling Across Background Local-File Read Workflows
+# Clarifications: UI Theme Switcher (Default, Glassmorphism, Material Design)
 
 ## Status
-Answers received — ready for `/tasks`
+Answers received — ready for /tasks
 
 ## Questions and Answers
 
 ### UI and Layout
-**Q1.** For Standalone local paste (`FileBrowserActivity`) when one or more source files vanish mid-batch, how should the summary be presented?
-**A:** Upgrade `FileBrowserActivity` paste to use `TransferResultDialogHelper` (glass dialog listing skipped/missing items, matching Tabbed, Twin Window & Network browsers).
+**Q1.** How should Light/Dark mode behave when the Glassmorphism or Material Design preset is active?
+**A:** Glassmorphism = dark aurora glass (fixed dark, `MODE_NIGHT_YES`); Material Design = follows system Light/Dark mode (`MODE_NIGHT_FOLLOW_SYSTEM`, DayNight).
 
 ### Business Logic and Edge Cases
-**Q2.** During archive creation (ZIP/TAR/7z) or Vault folder encryption, if EVERY selected file vanishes before being read (0 files succeeded), what should happen?
-**A:** Delete any empty/partial archive (or empty vault entry) and show a clear "selected file(s) no longer exist" message.
+**Q2.** How should Glassmorphism and Material Design interact with UFM's existing Custom Canvas wallpaper (if a user has one set)?
+**A:** Glassmorphism lets Custom Canvas wallpaper show behind translucent glass (falling back to the built-in aurora backdrop when no Custom Canvas wallpaper is set); Material Design suppresses global wallpaper for clean opaque Material 3 surfaces.
 
-### Error Handling and Loading States
-**Q3.** When a background `SyncWorker` or `AdvancedSyncWorker` run skips vanished local files (`ENOENT`), how should it be surfaced to the user?
-**A:** Update sync status / existing sync notification text with the skipped count, without posting an extra separate error notification.
+**Q3.** If a user has Colorblind Mode enabled, should it remain active on top of Glassmorphism and Material Design?
+**A:** Yes — keep Colorblind Palette active on top of all three UI styles for accessibility.
 
-### Strings and Localisation
-**Q4.** How should the 4 net-new localized summary string keys be handled?
-**A:** Add the 4 net-new keys to English `values/strings.xml` only (no existing keys modified, so existing translations stay intact).
+### Data and State
+**Q4.** When importing a `.UFMTheme` pack on mobile that contains a saved UI Style, how should it be applied?
+**A:** Apply automatically alongside icons on mobile (and show a note in the import summary); silently ignored on TV.
+
+**Q5.** In Settings Backup & Restore, how should the UI Style preference be grouped?
+**A:** Bundle inside existing `"General Theme, Font Size & Sort Preferences"` (`ufm_prefs`) — automatic backup/restore with zero extra UI clutter.
 
 ## Spec / Plan Impact
-- **`.plans/spec.md`:** No changes required — all 4 answers align directly with FR-02, FR-03, FR-07, FR-08, NFR-04, and the "All Items Missing in a Batch" edge case.
-- **`.plans/plan.md`:** No architectural changes required — Q1 confirms wiring `TransferResultDialogHelper` in `FileBrowserActivity.performPaste`, Q2 confirms deleting empty archives/vault entries when 0 files succeed, Q3 confirms updating existing sync status/notification text only, and Q4 confirms English-only net-new keys in `app/src/main/res/values/strings.xml`.
+- **`spec.md`:** No breaking changes required; all answers refine requirements already captured in `FR-01`–`FR-08` and `NFR-04`–`NFR-05`.
+- **`plan.md`:** Updated two concrete details to match confirmed answers:
+  1. `ThemeHelper.applyThemeBackground()` in **Glassmorphism** mode now checks Custom Canvas wallpaper first (falling back to `R.drawable.bg_ui_style_glassmorphism` when no Custom Canvas wallpaper is active), while **Material Design** suppresses global wallpaper for clean opaque surfaces (Q2).
+  2. `IconPackImportActivity.kt` displays a summary note when a `.UFMTheme` pack includes a UI style on mobile and applies it automatically alongside icons, while silently ignoring it on TV (Q4).
 
 ## Confirmed — Ready for /tasks
-All clarification questions have been answered and no spec or plan changes are outstanding. Proceed by running `/tasks`.
+All 5 clarification questions are answered and `plan.md` has been aligned. Ready to proceed to `/tasks`.

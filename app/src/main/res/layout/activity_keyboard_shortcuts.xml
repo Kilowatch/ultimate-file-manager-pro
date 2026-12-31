@@ -20,7 +20,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -125,8 +125,8 @@
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke"
-                app:cardBackgroundColor="@color/mobile_glass_card">
+                app:strokeColor="?attr/ufmSurfaceStroke"
+                app:cardBackgroundColor="?attr/ufmCardSurface">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -171,7 +171,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/keyboard_shortcuts_master_enable"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:textSize="15sp"
                                 android:fontFamily="sans-serif-medium" />
 
@@ -195,7 +195,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="64dp"
-                        android:background="@color/mobile_glass_stroke" />
+                        android:background="?attr/ufmSurfaceStroke" />
 
                     <!-- Vim Mode Row -->
                     <LinearLayout
@@ -235,7 +235,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/keyboard_shortcuts_vim_mode"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:textSize="15sp"
                                 android:fontFamily="sans-serif-medium" />
 
@@ -259,7 +259,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="64dp"
-                        android:background="@color/mobile_glass_stroke" />
+                        android:background="?attr/ufmSurfaceStroke" />
 
                     <!-- Dual Pane Fast Switch Row -->
                     <LinearLayout
@@ -299,7 +299,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/keyboard_shortcuts_dual_pane_switch"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:textSize="15sp"
                                 android:fontFamily="sans-serif-medium" />
 

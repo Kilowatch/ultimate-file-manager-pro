@@ -76,7 +76,7 @@
                 android:id="@+id/txtCategoryTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/mobile_card_text_primary"
+                android:textColor="?attr/ufmCardTextPrimary"
                 android:textSize="15sp"
                 android:fontFamily="sans-serif-bold"
                 android:letterSpacing="0.01"
@@ -89,7 +89,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:textColor="@color/mobile_card_text_secondary"
+                android:textColor="?attr/ufmCardTextSecondary"
                 android:textSize="12sp"
                 android:fontFamily="sans-serif-medium"
                 android:visibility="gone"
@@ -103,7 +103,7 @@
             android:layout_height="wrap_content"
             android:paddingHorizontal="10dp"
             android:paddingVertical="4dp"
-            android:textColor="@color/mobile_card_text_secondary"
+            android:textColor="?attr/ufmCardTextSecondary"
             android:textSize="12sp"
             android:fontFamily="sans-serif-bold"
             android:background="@drawable/bg_category_count_pill"
@@ -130,7 +130,7 @@
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:src="@drawable/ic_chevron_right"
-            app:tint="@color/mobile_card_text_secondary"
+            app:tint="?attr/ufmCardTextSecondary"
             android:contentDescription="@null" />
 
     </LinearLayout>

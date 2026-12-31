@@ -300,6 +300,41 @@ object ThemeHelper {
         }
     }
 
+    fun getEffectiveNightMode(context: Context, mode: Int = getSavedTheme(context)): Int {
+        if (!DeviceUtils.isTvDevice(context)) {
+            when (UiStylePrefs.getEffectiveStyle(context)) {
+                UiStylePreset.GLASSMORPHISM   -> return AppCompatDelegate.MODE_NIGHT_YES
+                UiStylePreset.MATERIAL_DESIGN -> return AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                UiStylePreset.DEFAULT         -> Unit
+            }
+        }
+        return getNightMode(mode)
+    }
+
+    fun applyEffectiveMode(context: Context) {
+        AppCompatDelegate.setDefaultNightMode(getEffectiveNightMode(context))
+    }
+
+    /**
+     * Returns true if applying [newNightMode] will flip the Activity's current
+     * resolved light/dark polarity (meaning `AppCompatDelegate.setDefaultNightMode`
+     * will already schedule Activity recreation automatically).
+     */
+    fun willNightPolarityChange(context: Context, newNightMode: Int): Boolean {
+        val currentIsNight = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val targetIsNight = when (newNightMode) {
+            AppCompatDelegate.MODE_NIGHT_YES -> true
+            AppCompatDelegate.MODE_NIGHT_NO -> false
+            else -> {
+                val sysNight = (context.applicationContext.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+                sysNight
+            }
+        }
+        return currentIsNight != targetIsNight
+    }
+
     fun isOledId(mode: Int): Boolean = getDefinition(mode).isOled
 
     fun isOled(context: Context, mode: Int = getSavedTheme(context)): Boolean {
@@ -307,10 +342,21 @@ object ThemeHelper {
         if (DeviceUtils.isTvDevice(context)) {
             return normalized == THEME_AMOLED
         }
+        if (UiStylePrefs.isPresetOverridingPalette(context)) return false
         return isOledId(normalized)
     }
 
     fun isLightTheme(context: Context, mode: Int = getSavedTheme(context)): Boolean {
+        if (!DeviceUtils.isTvDevice(context)) {
+            when (UiStylePrefs.getEffectiveStyle(context)) {
+                UiStylePreset.GLASSMORPHISM -> return false
+                UiStylePreset.MATERIAL_DESIGN -> {
+                    val nightMask = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+                    return nightMask != Configuration.UI_MODE_NIGHT_YES
+                }
+                UiStylePreset.DEFAULT -> Unit
+            }
+        }
         val def = getDefinition(mode)
         return when (def.category) {
             ThemeCategory.LIGHT  -> true
@@ -328,6 +374,11 @@ object ThemeHelper {
         if (DeviceUtils.isTvDevice(context)) {
             return if (def.id == THEME_AMOLED) Color.BLACK else ContextCompat.getColor(context, R.color.tv_bg_gradient_end)
         }
+        when (UiStylePrefs.getEffectiveStyle(context)) {
+            UiStylePreset.GLASSMORPHISM -> return ContextCompat.getColor(context, R.color.ui_style_glass_bg)
+            UiStylePreset.MATERIAL_DESIGN -> return ContextCompat.getColor(context, R.color.ui_style_material_bg)
+            UiStylePreset.DEFAULT -> Unit
+        }
         return if (def.isOled) {
             Color.BLACK
         } else if (def.rootBgColorInt != 0) {
@@ -343,7 +394,8 @@ object ThemeHelper {
     fun applyTheme(context: Context) {
         val mode = getSavedTheme(context)
         val isTv = DeviceUtils.isTvDevice(context)
-        applyMode(mode)
+        val uiStyle = if (isTv) UiStylePreset.DEFAULT else UiStylePrefs.getEffectiveStyle(context)
+        applyEffectiveMode(context)
 
         // TV keeps the frozen pre-redesign Material 3 theme and existing 4-theme behavior.
         if (context is Activity && isTv) {
@@ -353,6 +405,7 @@ object ThemeHelper {
         if (context is Activity) {
             val isMaterialYouActive = MaterialYouPrefs.isEnabled(context) &&
                 !isTv &&
+                uiStyle == UiStylePreset.DEFAULT &&
                 !ColorblindPrefs.isEnabled(context) &&
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
@@ -362,20 +415,31 @@ object ThemeHelper {
                     context.theme.applyStyle(R.style.ThemeOverlay_UFM_Amoled_Colors, /* force = */ true)
                 }
             } else {
-                val def = getDefinition(mode)
-                if (def.surfaceOverlayRes != 0) {
-                    context.theme.applyStyle(def.surfaceOverlayRes, /* force = */ true)
-                }
-                if (def.accentOverlayRes != 0 && !isMaterialYouActive) {
-                    context.theme.applyStyle(def.accentOverlayRes, /* force = */ true)
+                when (uiStyle) {
+                    UiStylePreset.GLASSMORPHISM -> {
+                        context.theme.applyStyle(R.style.ThemeOverlay_UFM_UiStyle_Glassmorphism, /* force = */ true)
+                    }
+                    UiStylePreset.MATERIAL_DESIGN -> {
+                        context.theme.applyStyle(R.style.ThemeOverlay_UFM_UiStyle_MaterialDesign, /* force = */ true)
+                    }
+                    UiStylePreset.DEFAULT -> {
+                        val def = getDefinition(mode)
+                        if (def.surfaceOverlayRes != 0) {
+                            context.theme.applyStyle(def.surfaceOverlayRes, /* force = */ true)
+                        }
+                        if (def.accentOverlayRes != 0 && !isMaterialYouActive) {
+                            context.theme.applyStyle(def.accentOverlayRes, /* force = */ true)
+                        }
+                    }
                 }
             }
         }
 
-        // Custom default icon color accent seeding (Mobile, Material You off, Colorblind off, API 31+).
+        // Custom default icon color accent seeding (Mobile, Default UI style, Material You off, Colorblind off, API 31+).
         // DefaultIconColorManager.getCustomColor() returns null for the 11 new theme IDs (4..14).
         if (context is Activity &&
             !isTv &&
+            uiStyle == UiStylePreset.DEFAULT &&
             !MaterialYouPrefs.isEnabled(context) &&
             !ColorblindPrefs.isEnabled(context) &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -463,6 +527,12 @@ object ThemeHelper {
             }
             return
         }
+        val uiStyle = UiStylePrefs.getEffectiveStyle(context)
+        // Material Design suppresses global Custom Canvas wallpaper for clean opaque M3 surfaces
+        if (uiStyle == UiStylePreset.MATERIAL_DESIGN) {
+            rootView.setBackgroundColor(ContextCompat.getColor(context, R.color.ui_style_material_bg))
+            return
+        }
         // Apply Custom Canvas wallpaper on Home always (when selected), or on all screens when applyGlobally is ON
         if (allowGlobalCanvasWallpaper) {
             try {
@@ -476,6 +546,10 @@ object ThemeHelper {
             } catch (_: Exception) {
                 // Fall back to standard theme background cleanly
             }
+        }
+        if (uiStyle == UiStylePreset.GLASSMORPHISM) {
+            rootView.setBackgroundResource(R.drawable.bg_ui_style_glassmorphism)
+            return
         }
         val def = getDefinition(mode)
         when {
@@ -772,7 +846,7 @@ object ThemeHelper {
             .edit()
             .putInt(KEY_THEME, normalized)
             .apply()
-        applyMode(normalized)
+        applyEffectiveMode(context)
     }
 
     fun getSavedTheme(context: Context): Int {
@@ -782,10 +856,4 @@ object ThemeHelper {
     }
 
     fun isAmoled(context: Context): Boolean = isOled(context)
-
-    // ── Internal ────────────────────────────────────────────────────────────
-
-    private fun applyMode(mode: Int) {
-        AppCompatDelegate.setDefaultNightMode(getNightMode(mode))
-    }
 }

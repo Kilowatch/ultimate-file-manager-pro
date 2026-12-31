@@ -15,7 +15,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -140,7 +140,7 @@
                     android:layout_marginTop="10dp"
                     app:icon="@drawable/ic_copy"
                     app:iconTint="@color/mobile_icon_tint"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1.5dp"
                     app:cornerRadius="16dp"
                     android:paddingVertical="12dp"

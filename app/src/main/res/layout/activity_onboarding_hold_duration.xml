@@ -40,9 +40,9 @@
                 android:layout_height="wrap_content"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke">
+                app:strokeColor="?attr/ufmSurfaceStroke">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -80,7 +80,7 @@
                             android:progress="0"
                             app:indicatorColor="?attr/colorPrimary"
                             app:indicatorSize="120dp"
-                            app:trackColor="@color/mobile_glass_stroke"
+                            app:trackColor="?attr/ufmSurfaceStroke"
                             app:trackThickness="6dp" />
 
                         <TextView
@@ -126,9 +126,9 @@
                 android:layout_marginTop="10dp"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 android:clickable="true"
                 android:focusable="true">
 
@@ -181,7 +181,7 @@
                 android:layout_marginTop="10dp"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:strokeWidth="2dp"
                 app:strokeColor="?attr/colorPrimary"
                 android:clickable="true"
@@ -236,9 +236,9 @@
                 android:layout_marginTop="10dp"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 android:clickable="true"
                 android:focusable="true">
 

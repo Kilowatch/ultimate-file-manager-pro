@@ -48,6 +48,6 @@
         android:indeterminate="false"
         android:max="100"
         android:progressTint="?attr/colorPrimary"
-        android:progressBackgroundTint="@color/mobile_glass_stroke" />
+        android:progressBackgroundTint="?attr/ufmSurfaceStroke" />
 
 </LinearLayout>

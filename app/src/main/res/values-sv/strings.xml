@@ -2260,6 +2260,36 @@ Material du
 Använd din bakgrundsbilds färger för ett personligt utseende
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+UI stil
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+Klassisk UFM-look med din valda färgpalett och läge
+</string>
+    <string name="ui_style_glassmorphism">
+Glasmorfism
+</string>
+    <string name="ui_style_glassmorphism_desc">
+Frostade genomskinliga ytor, självlysande kanter och lagerdjup
+</string>
+    <string name="ui_style_material_design">
+Materialdesign
+</string>
+    <string name="ui_style_material_design_desc">
+Rengör ogenomskinlig Material 3-ytor med tonal förhöjning
+</string>
+    <string name="ui_style_override_notice">
+Färgpalett och temaläge hanteras av den aktiva förinställningen för UI Style. Växla tillbaka till standard för att anpassa dem.
+</string>
+    <string name="ui_style_theme_pack_summary">
+Inkluderar UI Style: %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s UI-stil: %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 Inställningar
@@ -24025,6 +24055,20 @@ Bekräfta borttagning
 </string>
     <string name="cd_review_deletions">
 Granska markerade objekt
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+Slutfört (%1$d lyckades, %2$d hoppade över – filen hittades inte)
+</string>
+    <string name="batch_all_files_missing">
+Åtgärden hoppades över — valda fil(er) finns inte längre
+</string>
+    <string name="archive_completed_skipped_missing">
+Arkiv skapat (%1$d fil(er) hoppade över – existerade inte längre)
+</string>
+    <string name="sync_completed_skipped_missing">
+Synkronisering slutförd (%1$d synkroniserad, %2$d hoppade över – filen hittades inte)
 </string>
 </resources>
 

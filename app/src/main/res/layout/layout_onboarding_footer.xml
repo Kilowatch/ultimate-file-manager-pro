@@ -10,7 +10,7 @@
     android:paddingHorizontal="24dp"
     android:paddingTop="12dp"
     android:paddingBottom="16dp"
-    android:background="@color/mobile_glass_card">
+    android:background="?attr/ufmCardSurface">
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnOnboardingSkip"
@@ -21,7 +21,7 @@
         android:textSize="14sp"
         android:fontFamily="sans-serif-medium"
         android:text="@string/onboarding_btn_skip_defaults"
-        app:rippleColor="@color/mobile_glass_ripple" />
+        app:rippleColor="?attr/ufmSurfaceRipple" />
 
     <View
         android:layout_width="0dp"

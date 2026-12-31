@@ -66,7 +66,18 @@ class FileToolsBottomSheet : BottomSheetDialogFragment() {
                 behavior.skipCollapsed = true
             }
             val ctx = context
-            if (ctx != null && QuickAccessManager.isEffectsEnabled(ctx) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val shouldBlur = if (ctx != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                when (za.kilowatch.ultimatefilemanager.settings.UiStylePrefs.getEffectiveStyle(ctx)) {
+                    za.kilowatch.ultimatefilemanager.settings.UiStylePreset.MATERIAL_DESIGN -> false
+                    za.kilowatch.ultimatefilemanager.settings.UiStylePreset.GLASSMORPHISM ->
+                        za.kilowatch.ultimatefilemanager.settings.UiStylePrefs.isGlassBlurAllowed(ctx)
+                    za.kilowatch.ultimatefilemanager.settings.UiStylePreset.DEFAULT ->
+                        QuickAccessManager.isEffectsEnabled(ctx)
+                }
+            } else {
+                false
+            }
+            if (shouldBlur) {
                 try {
                     dialog.window?.let { win ->
                         win.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
@@ -106,7 +117,11 @@ class FileToolsBottomSheet : BottomSheetDialogFragment() {
         }
         
         val ctx = requireContext()
-        val effects = QuickAccessManager.isEffectsEnabled(ctx)
+        val effects = when (za.kilowatch.ultimatefilemanager.settings.UiStylePrefs.getEffectiveStyle(ctx)) {
+            za.kilowatch.ultimatefilemanager.settings.UiStylePreset.MATERIAL_DESIGN -> false
+            za.kilowatch.ultimatefilemanager.settings.UiStylePreset.GLASSMORPHISM -> true
+            za.kilowatch.ultimatefilemanager.settings.UiStylePreset.DEFAULT -> QuickAccessManager.isEffectsEnabled(ctx)
+        }
         val animations = QuickAccessManager.areAnimationsActive(ctx)
         val isLight = ThemeHelper.isLightTheme(ctx)
 

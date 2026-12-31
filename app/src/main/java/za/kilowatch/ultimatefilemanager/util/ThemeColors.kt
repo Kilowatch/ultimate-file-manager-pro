@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.Color
 import androidx.annotation.AttrRes
 import androidx.annotation.ColorInt
-import com.google.android.material.R
 import com.google.android.material.color.MaterialColors
 
 /**
@@ -54,6 +53,14 @@ object ThemeColors {
     // library, so they are intentionally omitted here (and from themes.xml).
 
     // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /**
+     * Resolve [attrResId] against the given context's current theme, falling back
+     * to [fallback] when the attribute is not defined on the context's theme.
+     */
+    @ColorInt
+    fun resolveAttr(context: Context, @AttrRes attrResId: Int, @ColorInt fallback: Int = Color.MAGENTA): Int =
+        MaterialColors.getColor(context, attrResId, fallback)
 
     /**
      * Resolve [attrResId] against the given context's current theme, falling back

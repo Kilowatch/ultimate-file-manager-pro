@@ -2272,6 +2272,36 @@ Material você
 Use as cores do seu papel de parede para um visual personalizado
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+Estilo da IU
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+Visual UFM clássico com paleta de cores e modo escolhidos
+</string>
+    <string name="ui_style_glassmorphism">
+Morfismo de vidro
+</string>
+    <string name="ui_style_glassmorphism_desc">
+Superfícies translúcidas foscas, bordas luminosas e profundidade em camadas
+</string>
+    <string name="ui_style_material_design">
+Design de materiais
+</string>
+    <string name="ui_style_material_design_desc">
+Superfícies limpas do Material opaco 3 com elevação tonal
+</string>
+    <string name="ui_style_override_notice">
+A paleta de cores e o modo de tema são gerenciados pela predefinição de estilo de interface ativa. Volte para o padrão para personalizá-los.
+</string>
+    <string name="ui_style_theme_pack_summary">
+Inclui estilo de IU: %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s Estilo da IU: %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 Configurações
@@ -24053,6 +24083,20 @@ Confirmar exclusão
 </string>
     <string name="cd_review_deletions">
 Revise os itens marcados
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+Concluído (%1$d bem-sucedido, %2$d ignorado — arquivo não encontrado)
+</string>
+    <string name="batch_all_files_missing">
+Operação ignorada — os arquivos selecionados não existem mais
+</string>
+    <string name="archive_completed_skipped_missing">
+Arquivo criado (%1$d arquivo(s) ignorado(s) — não existe mais)
+</string>
+    <string name="sync_completed_skipped_missing">
+Sincronização concluída (%1$d sincronizada, %2$d ignorada — arquivo não encontrado)
 </string>
 </resources>
 

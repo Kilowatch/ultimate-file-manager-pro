@@ -59,7 +59,7 @@
         android:id="@+id/cardSelectedTorrent"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="12dp"
         app:cardElevation="0dp"
         app:strokeWidth="1.5dp"
@@ -183,7 +183,7 @@
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_weight="1"
-                android:background="@color/mobile_glass_stroke" />
+                android:background="?attr/ufmSurfaceStroke" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -198,7 +198,7 @@
                 android:layout_width="0dp"
                 android:layout_height="1dp"
                 android:layout_weight="1"
-                android:background="@color/mobile_glass_stroke" />
+                android:background="?attr/ufmSurfaceStroke" />
         </LinearLayout>
 
         <!-- Browse .torrent File Button -->
@@ -217,9 +217,9 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             app:cornerRadius="12dp"
-            app:backgroundTint="@color/mobile_glass_card"
+            app:backgroundTint="?attr/ufmCardSurface"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/mobile_glass_stroke"
+            app:strokeColor="?attr/ufmSurfaceStroke"
             android:layout_marginBottom="16dp" />
     </LinearLayout>
 
@@ -228,11 +228,11 @@
         android:id="@+id/cardLocation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="12dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
+        app:strokeColor="?attr/ufmSurfaceStroke"
         android:layout_marginBottom="22dp">
 
         <LinearLayout

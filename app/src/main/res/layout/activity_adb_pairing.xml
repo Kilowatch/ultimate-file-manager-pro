@@ -17,7 +17,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="10dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -94,8 +94,8 @@
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -226,8 +226,8 @@
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -329,8 +329,8 @@
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -405,8 +405,8 @@
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -480,7 +480,7 @@
                         android:text="@string/connect_without_pin"
                         style="@style/Widget.Material3Expressive.Button.OutlinedButton"
                         android:textColor="@color/mobile_text_primary"
-                        app:strokeColor="@color/mobile_glass_stroke"
+                        app:strokeColor="?attr/ufmSurfaceStroke"
                         app:cornerRadius="12dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

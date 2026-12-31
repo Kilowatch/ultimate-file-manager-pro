@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp">
@@ -63,7 +63,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="260dp"
                 android:layout_marginBottom="12dp"
-                android:background="@color/mobile_glass_card"
+                android:background="?attr/ufmCardSurface"
                 android:contentDescription="@null"
                 android:scaleType="fitCenter" />
 
@@ -76,9 +76,9 @@
                 android:fontFamily="sans-serif-bold"
                 android:text="@string/tool_add_file"
                 android:textColor="@color/mobile_text_primary"
-                app:backgroundTint="@color/mobile_glass_card"
+                app:backgroundTint="?attr/ufmCardSurface"
                 app:cornerRadius="12dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1.5dp" />
 
             <include layout="@layout/include_tool_save_location" />
@@ -98,7 +98,7 @@
                     android:layout_height="wrap_content"
                     android:checked="true"
                     android:text="@string/bg_remove_transparent"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     app:checkedIconVisible="false" />
 
                 <com.google.android.material.chip.Chip
@@ -107,7 +107,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/bg_remove_white"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     app:checkedIconVisible="false" />
 
                 <com.google.android.material.chip.Chip
@@ -116,7 +116,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/bg_remove_black"
-                    android:textColor="@color/mobile_card_text_primary"
+                    android:textColor="?attr/ufmCardTextPrimary"
                     app:checkedIconVisible="false" />
             </com.google.android.material.chip.ChipGroup>
 
@@ -150,9 +150,9 @@
                 android:text="@string/tool_save_btn"
                 android:textColor="@color/mobile_text_primary"
                 android:visibility="gone"
-                app:backgroundTint="@color/mobile_glass_card"
+                app:backgroundTint="?attr/ufmCardSurface"
                 app:cornerRadius="12dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1.5dp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

@@ -2205,6 +2205,36 @@ Thema toegepast
 Gebruik de kleuren van uw behang voor een persoonlijke uitstraling
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+UI-stijl
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+Klassieke UFM-look met het door u gekozen kleurenpalet en modus
+</string>
+    <string name="ui_style_glassmorphism">
+Glasmorfisme
+</string>
+    <string name="ui_style_glassmorphism_desc">
+Frosted doorschijnende oppervlakken, lichtgevende randen en gelaagde diepte
+</string>
+    <string name="ui_style_material_design">
+Materiaal ontwerp
+</string>
+    <string name="ui_style_material_design_desc">
+Schoon, ondoorzichtig materiaal 3 oppervlakken met toonhoogte
+</string>
+    <string name="ui_style_override_notice">
+Het kleurenpalet en de themamodus worden beheerd door de actieve UI-stijlvoorinstelling. Schakel terug naar Standaard om ze aan te passen.
+</string>
+    <string name="ui_style_theme_pack_summary">
+Inclusief UI-stijl: %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s UI-stijl: %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 Instellingen
@@ -23748,6 +23778,20 @@ Bevestig het verwijderen
 </string>
     <string name="cd_review_deletions">
 Gemarkeerde items bekijken
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+Voltooid (%1$d geslaagd, %2$d overgeslagen - bestand niet gevonden)
+</string>
+    <string name="batch_all_files_missing">
+Bewerking overgeslagen — geselecteerde bestanden bestaan ​​niet meer
+</string>
+    <string name="archive_completed_skipped_missing">
+Archief gemaakt (%1$d bestand(en) overgeslagen - bestond niet meer)
+</string>
+    <string name="sync_completed_skipped_missing">
+Synchronisatie voltooid (%1$d gesynchroniseerd, %2$d overgeslagen - bestand niet gevonden)
 </string>
 </resources>
 

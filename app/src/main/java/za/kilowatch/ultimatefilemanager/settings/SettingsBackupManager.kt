@@ -1164,6 +1164,7 @@ object SettingsBackupManager {
                 }
                 if ("ufm_prefs" in selectedPrefIds) {
                     DefaultIconColorManager.invalidateCache()
+                    UiStylePrefs.invalidateCache()
                 }
                 if (CustomFolderIconManager.PREFS_NAME in selectedPrefIds) {
                     CustomFolderIconManager.clearCache()

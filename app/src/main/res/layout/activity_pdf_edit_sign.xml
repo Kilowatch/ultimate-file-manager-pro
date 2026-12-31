@@ -10,7 +10,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="16dp">
@@ -63,10 +63,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -80,7 +80,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/tool_error_no_files"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="14sp" />
 
                     <com.google.android.material.button.MaterialButton
@@ -92,9 +92,9 @@
                         android:fontFamily="sans-serif-bold"
                         android:text="@string/tool_add_file"
                         android:textColor="@color/mobile_text_primary"
-                        app:backgroundTint="@color/mobile_glass_card"
+                        app:backgroundTint="?attr/ufmCardSurface"
                         app:cornerRadius="12dp"
-                        app:strokeColor="@color/mobile_glass_stroke"
+                        app:strokeColor="?attr/ufmSurfaceStroke"
                         app:strokeWidth="1.5dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -130,9 +130,9 @@
                     android:fontFamily="sans-serif-bold"
                     android:text="‹"
                     android:textColor="@color/mobile_text_primary"
-                    app:backgroundTint="@color/mobile_glass_card"
+                    app:backgroundTint="?attr/ufmCardSurface"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1.5dp" />
 
                 <TextView
@@ -152,9 +152,9 @@
                     android:fontFamily="sans-serif-bold"
                     android:text="›"
                     android:textColor="@color/mobile_text_primary"
-                    app:backgroundTint="@color/mobile_glass_card"
+                    app:backgroundTint="?attr/ufmCardSurface"
                     app:cornerRadius="12dp"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1.5dp" />
             </LinearLayout>
 
@@ -170,7 +170,7 @@
                     android:id="@+id/edtAnnotationText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/mobile_card_text_primary" />
+                    android:textColor="?attr/ufmCardTextPrimary" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- Signature Pad -->
@@ -181,7 +181,7 @@
                 app:cardBackgroundColor="@android:color/white"
                 app:cardCornerRadius="12dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <za.kilowatch.ultimatefilemanager.tools.pdf.SignaturePadView
@@ -199,9 +199,9 @@
                 android:fontFamily="sans-serif-bold"
                 android:text="@string/pdf_sign_clear"
                 android:textColor="@color/mobile_text_primary"
-                app:backgroundTint="@color/mobile_glass_card"
+                app:backgroundTint="?attr/ufmCardSurface"
                 app:cornerRadius="12dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1.5dp" />
 
             <ProgressBar

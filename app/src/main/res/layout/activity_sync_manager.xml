@@ -19,7 +19,7 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="10dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -164,9 +164,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="24dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp"
                 app:cardElevation="0dp">
 
@@ -203,7 +203,7 @@
                             android:layout_weight="1"
                             android:layout_marginStart="14dp"
                             android:text="@string/sync_from_any_phone_folder"
-                            android:textColor="@color/mobile_card_text_primary"
+                            android:textColor="?attr/ufmCardTextPrimary"
                             android:textSize="14sp"
                             android:fontFamily="sans-serif-medium" />
                     </LinearLayout>
@@ -213,7 +213,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginVertical="12dp"
-                        android:background="@color/mobile_glass_stroke" />
+                        android:background="?attr/ufmSurfaceStroke" />
 
                     <!-- Point 2 -->
                     <LinearLayout
@@ -242,7 +242,7 @@
                             android:layout_weight="1"
                             android:layout_marginStart="14dp"
                             android:text="@string/backup_to_smb_or_ftp"
-                            android:textColor="@color/mobile_card_text_primary"
+                            android:textColor="?attr/ufmCardTextPrimary"
                             android:textSize="14sp"
                             android:fontFamily="sans-serif-medium" />
                     </LinearLayout>
@@ -252,7 +252,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginVertical="12dp"
-                        android:background="@color/mobile_glass_stroke" />
+                        android:background="?attr/ufmSurfaceStroke" />
 
                     <!-- Point 3 -->
                     <LinearLayout
@@ -281,7 +281,7 @@
                             android:layout_weight="1"
                             android:layout_marginStart="14dp"
                             android:text="@string/set_your_own_schedule"
-                            android:textColor="@color/mobile_card_text_primary"
+                            android:textColor="?attr/ufmCardTextPrimary"
                             android:textSize="14sp"
                             android:fontFamily="sans-serif-medium" />
                     </LinearLayout>

@@ -82,7 +82,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="24dp"
             android:padding="12dp"
-            android:background="@color/mobile_glass_white_10"
+            android:background="?attr/ufmFrostedFill"
             android:textColor="@color/mobile_text_secondary"
             android:textSize="11sp"
             android:fontFamily="monospace"

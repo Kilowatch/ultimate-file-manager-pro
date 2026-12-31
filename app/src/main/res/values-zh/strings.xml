@@ -2273,6 +2273,36 @@ AMOLED 黑色
 使用壁纸的颜色打造个性化外观
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+用户界面风格
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+经典 UFM 外观以及您选择的调色板和模式
+</string>
+    <string name="ui_style_glassmorphism">
+玻璃态现象
+</string>
+    <string name="ui_style_glassmorphism_desc">
+磨砂半透明表面、发光边框和分层深度
+</string>
+    <string name="ui_style_material_design">
+材料设计
+</string>
+    <string name="ui_style_material_design_desc">
+清洁不透明的 Material 3 表面并进行色调提升
+</string>
+    <string name="ui_style_override_notice">
+调色板和主题模式由活动的 UI 样式预设管理。切换回默认值以自定义它们。
+</string>
+    <string name="ui_style_theme_pack_summary">
+包括 UI 风格：%1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s 用户界面风格：%2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 设置
@@ -24053,6 +24083,20 @@ F-Droid 即将上市！同时，您可以在 GitHub 上分享反馈或为 UFM �
 </string>
     <string name="cd_review_deletions">
 查看标记的项目
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+已完成（%1$d 成功，%2$d 已跳过 — 未找到文件）
+</string>
+    <string name="batch_all_files_missing">
+操作已跳过 — 所选文件不再存在
+</string>
+    <string name="archive_completed_skipped_missing">
+已创建存档（已跳过 %1$d 文件 — 不再存在）
+</string>
+    <string name="sync_completed_skipped_missing">
+同步已完成（%1$d 已同步，%2$d 已跳过 — 未找到文件）
 </string>
 </resources>
 

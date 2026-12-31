@@ -1,55 +1,79 @@
-# Specification: Resilient Missing-File Handling Across Background Local-File Read Workflows
+# Specification: UI Theme Switcher (Default, Glassmorphism, Material Design)
+
+**Source:** GitHub Issue [#99](https://github.com/Kilowatch/ultimate-file-manager-pro/issues/99)
 
 ## Overview
-Prevent application crashes caused by vanished, deleted, moved, or inaccessible local files (`ENOENT` / file-not-found errors) during background read operations — such as the reported crash when attempting to read a local `.opus` audio file that no longer existed on storage. Across all background local-file read workflows, batch operations must safely skip missing files and report a clear completion summary, while single-file user actions must surface a friendly, non-crashing error message.
+Add a top-level UI theme switcher on mobile that allows users to seamlessly switch between three distinct visual styles: **Default**, **Glassmorphism**, and **Material Design**. The selected UI style is persisted, applied consistently across all mobile screens, dialogs, and browser modes, and integrated into Onboarding, Settings Backup & Restore, and Theme Pack export/import.
 
 ## Platform & Flavour Scope
-- **Platforms:** Both Mobile and Android TV
-- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid)
-- **Browser Modes:** All (Standalone, Tabbed, Twin Window) plus standalone background tools, media/audio utilities, sync, backup, and indexing workflows
+- **Platforms:** Mobile only (phones and tablets). Android TV is out of scope and retains its existing TV interface.
+- **Store Flavours:** All (Google Play, Amazon, FOSS / F-Droid).
+- **Browser Modes:** All mobile browser containers — Standalone, Tabbed, and Twin Window (local, SAF, network, and cloud).
 
 ## User Stories
-- As a power user running a batch operation (copy, move, upload, sync, archive, duplicate scan, checksum/hashing, encryption, backup, or storage indexing), I want the operation to continue when one or more source files are deleted or moved externally mid-operation, so that my entire batch does not crash and I receive a clear summary of skipped files.
-- As a user opening, playing, tagging, previewing, or running a single-file tool on a file that was just removed or renamed outside the app (such as a chat voice note or temporary media file), I want to see a clear, localized error message instead of an app crash, and have stale list entries cleaned up or refreshed when applicable.
-- As an Android TV user viewing any error or batch-completion summary dialog, I want every button and interactive control to remain clearly readable and navigable with a D-pad in both focused and unfocused states.
+- As a mobile power user, I want to switch between Default, Glassmorphism, and Material Design UI styles so that the app matches my visual preference.
+- As a new user going through Onboarding, I want to preview and pick my preferred UI style during initial setup so the app looks the way I want from first launch.
+- As a user switching devices or sharing themes, I want my selected UI style to be included in Settings Backup & Restore and Theme Pack export/import so my visual setup transfers seamlessly.
+- As an existing user who customized a color palette and theme mode, I want switching back to Default to restore my previously saved palette and mode without losing those preferences.
 
 ## Functional Requirements
-- **FR-01 — No Unhandled Missing-File Crashes in Background Reads:** Every background workflow that opens or reads local files (including file transfers/copy/move/upload, folder/cloud sync, archive creation/extraction, duplicate and similarity scanning, audio/media metadata and cover-art reading, thumbnail generation, encryption/vault operations, auto-backup, and storage indexing) must gracefully handle files that disappear or cannot be opened between discovery/listing and actual read time (TOCTOU race conditions) without terminating the app.
-- **FR-02 — Batch Operation Skip & Continue:** When a file is missing or unreadable during a multi-file or folder-level background operation, the operation must skip the missing item, continue processing all remaining valid items, and avoid leaving partial, corrupted, or orphaned output files for the skipped item.
-- **FR-03 — Batch Completion Summary:** When a user-initiated batch operation completes after skipping one or more missing files, the user must be informed via a clear, localized summary indicating how many items succeeded and how many were skipped because they could not be found (or showing a clear failure message if all selected items were missing).
-- **FR-04 — Single-File Action Graceful Error Feedback:** When a user triggers a single-file action (such as opening, playing, inspecting properties, editing audio tags, sharing, compressing, encrypting, or running a single-file tool) on a file that no longer exists, the app must not crash and must display a concise, localized message explaining that the file could not be found.
-- **FR-05 — Silent Background Maintenance Workflows:** Non-interactive background workflows (such as automatic indexing, thumbnail/cover-art loading, recent-file refreshes, and favorite folder badge scans) must silently skip missing files without crashing, without displaying disruptive error popups, and without poisoning caches or leaving stale entries behind where applicable.
-- **FR-06 — Stale Entry Cleanup / Refresh:** When a missing file is encountered in user-visible lists (such as recent files, search results, or active browser panes), the app should avoid repeatedly crashing on the same stale entry and refresh or prune the stale state where appropriate.
-- **FR-07 — Cross-Container Consistency:** Missing-file handling and user feedback for browser-initiated actions must behave consistently across Standalone, Tabbed, and Twin Window browser modes on both Mobile and Android TV.
-- **FR-08 — Android TV Dialog & Control Readability:** Any error, warning, or batch-summary dialog presented on Android TV must follow the Android TV Focus & Button Readability Standard:
-  - **Focused state:** Standard yellow focus highlight (respecting the active Colorblind Palette and leading-edge focus marker) with high-contrast dark text and icons.
-  - **Selected / Checked state (unfocused):** Accent-tinted surface with a bright accent border and crisp white text so active selection remains visible while unfocused.
-  - **Unfocused state:** Frosted glass surface with visible outline and bright white text/icons — never unreadable dark or low-contrast text on a dark translucent surface.
+- **FR-01 (Three UI Styles):** Provide a top-level UI style selector offering three mutually exclusive options:
+  - **Default:** Preserves the current Ultimate File Manager visual design, color palettes, Light/Dark/AMOLED/System theme modes, Material You dynamic colors, and custom Theme Packs unchanged.
+  - **Glassmorphism:** Applies an enhanced glassmorphic visual style featuring translucent frosted surfaces, backdrop blur where supported by the device/OS, luminous glass borders, and layered depth across cards, toolbars, navigation bars, bottom sheets, floating action bars, and dialogs.
+  - **Material Design:** Applies a clean, opaque Material 3 visual style featuring solid tonal-elevated surfaces, crisp cards, toolbars, navigation bars, bottom sheets, floating action bars, and dialogs with no glass translucency or blur effects.
+- **FR-02 (Top-Level Preset Override Behavior):**
+  - When **Glassmorphism** or **Material Design** is selected, it acts as a top-level visual preset that overrides the active color palette and theme mode with that style's curated palette and surface treatment.
+  - While Glassmorphism or Material Design is active, the Appearance screen clearly communicates that color palette and theme mode controls are overridden by the active UI style preset (so users are not confused about why palette/mode selections do not take effect).
+  - The user's previously saved Default color palette and theme mode settings must remain preserved in storage and be automatically restored if the user switches back to **Default**.
+- **FR-03 (Persistence & Default Value):**
+  - Persist the selected UI style preference across app restarts and updates.
+  - New installations and existing users upgrading from prior versions default to **Default** so there is no unexpected visual change on upgrade.
+- **FR-04 (App-Wide Application on Mobile):**
+  - Apply the active UI style consistently across all mobile screens, including the main storage dashboard, file and network browsers (Standalone, Tabbed, and Twin Window), toolbars, floating quick action bars, selection FABs, menus, bottom sheets, dialogs, dropdowns, option cards, media/preview tools, and Settings screens.
+  - Switching UI style updates the active screen and all subsequent screens seamlessly without requiring a manual app force-close or restart.
+- **FR-05 (Appearance Screen Integration):**
+  - Present the UI style selector prominently at the top of the existing Appearance / Theme screen on mobile with clear visual previews or descriptive cards for **Default**, **Glassmorphism**, and **Material Design**, plus an unambiguous active-selection indicator.
+  - Do not display the mobile UI style selector on Android TV.
+- **FR-06 (Onboarding Integration):**
+  - Include the UI style selector in the mobile Onboarding Appearance step so new users can choose between Default, Glassmorphism, and Material Design during setup and see the style applied immediately in the onboarding preview.
+- **FR-07 (Settings Backup & Restore Integration):**
+  - Include the UI style preference in Settings Backup export and Restore import so user selections transfer across devices.
+  - Maintain full backward compatibility: importing an older backup without a UI style key leaves the setting at **Default** (or its existing value) without errors.
+- **FR-08 (Theme Pack Export & Import Integration):**
+  - Include the active UI style in Theme Pack exports and apply it when importing a Theme Pack on mobile.
+  - Maintain full backward compatibility with existing Theme Packs that do not specify a UI style (defaulting to **Default**).
+- **FR-09 (Localization):**
+  - All new user-facing labels, descriptions, and status messages must be translatable string resources (no hardcoded English strings).
 
 ## Non-Functional Requirements
-- **NFR-01 — Zero Regression in Throughput:** Defensive existence/error handling must not introduce redundant full-directory scans or noticeable I/O overhead during large transfers, scans, or indexing runs.
-- **NFR-02 — Clean Resource & Cancellation Lifecycle:** When a missing-file error occurs, any partially opened streams, temporary staging files, or background locks must be released promptly, and user-initiated cancellation must continue to propagate cleanly without being misreported as a missing-file error.
-- **NFR-03 — Diagnostic Observability:** Missing-file skips in background workers should be logged at a non-fatal level with sanitized context so future diagnostics can distinguish expected external deletions from real bugs without flooding crash reports.
-- **NFR-04 — Localization & Accessibility:** All user-facing error toasts, notifications, and summary messages must be localized (no hardcoded untranslated strings) and accessible to screen readers (TalkBack).
+- **NFR-01 (Performance & Smooth Scrolling):** Glassmorphism blur and translucency effects must not cause noticeable frame drops or jank while scrolling large file lists, switching tabs, or using Twin Window mode.
+- **NFR-02 (Graceful OS/Hardware Fallback):** On older Android versions or devices where hardware/OS backdrop blur is unsupported or disabled by system power-saving/accessibility settings, Glassmorphism must gracefully fall back to a high-legibility translucent frosted surface without visual artifacts or crashes.
+- **NFR-03 (Readability & Contrast):** All three styles must maintain clear text, icon, and control legibility across all surfaces, dialogs, input fields, dropdowns, and selection states.
+- **NFR-04 (Accessibility):** Respect system accessibility preferences (such as reduced transparency / high contrast where applicable) and maintain content descriptions for all style selector options.
+- **NFR-05 (Clean Separation):** No Android TV regressions — TV layouts, D-pad focus rings, yellow focus highlights, selected states, and unfocused readability must remain completely unaffected.
 
 ## Edge Cases & Error States
-- **TOCTOU Vanishing File:** A file exists when a folder is enumerated or selected, but is deleted, moved, or renamed by another app (e.g., messaging app cleanup, gallery deletion, sync client) milliseconds before the background worker opens it.
-- **Transient / Ephemeral Media Files:** Voice notes (`.opus`), camera bursts, or downloaded attachments that are removed while thumbnailing, audio tagging, indexing, or media scanning is in flight.
-- **All Items Missing in a Batch:** Every file in a user's multi-selection is deleted before a batch copy/archive/upload starts — the operation must complete cleanly with a clear "nothing processed / files not found" message rather than hanging, crashing, or producing an empty/corrupt archive.
-- **Dangling Symlinks or Unmounted Removable Storage:** A path appears in a listing (such as a broken symlink or a detached SD card / USB OTG drive) and fails to open with `ENOENT` or I/O error mid-operation.
-- **Concurrent Modification Across Twin Window / Tabs:** A user deletes or moves a file in one pane or tab while another pane, tab, or background task is reading or previewing it.
-- **Interrupted / Cancelled Operations:** User cancels a running batch operation; cancellation must not be swallowed or misreported as a missing-file skip.
+- **Upgrading from an earlier app version:** Missing preference defaults cleanly to **Default**, preserving the user's exact existing appearance.
+- **Corrupted or unknown stored style value (or imported from a future backup/Theme Pack):** Gracefully fall back to **Default** without crashing.
+- **Switching styles mid-session with multiple open activities or tabs:** Back-stack activities, open tabs, and Twin Window panes reflect the newly chosen style when resumed or navigated to without mixed-style glitches.
+- **Low-end devices or Android versions without native blur support:** Glassmorphism renders cleanly using frosted translucency and luminous borders without crashes, black backgrounds, or unreadable text.
+- **Device configuration changes (rotation, split-screen, foldable resize, system dark-mode toggle):** Active UI style persists and renders consistently across configuration changes.
+- **Importing a Theme Pack or Settings Backup on Android TV:** Any stored mobile UI style value is safely ignored on TV without affecting the TV theme.
 
 ## Out of Scope
-- Recovering or restoring files that were permanently deleted outside of Ultimate File Manager Pro.
-- Changing Android scoped storage permissions or adding new storage permission prompts.
-- Redesigning existing batch progress dialogs or browser layouts beyond ensuring missing-file feedback and Android TV focus/readability compliance.
-- Network-only server-side outages or authentication failures (covered by existing network error handling, except where local temporary/staged files are read).
+- Android TV UI style switching (TV remains on its existing theme and D-pad focus design).
+- Custom user-tunable blur radius, glass opacity sliders, or custom wallpaper pickers for Glassmorphism.
+- Mixing Glassmorphism or Material Design presets with custom color palettes / Light-Dark-AMOLED overrides (since they are top-level presets).
+- Adding new third-party icon packs or changing existing app icons.
 
 ## Success Criteria
-- [ ] Opening or reading a vanished local file (such as a deleted `.opus` file) in any background read workflow never causes an uncaught `FileNotFoundException` crash on Mobile or Android TV across Google Play, Amazon, and FOSS builds.
-- [ ] Batch operations (copy/move/upload, sync, archive, duplicate scan, encryption, backup) skip files that vanish mid-operation, complete processing of all remaining valid files, clean up any partial output for skipped items, and report a clear localized summary of skipped items.
-- [ ] Single-file actions on a vanished file display a clear localized error message without crashing across Standalone, Tabbed, and Twin Window modes.
-- [ ] Silent background workflows (indexing, thumbnailing, cover-art extraction, badge scanning) skip vanished files without crashing or surfacing intrusive error dialogs.
-- [ ] Any error or summary dialog shown on Android TV passes visual verification for Focused (yellow highlight + dark text/icons), Selected/Checked (unfocused), and Unfocused (frosted glass + bright white text/icons) readability, including Colorblind Palette support.
-- [ ] Automated unit tests cover vanishing-file (`ENOENT`) scenarios for batch skip-and-continue, single-file error reporting, and clean cancellation propagation.
+- [ ] Mobile users can select **Default**, **Glassmorphism**, or **Material Design** from the Appearance screen and see the UI update immediately across all screens.
+- [ ] **Default** preserves the current UFM appearance and all existing color palettes, theme modes, and Material You behavior unchanged.
+- [ ] **Glassmorphism** renders frosted translucent surfaces, backdrop blur (with clean fallback where unsupported), luminous borders, and layered depth across screens, dialogs, and browser modes.
+- [ ] **Material Design** renders clean, opaque Material 3 surfaces with tonal elevation and no glass or blur effects across screens, dialogs, and browser modes.
+- [ ] Selecting Glassmorphism or Material Design overrides color palette/mode and clearly indicates this in the Appearance screen; switching back to Default restores the user's prior color palette and mode.
+- [ ] The UI style selector is available and functional during mobile Onboarding.
+- [ ] The selected UI style persists across app restarts and is preserved through Settings Backup & Restore and Theme Pack export/import (with backward compatibility for older files).
+- [ ] Standalone, Tabbed, and Twin Window browser modes all reflect the active UI style on mobile across Google, Amazon, and FOSS flavours.
+- [ ] Android TV appearance, layouts, and D-pad focus behavior remain completely unaffected.
+- [ ] Scrolling performance and text/icon readability remain smooth and legible in all three styles.

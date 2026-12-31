@@ -155,8 +155,8 @@
                     android:textColor="@color/mobile_text_primary"
                     android:textSize="24sp"
                     android:fontFamily="sans-serif-bold"
-                    app:backgroundTint="@color/mobile_glass_card"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:backgroundTint="?attr/ufmCardSurface"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1dp"
                     app:cornerRadius="36dp" />
 
@@ -170,8 +170,8 @@
                     android:textColor="@color/mobile_text_primary"
                     android:textSize="24sp"
                     android:fontFamily="sans-serif-bold"
-                    app:backgroundTint="@color/mobile_glass_card"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:backgroundTint="?attr/ufmCardSurface"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1dp"
                     app:cornerRadius="36dp" />
 
@@ -185,8 +185,8 @@
                     android:textColor="@color/mobile_text_primary"
                     android:textSize="24sp"
                     android:fontFamily="sans-serif-bold"
-                    app:backgroundTint="@color/mobile_glass_card"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:backgroundTint="?attr/ufmCardSurface"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1dp"
                     app:cornerRadius="36dp" />
             </TableRow>
@@ -203,8 +203,8 @@
                     android:textColor="@color/mobile_text_primary"
                     android:textSize="24sp"
                     android:fontFamily="sans-serif-bold"
-                    app:backgroundTint="@color/mobile_glass_card"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:backgroundTint="?attr/ufmCardSurface"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1dp"
                     app:cornerRadius="36dp" />
 
@@ -218,8 +218,8 @@
                     android:textColor="@color/mobile_text_primary"
                     android:textSize="24sp"
                     android:fontFamily="sans-serif-bold"
-                    app:backgroundTint="@color/mobile_glass_card"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:backgroundTint="?attr/ufmCardSurface"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1dp"
                     app:cornerRadius="36dp" />
 
@@ -233,8 +233,8 @@
                     android:textColor="@color/mobile_text_primary"
                     android:textSize="24sp"
                     android:fontFamily="sans-serif-bold"
-                    app:backgroundTint="@color/mobile_glass_card"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:backgroundTint="?attr/ufmCardSurface"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1dp"
                     app:cornerRadius="36dp" />
             </TableRow>
@@ -251,8 +251,8 @@
                     android:textColor="@color/mobile_text_primary"
                     android:textSize="24sp"
                     android:fontFamily="sans-serif-bold"
-                    app:backgroundTint="@color/mobile_glass_card"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:backgroundTint="?attr/ufmCardSurface"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1dp"
                     app:cornerRadius="36dp" />
 
@@ -266,8 +266,8 @@
                     android:textColor="@color/mobile_text_primary"
                     android:textSize="24sp"
                     android:fontFamily="sans-serif-bold"
-                    app:backgroundTint="@color/mobile_glass_card"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:backgroundTint="?attr/ufmCardSurface"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1dp"
                     app:cornerRadius="36dp" />
 
@@ -281,8 +281,8 @@
                     android:textColor="@color/mobile_text_primary"
                     android:textSize="24sp"
                     android:fontFamily="sans-serif-bold"
-                    app:backgroundTint="@color/mobile_glass_card"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:backgroundTint="?attr/ufmCardSurface"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1dp"
                     app:cornerRadius="36dp" />
             </TableRow>
@@ -304,8 +304,8 @@
                     android:textColor="@color/mobile_text_primary"
                     android:textSize="24sp"
                     android:fontFamily="sans-serif-bold"
-                    app:backgroundTint="@color/mobile_glass_card"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:backgroundTint="?attr/ufmCardSurface"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1dp"
                     app:cornerRadius="36dp" />
 
@@ -320,8 +320,8 @@
                     app:iconTint="@color/mobile_text_primary"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
-                    app:backgroundTint="@color/mobile_glass_card"
-                    app:strokeColor="@color/mobile_glass_stroke"
+                    app:backgroundTint="?attr/ufmCardSurface"
+                    app:strokeColor="?attr/ufmSurfaceStroke"
                     app:strokeWidth="1dp"
                     app:cornerRadius="36dp" />
             </TableRow>
@@ -504,11 +504,11 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/mobile_glass_card"
+            app:cardBackgroundColor="?attr/ufmCardSurface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/mobile_glass_stroke"
+            app:strokeColor="?attr/ufmSurfaceStroke"
             android:layout_marginBottom="16dp">
 
             <TextView

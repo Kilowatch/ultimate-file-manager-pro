@@ -2273,6 +2273,36 @@ Materi Anda
 Gunakan warna wallpaper Anda untuk tampilan yang dipersonalisasi
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+Gaya UI
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+Tampilan UFM klasik dengan palet warna &amp; mode pilihan Anda
+</string>
+    <string name="ui_style_glassmorphism">
+Kacamorfisme
+</string>
+    <string name="ui_style_glassmorphism_desc">
+Permukaan tembus cahaya buram, batas bercahaya &amp; kedalaman berlapis
+</string>
+    <string name="ui_style_material_design">
+Desain Bahan
+</string>
+    <string name="ui_style_material_design_desc">
+Bersihkan permukaan Material 3 buram dengan ketinggian nada
+</string>
+    <string name="ui_style_override_notice">
+Palet warna dan mode tema dikelola oleh preset Gaya UI yang aktif. Beralih kembali ke Default untuk menyesuaikannya.
+</string>
+    <string name="ui_style_theme_pack_summary">
+Termasuk Gaya UI: %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s Gaya UI: %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 Pengaturan
@@ -24054,6 +24084,20 @@ Konfirmasi penghapusan
 </string>
     <string name="cd_review_deletions">
 Tinjau item yang ditandai
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+Selesai (%1$d berhasil, %2$d dilewati — file tidak ditemukan)
+</string>
+    <string name="batch_all_files_missing">
+Operasi dilewati — file yang dipilih tidak ada lagi
+</string>
+    <string name="archive_completed_skipped_missing">
+Arsip dibuat (%1$d file dilewati — tidak ada lagi)
+</string>
+    <string name="sync_completed_skipped_missing">
+Sinkronisasi selesai (%1$d disinkronkan, %2$d dilewati — file tidak ditemukan)
 </string>
 </resources>
 

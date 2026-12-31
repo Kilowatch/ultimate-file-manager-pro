@@ -2269,6 +2269,36 @@ Materiale Tu
 Usa i colori del tuo sfondo per un look personalizzato
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+Stile dell\'interfaccia utente
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+Look UFM classico con la tavolozza dei colori e la modalità scelte
+</string>
+    <string name="ui_style_glassmorphism">
+Glassmorfismo
+</string>
+    <string name="ui_style_glassmorphism_desc">
+Superfici traslucide satinate, bordi luminosi e profondità stratificata
+</string>
+    <string name="ui_style_material_design">
+Progettazione dei materiali
+</string>
+    <string name="ui_style_material_design_desc">
+Pulisci le superfici opache di Material 3 con elevazione tonale
+</string>
+    <string name="ui_style_override_notice">
+La tavolozza dei colori e la modalità tema sono gestite dalla preimpostazione dello stile dell\'interfaccia utente attiva. Torna a Predefinito per personalizzarli.
+</string>
+    <string name="ui_style_theme_pack_summary">
+Include lo stile dell\'interfaccia utente: %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s Stile interfaccia utente: %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 Impostazioni
@@ -24004,6 +24034,20 @@ Conferma l\'eliminazione
 </string>
     <string name="cd_review_deletions">
 Rivedi gli elementi contrassegnati
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+Completato (%1$d riuscito, %2$d saltato: file non trovato)
+</string>
+    <string name="batch_all_files_missing">
+Operazione saltata: i file selezionati non esistono più
+</string>
+    <string name="archive_completed_skipped_missing">
+Archivio creato (%1$d file saltati — non esistevano più)
+</string>
+    <string name="sync_completed_skipped_missing">
+Sincronizzazione completata (%1$d sincronizzata, %2$d saltata: file non trovato)
 </string>
 </resources>
 

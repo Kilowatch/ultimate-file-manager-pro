@@ -20,7 +20,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:paddingHorizontal="16dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -90,10 +90,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -145,7 +145,7 @@
                                 app:iconGravity="textStart"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
                                 android:paddingStart="4dp"
@@ -170,7 +170,7 @@
                                 app:iconGravity="textStart"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
                                 android:paddingStart="4dp"
@@ -195,7 +195,7 @@
                                 app:iconGravity="textStart"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
                                 android:paddingStart="4dp"
@@ -228,7 +228,7 @@
                                 app:iconGravity="textStart"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
                                 android:paddingStart="4dp"
@@ -253,7 +253,7 @@
                                 app:iconGravity="textStart"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
                                 android:paddingStart="4dp"
@@ -278,7 +278,7 @@
                                 app:iconGravity="textStart"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
                                 android:paddingStart="4dp"
@@ -293,10 +293,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -351,7 +351,7 @@
                         app:iconTint="?attr/colorPrimary"
                         app:iconGravity="textStart"
                         app:cornerRadius="12dp"
-                        app:strokeColor="@color/mobile_glass_stroke" />
+                        app:strokeColor="?attr/ufmSurfaceStroke" />
 
                     <TextView
                         android:id="@+id/txtDlnaSelectedDevice"
@@ -375,7 +375,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/network_field_connection_type"
-                            android:textColor="@color/mobile_card_text_secondary"
+                            android:textColor="?attr/ufmCardTextSecondary"
                             android:textSize="12sp"
                             android:layout_marginBottom="6dp" />
 
@@ -402,7 +402,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
                                 android:paddingStart="4dp"
@@ -425,7 +425,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp"
                                 android:paddingStart="4dp"
@@ -577,10 +577,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -690,7 +690,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/network_header_ssh_auth"
-                            android:textColor="@color/mobile_card_text_secondary"
+                            android:textColor="?attr/ufmCardTextSecondary"
                             android:textSize="12sp"
                             android:fontFamily="sans-serif-black"
                             android:layout_marginBottom="8dp" />
@@ -746,7 +746,7 @@
                                 android:layout_weight="1"
                                 android:layout_marginEnd="12dp"
                                 android:text="@string/network_label_use_keychain"
-                                android:textColor="@color/mobile_card_text_primary"
+                                android:textColor="?attr/ufmCardTextPrimary"
                                 android:textSize="14sp" />
 
                             <com.google.android.material.materialswitch.MaterialSwitch
@@ -764,10 +764,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="14dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -817,7 +817,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
 
@@ -836,7 +836,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
 
@@ -855,7 +855,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
 
@@ -874,7 +874,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
 
@@ -893,7 +893,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
                         </LinearLayout>
@@ -940,7 +940,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
 
@@ -959,7 +959,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
 
@@ -978,7 +978,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
                         </LinearLayout>
@@ -1028,7 +1028,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
 
@@ -1049,7 +1049,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
 
@@ -1070,7 +1070,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
                         </LinearLayout>
@@ -1162,7 +1162,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
 
@@ -1180,7 +1180,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
 
@@ -1197,7 +1197,7 @@
                                 android:textColor="@color/selector_protocol_text"
                                 android:gravity="center"
                                 app:cornerRadius="12dp"
-                                app:strokeColor="@color/mobile_glass_stroke"
+                                app:strokeColor="?attr/ufmSurfaceStroke"
                                 android:insetTop="0dp"
                                 android:insetBottom="0dp" />
                         </LinearLayout>
@@ -1235,7 +1235,7 @@
                             android:textColor="@color/selector_protocol_text"
                             android:gravity="center"
                             app:cornerRadius="12dp"
-                            app:strokeColor="@color/mobile_glass_stroke"
+                            app:strokeColor="?attr/ufmSurfaceStroke"
                             android:insetTop="0dp"
                             android:insetBottom="0dp" />
 
@@ -1252,7 +1252,7 @@
                             android:textColor="@color/selector_protocol_text"
                             android:gravity="center"
                             app:cornerRadius="12dp"
-                            app:strokeColor="@color/mobile_glass_stroke"
+                            app:strokeColor="?attr/ufmSurfaceStroke"
                             android:insetTop="0dp"
                             android:insetBottom="0dp" />
                     </LinearLayout>
@@ -1264,10 +1264,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="@color/mobile_glass_card"
+                app:cardBackgroundColor="?attr/ufmCardSurface"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -1380,7 +1380,7 @@
                 android:textSize="15sp"
                 android:fontFamily="sans-serif-bold"
                 app:cornerRadius="12dp"
-                app:strokeColor="@color/mobile_glass_stroke"
+                app:strokeColor="?attr/ufmSurfaceStroke"
                 android:insetTop="0dp"
                 android:insetBottom="0dp" />
 

@@ -2273,6 +2273,36 @@ Mocha Dusk
 Використовуйте кольори ваших шпалер для персоналізованого вигляду
 </string>
 
+    <!-- UI Style Theme Switcher (Mobile) -->
+    <string name="ui_style_section_title">
+Стиль інтерфейсу користувача
+</string>
+    <string name="ui_style_default">Default</string>
+    <string name="ui_style_default_desc">
+Класичний вигляд UFM із вибраною палітрою кольорів і режимом
+</string>
+    <string name="ui_style_glassmorphism">
+Скломорфізм
+</string>
+    <string name="ui_style_glassmorphism_desc">
+Матові напівпрозорі поверхні, сяючі рамки та глибина шарів
+</string>
+    <string name="ui_style_material_design">
+Матеріальний дизайн
+</string>
+    <string name="ui_style_material_design_desc">
+Очистіть непрозорі поверхні Material 3 з тональним підвищенням
+</string>
+    <string name="ui_style_override_notice">
+Палітрою кольорів і режимом теми керує активний стиль інтерфейсу. Щоб налаштувати їх, поверніться до стандартних.
+</string>
+    <string name="ui_style_theme_pack_summary">
+Включає стиль інтерфейсу користувача: %1$s
+</string>
+    <string name="cd_ui_style_option">
+%1$s Стиль інтерфейсу користувача: %2$s
+</string>
+
     <!-- Font Size / Settings Tile -->
     <string name="font_size_title">
 Налаштування
@@ -24054,6 +24084,20 @@ Backspace
 </string>
     <string name="cd_review_deletions">
 Перегляньте позначені елементи
+</string>
+
+    <!-- Missing-file / ENOENT batch summaries -->
+    <string name="batch_completed_skipped_missing">
+Завершено (%1$d виконано успішно, %2$d пропущено — файл не знайдено)
+</string>
+    <string name="batch_all_files_missing">
+Операцію пропущено — вибрані файли більше не існують
+</string>
+    <string name="archive_completed_skipped_missing">
+Архів створено (%1$d файл(и) пропущено — більше не існує)
+</string>
+    <string name="sync_completed_skipped_missing">
+Синхронізацію завершено (%1$d синхронізовано, %2$d пропущено — файл не знайдено)
 </string>
 </resources>
 

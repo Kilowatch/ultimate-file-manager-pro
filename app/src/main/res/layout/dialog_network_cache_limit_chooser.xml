@@ -55,11 +55,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="18dp"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="16dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke">
+        app:strokeColor="?attr/ufmSurfaceStroke">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -106,7 +106,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nt_limit_500mb"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-bold" />
 
@@ -132,7 +132,7 @@
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
                 android:layout_marginEnd="14dp"
-                android:background="@color/mobile_glass_stroke" />
+                android:background="?attr/ufmSurfaceStroke" />
 
             <!-- Option 1 GB -->
             <LinearLayout
@@ -174,7 +174,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nt_limit_1gb"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-bold" />
 
@@ -200,7 +200,7 @@
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
                 android:layout_marginEnd="14dp"
-                android:background="@color/mobile_glass_stroke" />
+                android:background="?attr/ufmSurfaceStroke" />
 
             <!-- Option 2 GB -->
             <LinearLayout
@@ -242,7 +242,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nt_limit_2gb"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-bold" />
 
@@ -268,7 +268,7 @@
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
                 android:layout_marginEnd="14dp"
-                android:background="@color/mobile_glass_stroke" />
+                android:background="?attr/ufmSurfaceStroke" />
 
             <!-- Option 5 GB -->
             <LinearLayout
@@ -310,7 +310,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nt_limit_5gb"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-bold" />
 
@@ -336,7 +336,7 @@
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
                 android:layout_marginEnd="14dp"
-                android:background="@color/mobile_glass_stroke" />
+                android:background="?attr/ufmSurfaceStroke" />
 
             <!-- Option Custom... -->
             <LinearLayout
@@ -378,7 +378,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nt_limit_custom"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="15sp"
                         android:fontFamily="sans-serif-bold" />
 

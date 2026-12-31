@@ -18,7 +18,7 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/margin_md"
         android:paddingVertical="14dp"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -119,12 +119,12 @@
             android:layout_marginBottom="14dp"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="@color/mobile_glass_card"
+            app:cardBackgroundColor="?attr/ufmCardSurface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/mobile_glass_stroke"
-            app:rippleColor="@color/mobile_glass_ripple">
+            app:strokeColor="?attr/ufmSurfaceStroke"
+            app:rippleColor="?attr/ufmSurfaceRipple">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -158,7 +158,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/terms_amp_conditions"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="16sp"
                         android:fontFamily="sans-serif-bold" />
 
@@ -176,7 +176,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_arrow_forward"
-                    app:tint="@color/mobile_card_text_secondary"
+                    app:tint="?attr/ufmCardTextSecondary"
                     android:contentDescription="@null" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -188,12 +188,12 @@
             android:layout_height="wrap_content"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="@color/mobile_glass_card"
+            app:cardBackgroundColor="?attr/ufmCardSurface"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/mobile_glass_stroke"
-            app:rippleColor="@color/mobile_glass_ripple">
+            app:strokeColor="?attr/ufmSurfaceStroke"
+            app:rippleColor="?attr/ufmSurfaceRipple">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -227,7 +227,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/privacy_policy"
-                        android:textColor="@color/mobile_card_text_primary"
+                        android:textColor="?attr/ufmCardTextPrimary"
                         android:textSize="16sp"
                         android:fontFamily="sans-serif-bold" />
 
@@ -245,7 +245,7 @@
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:src="@drawable/ic_arrow_forward"
-                    app:tint="@color/mobile_card_text_secondary"
+                    app:tint="?attr/ufmCardTextSecondary"
                     android:contentDescription="@null" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -261,7 +261,7 @@
         android:gravity="center_vertical"
         android:paddingHorizontal="@dimen/margin_md"
         android:paddingVertical="@dimen/margin_md"
-        android:background="@color/mobile_glass_header"
+        android:background="?attr/ufmHeaderSurface"
         app:layout_constraintBottom_toBottomOf="parent">
 
         <TextView

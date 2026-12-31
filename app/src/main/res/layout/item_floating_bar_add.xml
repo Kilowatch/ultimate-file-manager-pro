@@ -38,7 +38,7 @@
         android:maxWidth="78dp"
         android:layout_marginTop="4dp"
         android:text="@string/floating_bar_add"
-        android:textColor="@color/mobile_card_text_primary"
+        android:textColor="?attr/ufmCardTextPrimary"
         android:textSize="11sp"
         android:fontFamily="sans-serif-medium"
         android:gravity="center"

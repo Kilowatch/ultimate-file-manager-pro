@@ -14,7 +14,7 @@
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="12dp"
         android:layout_marginBottom="12dp"
-        android:background="@color/mobile_glass_stroke"
+        android:background="?attr/ufmSurfaceStroke"
         android:clipToOutline="true" />
 
     <!-- 56dp Frosted Compress Badge -->

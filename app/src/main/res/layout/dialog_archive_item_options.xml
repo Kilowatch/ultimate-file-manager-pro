@@ -18,7 +18,7 @@
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="16dp"
-        android:background="@color/mobile_glass_stroke"
+        android:background="?attr/ufmSurfaceStroke"
         android:clipToOutline="true" />
 
     <TextView
@@ -42,12 +42,12 @@
         android:layout_marginBottom="8dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
-        app:rippleColor="@color/mobile_glass_ripple">
+        app:strokeColor="?attr/ufmSurfaceStroke"
+        app:rippleColor="?attr/ufmSurfaceRipple">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -89,12 +89,12 @@
         android:layout_marginBottom="8dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
-        app:rippleColor="@color/mobile_glass_ripple">
+        app:strokeColor="?attr/ufmSurfaceStroke"
+        app:rippleColor="?attr/ufmSurfaceRipple">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -135,12 +135,12 @@
         android:layout_height="wrap_content"
         android:clickable="true"
         android:focusable="true"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
-        app:rippleColor="@color/mobile_glass_ripple">
+        app:strokeColor="?attr/ufmSurfaceStroke"
+        app:rippleColor="?attr/ufmSurfaceRipple">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -182,12 +182,12 @@
         android:clickable="true"
         android:focusable="true"
         android:visibility="gone"
-        app:cardBackgroundColor="@color/mobile_glass_card"
+        app:cardBackgroundColor="?attr/ufmCardSurface"
         app:cardCornerRadius="14dp"
         app:cardElevation="0dp"
         app:strokeWidth="1dp"
-        app:strokeColor="@color/mobile_glass_stroke"
-        app:rippleColor="@color/mobile_glass_ripple">
+        app:strokeColor="?attr/ufmSurfaceStroke"
+        app:rippleColor="?attr/ufmSurfaceRipple">
 
         <LinearLayout
             android:layout_width="match_parent"
