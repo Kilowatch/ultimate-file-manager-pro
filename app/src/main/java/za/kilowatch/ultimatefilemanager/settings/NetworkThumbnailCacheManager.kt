@@ -884,18 +884,18 @@ class NetworkThumbnailCacheManager(private val context: Context) {
                     decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
                 }
             } catch (t: Throwable) {
-                GoRoLog.e("UFM_CACHE", "System ImageDecoder failed for AVIF thumbnail, falling back to HeifCoder", t)
+                GoRoLog.e("UFM_CACHE", "System ImageDecoder failed for AVIF thumbnail, falling back to Coder", t)
             }
         }
 
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
         return try {
-            com.radzivon.bartoshyk.avif.coder.HeifCoder().decodeSampled(
+            com.radzivon.bartoshyk.avif.coder.Coder().decodeSampled(
                 bytes, THUMB_MAX_PX, THUMB_MAX_PX,
                 com.radzivon.bartoshyk.avif.coder.PreferredColorConfig.RGBA_8888
             )
         } catch (e: Throwable) {
-            GoRoLog.e("UFM_CACHE", "Failed to decode AVIF bitmap with HeifCoder", e)
+            GoRoLog.e("UFM_CACHE", "Failed to decode AVIF bitmap with Coder", e)
             null
         }
     }

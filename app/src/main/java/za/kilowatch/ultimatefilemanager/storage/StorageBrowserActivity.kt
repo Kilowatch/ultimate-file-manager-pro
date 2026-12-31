@@ -1633,18 +1633,18 @@ class StorageBrowserActivity : AppCompatActivity() {
     private var lastDevicePingMs = 0L
     private val DEVICE_PING_INTERVAL_MS = 30_000L
 
-    override fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent?.getBooleanExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT, false) == true) {
+        if (intent.getBooleanExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT, false)) {
             intent.removeExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_STORAGE_UNAVAILABLE_REDIRECT)
             showPremiumSnackbar(getString(R.string.storage_unavailable_redirect))
         }
-        if (intent?.getBooleanExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_TV_UNREACHABLE_REDIRECT, false) == true) {
+        if (intent.getBooleanExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_TV_UNREACHABLE_REDIRECT, false)) {
             intent.removeExtra(za.kilowatch.ultimatefilemanager.storage.LastLocationManager.EXTRA_TV_UNREACHABLE_REDIRECT)
             showPremiumSnackbar(getString(R.string.tv_unreachable_fallback_toast))
         }
-        if (intent?.getBooleanExtra(EXTRA_SHOW_MANAGE_TILES, false) == true) {
+        if (intent.getBooleanExtra(EXTRA_SHOW_MANAGE_TILES, false)) {
             intent.removeExtra(EXTRA_SHOW_MANAGE_TILES)
             showManageHiddenTilesSheet()
         }

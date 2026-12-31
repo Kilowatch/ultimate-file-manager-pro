@@ -1,14 +1,17 @@
 /*
  * Thread-safe patch for org.apache.ftpserver.listener.nio.FtpResponseEncoder.
  *
- * ROOT CAUSE (original — thread-safety):
- *   The original class in ftpserver-core:1.2.0 uses a shared
+ * ROOT CAUSE (original — thread-safety; fixed upstream in ftpserver-core:1.2.1 / FTPSERVER-499):
+ *   The original class in ftpserver-core:1.2.0 used a shared
  *       private static final CharsetEncoder ENCODER = ...
  *   CharsetEncoder is NOT thread-safe (it maintains internal encode/flush state).
  *   When two FTP clients connect concurrently and both issue commands (e.g. TYPE A),
- *   two MINA I/O threads race to call buf.putString(value, ENCODER) simultaneously,
+ *   two MINA I/O threads raced to call buf.putString(value, ENCODER) simultaneously,
  *   permanently corrupting the encoder's state and throwing:
  *       java.nio.charset.CoderMalfunctionError
+ *   NOTE: ftpserver-core:1.2.1 fixed FTPSERVER-499 thread safety upstream, however
+ *   this local shadow MUST remain in place for Android ICU lone-surrogate safety
+ *   (.onMalformedInput(CodingErrorAction.REPLACE).onUnmappableCharacter(CodingErrorAction.REPLACE)).
  *
  * ROOT CAUSE (secondary — Android ICU malformed input):
  *   Android's ICU-backed UTF-8 CharsetEncoder throws:

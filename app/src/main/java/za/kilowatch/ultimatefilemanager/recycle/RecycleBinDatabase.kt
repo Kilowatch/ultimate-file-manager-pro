@@ -20,7 +20,7 @@ abstract class RecycleBinDatabase : RoomDatabase() {
                     RecycleBinDatabase::class.java,
                     DATABASE_NAME
                 )
-                    .fallbackToDestructiveMigration()
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                 INSTANCE = instance
                 instance

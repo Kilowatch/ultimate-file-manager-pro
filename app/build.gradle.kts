@@ -53,7 +53,7 @@ plugins {
     alias(libs.plugins.google.gms.google.services)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
-    id("app.cash.licensee")
+    alias(libs.plugins.licensee)
 }
 
 val localProperties = Properties()
@@ -121,6 +121,7 @@ val effectiveAppVersionName = if (simulateOldVersion) {
 android {
     namespace = "za.kilowatch.ultimatefilemanager"
     compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "za.kilowatch.ultimatefilemanager"
@@ -324,12 +325,12 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    kotlinOptions {
-        jvmTarget = "11"
-    }
     buildFeatures {
         viewBinding = true
         buildConfig = true
+    }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
     packaging {
         resources {
@@ -337,14 +338,19 @@ android {
                 "META-INF/DEPENDENCIES",
                 "META-INF/LICENSE",
                 "META-INF/LICENSE.txt",
+                "META-INF/LICENSE.md",
                 "META-INF/NOTICE",
                 "META-INF/NOTICE.txt",
+                "META-INF/NOTICE.md",
                 "META-INF/*.SF",
                 "META-INF/*.DSA",
                 "META-INF/*.RSA",
                 // Ktor / Netty conflict resolution
                 "META-INF/io.netty.versions.properties",
-                "META-INF/INDEX.LIST"
+                "META-INF/INDEX.LIST",
+                "META-INF/license/**",
+                "META-INF/native-image/**",
+                "META-INF/native/**"
             )
         }
         jniLibs {
@@ -354,10 +360,6 @@ android {
         }
     }
 
-    configurations.all {
-        // Removed resolutionStrategy override
-    }
-
     sourceSets {
         getByName("google") {
             java.srcDirs("src/google/java", "src/nonfoss/java")
@@ -365,6 +367,12 @@ android {
         getByName("amazon") {
             java.srcDirs("src/amazon/java", "src/nonfoss/java")
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
     }
 }
 
@@ -406,49 +414,34 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.viewpager2)
     // Ktor embedded HTTP server for FileServer (replaces NanoHTTPD in FileServer.kt)
-    // SEC: upgraded 3.4.2 -> 3.5.0; Netty pinned to 4.1.136.Final below (CVE-2026-50010, CVE-2026-55831)
-    implementation("io.ktor:ktor-server-core:3.5.0")
-    implementation("io.ktor:ktor-server-netty:3.5.0")
-    implementation("io.ktor:ktor-server-content-negotiation:3.5.0")
-    implementation("io.ktor:ktor-server-status-pages:3.5.0")
-    // -- Netty Security Pins (transitive via Ktor) ----------------------------------
-    // Ktor 3.5.0 released 2026-05-14, before Netty 4.1.135.Final (2026-06-02).
-    // Pin to 4.1.136.Final (2026-07-09) to fix:
-    //   CVE-2026-50010  - High - hostname verification bypass (netty-handler)
-    //   CVE-2026-55831  - High - SPDY heap overflow (netty-codec-http)
-    //   CVE-2026-55833  - Med  - zip bomb (netty-codec-http)
-    //   CVE-2026-56745  - Med  - memory exhaustion (netty-codec-http)
-    //   ~16 other CVEs fixed up to 4.1.136.Final
-    implementation("io.netty:netty-codec-http:4.1.136.Final")
-    implementation("io.netty:netty-handler:4.1.136.Final")
-    implementation("io.netty:netty-codec:4.1.136.Final")
-    implementation("io.netty:netty-transport:4.1.136.Final")
-    implementation("io.netty:netty-common:4.1.136.Final")
-    implementation("io.netty:netty-buffer:4.1.136.Final")
-    // -------------------------------------------------------------------------------
+    // SEC: upgraded 3.5.0 -> 3.6.3 (fixes KTOR-10091, KTOR-10240) which natively uses Netty 4.2.22.Final
+    implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.netty)
+    implementation(libs.ktor.server.content.negotiation)
+    implementation(libs.ktor.server.status.pages)
     // NanoHTTPD retained for PairingServer (HTTPS/TLS TV pairing — uses makeSecure())
-    implementation("org.nanohttpd:nanohttpd:2.3.1")
+    implementation(libs.nanohttpd)
     // Google Play Billing (Tip Jar — Google variants)
-    "googleImplementation"("com.android.billingclient:billing-ktx:8.3.0")
-    // Amazon Appstore SDK 3.0.8 (Tip Jar — Amazon variants)
-    "amazonImplementation"("com.amazon.device:amazon-appstore-sdk:3.0.8")
-    implementation("commons-net:commons-net:3.11.1")
-    implementation("org.apache.sshd:sshd-core:2.17.1")
-    implementation("org.apache.sshd:sshd-sftp:2.17.1")
-    implementation("org.apache.sshd:sshd-scp:2.17.1")
-    implementation("org.apache.ftpserver:ftpserver-core:1.2.0")
+    "googleImplementation"(libs.billing.ktx)
+    // Amazon Appstore SDK 3.0.9 (Tip Jar — Amazon variants)
+    "amazonImplementation"(libs.amazon.appstore.sdk)
+    implementation(libs.commons.net)
+    implementation(libs.sshd.core)
+    implementation(libs.sshd.sftp)
+    implementation(libs.sshd.scp)
+    implementation(libs.ftpserver.core)
 
-    // Apache POI 3.17 — legacy MS Office support (DOC/XLS/PPT, compatible with minSdk 24)
-    // Modern OOXML formats (DOCX/XLSX/PPTX) are parsed via direct ZIP+XML (no POI OOXML needed)
-    implementation("org.apache.poi:poi:3.17")
-    implementation("org.apache.poi:poi-scratchpad:3.17")
+    // Apache POI 3.17 — intentionally held for legacy binary MS Office (DOC/XLS/PPT)
+    // POI 5.x/6.x pull in java.awt.* (missing on Android) & log4j-api; modern OOXML uses direct ZIP+XML
+    implementation(libs.poi)
+    implementation(libs.poi.scratchpad)
 
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
 
-    implementation("androidx.work:work-runtime-ktx:2.10.1")
-    implementation("androidx.security:security-crypto:1.1.0")
-    implementation("androidx.biometric:biometric:1.1.0")  // latest stable (alpha: 1.4.0-alpha06)
-    implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.security.crypto)
+    implementation(libs.androidx.biometric)
+    implementation(libs.androidx.documentfile)
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.heifwriter) // Official AndroidX HEIF/HEIC encoder (API 28+ via MediaCodec/MediaMuxer)
     "googleImplementation"(libs.firebase.analytics)
@@ -463,7 +456,7 @@ dependencies {
     // found). The AAR packages the Android libs into lib/<abi>/ so System.loadLibrary
     // finds them. Built with NDK r29, compatible with 16 KB page sizes.
     // Keep the plain JAR for JVM unit tests (which need the desktop libs).
-    implementation("com.github.luben:zstd-jni:1.5.7-16@aar")
+    implementation("com.github.luben:zstd-jni:${libs.versions.zstd.get()}@aar")
     testImplementation(libs.zstd.jni)
     "googleImplementation"(libs.play.review)
     implementation(libs.libadb) {
@@ -471,27 +464,27 @@ dependencies {
     }
     // Conscrypt provides public TLS 1.3 exportKeyingMaterial() required by libadb-android
     // PairingConnectionCtx on Android 11-16 (avoids blocked hidden com.android.org.conscrypt reflection).
-    implementation("org.conscrypt:conscrypt-android:2.10.0")
+    implementation(libs.conscrypt.android)
 
     // Animated image support (APNG, GIF, animated WebP, SVG)
     implementation(libs.coil.core)
     implementation(libs.coil.gif)
     implementation(libs.coil.svg)
-    implementation("com.squareup:gifencoder:0.10.1")
-    implementation(libs.avif.coder) // AVIF decoding for API 24–30 (API 31+ uses ImageDecoder); avif-coder by awxkee
+    implementation(libs.gifencoder)
+    implementation(libs.avif.coder) // AVIF decoding for API 26–30 (API 31+ uses ImageDecoder); avif-coder by awxkee
     implementation(libs.jxl.coder)  // JPEG XL decoding/encoding (API 21+); jxl-coder by awxkee
     implementation(libs.apng.core)
     // BouncyCastle for certificate generation and SSHD cryptography
-    // SEC: upgraded 1.83 → 1.84 to fix CVE-2026-5588 (HIGH — CompositeVerifier signature bypass in bcpkix)
-    implementation("org.bouncycastle:bcpkix-jdk18on:1.84")
-    implementation("org.bouncycastle:bcprov-jdk18on:1.84")
-    implementation("org.bouncycastle:bcutil-jdk18on:1.84")
+    // SEC: upgraded 1.84 → 1.87 to fix ~50+ CVEs across 1.85–1.87
+    implementation(libs.bouncycastle.bcpkix)
+    implementation(libs.bouncycastle.bcprov)
+    implementation(libs.bouncycastle.bcutil)
     
     // EdDSA for Ed25519 SSH keys
-    implementation("net.i2p.crypto:eddsa:0.3.0")
+    implementation(libs.eddsa)
     
     // SLF4J for logging (using a more modern Android binding)
-    implementation("uk.uuid.slf4j:slf4j-android:2.0.17-0")
+    implementation(libs.slf4j.android)
 
     
     // Room Database
@@ -511,7 +504,7 @@ dependencies {
     // OneDrive is hidden from the Amazon UI entirely — see src/amazon/ source-set overrides.
     "googleImplementation"(libs.msal.android)
     implementation(libs.zxing.core)
-    implementation("com.google.code.gson:gson:2.11.0")
+    implementation(libs.gson)
     implementation(libs.androidx.browser) // Chrome Custom Tabs for Google Drive mobile OAuth
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.exoplayer.hls)
@@ -526,7 +519,7 @@ dependencies {
     implementation(libs.lottie)
     implementation(libs.skydoves.balloon)
     implementation(libs.blurview)
-    implementation("com.tom-roush:pdfbox-android:2.0.27.0") {
+    implementation(libs.pdfbox.android) {
         exclude(group = "org.bouncycastle")
     }
     // Offline OCR (Tesseract 5), Background Removal (ONNX Runtime), and Markdown-to-PDF (CommonMark)
@@ -552,8 +545,8 @@ dependencies {
     implementation(files("libs/rclone.aar"))
 
     testImplementation(libs.junit)
-    testImplementation("org.robolectric:robolectric:4.12.1")
-    testImplementation("androidx.test:core:1.6.1")
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }
@@ -638,11 +631,6 @@ tasks.configureEach {
     if (name.startsWith("process") &&
         (name.contains("Amazon", ignoreCase = true) || name.contains("Foss", ignoreCase = true)) &&
         name.endsWith("GoogleServices")) {
-        enabled = false
-    }
-    // zstd-jni 1.5.7-16 sets minCompileSdk=37 in aar-metadata.properties despite having minSdkVersion=21
-    // and no platform API dependencies. Disabling checkAarMetadata allows building on compileSdk 36.1.
-    if (name.startsWith("check") && name.endsWith("AarMetadata")) {
         enabled = false
     }
 }

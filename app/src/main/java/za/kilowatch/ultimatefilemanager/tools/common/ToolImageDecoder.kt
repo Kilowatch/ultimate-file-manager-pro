@@ -10,7 +10,7 @@ import android.graphics.Matrix
 import android.os.Build
 import androidx.exifinterface.media.ExifInterface
 import com.awxkee.jxlcoder.JxlCoder
-import com.radzivon.bartoshyk.avif.coder.HeifCoder
+import com.radzivon.bartoshyk.avif.coder.Coder
 import com.radzivon.bartoshyk.avif.coder.PreferredColorConfig
 import za.kilowatch.ultimatefilemanager.storage.SafTreeManager
 import za.kilowatch.ultimatefilemanager.util.GoRoLog
@@ -26,7 +26,7 @@ import java.nio.ByteBuffer
  * - Standard formats via BitmapFactory (JPEG, PNG, WebP, BMP, GIF, etc.)
  * - RAW camera formats via [DngDecodeHelper]
  * - JPEG XL (.jxl) via [JxlCoder]
- * - HEIC / HEIF / AVIF via system [ImageDecoder] (when available) with [HeifCoder] fallback
+ * - HEIC / HEIF / AVIF via system [ImageDecoder] (when available) with [Coder] fallback
  * - Full EXIF orientation (90°/180°/270° rotations AND horizontal/vertical mirror flips) via
  *   AndroidX [ExifInterface]
  * - Optional white-background alpha matting for opaque outputs (JPEG, PDF, QR scanning)
@@ -81,7 +81,7 @@ object ToolImageDecoder {
                 }
             }
 
-            // ImageDecoder / HeifCoder / DngDecodeHelper already apply orientation; BitmapFactory does not.
+            // ImageDecoder / Coder / DngDecodeHelper already apply orientation; BitmapFactory does not.
             val needsExifTransform = !isRaw && ext != "jxl" && ext != "avif" && ext != "heic" && ext != "heif"
             val oriented = if (needsExifTransform) {
                 applyExifOrientation(context, pathOrUri, raw)
@@ -140,7 +140,7 @@ object ToolImageDecoder {
             if (ext == "avif" || ext == "heic" || ext == "heif") {
                 val bytes = ToolFileStagingHelper.openInput(context, pathOrUri)?.use { it.readBytes() }
                 if (bytes != null && bytes.isNotEmpty()) {
-                    val sz = runCatching { HeifCoder().getSize(bytes) }.getOrNull()
+                    val sz = runCatching { Coder().getSize(bytes) }.getOrNull()
                     if (sz != null && sz.width > 0 && sz.height > 0) {
                         return Pair(sz.width, sz.height)
                     }
@@ -207,12 +207,12 @@ object ToolImageDecoder {
                     }
                 }
             } catch (_: Throwable) {
-                // Fall through to HeifCoder
+                // Fall through to Coder
             }
         }
 
         return try {
-            val coder = HeifCoder()
+            val coder = Coder()
             val sz = runCatching { coder.getSize(bytes) }.getOrNull()
             if (sz != null && (sz.width > maxDim || sz.height > maxDim)) {
                 val scale = maxOf(sz.width.toFloat() / maxDim, sz.height.toFloat() / maxDim)

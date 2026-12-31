@@ -23,7 +23,7 @@ abstract class LocalThumbnailDatabase : RoomDatabase() {
                     LocalThumbnailDatabase::class.java,
                     DATABASE_NAME
                 )
-                    .fallbackToDestructiveMigration()
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                 INSTANCE = instance
                 instance

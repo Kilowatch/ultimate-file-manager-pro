@@ -27,7 +27,7 @@ abstract class PlaybackHistoryDatabase : RoomDatabase() {
                     PlaybackHistoryDatabase::class.java,
                     DB_NAME
                 )
-                    .fallbackToDestructiveMigration()
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { instance = it }
             }

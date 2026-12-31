@@ -9,7 +9,7 @@ import coil3.decode.DecodeResult
 import coil3.decode.Decoder
 import coil3.fetch.SourceFetchResult
 import coil3.request.Options
-import com.radzivon.bartoshyk.avif.coder.HeifCoder
+import com.radzivon.bartoshyk.avif.coder.Coder
 import com.radzivon.bartoshyk.avif.coder.PreferredColorConfig
 import okio.BufferedSource
 import za.kilowatch.ultimatefilemanager.util.GoRoLog
@@ -19,14 +19,14 @@ import za.kilowatch.ultimatefilemanager.util.GoRoLog
  *
  * Decode strategy by API level:
  * - **API 31+**: [android.graphics.ImageDecoder] — built-in, hardware-accelerated, zero extra native libs.
- * - **API 24–30**: [com.radzivon.bartoshyk.avif.coder.HeifCoder] (avif-coder by awxkee) — covers
+ * - **API 24–30**: [com.radzivon.bartoshyk.avif.coder.Coder] (avif-coder by awxkee) — covers
  *   devices that the old `avif-android` (API 26+) could not handle (API 24–25, e.g. MiBox 4).
  * - **Below API 24**: Not supported — [Factory.create] returns `null` so Coil falls through to
  *   the placeholder/error drawable gracefully.
  *
  * Safe software decoding with [PreferredColorConfig.RGBA_8888] avoids hardware buffer failures
  * on Android TV devices (e.g. MiBox 4), and large images (>2048px) are downsampled with
- * [HeifCoder.decodeSampled] to prevent OOM errors on RAM-constrained hardware.
+ * [Coder.decodeSampled] to prevent OOM errors on RAM-constrained hardware.
  */
 class AvifDecoder(
     private val sourceResult: SourceFetchResult,
@@ -52,13 +52,13 @@ class AvifDecoder(
                 }
                 return DecodeResult(image = bitmap.asImage(), isSampled = false)
             } catch (t: Throwable) {
-                GoRoLog.e("AvifDecoder", "ImageDecoder decode failed on API ${Build.VERSION.SDK_INT}, falling back to HeifCoder", t)
+                GoRoLog.e("AvifDecoder", "ImageDecoder decode failed on API ${Build.VERSION.SDK_INT}, falling back to Coder", t)
             }
         }
 
         // Fallback to avif-coder (awxkee) with RGBA_8888 software configuration (covers API 24+ and API 31+ ImageDecoder failures)
         return try {
-            val coder = HeifCoder()
+            val coder = Coder()
             val preferredConfig = PreferredColorConfig.RGBA_8888
             val size = try { coder.getSize(bytes) } catch (t: Throwable) { null }
 
@@ -73,7 +73,7 @@ class AvifDecoder(
             }
             DecodeResult(image = bmp.asImage(), isSampled = false)
         } catch (t: Throwable) {
-            GoRoLog.e("AvifDecoder", "HeifCoder decode failed on API ${Build.VERSION.SDK_INT}", t)
+            GoRoLog.e("AvifDecoder", "Coder decode failed on API ${Build.VERSION.SDK_INT}", t)
             null
         }
     }

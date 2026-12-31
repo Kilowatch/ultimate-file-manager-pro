@@ -23,7 +23,7 @@ abstract class HiddenFilesDatabase : RoomDatabase() {
                     HiddenFilesDatabase::class.java,
                     DATABASE_NAME
                 )
-                    .fallbackToDestructiveMigration()
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                 INSTANCE = instance
                 instance

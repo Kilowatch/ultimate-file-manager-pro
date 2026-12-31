@@ -304,10 +304,10 @@ class SupporterLoyaltyActivity : AppCompatActivity() {
 
     private fun updateButtonLabels() {
         fun priceFor(sku: String): String {
-            return billingManager.productDetails[sku]
-                ?.oneTimePurchaseOfferDetails
-                ?.formattedPrice
-                ?: ""
+            return billingManager.productDetails[sku]?.let { details ->
+                details.oneTimePurchaseOfferDetailsList?.firstOrNull()?.formattedPrice
+                    ?: details.oneTimePurchaseOfferDetails?.formattedPrice
+            } ?: ""
         }
 
         val ristrettoPrice = priceFor(BillingManager.SKU_RISTRETTO)

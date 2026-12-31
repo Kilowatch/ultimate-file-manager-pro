@@ -262,7 +262,7 @@ class LicensesActivity : AppCompatActivity() {
             // is Apache-2.0 while its `aidl`, `api`, `provider` and `shared` siblings are MIT.
             // Naming only one of them would under-disclose the other.
             if (list.none { it.name.contains("porter", ignoreCase = true) }) {
-                list.add(LibInfo("Porter SDK (com.github.d4rken-org.porter-api)", "0.1.0", "Apache-2.0 / MIT", "https://github.com/d4rken-org/porter-api"))
+                list.add(LibInfo("Porter SDK (com.github.d4rken-org.porter-api)", "0.9.1", "Apache-2.0 / MIT", "https://github.com/d4rken-org/porter-api"))
             }
             if (list.none { it.name.contains("shizuku", ignoreCase = true) || it.name.contains("rikka", ignoreCase = true) }) {
                 list.add(LibInfo("Shizuku API (rikka.shizuku, bundled in the Porter SDK)", "", "MIT", "https://github.com/RikkaApps/Shizuku-API"))
@@ -325,7 +325,7 @@ class LicensesActivity : AppCompatActivity() {
         // not a single licence: `client` is Apache-2.0 while `aidl`, `api`, `provider` and `shared`
         // are MIT. Kept as raw literals rather than string resources because these are proper
         // nouns: a translated library name would be wrong, and the sibling entries here do the same.
-        LibInfo("Porter SDK (com.github.d4rken-org.porter-api)", "0.1.0", "Apache-2.0 / MIT", "https://github.com/d4rken-org/porter-api"),
+        LibInfo("Porter SDK (com.github.d4rken-org.porter-api)", "0.9.1", "Apache-2.0 / MIT", "https://github.com/d4rken-org/porter-api"),
         LibInfo("Shizuku API (rikka.shizuku, bundled in the Porter SDK)", "", "MIT", "https://github.com/RikkaApps/Shizuku-API"),
         LibInfo("libtorrent4j (org.libtorrent4j)", "2.1.0-39", "BSD-3-Clause / MIT", "https://github.com/frostwire/frostwire-jlibtorrent"),
     )

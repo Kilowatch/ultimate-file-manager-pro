@@ -1,31 +1,34 @@
-# Code Review: Suppress Unactionable Android System-Server Death (`DeadSystemException`) Crash Reports
+# Code Review: Full Application Dependency Audit & Modernization
 
 ## Summary
-Audited all created and modified files (`DeadSystemCrashClassifier.kt`, `CrashReportManager.kt`, `CrashReportDialogHelper.kt`, and `DeadSystemCrashClassifierTest.kt`) against Kotlin correctness, coroutine/lifecycle safety, Android API-level compatibility, UFM conventions, security hygiene, and unit test standards. The implementation is minimal, well-isolated, API-safe across SDK 26–37, and strictly preserves genuine crash reporting and clean process termination. One minor consistency improvement was identified and applied immediately.
-
-## Findings
-
-### 🔴 Critical
-None.
-
-### 🟠 Major
-None.
-
-### 🟡 Minor
-- **[CrashReportDialogHelper.kt:61]** `val reportType = fields["type"] ?: "crash"` did not normalize blank strings (`""`) to `"crash"`, unlike `DeadSystemCrashClassifier.isDeadSystemReportFields` (`fields["type"].orEmpty().ifBlank { "crash" }`). — *Applied fix:* Normalized to `fields["type"].orEmpty().ifBlank { "crash" }` for consistent handling of blank `type` fields.
-
-### 🔵 Suggestions
-None.
-
-## Checklist Coverage
-- **Kotlin Correctness:** Clean — zero `!!`, explicit nullable handling, cycle-safe `IdentityHashMap` + depth-32 bounded loop, pure-Kotlin classifier with zero `android.util.Log`.
-- **Coroutines & Flow:** Clean — `CrashReportDialogHelper.maybeShowCrashReportDialog` continues executing file I/O on `Dispatchers.IO` and UI presentation on `Dispatchers.Main`; drain loop is bounded by `seenPaths: HashSet<String>` to prevent infinite loops on undeletable files.
-- **XML Views, Layouts & UFMStandard:** N/A — no layouts, dialogs, strings, or Android TV focus code modified.
-- **Android Lifecycle & Architecture:** Clean — `CrashReportManager.install(app)` delegates directly to `defaultHandler?.uncaughtException(thread, throwable)` for clean process teardown when `system_server` is dead rather than attempting to resume `Looper.loop()`.
-- **Performance:** Clean — zero overhead on normal execution paths; classifier runs only on uncaught exceptions or pending report check at launch.
-- **UFM Conventions, Flavours & R8:** Clean — `app/src/main` covers Mobile & Android TV across Google Play, Amazon, and FOSS; matches only unobfuscated Android framework class names (`android.os.DeadSystemException`, `android.os.DeadSystemRuntimeException`), requiring zero R8 keep rules.
-- **Security Check Gate:** Clean — no hardcoded credentials, no new permissions/network/Intent surfaces, no sensitive user data logged, and file deletion is restricted to app-private `crash_reports/` files.
-- **Tests:** Clean — 17 plain-JUnit-4 tests in `DeadSystemCrashClassifierTest` covering real Android SDK class hierarchies (`DeadSystemException` vs `DeadObjectException` vs `RemoteException`), direct/wrapped/nested/subclass causes, cyclic/deep chains, and pending report fields; red-to-green verification confirmed 7 tests fail when the classifier match is bypassed.
+Reviewed all 46 modified files and 1 new file (`Fix/dependency_upgrade_test_checklist.md`) across Gradle build configuration, Kotlin/Java source code, Room databases, AndroidX/Media3/Billing/AvifCoder/FtpServer call sites, Robolectric tests, and legal/policy resources against `.plans/spec.md`, `.plans/plan.md`, `.plans/clarifications.md`, and the `/securitycheck` checklist.
 
 ## Verdict
-Approve (minor consistency fix applied).
+**PASS** — Zero Critical, Major, or Minor defects found. All 60+ security CVE remediations, backwards-compatibility invariants (`NFR-06`), clarified constraints (`A1`–`A6`), and translation cleanup rules are satisfied.
+
+## Checklist Audit
+
+### Correctness & Backwards Compatibility (`NFR-06`)
+- **Room (`2.6.1 → 2.8.5`):** All 9 `RoomDatabase` builders migrated from deprecated `.fallbackToDestructiveMigration()` to `.fallbackToDestructiveMigration(dropAllTables = true)`. All `@Database(version = ...)`, `@Entity`, `@Fts4`, and `DownloadDatabase.MIGRATION_1_2` remain completely untouched — guaranteeing zero schema-hash or migration breakage for in-place app upgrades.
+- **Play Billing (`8.3.0 → 9.2.1`):** `SupporterLoyaltyActivity.priceFor(sku)` prefers `oneTimePurchaseOfferDetailsList?.firstOrNull()?.formattedPrice` with a safe fallback to `oneTimePurchaseOfferDetails?.formattedPrice`.
+- **AvifCoder (`2.2.1 → 3.0.2`):** All 4 call sites (`AvifDecoder.kt`, `ToolImageDecoder.kt`, `LocalThumbnailCacheManager.kt`, `NetworkThumbnailCacheManager.kt`) migrated cleanly from `HeifCoder` to `com.radzivon.bartoshyk.avif.coder.Coder` (same package, so existing R8 JNI keep rules remain valid).
+- **Activity (`1.13.1`) & Kotlin (`2.5.0`):** `StorageBrowserActivity.onNewIntent(intent: Intent)` updated to non-null signature; `QueueManager.moveItem` converted to block body preserving identical early-return semantics.
+- **FtpServer (`1.2.0 → 1.2.1`):** `StripFtpEncoder` transform and `FtpResponseEncoder.java` shadow retained with updated Javadoc documenting `FTPSERVER-499` vs Android ICU lone-surrogate replacement.
+- **Ktor (`3.5.0 → 3.6.3`) & Netty (`4.2.22.Final`):** All 4 `ktor-server-*` artifacts upgraded to `3.6.3` and the 6 stale `io.netty:*:4.1.136.Final` pins removed to prevent a 4.1/4.2 classpath clash.
+- **Held Dependencies:** `skydoves:balloon` (`1.7.6`) and `org.apache.poi` (`3.17`) intentionally held with explicit comments in `gradle/libs.versions.toml` and `app/build.gradle.kts`.
+
+### Security Check (`/securitycheck`)
+- **CVE Remediations Applied:** BouncyCastle `1.84 → 1.87` (~50+ CVEs), Apache MINA SSHD `2.17.1 → 2.21.0` (10+ CVEs), Ktor `3.5.0 → 3.6.3` (`KTOR-10091`, `KTOR-10240`), MSAL `8.2.3 → 8.7.1` (`CVE-2026-54399`).
+- **No Secrets / Insecure Patterns:** No credentials, tokens, or secrets added. Flavour isolation (`googleImplementation` for Firebase/Billing/MSAL, `amazonImplementation` for Amazon Appstore SDK) preserved cleanly.
+- **R8 Hygiene:** No blanket wildcard keep rules added; `app/proguard-rules.pro` left untouched pending `assembleMobileGoogleRelease` R8 verification (`T022`).
+
+### Localization & Policy Compliance
+- `app/src/main/res/values/strings_policy.xml` updated (`tc_opensource`, `pp_compliance_details`) and both modified keys deleted from all 18 non-English `values-*/strings_policy.xml` files (all 19 XML files verified well-formed).
+- `LicensesActivity.kt`, `WEBSITE/UFMTerms.html`, `WEBSITE/UFMPrivacyPolicy.html`, `URL/UFMTerms.html`, `URL/UFMPrivacyPolicy.html` synchronized.
+- Standalone `Fix/dependency_upgrade_test_checklist.md` created with Section 0 (In-Place Upgrade) + Sections 1–10.
+
+## Findings
+- **Critical:** 0
+- **Major:** 0
+- **Minor:** 0
+- **Suggestions:** 0 (Note: `app/src/main/cpp/libnfs` is an unrelated dirty submodule and must be excluded from git staging in `T026`.)

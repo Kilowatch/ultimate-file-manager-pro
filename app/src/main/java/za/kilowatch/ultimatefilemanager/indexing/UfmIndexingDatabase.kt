@@ -62,7 +62,7 @@ abstract class UfmIndexingDatabase : RoomDatabase() {
                     UfmIndexingDatabase::class.java,
                     DATABASE_NAME
                 )
-                    .fallbackToDestructiveMigration()  // For development; adjust for production
+                    .fallbackToDestructiveMigration(dropAllTables = true)  // For development; adjust for production
                     .build()
                 INSTANCE = instance
                 instance

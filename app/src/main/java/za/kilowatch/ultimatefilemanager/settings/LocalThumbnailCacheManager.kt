@@ -424,7 +424,7 @@ class LocalThumbnailCacheManager(private val context: Context) {
                                     decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
                                 }
                             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                                finalBitmap = com.radzivon.bartoshyk.avif.coder.HeifCoder().decodeSampled(
+                                finalBitmap = com.radzivon.bartoshyk.avif.coder.Coder().decodeSampled(
                                     bytes, THUMB_MAX_PX, THUMB_MAX_PX,
                                     com.radzivon.bartoshyk.avif.coder.PreferredColorConfig.RGBA_8888
                                 )

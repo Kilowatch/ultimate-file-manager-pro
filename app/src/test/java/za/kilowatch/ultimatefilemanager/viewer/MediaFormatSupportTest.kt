@@ -11,10 +11,8 @@ import za.kilowatch.ultimatefilemanager.util.MimeTypeHelper
 
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE)
 class MediaFormatSupportTest {
 
     private val newVideoExtensions = listOf(

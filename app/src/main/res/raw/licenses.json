@@ -2,7 +2,7 @@
     {
         "groupId": "androidx.activity",
         "artifactId": "activity",
-        "version": "1.9.0",
+        "version": "1.13.1",
         "name": "Activity",
         "spdxLicenses": [
             {
@@ -18,7 +18,7 @@
     {
         "groupId": "androidx.activity",
         "artifactId": "activity-ktx",
-        "version": "1.9.0",
+        "version": "1.13.1",
         "name": "Activity Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -34,7 +34,7 @@
     {
         "groupId": "androidx.annotation",
         "artifactId": "annotation",
-        "version": "1.10.0",
+        "version": "1.11.0",
         "name": "Annotation",
         "spdxLicenses": [
             {
@@ -50,7 +50,7 @@
     {
         "groupId": "androidx.annotation",
         "artifactId": "annotation-experimental",
-        "version": "1.4.1",
+        "version": "1.5.0",
         "name": "Experimental annotation",
         "spdxLicenses": [
             {
@@ -66,7 +66,7 @@
     {
         "groupId": "androidx.annotation",
         "artifactId": "annotation-jvm",
-        "version": "1.10.0",
+        "version": "1.11.0",
         "name": "Annotation",
         "spdxLicenses": [
             {
@@ -82,7 +82,7 @@
     {
         "groupId": "androidx.appcompat",
         "artifactId": "appcompat",
-        "version": "1.7.1",
+        "version": "1.8.0",
         "name": "AppCompat",
         "spdxLicenses": [
             {
@@ -98,7 +98,7 @@
     {
         "groupId": "androidx.appcompat",
         "artifactId": "appcompat-resources",
-        "version": "1.7.1",
+        "version": "1.8.0",
         "name": "AppCompat Resources",
         "spdxLicenses": [
             {
@@ -144,25 +144,9 @@
         }
     },
     {
-        "groupId": "androidx.asynclayoutinflater",
-        "artifactId": "asynclayoutinflater",
-        "version": "1.0.0",
-        "name": "Android Support Library Async Layout Inflater",
-        "spdxLicenses": [
-            {
-                "identifier": "Apache-2.0",
-                "name": "Apache License 2.0",
-                "url": "https://www.apache.org/licenses/LICENSE-2.0"
-            }
-        ],
-        "scm": {
-            "url": "http://source.android.com"
-        }
-    },
-    {
         "groupId": "androidx.biometric",
         "artifactId": "biometric",
-        "version": "1.1.0",
+        "version": "1.4.0",
         "name": "Biometric",
         "spdxLicenses": [
             {
@@ -178,7 +162,7 @@
     {
         "groupId": "androidx.browser",
         "artifactId": "browser",
-        "version": "1.9.0",
+        "version": "1.10.0",
         "name": "Browser",
         "spdxLicenses": [
             {
@@ -210,7 +194,7 @@
     {
         "groupId": "androidx.collection",
         "artifactId": "collection",
-        "version": "1.4.2",
+        "version": "1.5.0",
         "name": "collections",
         "spdxLicenses": [
             {
@@ -226,8 +210,40 @@
     {
         "groupId": "androidx.collection",
         "artifactId": "collection-jvm",
-        "version": "1.4.2",
+        "version": "1.5.0",
         "name": "collections",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.compose.runtime",
+        "artifactId": "runtime-annotation",
+        "version": "1.9.0",
+        "name": "Compose Runtime Annotation",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.compose.runtime",
+        "artifactId": "runtime-annotation-android",
+        "version": "1.9.0",
+        "name": "Compose Runtime Annotation",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -274,7 +290,7 @@
     {
         "groupId": "androidx.constraintlayout",
         "artifactId": "constraintlayout",
-        "version": "2.2.1",
+        "version": "2.2.2",
         "name": "ConstraintLayout",
         "spdxLicenses": [
             {
@@ -290,7 +306,7 @@
     {
         "groupId": "androidx.constraintlayout",
         "artifactId": "constraintlayout-core",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "name": "ConstraintLayout Core",
         "spdxLicenses": [
             {
@@ -322,7 +338,7 @@
     {
         "groupId": "androidx.core",
         "artifactId": "core",
-        "version": "1.16.0",
+        "version": "1.20.0",
         "name": "Core",
         "spdxLicenses": [
             {
@@ -338,7 +354,7 @@
     {
         "groupId": "androidx.core",
         "artifactId": "core-ktx",
-        "version": "1.16.0",
+        "version": "1.20.0",
         "name": "Core Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -450,7 +466,7 @@
     {
         "groupId": "androidx.databinding",
         "artifactId": "viewbinding",
-        "version": "9.2.1",
+        "version": "9.5.3",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -462,8 +478,24 @@
     {
         "groupId": "androidx.datastore",
         "artifactId": "datastore",
-        "version": "1.0.0",
-        "name": "Android DataStore",
+        "version": "1.1.7",
+        "name": "DataStore",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.datastore",
+        "artifactId": "datastore-android",
+        "version": "1.1.7",
+        "name": "DataStore",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -478,8 +510,56 @@
     {
         "groupId": "androidx.datastore",
         "artifactId": "datastore-core",
-        "version": "1.0.0",
-        "name": "Android DataStore Core",
+        "version": "1.1.7",
+        "name": "DataStore Core",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.datastore",
+        "artifactId": "datastore-core-android",
+        "version": "1.1.7",
+        "name": "DataStore Core",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.datastore",
+        "artifactId": "datastore-core-okio",
+        "version": "1.1.7",
+        "name": "DataStore Core Okio",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.datastore",
+        "artifactId": "datastore-core-okio-jvm",
+        "version": "1.1.7",
+        "name": "DataStore Core Okio",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -494,8 +574,24 @@
     {
         "groupId": "androidx.datastore",
         "artifactId": "datastore-preferences",
-        "version": "1.0.0",
-        "name": "Android Preferences DataStore",
+        "version": "1.1.7",
+        "name": "Preferences DataStore",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.datastore",
+        "artifactId": "datastore-preferences-android",
+        "version": "1.1.7",
+        "name": "Preferences DataStore",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -510,8 +606,56 @@
     {
         "groupId": "androidx.datastore",
         "artifactId": "datastore-preferences-core",
-        "version": "1.0.0",
-        "name": "Android Preferences DataStore Core",
+        "version": "1.1.7",
+        "name": "Preferences DataStore Core",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.datastore",
+        "artifactId": "datastore-preferences-core-android",
+        "version": "1.1.7",
+        "name": "Preferences DataStore Core",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.datastore",
+        "artifactId": "datastore-preferences-external-protobuf",
+        "version": "1.1.7",
+        "name": "Preferences External Protobuf",
+        "spdxLicenses": [
+            {
+                "identifier": "BSD-3-Clause",
+                "name": "BSD 3-Clause \"New\" or \"Revised\" License",
+                "url": "https://opensource.org/licenses/BSD-3-Clause"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.datastore",
+        "artifactId": "datastore-preferences-proto",
+        "version": "1.1.7",
+        "name": "Preferences DataStore Proto",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -526,8 +670,8 @@
     {
         "groupId": "androidx.documentfile",
         "artifactId": "documentfile",
-        "version": "1.0.1",
-        "name": "Android Support Library Document File",
+        "version": "1.1.0",
+        "name": "Document File",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -536,7 +680,7 @@
             }
         ],
         "scm": {
-            "url": "http://source.android.com"
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
         }
     },
     {
@@ -702,8 +846,8 @@
     {
         "groupId": "androidx.leanback",
         "artifactId": "leanback",
-        "version": "1.0.0",
-        "name": "Android Support Leanback v17",
+        "version": "1.2.0",
+        "name": "Leanback",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -712,14 +856,14 @@
             }
         ],
         "scm": {
-            "url": "http://source.android.com"
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
         }
     },
     {
-        "groupId": "androidx.legacy",
-        "artifactId": "legacy-support-core-ui",
+        "groupId": "androidx.leanback",
+        "artifactId": "leanback-grid",
         "version": "1.0.0",
-        "name": "Android Support Library core UI",
+        "name": "Leanback Grid",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -728,7 +872,7 @@
             }
         ],
         "scm": {
-            "url": "http://source.android.com"
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
         }
     },
     {
@@ -750,7 +894,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-common",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle-Common",
         "spdxLicenses": [
             {
@@ -765,8 +909,24 @@
     },
     {
         "groupId": "androidx.lifecycle",
+        "artifactId": "lifecycle-common-java8",
+        "version": "2.11.1",
+        "name": "Lifecycle-Common for Java 8",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-common-jvm",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle-Common",
         "spdxLicenses": [
             {
@@ -782,7 +942,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-livedata",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle LiveData",
         "spdxLicenses": [
             {
@@ -798,7 +958,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-livedata-core",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle LiveData Core",
         "spdxLicenses": [
             {
@@ -814,7 +974,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-livedata-core-ktx",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "LiveData Core Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -830,7 +990,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-process",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle Process",
         "spdxLicenses": [
             {
@@ -846,7 +1006,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-runtime",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle Runtime",
         "spdxLicenses": [
             {
@@ -862,7 +1022,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-runtime-android",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle Runtime",
         "spdxLicenses": [
             {
@@ -878,7 +1038,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-runtime-ktx",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -894,7 +1054,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-runtime-ktx-android",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -910,7 +1070,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-service",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle Service",
         "spdxLicenses": [
             {
@@ -926,7 +1086,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-viewmodel",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle ViewModel",
         "spdxLicenses": [
             {
@@ -942,7 +1102,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-viewmodel-android",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle ViewModel",
         "spdxLicenses": [
             {
@@ -958,7 +1118,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-viewmodel-ktx",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle ViewModel Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -974,7 +1134,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-viewmodel-savedstate",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle ViewModel with SavedState",
         "spdxLicenses": [
             {
@@ -990,7 +1150,7 @@
     {
         "groupId": "androidx.lifecycle",
         "artifactId": "lifecycle-viewmodel-savedstate-android",
-        "version": "2.10.0",
+        "version": "2.11.1",
         "name": "Lifecycle ViewModel with SavedState",
         "spdxLicenses": [
             {
@@ -1054,7 +1214,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-common",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 common module",
         "spdxLicenses": [
             {
@@ -1070,7 +1230,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-container",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 Container module",
         "spdxLicenses": [
             {
@@ -1086,7 +1246,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-database",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 database module",
         "spdxLicenses": [
             {
@@ -1102,7 +1262,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-datasource",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 DataSource module",
         "spdxLicenses": [
             {
@@ -1118,7 +1278,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-decoder",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 decoder module",
         "spdxLicenses": [
             {
@@ -1134,7 +1294,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-exoplayer",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 ExoPlayer module",
         "spdxLicenses": [
             {
@@ -1150,7 +1310,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-exoplayer-dash",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 ExoPlayer DASH module",
         "spdxLicenses": [
             {
@@ -1166,7 +1326,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-exoplayer-hls",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 ExoPlayer HLS module",
         "spdxLicenses": [
             {
@@ -1182,7 +1342,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-exoplayer-rtsp",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 ExoPlayer RTSP module",
         "spdxLicenses": [
             {
@@ -1198,7 +1358,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-extractor",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 Extractor module",
         "spdxLicenses": [
             {
@@ -1214,7 +1374,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-session",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 Session module",
         "spdxLicenses": [
             {
@@ -1230,7 +1390,7 @@
     {
         "groupId": "androidx.media3",
         "artifactId": "media3-ui",
-        "version": "1.10.1",
+        "version": "1.11.2",
         "name": "Media3 UI module",
         "spdxLicenses": [
             {
@@ -1241,6 +1401,38 @@
         ],
         "scm": {
             "url": "https://github.com/androidx/media"
+        }
+    },
+    {
+        "groupId": "androidx.navigationevent",
+        "artifactId": "navigationevent",
+        "version": "1.0.0",
+        "name": "Navigation Event",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.navigationevent",
+        "artifactId": "navigationevent-android",
+        "version": "1.0.0",
+        "name": "Navigation Event",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
         }
     },
     {
@@ -1310,8 +1502,8 @@
     {
         "groupId": "androidx.recyclerview",
         "artifactId": "recyclerview",
-        "version": "1.3.2",
-        "name": "Android Support RecyclerView",
+        "version": "1.4.0",
+        "name": "RecyclerView",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -1342,7 +1534,23 @@
     {
         "groupId": "androidx.room",
         "artifactId": "room-common",
-        "version": "2.6.1",
+        "version": "2.8.5",
+        "name": "Room-Common",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.room",
+        "artifactId": "room-common-jvm",
+        "version": "2.8.5",
         "name": "Room-Common",
         "spdxLicenses": [
             {
@@ -1358,7 +1566,7 @@
     {
         "groupId": "androidx.room",
         "artifactId": "room-ktx",
-        "version": "2.6.1",
+        "version": "2.8.5",
         "name": "Room Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -1374,7 +1582,23 @@
     {
         "groupId": "androidx.room",
         "artifactId": "room-runtime",
-        "version": "2.6.1",
+        "version": "2.8.5",
+        "name": "Room-Runtime",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.room",
+        "artifactId": "room-runtime-android",
+        "version": "2.8.5",
         "name": "Room-Runtime",
         "spdxLicenses": [
             {
@@ -1452,10 +1676,10 @@
         }
     },
     {
-        "groupId": "androidx.slidingpanelayout",
-        "artifactId": "slidingpanelayout",
-        "version": "1.0.0",
-        "name": "Android Support Library Sliding Pane Layout",
+        "groupId": "androidx.sqlite",
+        "artifactId": "sqlite",
+        "version": "2.6.2",
+        "name": "SQLite",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -1464,13 +1688,13 @@
             }
         ],
         "scm": {
-            "url": "http://source.android.com"
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
         }
     },
     {
         "groupId": "androidx.sqlite",
-        "artifactId": "sqlite",
-        "version": "2.4.0",
+        "artifactId": "sqlite-android",
+        "version": "2.6.2",
         "name": "SQLite",
         "spdxLicenses": [
             {
@@ -1486,7 +1710,23 @@
     {
         "groupId": "androidx.sqlite",
         "artifactId": "sqlite-framework",
-        "version": "2.4.0",
+        "version": "2.6.2",
+        "name": "SQLite Framework Integration",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
+        }
+    },
+    {
+        "groupId": "androidx.sqlite",
+        "artifactId": "sqlite-framework-android",
+        "version": "2.6.2",
         "name": "SQLite Framework Integration",
         "spdxLicenses": [
             {
@@ -1513,22 +1753,6 @@
         ],
         "scm": {
             "url": "https://cs.android.com/androidx/platform/frameworks/support"
-        }
-    },
-    {
-        "groupId": "androidx.swiperefreshlayout",
-        "artifactId": "swiperefreshlayout",
-        "version": "1.0.0",
-        "name": "Android Support Library Custom View",
-        "spdxLicenses": [
-            {
-                "identifier": "Apache-2.0",
-                "name": "Apache License 2.0",
-                "url": "https://www.apache.org/licenses/LICENSE-2.0"
-            }
-        ],
-        "scm": {
-            "url": "http://source.android.com"
         }
     },
     {
@@ -1582,8 +1806,8 @@
     {
         "groupId": "androidx.tvprovider",
         "artifactId": "tvprovider",
-        "version": "1.0.0",
-        "name": "Android Support TV Provider",
+        "version": "1.1.0",
+        "name": "TV Provider",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -1592,7 +1816,7 @@
             }
         ],
         "scm": {
-            "url": "http://source.android.com"
+            "url": "https://cs.android.com/androidx/platform/frameworks/support"
         }
     },
     {
@@ -1662,7 +1886,7 @@
     {
         "groupId": "androidx.viewpager2",
         "artifactId": "viewpager2",
-        "version": "1.1.0-beta02",
+        "version": "1.1.0",
         "name": "ViewPager2",
         "spdxLicenses": [
             {
@@ -1678,7 +1902,7 @@
     {
         "groupId": "androidx.webkit",
         "artifactId": "webkit",
-        "version": "1.16.0",
+        "version": "1.18.0",
         "name": "Webkit",
         "spdxLicenses": [
             {
@@ -1694,7 +1918,7 @@
     {
         "groupId": "androidx.work",
         "artifactId": "work-runtime",
-        "version": "2.10.1",
+        "version": "2.12.0",
         "name": "WorkManager Runtime",
         "spdxLicenses": [
             {
@@ -1710,7 +1934,7 @@
     {
         "groupId": "androidx.work",
         "artifactId": "work-runtime-ktx",
-        "version": "2.10.1",
+        "version": "2.12.0",
         "name": "WorkManager Kotlin Extensions",
         "spdxLicenses": [
             {
@@ -1726,7 +1950,7 @@
     {
         "groupId": "com.airbnb.android",
         "artifactId": "lottie",
-        "version": "6.3.0",
+        "version": "6.7.1",
         "name": "Lottie",
         "spdxLicenses": [
             {
@@ -1742,8 +1966,7 @@
     {
         "groupId": "com.android.billingclient",
         "artifactId": "billing",
-        "version": "8.3.0",
-        "name": "billing",
+        "version": "9.2.1",
         "unknownLicenses": [
             {
                 "name": "Android Software Development Kit License",
@@ -1754,8 +1977,7 @@
     {
         "groupId": "com.android.billingclient",
         "artifactId": "billing-ktx",
-        "version": "8.3.0",
-        "name": "billing-ktx",
+        "version": "9.2.1",
         "unknownLicenses": [
             {
                 "name": "Android Software Development Kit License",
@@ -1777,6 +1999,38 @@
         ],
         "scm": {
             "url": "https://github.com/BigBadaboom/androidsvg"
+        }
+    },
+    {
+        "groupId": "com.charleskorn.kaml",
+        "artifactId": "kaml",
+        "version": "0.79.0",
+        "name": "kaml",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/charleskorn/kaml"
+        }
+    },
+    {
+        "groupId": "com.charleskorn.kaml",
+        "artifactId": "kaml-jvm",
+        "version": "0.79.0",
+        "name": "kaml",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/charleskorn/kaml"
         }
     },
     {
@@ -1813,7 +2067,7 @@
     {
         "groupId": "com.github.d4rken-org.porter-api",
         "artifactId": "protocol",
-        "version": "0.7.0",
+        "version": "0.9.1",
         "name": "Porter SDK - protocol",
         "spdxLicenses": [
             {
@@ -1829,7 +2083,7 @@
     {
         "groupId": "com.github.d4rken-org.porter-api",
         "artifactId": "sdk",
-        "version": "0.7.0",
+        "version": "0.9.1",
         "name": "Porter SDK - sdk",
         "spdxLicenses": [
             {
@@ -1851,7 +2105,7 @@
     {
         "groupId": "com.github.d4rken-org.porter-api",
         "artifactId": "sdk-extras",
-        "version": "0.7.0",
+        "version": "0.9.1",
         "name": "Porter SDK - sdk-extras",
         "spdxLicenses": [
             {
@@ -1873,7 +2127,7 @@
     {
         "groupId": "com.github.d4rken-org.porter-api",
         "artifactId": "shizuku-compat",
-        "version": "0.7.0",
+        "version": "0.9.1",
         "name": "Porter SDK - shizuku-compat",
         "unknownLicenses": [
             {
@@ -1888,7 +2142,7 @@
     {
         "groupId": "com.github.luben",
         "artifactId": "zstd-jni",
-        "version": "1.5.7-16",
+        "version": "1.6.0-3",
         "name": "zstd-jni",
         "spdxLicenses": [
             {
@@ -1904,7 +2158,7 @@
     {
         "groupId": "com.github.penfeizhou.android.animation",
         "artifactId": "apng",
-        "version": "3.0.0",
+        "version": "3.0.5",
         "name": "APNG4Android",
         "spdxLicenses": [
             {
@@ -1920,7 +2174,7 @@
     {
         "groupId": "com.github.penfeizhou.android.animation",
         "artifactId": "frameanimation",
-        "version": "3.0.0",
+        "version": "3.0.5",
         "name": "APNG4Android",
         "spdxLicenses": [
             {
@@ -2103,7 +2357,7 @@
     {
         "groupId": "com.google.android.gms",
         "artifactId": "play-services-measurement",
-        "version": "23.0.0",
+        "version": "24.0.0",
         "name": "play-services-measurement",
         "unknownLicenses": [
             {
@@ -2115,7 +2369,7 @@
     {
         "groupId": "com.google.android.gms",
         "artifactId": "play-services-measurement-api",
-        "version": "23.0.0",
+        "version": "24.0.0",
         "name": "play-services-measurement-api",
         "unknownLicenses": [
             {
@@ -2127,7 +2381,7 @@
     {
         "groupId": "com.google.android.gms",
         "artifactId": "play-services-measurement-base",
-        "version": "23.0.0",
+        "version": "24.0.0",
         "name": "play-services-measurement-base",
         "unknownLicenses": [
             {
@@ -2139,7 +2393,7 @@
     {
         "groupId": "com.google.android.gms",
         "artifactId": "play-services-measurement-impl",
-        "version": "23.0.0",
+        "version": "24.0.0",
         "name": "play-services-measurement-impl",
         "unknownLicenses": [
             {
@@ -2151,7 +2405,7 @@
     {
         "groupId": "com.google.android.gms",
         "artifactId": "play-services-measurement-sdk",
-        "version": "23.0.0",
+        "version": "24.0.0",
         "name": "play-services-measurement-sdk",
         "unknownLicenses": [
             {
@@ -2163,7 +2417,7 @@
     {
         "groupId": "com.google.android.gms",
         "artifactId": "play-services-measurement-sdk-api",
-        "version": "23.0.0",
+        "version": "24.0.0",
         "name": "play-services-measurement-sdk-api",
         "unknownLicenses": [
             {
@@ -2199,7 +2453,7 @@
     {
         "groupId": "com.google.android.gms",
         "artifactId": "play-services-tasks",
-        "version": "18.2.0",
+        "version": "18.4.0",
         "name": "play-services-tasks",
         "unknownLicenses": [
             {
@@ -2291,7 +2545,7 @@
     {
         "groupId": "com.google.code.gson",
         "artifactId": "gson",
-        "version": "2.11.0",
+        "version": "2.15.0",
         "name": "Gson",
         "spdxLicenses": [
             {
@@ -2323,7 +2577,7 @@
     {
         "groupId": "com.google.errorprone",
         "artifactId": "error_prone_annotations",
-        "version": "2.28.0",
+        "version": "2.50.0",
         "name": "error-prone annotations",
         "spdxLicenses": [
             {
@@ -2339,7 +2593,7 @@
     {
         "groupId": "com.google.firebase",
         "artifactId": "firebase-analytics",
-        "version": "23.0.0",
+        "version": "24.0.0",
         "name": "firebase-analytics",
         "unknownLicenses": [
             {
@@ -2351,20 +2605,22 @@
     {
         "groupId": "com.google.firebase",
         "artifactId": "firebase-annotations",
-        "version": "16.2.0",
-        "name": "firebase-annotations",
+        "version": "17.0.0",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
                 "name": "Apache License 2.0",
                 "url": "https://www.apache.org/licenses/LICENSE-2.0"
             }
-        ]
+        ],
+        "scm": {
+            "url": "https://github.com/firebase/firebase-android-sdk"
+        }
     },
     {
         "groupId": "com.google.firebase",
         "artifactId": "firebase-common",
-        "version": "21.0.0",
+        "version": "23.0.0",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -2379,7 +2635,7 @@
     {
         "groupId": "com.google.firebase",
         "artifactId": "firebase-components",
-        "version": "18.0.0",
+        "version": "20.0.0",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -2535,7 +2791,7 @@
     {
         "groupId": "com.google.zxing",
         "artifactId": "core",
-        "version": "3.5.4",
+        "version": "3.6.0",
         "name": "ZXing Core",
         "spdxLicenses": [
             {
@@ -2551,7 +2807,7 @@
     {
         "groupId": "com.microsoft.onnxruntime",
         "artifactId": "onnxruntime-android",
-        "version": "1.20.0",
+        "version": "1.32.0",
         "name": "onnx-runtime",
         "spdxLicenses": [
             {
@@ -2599,8 +2855,24 @@
     {
         "groupId": "com.squareup.moshi",
         "artifactId": "moshi",
-        "version": "1.14.0",
-        "name": "Moshi",
+        "version": "1.15.2",
+        "name": "moshi",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/square/moshi/"
+        }
+    },
+    {
+        "groupId": "com.squareup.moshi",
+        "artifactId": "moshi-adapters",
+        "version": "1.15.2",
+        "name": "moshi-adapters",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -2615,7 +2887,7 @@
     {
         "groupId": "com.squareup.okio",
         "artifactId": "okio",
-        "version": "3.16.4",
+        "version": "3.18.2",
         "name": "okio",
         "spdxLicenses": [
             {
@@ -2625,13 +2897,13 @@
             }
         ],
         "scm": {
-            "url": "https://github.com/square/okio/"
+            "url": "https://github.com/lysine-dev/okio/"
         }
     },
     {
         "groupId": "com.squareup.okio",
         "artifactId": "okio-jvm",
-        "version": "3.16.4",
+        "version": "3.18.2",
         "name": "okio",
         "spdxLicenses": [
             {
@@ -2641,7 +2913,7 @@
             }
         ],
         "scm": {
-            "url": "https://github.com/square/okio/"
+            "url": "https://github.com/lysine-dev/okio/"
         }
     },
     {
@@ -2663,7 +2935,7 @@
     {
         "groupId": "com.typesafe",
         "artifactId": "config",
-        "version": "1.4.8",
+        "version": "1.4.10",
         "name": "config",
         "spdxLicenses": [
             {
@@ -2743,7 +3015,7 @@
     {
         "groupId": "commons-io",
         "artifactId": "commons-io",
-        "version": "2.20.0",
+        "version": "2.21.0",
         "name": "Apache Commons IO",
         "spdxLicenses": [
             {
@@ -2759,7 +3031,7 @@
     {
         "groupId": "commons-net",
         "artifactId": "commons-net",
-        "version": "3.11.1",
+        "version": "3.13.0",
         "name": "Apache Commons Net",
         "spdxLicenses": [
             {
@@ -2775,7 +3047,7 @@
     {
         "groupId": "io.coil-kt.coil3",
         "artifactId": "coil",
-        "version": "3.4.0",
+        "version": "3.7.0",
         "name": "coil",
         "spdxLicenses": [
             {
@@ -2791,7 +3063,7 @@
     {
         "groupId": "io.coil-kt.coil3",
         "artifactId": "coil-android",
-        "version": "3.4.0",
+        "version": "3.7.0",
         "name": "coil",
         "spdxLicenses": [
             {
@@ -2807,7 +3079,7 @@
     {
         "groupId": "io.coil-kt.coil3",
         "artifactId": "coil-core",
-        "version": "3.4.0",
+        "version": "3.7.0",
         "name": "coil-core",
         "spdxLicenses": [
             {
@@ -2823,7 +3095,7 @@
     {
         "groupId": "io.coil-kt.coil3",
         "artifactId": "coil-core-android",
-        "version": "3.4.0",
+        "version": "3.7.0",
         "name": "coil-core",
         "spdxLicenses": [
             {
@@ -2839,7 +3111,7 @@
     {
         "groupId": "io.coil-kt.coil3",
         "artifactId": "coil-gif",
-        "version": "3.4.0",
+        "version": "3.7.0",
         "name": "coil-gif",
         "spdxLicenses": [
             {
@@ -2855,7 +3127,7 @@
     {
         "groupId": "io.coil-kt.coil3",
         "artifactId": "coil-svg",
-        "version": "3.4.0",
+        "version": "3.7.0",
         "name": "coil-svg",
         "spdxLicenses": [
             {
@@ -2871,7 +3143,7 @@
     {
         "groupId": "io.coil-kt.coil3",
         "artifactId": "coil-svg-android",
-        "version": "3.4.0",
+        "version": "3.7.0",
         "name": "coil-svg",
         "spdxLicenses": [
             {
@@ -2887,7 +3159,7 @@
     {
         "groupId": "io.github.awxkee",
         "artifactId": "avif-coder",
-        "version": "2.2.1",
+        "version": "3.0.2",
         "name": "AVIF Coder",
         "spdxLicenses": [
             {
@@ -2909,7 +3181,7 @@
     {
         "groupId": "io.github.awxkee",
         "artifactId": "jxl-coder",
-        "version": "2.5.2",
+        "version": "2.6.1",
         "name": "Jxl Coder",
         "spdxLicenses": [
             {
@@ -2930,8 +3202,40 @@
     },
     {
         "groupId": "io.ktor",
+        "artifactId": "ktor-client-core",
+        "version": "3.6.3",
+        "name": "ktor-client-core",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
+        "artifactId": "ktor-client-core-jvm",
+        "version": "3.6.3",
+        "name": "ktor-client-core",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
         "artifactId": "ktor-events",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-events",
         "spdxLicenses": [
             {
@@ -2947,7 +3251,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-events-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-events",
         "spdxLicenses": [
             {
@@ -2963,7 +3267,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-http",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-http",
         "spdxLicenses": [
             {
@@ -2979,7 +3283,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-http-cio",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-http-cio",
         "spdxLicenses": [
             {
@@ -2995,7 +3299,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-http-cio-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-http-cio",
         "spdxLicenses": [
             {
@@ -3011,7 +3315,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-http-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-http",
         "spdxLicenses": [
             {
@@ -3027,7 +3331,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-io",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-io",
         "spdxLicenses": [
             {
@@ -3043,7 +3347,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-io-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-io",
         "spdxLicenses": [
             {
@@ -3059,7 +3363,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-network",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-network",
         "spdxLicenses": [
             {
@@ -3075,7 +3379,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-network-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-network",
         "spdxLicenses": [
             {
@@ -3090,8 +3394,40 @@
     },
     {
         "groupId": "io.ktor",
+        "artifactId": "ktor-openapi-schema",
+        "version": "3.6.3",
+        "name": "ktor-openapi-schema",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
+        "artifactId": "ktor-openapi-schema-jvm",
+        "version": "3.6.3",
+        "name": "ktor-openapi-schema",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
         "artifactId": "ktor-serialization",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-serialization",
         "spdxLicenses": [
             {
@@ -3107,7 +3443,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-serialization-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-serialization",
         "spdxLicenses": [
             {
@@ -3122,8 +3458,72 @@
     },
     {
         "groupId": "io.ktor",
+        "artifactId": "ktor-server-auth",
+        "version": "3.6.3",
+        "name": "ktor-server-auth",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
+        "artifactId": "ktor-server-auth-api-key",
+        "version": "3.6.3",
+        "name": "ktor-server-auth-api-key",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
+        "artifactId": "ktor-server-auth-api-key-jvm",
+        "version": "3.6.3",
+        "name": "ktor-server-auth-api-key",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
+        "artifactId": "ktor-server-auth-jvm",
+        "version": "3.6.3",
+        "name": "ktor-server-auth",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
         "artifactId": "ktor-server-content-negotiation",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-server-content-negotiation",
         "spdxLicenses": [
             {
@@ -3139,7 +3539,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-server-content-negotiation-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-server-content-negotiation",
         "spdxLicenses": [
             {
@@ -3155,7 +3555,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-server-core",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-server-core",
         "spdxLicenses": [
             {
@@ -3171,7 +3571,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-server-core-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-server-core",
         "spdxLicenses": [
             {
@@ -3186,8 +3586,40 @@
     },
     {
         "groupId": "io.ktor",
+        "artifactId": "ktor-server-csrf",
+        "version": "3.6.3",
+        "name": "ktor-server-csrf",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
+        "artifactId": "ktor-server-csrf-jvm",
+        "version": "3.6.3",
+        "name": "ktor-server-csrf",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
         "artifactId": "ktor-server-netty",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-server-netty",
         "spdxLicenses": [
             {
@@ -3203,7 +3635,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-server-netty-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-server-netty",
         "spdxLicenses": [
             {
@@ -3218,8 +3650,72 @@
     },
     {
         "groupId": "io.ktor",
+        "artifactId": "ktor-server-routing-openapi",
+        "version": "3.6.3",
+        "name": "ktor-server-routing-openapi",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
+        "artifactId": "ktor-server-routing-openapi-jvm",
+        "version": "3.6.3",
+        "name": "ktor-server-routing-openapi",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
+        "artifactId": "ktor-server-sessions",
+        "version": "3.6.3",
+        "name": "ktor-server-sessions",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
+        "artifactId": "ktor-server-sessions-jvm",
+        "version": "3.6.3",
+        "name": "ktor-server-sessions",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
         "artifactId": "ktor-server-status-pages",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-server-status-pages",
         "spdxLicenses": [
             {
@@ -3235,7 +3731,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-server-status-pages-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-server-status-pages",
         "spdxLicenses": [
             {
@@ -3250,8 +3746,40 @@
     },
     {
         "groupId": "io.ktor",
+        "artifactId": "ktor-sse",
+        "version": "3.6.3",
+        "name": "ktor-sse",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
+        "artifactId": "ktor-sse-jvm",
+        "version": "3.6.3",
+        "name": "ktor-sse",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
         "artifactId": "ktor-utils",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-utils",
         "spdxLicenses": [
             {
@@ -3267,7 +3795,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-utils-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-utils",
         "spdxLicenses": [
             {
@@ -3282,8 +3810,40 @@
     },
     {
         "groupId": "io.ktor",
+        "artifactId": "ktor-websocket-serialization",
+        "version": "3.6.3",
+        "name": "ktor-websocket-serialization",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
+        "artifactId": "ktor-websocket-serialization-jvm",
+        "version": "3.6.3",
+        "name": "ktor-websocket-serialization",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ktorio/ktor.git"
+        }
+    },
+    {
+        "groupId": "io.ktor",
         "artifactId": "ktor-websockets",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-websockets",
         "spdxLicenses": [
             {
@@ -3299,7 +3859,7 @@
     {
         "groupId": "io.ktor",
         "artifactId": "ktor-websockets-jvm",
-        "version": "3.5.0",
+        "version": "3.6.3",
         "name": "ktor-websockets",
         "spdxLicenses": [
             {
@@ -3315,7 +3875,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-buffer",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Buffer",
         "spdxLicenses": [
             {
@@ -3331,7 +3891,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-codec",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Codec",
         "spdxLicenses": [
             {
@@ -3347,7 +3907,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-codec-base",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Codec/Base",
         "spdxLicenses": [
             {
@@ -3362,8 +3922,24 @@
     },
     {
         "groupId": "io.netty",
+        "artifactId": "netty-codec-classes-quic",
+        "version": "4.2.22.Final",
+        "name": "Netty/Codec/Classes/Quic",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/netty/netty"
+        }
+    },
+    {
+        "groupId": "io.netty",
         "artifactId": "netty-codec-compression",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Codec/Compression",
         "spdxLicenses": [
             {
@@ -3379,7 +3955,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-codec-http",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Codec/HTTP",
         "spdxLicenses": [
             {
@@ -3395,7 +3971,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-codec-http2",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Codec/HTTP2",
         "spdxLicenses": [
             {
@@ -3410,8 +3986,24 @@
     },
     {
         "groupId": "io.netty",
+        "artifactId": "netty-codec-http3",
+        "version": "4.2.22.Final",
+        "name": "Netty/Codec/Http3",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/netty/netty/netty-codec-http3"
+        }
+    },
+    {
+        "groupId": "io.netty",
         "artifactId": "netty-codec-marshalling",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Codec/Marshalling",
         "spdxLicenses": [
             {
@@ -3426,8 +4018,24 @@
     },
     {
         "groupId": "io.netty",
+        "artifactId": "netty-codec-native-quic",
+        "version": "4.2.22.Final",
+        "name": "Netty/Codec/Native/Quic",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/netty/netty/netty-codec-native-quic"
+        }
+    },
+    {
+        "groupId": "io.netty",
         "artifactId": "netty-codec-protobuf",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Codec/Protobuf",
         "spdxLicenses": [
             {
@@ -3443,7 +4051,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-common",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Common",
         "spdxLicenses": [
             {
@@ -3459,7 +4067,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-handler",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Handler",
         "spdxLicenses": [
             {
@@ -3475,7 +4083,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-resolver",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Resolver",
         "spdxLicenses": [
             {
@@ -3491,7 +4099,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-transport",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Transport",
         "spdxLicenses": [
             {
@@ -3507,7 +4115,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-transport-classes-epoll",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Transport/Classes/Epoll",
         "spdxLicenses": [
             {
@@ -3523,7 +4131,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-transport-classes-kqueue",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Transport/Classes/KQueue",
         "spdxLicenses": [
             {
@@ -3539,7 +4147,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-transport-native-epoll",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Transport/Native/Epoll",
         "spdxLicenses": [
             {
@@ -3555,7 +4163,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-transport-native-kqueue",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Transport/Native/KQueue",
         "spdxLicenses": [
             {
@@ -3571,7 +4179,7 @@
     {
         "groupId": "io.netty",
         "artifactId": "netty-transport-native-unix-common",
-        "version": "4.2.13.Final",
+        "version": "4.2.22.Final",
         "name": "Netty/Transport/Native/Unix/Common",
         "spdxLicenses": [
             {
@@ -3587,7 +4195,23 @@
     {
         "groupId": "io.opentelemetry",
         "artifactId": "opentelemetry-api",
-        "version": "1.18.0",
+        "version": "1.62.0",
+        "name": "OpenTelemetry Java",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "git@github.com:open-telemetry/opentelemetry-java.git"
+        }
+    },
+    {
+        "groupId": "io.opentelemetry",
+        "artifactId": "opentelemetry-common",
+        "version": "1.62.0",
         "name": "OpenTelemetry Java",
         "spdxLicenses": [
             {
@@ -3603,6 +4227,22 @@
     {
         "groupId": "io.opentelemetry",
         "artifactId": "opentelemetry-context",
+        "version": "1.62.0",
+        "name": "OpenTelemetry Java",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "git@github.com:open-telemetry/opentelemetry-java.git"
+        }
+    },
+    {
+        "groupId": "io.opentelemetry",
+        "artifactId": "opentelemetry-extension-kotlin",
         "version": "1.18.0",
         "name": "OpenTelemetry Java",
         "spdxLicenses": [
@@ -3614,6 +4254,38 @@
         ],
         "scm": {
             "url": "git@github.com:open-telemetry/opentelemetry-java.git"
+        }
+    },
+    {
+        "groupId": "it.krzeminski",
+        "artifactId": "snakeyaml-engine-kmp",
+        "version": "3.1.1",
+        "name": "SnakeYAML Engine KMP",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/krzema12/snakeyaml-engine-kmp"
+        }
+    },
+    {
+        "groupId": "it.krzeminski",
+        "artifactId": "snakeyaml-engine-kmp-jvm",
+        "version": "3.1.1",
+        "name": "SnakeYAML Engine KMP",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/krzema12/snakeyaml-engine-kmp"
         }
     },
     {
@@ -3651,7 +4323,7 @@
     {
         "groupId": "net.lingala.zip4j",
         "artifactId": "zip4j",
-        "version": "2.11.5",
+        "version": "2.12.0",
         "name": "Zip4j",
         "spdxLicenses": [
             {
@@ -3662,6 +4334,38 @@
         ],
         "scm": {
             "url": "git@github.com:srikanth-lingala/zip4j.git"
+        }
+    },
+    {
+        "groupId": "net.thauvin.erik.urlencoder",
+        "artifactId": "urlencoder-lib",
+        "version": "1.6.0",
+        "name": "UrlEncoder for Kotlin Multiplatform",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ethauvin/urlencoder"
+        }
+    },
+    {
+        "groupId": "net.thauvin.erik.urlencoder",
+        "artifactId": "urlencoder-lib-jvm",
+        "version": "1.6.0",
+        "name": "UrlEncoder for Kotlin Multiplatform",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/ethauvin/urlencoder"
         }
     },
     {
@@ -3715,7 +4419,7 @@
     {
         "groupId": "org.apache.ftpserver",
         "artifactId": "ftplet-api",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "name": "Apache Ftplet API",
         "spdxLicenses": [
             {
@@ -3725,13 +4429,13 @@
             }
         ],
         "scm": {
-            "url": "https://github.com/apache/mina-ftpserver/tree/1.2.0"
+            "url": "https://github.com/apache/mina-ftpserver/tree/ftpserver-parent-1.2.1"
         }
     },
     {
         "groupId": "org.apache.ftpserver",
         "artifactId": "ftpserver-core",
-        "version": "1.2.0",
+        "version": "1.2.1",
         "name": "Apache FtpServer Core",
         "spdxLicenses": [
             {
@@ -3741,13 +4445,13 @@
             }
         ],
         "scm": {
-            "url": "https://github.com/apache/mina-ftpserver/tree/1.2.0"
+            "url": "https://github.com/apache/mina-ftpserver/tree/ftpserver-parent-1.2.1"
         }
     },
     {
         "groupId": "org.apache.httpcomponents.core5",
         "artifactId": "httpcore5",
-        "version": "5.3",
+        "version": "5.4.3",
         "name": "Apache HttpComponents Core HTTP/1.1",
         "spdxLicenses": [
             {
@@ -3757,13 +4461,13 @@
             }
         ],
         "scm": {
-            "url": "https://github.com/apache/httpcomponents-core/tree/5.3"
+            "url": "https://github.com/apache/httpcomponents-core/tree/5.4.3"
         }
     },
     {
         "groupId": "org.apache.mina",
         "artifactId": "mina-core",
-        "version": "2.1.6",
+        "version": "2.2.4",
         "name": "Apache MINA Core",
         "spdxLicenses": [
             {
@@ -3773,7 +4477,7 @@
             }
         ],
         "scm": {
-            "url": "https://github.com/apache/mina/tree/2.1.6"
+            "url": "https://github.com/apache/mina/tree/2.2.4"
         }
     },
     {
@@ -3805,7 +4509,7 @@
     {
         "groupId": "org.apache.sshd",
         "artifactId": "sshd-common",
-        "version": "2.17.1",
+        "version": "2.21.0",
         "name": "Apache Mina SSHD :: Common support utilities",
         "spdxLicenses": [
             {
@@ -3815,13 +4519,13 @@
             }
         ],
         "scm": {
-            "url": "https://github.com/apache/mina-sshd/tree/sshd-2.17.1"
+            "url": "https://github.com/apache/mina-sshd/tree/sshd-2.21.0"
         }
     },
     {
         "groupId": "org.apache.sshd",
         "artifactId": "sshd-core",
-        "version": "2.17.1",
+        "version": "2.21.0",
         "name": "Apache Mina SSHD :: Core",
         "spdxLicenses": [
             {
@@ -3831,13 +4535,13 @@
             }
         ],
         "scm": {
-            "url": "https://github.com/apache/mina-sshd/tree/sshd-2.17.1"
+            "url": "https://github.com/apache/mina-sshd/tree/sshd-2.21.0"
         }
     },
     {
         "groupId": "org.apache.sshd",
         "artifactId": "sshd-scp",
-        "version": "2.17.1",
+        "version": "2.21.0",
         "name": "Apache Mina SSHD :: SCP",
         "spdxLicenses": [
             {
@@ -3847,13 +4551,13 @@
             }
         ],
         "scm": {
-            "url": "https://github.com/apache/mina-sshd/tree/sshd-2.17.1"
+            "url": "https://github.com/apache/mina-sshd/tree/sshd-2.21.0"
         }
     },
     {
         "groupId": "org.apache.sshd",
         "artifactId": "sshd-sftp",
-        "version": "2.17.1",
+        "version": "2.21.0",
         "name": "Apache Mina SSHD :: SFTP",
         "spdxLicenses": [
             {
@@ -3863,13 +4567,13 @@
             }
         ],
         "scm": {
-            "url": "https://github.com/apache/mina-sshd/tree/sshd-2.17.1"
+            "url": "https://github.com/apache/mina-sshd/tree/sshd-2.21.0"
         }
     },
     {
         "groupId": "org.bouncycastle",
         "artifactId": "bcpkix-jdk18on",
-        "version": "1.84",
+        "version": "1.87",
         "name": "Bouncy Castle PKIX, CMS, EAC, TSP, PKCS, OCSP, CMP, and CRMF APIs",
         "unknownLicenses": [
             {
@@ -3884,7 +4588,7 @@
     {
         "groupId": "org.bouncycastle",
         "artifactId": "bcprov-jdk18on",
-        "version": "1.84",
+        "version": "1.87",
         "name": "Bouncy Castle Provider",
         "unknownLicenses": [
             {
@@ -3899,7 +4603,7 @@
     {
         "groupId": "org.bouncycastle",
         "artifactId": "bcutil-jdk18on",
-        "version": "1.84",
+        "version": "1.87",
         "name": "Bouncy Castle ASN.1 Extension and Utility APIs",
         "unknownLicenses": [
             {
@@ -3930,7 +4634,7 @@
     {
         "groupId": "org.commonmark",
         "artifactId": "commonmark",
-        "version": "0.24.0",
+        "version": "0.33.0",
         "name": "commonmark-java core",
         "spdxLicenses": [
             {
@@ -3946,7 +4650,7 @@
     {
         "groupId": "org.commonmark",
         "artifactId": "commonmark-ext-gfm-tables",
-        "version": "0.24.0",
+        "version": "0.33.0",
         "name": "commonmark-java extension for tables",
         "spdxLicenses": [
             {
@@ -4014,6 +4718,38 @@
     },
     {
         "groupId": "org.jetbrains.kotlin",
+        "artifactId": "kotlin-android-extensions-runtime",
+        "version": "1.9.22",
+        "name": "Kotlin Android Extensions Runtime",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/JetBrains/kotlin"
+        }
+    },
+    {
+        "groupId": "org.jetbrains.kotlin",
+        "artifactId": "kotlin-parcelize-runtime",
+        "version": "1.9.22",
+        "name": "Parcelize Runtime",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/JetBrains/kotlin"
+        }
+    },
+    {
+        "groupId": "org.jetbrains.kotlin",
         "artifactId": "kotlin-reflect",
         "version": "2.3.21",
         "name": "Kotlin Reflect",
@@ -4031,7 +4767,7 @@
     {
         "groupId": "org.jetbrains.kotlin",
         "artifactId": "kotlin-stdlib",
-        "version": "2.3.21",
+        "version": "2.5.0",
         "name": "Kotlin Stdlib",
         "spdxLicenses": [
             {
@@ -4142,8 +4878,56 @@
     },
     {
         "groupId": "org.jetbrains.kotlinx",
+        "artifactId": "kotlinx-coroutines-slf4j",
+        "version": "1.11.0",
+        "name": "kotlinx-coroutines-slf4j",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/Kotlin/kotlinx.coroutines"
+        }
+    },
+    {
+        "groupId": "org.jetbrains.kotlinx",
+        "artifactId": "kotlinx-datetime",
+        "version": "0.6.2",
+        "name": "kotlinx-datetime",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/Kotlin/kotlinx-datetime"
+        }
+    },
+    {
+        "groupId": "org.jetbrains.kotlinx",
+        "artifactId": "kotlinx-datetime-jvm",
+        "version": "0.6.2",
+        "name": "kotlinx-datetime",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/Kotlin/kotlinx-datetime"
+        }
+    },
+    {
+        "groupId": "org.jetbrains.kotlinx",
         "artifactId": "kotlinx-io-bytestring",
-        "version": "0.9.0",
+        "version": "0.9.3",
         "name": "kotlinx-io-bytestring",
         "spdxLicenses": [
             {
@@ -4159,7 +4943,7 @@
     {
         "groupId": "org.jetbrains.kotlinx",
         "artifactId": "kotlinx-io-bytestring-jvm",
-        "version": "0.9.0",
+        "version": "0.9.3",
         "name": "kotlinx-io-bytestring",
         "spdxLicenses": [
             {
@@ -4175,7 +4959,7 @@
     {
         "groupId": "org.jetbrains.kotlinx",
         "artifactId": "kotlinx-io-core",
-        "version": "0.9.0",
+        "version": "0.9.3",
         "name": "kotlinx-io-core",
         "spdxLicenses": [
             {
@@ -4191,7 +4975,7 @@
     {
         "groupId": "org.jetbrains.kotlinx",
         "artifactId": "kotlinx-io-core-jvm",
-        "version": "0.9.0",
+        "version": "0.9.3",
         "name": "kotlinx-io-core",
         "spdxLicenses": [
             {
@@ -4225,6 +5009,38 @@
         "artifactId": "kotlinx-serialization-core-jvm",
         "version": "1.11.0",
         "name": "kotlinx-serialization-core",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/Kotlin/kotlinx.serialization"
+        }
+    },
+    {
+        "groupId": "org.jetbrains.kotlinx",
+        "artifactId": "kotlinx-serialization-json",
+        "version": "1.11.0",
+        "name": "kotlinx-serialization-json",
+        "spdxLicenses": [
+            {
+                "identifier": "Apache-2.0",
+                "name": "Apache License 2.0",
+                "url": "https://www.apache.org/licenses/LICENSE-2.0"
+            }
+        ],
+        "scm": {
+            "url": "https://github.com/Kotlin/kotlinx.serialization"
+        }
+    },
+    {
+        "groupId": "org.jetbrains.kotlinx",
+        "artifactId": "kotlinx-serialization-json-jvm",
+        "version": "1.11.0",
+        "name": "kotlinx-serialization-json",
         "spdxLicenses": [
             {
                 "identifier": "Apache-2.0",
@@ -4362,7 +5178,7 @@
     {
         "groupId": "org.slf4j",
         "artifactId": "slf4j-api",
-        "version": "2.0.18",
+        "version": "2.0.20",
         "name": "SLF4J API Module",
         "unknownLicenses": [
             {
@@ -4377,7 +5193,7 @@
     {
         "groupId": "uk.uuid.slf4j",
         "artifactId": "slf4j-android",
-        "version": "2.0.17-0",
+        "version": "2.0.20-0",
         "name": "slf4j-android",
         "spdxLicenses": [
             {

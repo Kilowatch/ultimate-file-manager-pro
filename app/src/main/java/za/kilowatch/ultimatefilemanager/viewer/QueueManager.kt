@@ -88,20 +88,22 @@ class QueueManager {
     }
 
     /** Move an item from [fromIndex] to [toIndex]. */
-    fun moveItem(fromIndex: Int, toIndex: Int) = synchronized(lock) {
-        if (fromIndex < 0 || fromIndex >= items.size) return
-        if (toIndex < 0 || toIndex >= items.size) return
-        if (fromIndex == toIndex) return
+    fun moveItem(fromIndex: Int, toIndex: Int) {
+        synchronized(lock) {
+            if (fromIndex < 0 || fromIndex >= items.size) return
+            if (toIndex < 0 || toIndex >= items.size) return
+            if (fromIndex == toIndex) return
 
-        val item = items.removeAt(fromIndex)
-        items.add(toIndex, item)
+            val item = items.removeAt(fromIndex)
+            items.add(toIndex, item)
 
-        // Adjust current index
-        currentIndex = when {
-            fromIndex == currentIndex -> toIndex
-            fromIndex < currentIndex && toIndex >= currentIndex -> currentIndex - 1
-            fromIndex > currentIndex && toIndex <= currentIndex -> currentIndex + 1
-            else -> currentIndex
+            // Adjust current index
+            currentIndex = when {
+                fromIndex == currentIndex -> toIndex
+                fromIndex < currentIndex && toIndex >= currentIndex -> currentIndex - 1
+                fromIndex > currentIndex && toIndex <= currentIndex -> currentIndex + 1
+                else -> currentIndex
+            }
         }
     }
 
