@@ -40,4 +40,4 @@
 - [x] [T012] [P] Run automated Python Markdown validation script to verify every `#anchor` TOC link (GitHub heading-slug match) and every relative file/image link across `README.md`, `FEATURES.md`, `UFM-Windows/README.md`, and `UFM-Linux/README.md`, plus verify all source-code counts (40 tools, 7 RClone providers, 40 video / 41 audio / 27 RAW extensions, 18 languages, 15 Mobile / 4 TV themes, 3-flavour flags)
 - [x] [T013] Update `CHANGELOG.md` with a single batched documentation entry under `## [2.3.9]` (no version bump) covering the `README.md` overhaul, new `FEATURES.md`, companion README sync, and `/tasks` skill update; verify `SECURITY.md` and `app/build.gradle.kts` are untouched via `git status`
 - [x] [T014] Stage all feature documentation and planning changes (excluding any unrelated dirty submodules or untracked scratch files) and make a git commit
-- [ ] [T015] Run `/reddit` (producing `.plans/reddit-post.md`) — pre-approved; do not pause for approval
+- [x] [T015] Run `/reddit` (producing `.plans/reddit-post.md`) — pre-approved; do not pause for approval
